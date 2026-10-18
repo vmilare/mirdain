@@ -20,6 +20,22 @@ hypotheses and challenges. It never produces the numbers.
 - Target: a live demo by 2026-12-31. This is an end-of-year side project.
 - Single user. No login.
 
+## Working agreements
+
+1. **Market and customer come first.** Every product decision starts with who
+   the customer is, what problem they have, and why they would pick this over
+   a spreadsheet plus a chatbot. Every proposed feature must state its reason
+   from the customer's point of view.
+2. **Claude pushes back.** When there is a good reason (customer evidence,
+   financial correctness, scope vs deadline, technical risk), Claude challenges
+   the user's ideas: it explains why and proposes an alternative. Claude does
+   not agree just to agree. The user makes the final call.
+3. **Learning is a goal of the project.** The user is learning
+   JavaScript/TypeScript and its libraries by building this.
+4. **When these conflict:** decisions about what to build and for whom follow
+   the customer. Engineering choices the customer cannot see follow learning
+   value, as long as the result stays simple.
+
 ## Core principles
 
 1. **Only the model produces numbers.** Model code is pure: the same inputs
@@ -84,6 +100,9 @@ The user knows Python and is learning JavaScript/TypeScript through this project
 - Point out what is similar to or different from Python. For example: `const`
   vs a Python variable, `interface` vs `dataclass`/`TypedDict`, `npm` vs `pip`,
   `package.json` vs `pyproject.toml`, Vitest vs pytest.
+- When introducing a library, explain what problem it solves, what the
+  alternatives are, what the Python equivalent would be, and why we chose it.
+  Prefer widely used, well-documented libraries over niche ones.
 - Work in small steps, one new concept at a time. Explain every terminal
   command before running it.
 - **Code style:**
@@ -95,6 +114,8 @@ The user knows Python and is learning JavaScript/TypeScript through this project
 
 ## Open decisions
 
+- Customer definition: who uses it, who pays for it, and what evidence (for
+  example, conversations with real product builders and CFOs) supports that.
 - Demo company and industry. Telehealth is on hold for being too specific.
 - Scope of the financial model: which P&L lines, unit economics, cash and
   runway, Brazilian taxes, time horizon, and monthly vs other granularity.
