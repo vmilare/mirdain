@@ -1,0 +1,199 @@
+{
+  "app": {
+    "language": "Idioma",
+    "yourName": "Seu nome",
+    "yourNamePlaceholder": "ex.: Ana",
+    "loading": "Carregando…",
+    "error": "Algo deu errado: {{message}}",
+    "noInitiatives": "Nenhum caso ainda. Carregue a demo com: npm run demo",
+    "case": "Caso",
+    "needName": "Digite seu nome no topo primeiro: toda mudança é assinada."
+  },
+  "tabs": {
+    "assumptions": "Premissas",
+    "inbox": "Caixa de entrada",
+    "pnl": "DRE",
+    "defend": "Defender",
+    "track": "Acompanhar"
+  },
+  "case": {
+    "question": "A pergunta",
+    "missing_one": "Falta preencher {{count}} premissa para a DRE rodar.",
+    "missing_other": "Faltam preencher {{count}} premissas para a DRE rodar.",
+    "settings": "Horizonte de {{horizon}} meses · lançamento no mês {{launch}} · payback esperado até o mês {{target}}"
+  },
+  "assumption": {
+    "label": {
+      "activeCustomersAtStart": "Clientes ativos hoje",
+      "baselineMonthlyRetention": "Retenção mensal se não fizermos nada",
+      "baselineRetentionTrendPerMonth": "Variação dessa retenção a cada mês",
+      "chatbotUserShare": "Clientes que usam o chatbot",
+      "chatbotPixAdoption": "Usuários do chatbot que fazem Pix pelo chat",
+      "retentionGainAmongFeatureUsers": "Ganho de retenção entre usuários da funcionalidade",
+      "averageBalancePerCustomer": "Saldo médio por cliente",
+      "monthlyYieldKeptOnBalances": "Rendimento mensal retido sobre os saldos",
+      "monthlyCardSpendPerCustomer": "Gasto mensal no cartão por cliente",
+      "interchangeRate": "Taxa de intercâmbio",
+      "pixConversationsPerFeatureUserPerMonth": "Conversas de Pix por usuário por mês",
+      "aiCostPerConversation": "Custo de IA por conversa",
+      "pixValuePerFeatureUserPerMonth": "Valor de Pix enviado pelo chat por usuário por mês",
+      "fraudAndErrorLossRate": "Taxa de perda por fraude e erro",
+      "squadMonthlyCost": "Custo mensal do squad (antes dos encargos)",
+      "payrollChargeRate": "Encargos trabalhistas sobre o custo do squad",
+      "revenueTaxRate": "Tributos sobre a receita (PIS/COFINS, ISS)",
+      "oneOffSecurityCost": "Custo único de segurança e compliance"
+    },
+    "pessimistic": "Pessimista",
+    "base": "Base",
+    "optimistic": "Otimista",
+    "owner": "Responsável",
+    "source": "Origem",
+    "confidence": "Confiança",
+    "suggestedConfidence": "a evidência sugere {{level}}",
+    "customer": "Qual cliente",
+    "need": "Qual necessidade",
+    "evidence": "Evidências",
+    "noEvidence": "Nenhuma evidência ainda.",
+    "history_one": "{{count}} valor anterior",
+    "history_other": "{{count}} valores anteriores",
+    "historyEntry": "{{date}}: {{value}} ({{person}}, {{reason}})",
+    "lastChange": "Alterado em {{date}} por {{person}}: {{reason}}",
+    "edit": "Editar",
+    "addEvidence": "Adicionar evidência",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "reason": "Motivo da mudança",
+    "description": "O que ela mostra",
+    "reference": "Onde encontrar (arquivo e página, link)",
+    "evidenceType": "Tipo de evidência",
+    "valuesHint": "Escreva os números com ponto para decimais, ex.: 0.015 para 1,5%."
+  },
+  "confidence": {
+    "low": "baixa",
+    "medium": "média",
+    "high": "alta"
+  },
+  "source": {
+    "manual": "digitado",
+    "AI suggestion": "sugestão da IA",
+    "import": "importado"
+  },
+  "evidenceType": {
+    "guess": "Palpite nosso",
+    "benchmark": "Benchmark de mercado",
+    "expert": "Opinião de especialista",
+    "market-research": "Pesquisa de mercado contratada",
+    "interviews": "Entrevistas com clientes",
+    "customer-behavior": "Comportamento do cliente (teste ou piloto)",
+    "historical-data": "Dados históricos internos"
+  },
+  "flag": {
+    "no-evidence": "Nenhuma evidência ainda.",
+    "confidence-above-evidence": "A confiança está como {{set}}, mas a evidência só sustenta {{suggested}}.",
+    "effect-without-controlled-test": "Este é um efeito da iniciativa. Dados internos e pesquisas mostram associação, não causa; só um teste com grupo de controle pode mostrá-la."
+  },
+  "inbox": {
+    "empty": "Nada pendente. As sugestões do Claude aparecem aqui.",
+    "proposedBy": "Sugerido por {{who}} em {{date}}",
+    "accept": "Aceitar",
+    "reject": "Rejeitar",
+    "owner": "Responsável: quem responde por isso",
+    "rationale": "Por quê",
+    "sources": "Fontes",
+    "accepted": "Aceitos",
+    "kind": {
+      "assumption-values": "Valores para uma premissa",
+      "evidence": "Evidência para uma premissa",
+      "insight": "Item para o caso"
+    },
+    "category": {
+      "competitor": "Concorrente",
+      "risk": "Risco",
+      "cfo-question": "Pergunta do CFO",
+      "initiative-type": "Tipo de iniciativa",
+      "challenge": "Desafio"
+    }
+  },
+  "pnl": {
+    "scenario": "Cenário",
+    "month": "Mês {{month}}",
+    "line": "Linha (R$)",
+    "payback": "Faz payback no mês {{month}}.",
+    "noPayback": "Não faz payback em {{months}} meses.",
+    "breakEven": {
+      "found": "Um ganho de retenção de {{gain}} entre os usuários da funcionalidade faz payback até o mês {{month}}. O cenário base assume {{assumed}}.",
+      "unprofitable-users": "Cada usuário retido custa mais do que traz de receita, então nenhum ganho de retenção faz payback. Corrija a economia unitária primeiro.",
+      "out-of-reach": "Mesmo que os usuários da funcionalidade nunca saíssem, o caso não faria payback até o mês {{month}}."
+    },
+    "lines": {
+      "customersWithout": "Clientes sem a iniciativa",
+      "customersWith": "Clientes com a iniciativa",
+      "featureUsers": "Usuários da funcionalidade",
+      "incrementalCustomers": "Clientes retidos",
+      "floatIncome": "Receita de float",
+      "interchangeIncome": "Receita de intercâmbio",
+      "grossRevenue": "Receita bruta",
+      "revenueTaxes": "Tributos sobre a receita",
+      "netRevenue": "Receita líquida",
+      "squadCost": "Squad (com encargos)",
+      "aiCost": "Custo de IA",
+      "fraudAndErrorLosses": "Perdas por fraude e erro",
+      "securityCost": "Segurança e compliance",
+      "totalCosts": "Custos totais",
+      "netImpact": "Impacto líquido",
+      "cumulativeNetImpact": "Impacto líquido acumulado"
+    }
+  },
+  "scenario": {
+    "pessimistic": "Pessimista",
+    "base": "Base",
+    "optimistic": "Otimista"
+  },
+  "languageName": {
+    "en": "English",
+    "pt-BR": "Português (Brasil)"
+  },
+  "defend": {
+    "compare": "Os três cenários lado a lado",
+    "metric": "",
+    "payback": "Mês de payback",
+    "never": "não ocorre no horizonte",
+    "cumulative": "Impacto líquido acumulado no mês {{month}}",
+    "yearImpact": "Impacto líquido, ano {{year}}",
+    "yearKept": "Clientes retidos no fim do ano {{year}}",
+    "breakEvenTitle": "O que precisa ser verdade",
+    "weakest": "Onde o CFO vai pressionar",
+    "weakestHint": "Premissas com alerta ou confiança baixa, efeitos primeiro.",
+    "noneWeak": "Nenhum alerta: toda premissa tem evidência compatível com a confiança.",
+    "export": "Baixar o caso para Excel"
+  },
+  "track": {
+    "freezeTitle": "Congelar a versão aprovada",
+    "freezeHint": "A versão congelada não pode ser editada. O realizado é sempre comparado com ela, nunca com o caso em edição.",
+    "label": "Nome da versão",
+    "labelPlaceholder": "ex.: Aprovado pelo CFO",
+    "freeze": "Congelar",
+    "versions": "Versões congeladas",
+    "noVersions": "Nada congelado ainda.",
+    "versionLine": "{{label}} · {{scenario}} · congelada em {{date}}",
+    "compareWith": "Comparar o realizado com",
+    "actualsTitle": "Realizado mensal",
+    "month": "Mês",
+    "line": "Linha",
+    "value": "Valor realizado",
+    "save": "Salvar realizado",
+    "comparisonTitle": "Orçado x realizado",
+    "noActuals": "Nenhum realizado ainda.",
+    "projected": "Orçado (congelado)",
+    "actual": "Realizado",
+    "difference": "Diferença",
+    "share": "Diferença %",
+    "saved": "Salvo."
+  },
+  "excel": {
+    "template": "Baixar modelo Excel",
+    "import": "Importar do Excel",
+    "imported_one": "{{count}} linha importada.",
+    "imported_other": "{{count}} linhas importadas."
+  }
+}

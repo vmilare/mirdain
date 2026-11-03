@@ -20,4 +20,4 @@ What changed while building it, and why.
 
 ## Learnings
 
-Link the entry in `learnings/build-log.md`, and any new topic file.
+Link the "code map" section in the day's `learnings/learning_log_YYYY-MM-DD.md`.

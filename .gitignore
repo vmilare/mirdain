@@ -1,0 +1,14 @@
+# Installed packages: rebuilt from package-lock.json with `npm install`.
+node_modules/
+
+# Local data: the case database holds the PM's real work, never commit it.
+# Everything in data/ is generated (databases, the demo's baseline workbook).
+data/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+
+# Build output and editor/OS clutter.
+dist/
+.DS_Store

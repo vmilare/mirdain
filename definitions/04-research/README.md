@@ -1,17 +1,17 @@
 # Research
 
-Evidence that confirms or refutes what's in `../01-problem-statement/` and
-`../03-ideation/`.
+Evidence that supports or rejects the hypotheses in `definitions/03-ideation/`
+and `definitions/01-problem-statement/`.
 
-| Folder | What goes in | Examples |
+| Folder | What goes in | Files |
 |---|---|---|
-| `desk-research/` | Secondary research: what already exists, from reading | Competitors, market size, articles, reports, Brazilian finance practices |
-| `customer-research/` | Primary research: talking to real people | Interviews with product builders and CFOs, plus their synthesis |
+| `desk-research/` | Secondary research: what we learn from reading | `pix-ai-chatbot-research.md` (demo initiative), `demo-company-references.md` (real fintechs, used as references only), `employer-savings-research.md` and `archived-demo-emergency-savings.md` (archived demo), `sketches/` (founder sketches), `_template.md` |
+| `customer-research/` | Primary research: talking to real PMs, Heads of Product and CFOs | `interview-guide.md`, `interview-template.md`, `interviews/` (one file per conversation, `YYYY-MM-DD-role.md`) |
 
 ## Rules
 
-- One file per source or interview, named `YYYY-MM-DD-short-label.md`.
-- Each file ends with **"So what"**: which pyramid layer or hypothesis it
-  supports or contradicts. Then update that layer with a link back.
-- Interview notes never name the company or the person without consent. Use a
-  role and a company type instead, like "PM, fintech, ~300 people".
+- Each file ends with what it means for the pyramid: which hypothesis it
+  supports or rejects. Then update that layer and its evidence log.
+- Interview notes are anonymised. No real company financials, ever.
+- The fictional Tarumã research used in the demo is **demo data**, not our
+  research. It lives in `engineering/codebase/demo/research/`.

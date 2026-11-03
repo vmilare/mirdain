@@ -1,0 +1,168 @@
+import { z } from "zod";
+import type {
+  AssumptionKey,
+  AssumptionSource,
+  Confidence,
+  EvidenceType,
+  IsoDate,
+  ScenarioValues,
+} from "../domain/assumption.ts";
+import type {
+  AssumptionValuesProposal,
+  EvidenceProposal,
+  InsightCategory,
+  InsightProposal,
+  SuggestionPayload,
+  SuggestionStatus,
+} from "../domain/suggestion.ts";
+import { isAssumptionKey } from "../ledger/retention-template.ts";
+import { decimalFromString } from "../model/decimal.ts";
+import type { Decimal } from "../model/decimal.ts";
+import type { PnlLine, PnlMonth, RetentionCaseInputs } from "../model/retention-case.ts";
+import { PNL_LINES } from "../model/retention-case.ts";
+import type { ScenarioName } from "../model/scenarios.ts";
+
+// zod schemas for every piece of data that comes from outside the program:
+// API request bodies, MCP tool arguments, SQLite rows and stored JSON.
+// Each one is annotated with the domain type it produces, so the checker
+// fails if a schema and its type drift apart.
+
+function isDecimalText(text: string): boolean {
+  try {
+    decimalFromString(text);
+    return true;
+  } catch (error: unknown) {
+    return false;
+  }
+}
+
+// Money and rates travel as text ("1234.56"), never as JSON numbers, which
+// are floats (core principle 5).
+export const decimalTextSchema: z.ZodType<Decimal, string> = z
+  .string()
+  .refine(isDecimalText, { message: "Expected a number written as text, like \"1234.56\"" })
+  .transform((text: string): Decimal => decimalFromString(text));
+
+export const isoDateSchema: z.ZodType<IsoDate> = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a date as YYYY-MM-DD");
+
+export const confidenceSchema: z.ZodType<Confidence> = z.enum(["low", "medium", "high"]);
+
+export const evidenceTypeSchema: z.ZodType<EvidenceType> = z.enum([
+  "guess",
+  "benchmark",
+  "expert",
+  "market-research",
+  "interviews",
+  "customer-behavior",
+  "historical-data",
+]);
+
+export const assumptionSourceSchema: z.ZodType<AssumptionSource> = z.enum(["manual", "AI suggestion", "import"]);
+
+export const scenarioNameSchema: z.ZodType<ScenarioName> = z.enum(["pessimistic", "base", "optimistic"]);
+
+export const assumptionKeySchema: z.ZodType<AssumptionKey> = z.custom<AssumptionKey>(
+  (value: unknown): boolean => typeof value === "string" && isAssumptionKey(value),
+  { message: "Unknown assumption" },
+);
+
+export const scenarioValuesSchema: z.ZodType<ScenarioValues> = z.object({
+  pessimistic: decimalTextSchema,
+  base: decimalTextSchema,
+  optimistic: decimalTextSchema,
+});
+
+// A required piece of text that can't be just spaces, e.g. an owner's name.
+export const requiredTextSchema: z.ZodType<string> = z.string().trim().min(1, "Required");
+
+export const insightCategorySchema: z.ZodType<InsightCategory> = z.enum([
+  "competitor",
+  "risk",
+  "cfo-question",
+  "initiative-type",
+  "challenge",
+]);
+
+export const suggestionStatusSchema: z.ZodType<SuggestionStatus> = z.enum(["pending", "accepted", "rejected"]);
+
+const assumptionValuesProposalSchema: z.ZodType<AssumptionValuesProposal> = z.object({
+  kind: z.literal("assumption-values"),
+  key: assumptionKeySchema,
+  customer: requiredTextSchema,
+  need: requiredTextSchema,
+  values: scenarioValuesSchema,
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+});
+
+const evidenceProposalSchema: z.ZodType<EvidenceProposal> = z.object({
+  kind: z.literal("evidence"),
+  key: assumptionKeySchema,
+  type: evidenceTypeSchema,
+  description: requiredTextSchema,
+  reference: requiredTextSchema,
+});
+
+const insightProposalSchema: z.ZodType<InsightProposal> = z.object({
+  kind: z.literal("insight"),
+  category: insightCategorySchema,
+  title: requiredTextSchema,
+  detail: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
+export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
+  assumptionValuesProposalSchema,
+  evidenceProposalSchema,
+  insightProposalSchema,
+]);
+
+export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(
+  (value: unknown): boolean => typeof value === "string" && PNL_LINES.some((line: PnlLine): boolean => line === value),
+  { message: "Unknown P&L line" },
+);
+
+// Written out field by field on purpose: a frozen version's inputs must read
+// back exactly as stored, and a missing field should fail loudly.
+export const caseInputsSchema: z.ZodType<RetentionCaseInputs> = z.object({
+  horizonMonths: z.number().int(),
+  launchMonth: z.number().int(),
+  activeCustomersAtStart: decimalTextSchema,
+  baselineMonthlyRetention: decimalTextSchema,
+  baselineRetentionTrendPerMonth: decimalTextSchema,
+  chatbotUserShare: decimalTextSchema,
+  chatbotPixAdoption: decimalTextSchema,
+  retentionGainAmongFeatureUsers: decimalTextSchema,
+  averageBalancePerCustomer: decimalTextSchema,
+  monthlyYieldKeptOnBalances: decimalTextSchema,
+  monthlyCardSpendPerCustomer: decimalTextSchema,
+  interchangeRate: decimalTextSchema,
+  pixConversationsPerFeatureUserPerMonth: decimalTextSchema,
+  aiCostPerConversation: decimalTextSchema,
+  pixValuePerFeatureUserPerMonth: decimalTextSchema,
+  fraudAndErrorLossRate: decimalTextSchema,
+  squadMonthlyCost: decimalTextSchema,
+  payrollChargeRate: decimalTextSchema,
+  revenueTaxRate: decimalTextSchema,
+  oneOffSecurityCost: decimalTextSchema,
+});
+
+export const pnlMonthSchema: z.ZodType<PnlMonth> = z.object({
+  month: z.number().int(),
+  customersWithout: decimalTextSchema,
+  customersWith: decimalTextSchema,
+  featureUsers: decimalTextSchema,
+  incrementalCustomers: decimalTextSchema,
+  floatIncome: decimalTextSchema,
+  interchangeIncome: decimalTextSchema,
+  grossRevenue: decimalTextSchema,
+  revenueTaxes: decimalTextSchema,
+  netRevenue: decimalTextSchema,
+  squadCost: decimalTextSchema,
+  aiCost: decimalTextSchema,
+  fraudAndErrorLosses: decimalTextSchema,
+  securityCost: decimalTextSchema,
+  totalCosts: decimalTextSchema,
+  netImpact: decimalTextSchema,
+  cumulativeNetImpact: decimalTextSchema,
+});

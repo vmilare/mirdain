@@ -1,27 +1,88 @@
 # 4. Feature set
 
-Status: draft. The full list is an open decision. See
-`../02-workplan/open-decisions.md`.
+Pyramid layer 4 (solution space). Candidate features, each tied to a need from
+`2-underserved-needs.md`. A feature with no need behind it doesn't belong here.
 
-Every feature names the need it serves (from `2-underserved-needs.md`).
-Features without a need don't get built.
+**Kano types:** *must-have* (missing means unacceptable, present goes
+unnoticed), *performance* (more is better), *delighter* (unexpected, creates
+enthusiasm).
 
-| # | Feature | Serves | Demo? | Notes |
-|---|---|---|---|---|
-| F1 | **Assumption register:** each assumption has a value, unit, source, owner, confidence (low/medium/high) and last-updated date, with an append-only history | N2 | Yes | Tenet 2 |
-| F2 | **P&L projection** from assumptions, using a deterministic, tested model | N1 | Yes | Scope of P&L lines is still open |
-| F3 | **Scenarios:** create and compare alternative assumption sets | N3 | Yes | |
-| F4 | **Frozen version (orçado):** commit a projection so it can't be edited | N5 | Yes | Tenet 4 |
-| F5 | **Actuals input:** manual monthly entry, and CSV/Excel upload using a downloadable template | N5 | Yes | Decided 2026-10-17. Excel can be cut if time runs short. |
-| F6 | **Projected vs actual comparison** against the frozen version | N5 | Yes | |
-| F7 | **AI challenges and suggestions:** propose hypotheses and challenge assumptions. A suggestion becomes an assumption only after a human accepts it. | N4 | Maybe | Tenet 3. Not designed yet, and there are no AI API calls until it is. |
-| F8 | **Case export or presentation view** for the CFO meeting | N1, N4 | ? | Idea only |
+| ID | Feature | Need | Kano | Customer reason | Demo by 2026-12-31? |
+|---|---|---|---|---|---|
+| F1 | Initiative P&L builder with guided lines (incl. revenue taxes, payroll charges) | N3 | Must-have | "I don't forget lines the CFO will ask about." | Yes |
+| F2 | Assumption ledger: value, unit, source, owner, confidence, history | N2 | Performance | "I can answer 'where does this 3% come from?'" | Yes |
+| F3 | Scenarios: pessimistic, base, optimistic | N4 | Must-have | "I can show what has to be true." | Yes |
+| F4 | Freeze the approved version | N5 | Must-have | "The promise can't be quietly edited later." | Yes |
+| F5 | Monthly actuals entry and comparison with the frozen version | N5 | Performance | "I can show it delivered, or learn why it didn't." | Yes (manual entry) |
+| F6 | Staged funding: checkpoints that unlock the next tranche | N7 | Delighter | "The CFO can say yes to a small first step." | Light version |
+| F7 | Evidence behind each assumption: short guided questions (which customer, which need, what evidence) that ground the business case | N1, N2, N8 | Performance | "Every pillar of my case is grounded, and I can show it." | **Yes, light version** (decided 2026-10-19) |
+| F8 | Portfolio view: compare a team's initiatives | N6 | Performance | (Head of Product) "I prioritize with one standard." | Maybe one screen |
+| F9 | CFO-ready case summary (one page) | N2 | Performance | "I walk into the meeting with something clean." | To discuss |
+| F10 | AI challenges weak assumptions and anticipates the CFO's questions. Runs in Claude (skill + MCP); outputs arrive as suggestions (F21) | N1, N2 | Delighter | "Someone stress-tests my case before the CFO does." | **Yes** (decided 2026-10-29) |
+| F11 | CSV/Excel upload of actuals | N5 | Performance | "I don't type every month by hand." | Merged into F16 (2026-10-29) |
+| F12 | MCP server: build and query the case from the PM's own AI assistant. Numbers still come from the model, and write tools only propose (decided 2026-10-21) | N1–N4 (a second channel, not a new need) | Delighter? (untested) | "I work in the assistant I already use, and the numbers still hold up with the CFO." | **Yes**, with a Claude skill (decided 2026-10-29) |
+| F13 | Baseline for an existing product: current metrics ("do nothing"), which may trend down if competitors move, and the initiative's *incremental* impact on top of them (decided 2026-10-29) | N3 | Must-have | "I show what my change adds to the product we already have, not a made-up total." | Yes |
+| F14 | Constraints and goals: budget cap, payback target, timeline, the manager's goals. The model checks the case against them and shows what has to be true to reach them | N4, N7 | Performance | "I know before the meeting whether my case meets the bar the CFO will set." | **Break-even only** (key moment of the Pix demo) |
+| F15 | Risk map: sensitivity of the result to each assumption, ranked | N2, N4 | Performance | "I know which assumption the CFO will attack first, and I've backed it up." | If time |
+| F16 | Excel export of the case; Excel import of baseline and actuals from a template. No live sync (decided 2026-10-29) | N3, N5 | Performance | "The CFO opens my case in the tool they trust, and I don't retype numbers." | Yes |
+| F17 | Structured estimates: market size and growth as chains of drivers, each link an assumption with evidence. Later, AI searches for data and proposes values (decided 2026-10-29) | N1, N2 | Performance | "My market size isn't one magic number; I can defend every step." | Yes (structure); AI data search through F18 |
+| F18 | Market and competitor scan: Claude searches who already does this and what rules apply, with cited sources. Results become evidence, never numbers | N1 | Performance | "I know who already did this before the CFO tells me." | Yes |
+| F19 | Initiative types and driver templates (defensive/retention, monetization, cost reduction). AI proposes the type; the template is deterministic | N3 | Must-have | "I start from the right P&L shape for this kind of bet, not a blank sheet." | Yes (retention template only) |
+| F20 | Risk register: non-financial risks (fraud, regulation, operational), proposed by AI, each with a human owner and a mitigation | N2 | Performance | "I've already thought about what can go wrong." | Light |
+| F22 | Research library: upload market research and focus-group reports the company contracted. Claude reads them and proposes findings as evidence linked to assumptions, with page references. The tool flags where internal data and the market research disagree (decided 2026-10-29) | N1, N2 | Performance | "The research we paid for actually reaches the numbers, and I can show the market agrees with our own data." | Yes, light (one survey, one focus-group report) |
+| F21 | Suggestion inbox: every AI output lands here, and the PM accepts it (becoming its owner, source "AI suggestion") or rejects it. Core principle 3 | N2 | Must-have | "Nothing enters my case without my say." | Yes |
 
-## Cross-cutting requirements
+## F7 in detail: grounding the assumptions
 
-These aren't features, but every feature must meet them:
+The business case stays the core of the product. Discovery is a **light layer
+that feeds it**, not a separate workflow. Each important assumption answers
+three short questions:
 
-- The UI is in English, with pt-BR as an option. All text comes from
-  translation files.
-- Currency is BRL. Number and date formats follow the selected language.
-- Single user, with no login.
+1. **Which customer** is this about? (e.g., active customers who use the
+   in-app chatbot)
+2. **Which need or behavior** does it depend on? (e.g., sending a Pix
+   without hunting through menus)
+3. **What evidence** supports the value?
+
+Evidence types, from weakest to strongest (the same ranking as the discovery
+rules):
+
+| Evidence type | Example | Suggested confidence |
+|---|---|---|
+| Our guess | "I think 30% of chatbot users will try it." | Low |
+| Market benchmark or desk research | Three large banks already offer Pix through an AI assistant | Low–medium |
+| Expert opinion | A payments fraud specialist's estimate of the loss rate | Low–medium |
+| Contracted market research (survey, focus groups) | A survey of account holders: share who would send a Pix by chat | Medium (what people say, not what they do; focus groups are small) |
+| Customer statements (interviews) | 8 of 10 customers said they'd rather type "send R$50 to João" | Medium |
+| Customer behavior (test, pilot, MVP) | 12 of 40 employees opted in during a pilot | High |
+| Internal historical data | Share of chatbot messages that already ask for a Pix | High |
+
+**Internal data shows what happened, not always why.** Comparing users of a
+feature with non-users can overstate its effect, because engaged customers
+do both. Only a controlled test (with a control group) shows cause. When an
+assumption about an *effect* rests on observational data, the AI challenge
+(F10) flags it.
+
+**Humans decide** (core principle 3). The tool *suggests* a confidence level
+from the evidence, the owner *sets* it, and the tool flags a mismatch, e.g.
+"high confidence, but the only evidence is a guess." That warning is what a
+CFO would otherwise point out in the meeting.
+
+## Scope check
+
+Ten weeks, while learning TypeScript. F1 to F5 are the core loop: build →
+defend → freeze → compare. They come first. Everything else gets added only
+when the core works.
+
+**Update 2026-10-29 (nine weeks left):** with existing products as the main
+focus, F13 (baseline) joins the core loop, because without it the case can't
+show incremental impact. F16 (Excel) and F17 (driver structure) are also
+marked for the demo. That adds a lot to the plan. If time runs short, cut F16
+import first and enter the baseline by hand.
+
+**Update 2026-10-29 (question-first, AI in Claude):** the demo list is now
+long. What lightens it is that F10, F18 and F20 live mostly in the Claude
+skill (written instructions, not app code). The code we write is the model
+(F1–F5, F13, F14 break-even, F19 retention template), the MCP server (F12),
+the suggestion inbox (F21) and the web app. **Cut order if late:** F16
+import → F20 → F15 → F9 → F8.

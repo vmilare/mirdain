@@ -1,0 +1,69 @@
+import type { AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "./assumption.ts";
+
+// F21: everything the AI proposes lands here first. Nothing reaches the case
+// until a person accepts it and becomes its owner (core principle 3).
+
+// Values for an assumption, for all three scenarios, with the F7 grounding.
+export interface AssumptionValuesProposal {
+  kind: "assumption-values";
+  key: AssumptionKey;
+  customer: string;
+  need: string;
+  values: ScenarioValues;
+  confidence: Confidence;
+  rationale: string;
+}
+
+// A piece of evidence for an assumption, e.g. a survey finding with its page
+// (F22).
+export interface EvidenceProposal {
+  kind: "evidence";
+  key: AssumptionKey;
+  type: EvidenceType;
+  description: string;
+  reference: string;
+}
+
+// Things that aren't numbers: a competitor that already offers it (F18), a
+// risk (F20), a question the CFO will ask (F10), the initiative type (F19),
+// a challenge to an assumption (F10).
+export type InsightCategory = "competitor" | "risk" | "cfo-question" | "initiative-type" | "challenge";
+
+export interface InsightProposal {
+  kind: "insight";
+  category: InsightCategory;
+  title: string;
+  detail: string;
+  // Links or document references. Empty only when the AI is reasoning, not
+  // reporting a fact.
+  sources: string[];
+}
+
+export type SuggestionPayload = AssumptionValuesProposal | EvidenceProposal | InsightProposal;
+
+export type SuggestionStatus = "pending" | "accepted" | "rejected";
+
+export interface Suggestion {
+  id: number;
+  initiativeId: string;
+  payload: SuggestionPayload;
+  // Who proposed it, e.g. "Claude (MCP)".
+  proposedBy: string;
+  createdOn: IsoDate;
+  status: SuggestionStatus;
+  // Set when a person accepts or rejects it.
+  decidedBy: string | null;
+  decidedOn: IsoDate | null;
+}
+
+// An accepted insight. It has a human owner, like an assumption.
+export interface Insight {
+  id: number;
+  initiativeId: string;
+  category: InsightCategory;
+  title: string;
+  detail: string;
+  sources: string[];
+  owner: string;
+  acceptedOn: IsoDate;
+}

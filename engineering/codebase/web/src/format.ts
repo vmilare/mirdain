@@ -1,0 +1,66 @@
+import type { Unit } from "../../src/domain/assumption.ts";
+import type { Language } from "./i18n.ts";
+
+// Formats numbers for the screen. Values arrive from the API as exact text
+// ("1234.5678"), and Intl.NumberFormat formats that text exactly: the number
+// never passes through a float. Rounding happens here, at the edge, never in
+// the model (engineering/tech_specs/plan.md, section 4): half-even, like the model.
+
+export function localeFor(language: Language): string {
+  return language === "pt-BR" ? "pt-BR" : "en-US";
+}
+
+// Intl.NumberFormat accepts text only in this numeric form.
+function isNumericText(text: string): text is Intl.StringNumericLiteral {
+  return /^-?\d+(\.\d+)?$/.test(text);
+}
+
+function format(text: string, language: Language, options: Intl.NumberFormatOptions): string {
+  if (!isNumericText(text)) {
+    return text;
+  }
+  const formatter: Intl.NumberFormat = new Intl.NumberFormat(localeFor(language), {
+    ...options,
+    roundingMode: "halfEven",
+  });
+  return formatter.format(text);
+}
+
+export function formatMoney(text: string, language: Language, fractionDigits: number): string {
+  return format(text, language, {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  });
+}
+
+// "0.985" → "98.5%". Small rates like a 0.05% loss rate need more digits.
+export function formatPercent(text: string, language: Language): string {
+  return format(text, language, { style: "percent", maximumFractionDigits: 3 });
+}
+
+export function formatCount(text: string, language: Language, fractionDigits: number): string {
+  return format(text, language, { maximumFractionDigits: fractionDigits });
+}
+
+// An assumption's value, shown in its unit.
+export function formatValue(text: string, unit: Unit, language: Language): string {
+  if (unit === "brl") {
+    return formatMoney(text, language, 2);
+  }
+  if (unit === "fraction") {
+    return formatPercent(text, language);
+  }
+  return formatCount(text, language, 2);
+}
+
+// "2026-10-29" → "Oct 29, 2026" or "29 de out. de 2026". Read as UTC so the
+// day never shifts with the browser's time zone.
+export function formatDate(isoDate: string, language: Language): string {
+  const date: Date = new Date(`${isoDate}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
+  }
+  return new Intl.DateTimeFormat(localeFor(language), { dateStyle: "medium", timeZone: "UTC" }).format(date);
+}

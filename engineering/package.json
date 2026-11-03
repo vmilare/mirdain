@@ -1,0 +1,52 @@
+{
+  "name": "mirdain",
+  "version": "1.0.0",
+  "description": "",
+  "private": true,
+  "scripts": {
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "learn:test": "vitest run --root ../learnings/exercises",
+    "api": "node codebase/src/api/main.ts",
+    "api:watch": "node --watch codebase/src/api/main.ts",
+    "demo": "node codebase/demo/load-demo.ts",
+    "api:demo": "DATABASE_PATH=data/demo.sqlite node codebase/src/api/main.ts",
+    "web": "vite",
+    "web:build": "vite build",
+    "mcp": "node codebase/src/mcp/main.ts",
+    "mcp:demo": "DATABASE_PATH=data/demo.sqlite node codebase/src/mcp/main.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vmilare/mirdain.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/vmilare/mirdain/issues"
+  },
+  "homepage": "https://github.com/vmilare/mirdain#readme",
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.5",
+    "vitest": "^5.0.5"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "decimal.js": "^10.6.0",
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "i18next": "^26.5.11",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^17.1.9",
+    "zod": "^4.6.7"
+  }
+}

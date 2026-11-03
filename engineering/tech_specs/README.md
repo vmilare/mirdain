@@ -4,7 +4,11 @@ Tech specs follow an **adapted** version of AWS's AI-Driven Development
 Lifecycle (AI-DLC), from
 [awslabs/aidlc-workflows](https://github.com/awslabs/aidlc-workflows). We use
 its structure and file names as plain Markdown templates. We don't install the
-framework itself (see `definitions/02-workplan/decision-log.md`, 2026-11-03).
+framework itself (see `decisions.md`, 2026-11-03).
+
+**`plan.md` came first.** The first prototype (blocks B0-B8) was planned in
+`plan.md` before this structure existed, and it stays as that record. New
+work, starting with the next PRD, uses one intent folder per PRD.
 
 ## Core ideas we keep from AI-DLC
 
@@ -34,11 +38,12 @@ they become relevant.
 
 ## Learning-mode adaptation
 
-In AI-DLC, "Code Generation" means the agent writes the code. Here,
-`code-generation-plan.md` is a **plan for the user to type the code**. For each
-file it lists the purpose, the structure, the new TypeScript concepts involved
-and the Python comparison. Claude reviews the result afterwards (see "How we
-work" in `CLAUDE.md`).
+In AI-DLC, "Code Generation" means the agent writes the code, and since
+2026-10-29 that's also our default: Claude writes the code and tests.
+`code-generation-plan.md` adds one learning step per file: the **one new
+concept** it introduces, which goes into the day's log in `learnings/`.
+The user can still ask to type a file themselves (see "How we work" in
+`CLAUDE.md`).
 
 ## Starting a new intent
 
@@ -52,6 +57,7 @@ work" in `CLAUDE.md`).
 
 ```
 tech_specs/
+  plan.md                       The first prototype's plan, blocks B0-B8
   decisions.md                  Technical decision log (ADRs), for every intent
   _template/
     aidlc-state.md              Progress and approval gates
