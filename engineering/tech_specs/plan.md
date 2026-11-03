@@ -169,7 +169,9 @@ seven inbox suggestions, `data/taruma-baseline.xlsx`); the fictional research
 is in `demo/research/`; the run is in `engineering/codebase/docs/demo-script.md`. F9 (one-page CFO
 summary) was not built; the Defend tab plus the Excel export cover most of it.
 
-**B8 (rehearsal)** needs the founder: two full runs of `engineering/codebase/docs/demo-script.md`
+**B8 is folded into the five-week plan** (2026-11-03, `definitions/02-workplan/workplan.md`): today's demo is rehearsed once in week 1 as a safety net, and demo script v2 twice in week 5.
+
+**B8 (rehearsal)**, as first planned, needs the founder: two full runs of `engineering/codebase/docs/demo-script.md`
 with a real Claude client connected through MCP.
 
 **Cut order if late** (from `definitions/03-ideation/4-feature-set.md`,

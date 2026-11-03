@@ -60,19 +60,11 @@ also interview material from week 1.
 
 ## 4. Build order: not the journey order
 
-The journey runs 1 → 6, but we build the **heart of the demo first, on
-today's standard template**, and plug the company profile in afterwards.
-If ingestion runs late, the demo still works end to end.
-
-| Week | Dates | Build | Learn |
-|---|---|---|---|
-| 1 | 11-03 → 11-09 | PRDs reviewed and approved. Clickable mock. The fictional Tarumã budget workbook (with planted issues). Chart and font decisions | First CFO conversation: would you let a tool read your model? First PM conversations with the mock |
-| 2 | 11-10 → 11-16 | PRD 01 (structure, login, look). PRD 03 (brief) | Does the brief feel like homework? |
-| 3 | 11-17 → 11-23 | PRD 04 (lever map) and PRD 05 musts (cards, live what-if, keep with reason), on the standard template | Levers vs tables for "what would make this fail?" |
-| 4 | 11-24 → 11-30 | PRD 02: registration and goals, the engine driven by a company profile, ingestion and reconciliation | FP&A: what would you still need to trust the reconciliation? |
-| 5 | 12-01 → 12-07 | PRD 06 (pitch). PRD 05 shoulds. Demo data v2, demo script v2, two full rehearsals | CFO: which output do they open first? |
-| — | 12-08 → 12-09 | Buffer: fixes only | — |
-| **Demo** | **12-10** | | |
+The journey runs 1 → 6, but we build **the engine and the heart of the demo
+first** (brief, lever map, value ideation), on a standard profile that
+reproduces today's numbers, and plug company setup in afterwards. If
+ingestion runs late, the demo still works end to end. The week-by-week
+plan, with who does what and the checkpoints, is in `workplan.md`.
 
 **Honest read:** six PRDs, full ingestion and login in five weeks is more
 than the time allows, while learning TypeScript at one concept per step.
@@ -125,7 +117,7 @@ analyst cards with live what-if, the case page and the Excel sheet.
 ## 8. Decisions needed now
 
 1. **Approve the six PRDs**, or send them back.
-2. **The build order** in section 4 (heart first, profile plugged in later).
+2. **The build order** in section 4 and the weeks in `workplan.md`.
 3. **Mock first**, this week.
 4. **Chart approach** (section 5).
 5. **Who you can interview** in weeks 1-2: the plan assumes 5 PMs and
