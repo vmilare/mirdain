@@ -1,0 +1,199 @@
+{
+  "app": {
+    "language": "Language",
+    "yourName": "Your name",
+    "yourNamePlaceholder": "e.g. Ana",
+    "loading": "Loading…",
+    "error": "Something went wrong: {{message}}",
+    "noInitiatives": "No cases yet. Load the demo with: npm run demo",
+    "case": "Case",
+    "needName": "Type your name at the top first: every change is signed."
+  },
+  "tabs": {
+    "assumptions": "Assumptions",
+    "inbox": "Inbox",
+    "pnl": "P&L",
+    "defend": "Defend",
+    "track": "Track"
+  },
+  "case": {
+    "question": "The question",
+    "missing_one": "{{count}} assumption still to fill in before the P&L can run.",
+    "missing_other": "{{count}} assumptions still to fill in before the P&L can run.",
+    "settings": "{{horizon}}-month horizon · launch in month {{launch}} · target payback by month {{target}}"
+  },
+  "assumption": {
+    "label": {
+      "activeCustomersAtStart": "Active customers today",
+      "baselineMonthlyRetention": "Monthly retention if we do nothing",
+      "baselineRetentionTrendPerMonth": "Change in that retention each month",
+      "chatbotUserShare": "Customers who use the chatbot",
+      "chatbotPixAdoption": "Chatbot users who send Pix by chat",
+      "retentionGainAmongFeatureUsers": "Retention gain among feature users",
+      "averageBalancePerCustomer": "Average balance per customer",
+      "monthlyYieldKeptOnBalances": "Monthly yield kept on balances",
+      "monthlyCardSpendPerCustomer": "Monthly card spend per customer",
+      "interchangeRate": "Interchange rate",
+      "pixConversationsPerFeatureUserPerMonth": "Pix conversations per user per month",
+      "aiCostPerConversation": "AI cost per conversation",
+      "pixValuePerFeatureUserPerMonth": "Pix value sent by chat per user per month",
+      "fraudAndErrorLossRate": "Fraud and error loss rate",
+      "squadMonthlyCost": "Squad monthly cost (before payroll charges)",
+      "payrollChargeRate": "Payroll charges on top of squad cost",
+      "revenueTaxRate": "Taxes on revenue (PIS/COFINS, ISS)",
+      "oneOffSecurityCost": "One-off security and compliance cost"
+    },
+    "pessimistic": "Pessimistic",
+    "base": "Base",
+    "optimistic": "Optimistic",
+    "owner": "Owner",
+    "source": "Source",
+    "confidence": "Confidence",
+    "suggestedConfidence": "evidence suggests {{level}}",
+    "customer": "Which customer",
+    "need": "Which need",
+    "evidence": "Evidence",
+    "noEvidence": "No evidence yet.",
+    "history_one": "{{count}} earlier value",
+    "history_other": "{{count}} earlier values",
+    "historyEntry": "{{date}}: {{value}} ({{person}}, {{reason}})",
+    "lastChange": "Changed on {{date}} by {{person}}: {{reason}}",
+    "edit": "Edit",
+    "addEvidence": "Add evidence",
+    "save": "Save",
+    "cancel": "Cancel",
+    "reason": "Reason for the change",
+    "description": "What it shows",
+    "reference": "Where to find it (file and page, link)",
+    "evidenceType": "Type of evidence",
+    "valuesHint": "Write numbers with a dot for decimals, e.g. 0.015 for 1.5%."
+  },
+  "confidence": {
+    "low": "low",
+    "medium": "medium",
+    "high": "high"
+  },
+  "source": {
+    "manual": "entered by hand",
+    "AI suggestion": "AI suggestion",
+    "import": "imported"
+  },
+  "evidenceType": {
+    "guess": "Our guess",
+    "benchmark": "Market benchmark",
+    "expert": "Expert opinion",
+    "market-research": "Contracted market research",
+    "interviews": "Customer interviews",
+    "customer-behavior": "Customer behavior (test or pilot)",
+    "historical-data": "Internal historical data"
+  },
+  "flag": {
+    "no-evidence": "No evidence yet.",
+    "confidence-above-evidence": "Confidence is set to {{set}}, but the evidence only supports {{suggested}}.",
+    "effect-without-controlled-test": "This is an effect of the initiative. Internal data and surveys show an association, not a cause; only a test with a control group can show it."
+  },
+  "inbox": {
+    "empty": "Nothing waiting. Suggestions from Claude appear here.",
+    "proposedBy": "Proposed by {{who}} on {{date}}",
+    "accept": "Accept",
+    "reject": "Reject",
+    "owner": "Owner: who answers for it",
+    "rationale": "Why",
+    "sources": "Sources",
+    "accepted": "Accepted",
+    "kind": {
+      "assumption-values": "Values for an assumption",
+      "evidence": "Evidence for an assumption",
+      "insight": "Item for the case"
+    },
+    "category": {
+      "competitor": "Competitor",
+      "risk": "Risk",
+      "cfo-question": "CFO question",
+      "initiative-type": "Initiative type",
+      "challenge": "Challenge"
+    }
+  },
+  "pnl": {
+    "scenario": "Scenario",
+    "month": "Month {{month}}",
+    "line": "Line (BRL)",
+    "payback": "Pays back in month {{month}}.",
+    "noPayback": "Doesn't pay back within {{months}} months.",
+    "breakEven": {
+      "found": "A retention gain of {{gain}} among feature users pays back by month {{month}}. The base case assumes {{assumed}}.",
+      "unprofitable-users": "Each retained feature user costs more than they bring in, so no retention gain pays back. Fix the unit economics first.",
+      "out-of-reach": "Even if feature users never left, the case wouldn't pay back by month {{month}}."
+    },
+    "lines": {
+      "customersWithout": "Customers without the initiative",
+      "customersWith": "Customers with the initiative",
+      "featureUsers": "Feature users",
+      "incrementalCustomers": "Customers kept",
+      "floatIncome": "Float income",
+      "interchangeIncome": "Interchange income",
+      "grossRevenue": "Gross revenue",
+      "revenueTaxes": "Revenue taxes",
+      "netRevenue": "Net revenue",
+      "squadCost": "Squad (with payroll charges)",
+      "aiCost": "AI cost",
+      "fraudAndErrorLosses": "Fraud and error losses",
+      "securityCost": "Security and compliance",
+      "totalCosts": "Total costs",
+      "netImpact": "Net impact",
+      "cumulativeNetImpact": "Cumulative net impact"
+    }
+  },
+  "scenario": {
+    "pessimistic": "Pessimistic",
+    "base": "Base",
+    "optimistic": "Optimistic"
+  },
+  "languageName": {
+    "en": "English",
+    "pt-BR": "Português (Brasil)"
+  },
+  "defend": {
+    "compare": "The three scenarios side by side",
+    "metric": "",
+    "payback": "Payback month",
+    "never": "not within the horizon",
+    "cumulative": "Cumulative net impact at month {{month}}",
+    "yearImpact": "Net impact, year {{year}}",
+    "yearKept": "Customers kept at the end of year {{year}}",
+    "breakEvenTitle": "What has to be true",
+    "weakest": "Where the CFO will push",
+    "weakestHint": "Assumptions with a warning or low confidence, effects first.",
+    "noneWeak": "No warnings: every assumption has evidence that matches its confidence.",
+    "export": "Download the case for Excel"
+  },
+  "track": {
+    "freezeTitle": "Freeze the approved version",
+    "freezeHint": "The frozen version can't be edited. Actuals are always compared with it, never with the live case.",
+    "label": "Name of the version",
+    "labelPlaceholder": "e.g. Approved by the CFO",
+    "freeze": "Freeze",
+    "versions": "Frozen versions",
+    "noVersions": "Nothing frozen yet.",
+    "versionLine": "{{label}} · {{scenario}} · frozen on {{date}}",
+    "compareWith": "Compare actuals with",
+    "actualsTitle": "Monthly actuals",
+    "month": "Month",
+    "line": "Line",
+    "value": "Actual value",
+    "save": "Save actual",
+    "comparisonTitle": "Projected vs actual",
+    "noActuals": "No actuals yet.",
+    "projected": "Projected (frozen)",
+    "actual": "Actual",
+    "difference": "Difference",
+    "share": "Difference %",
+    "saved": "Saved."
+  },
+  "excel": {
+    "template": "Download Excel template",
+    "import": "Import from Excel",
+    "imported_one": "{{count}} row imported.",
+    "imported_other": "{{count}} rows imported."
+  }
+}
