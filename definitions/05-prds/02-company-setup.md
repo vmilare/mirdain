@@ -97,9 +97,10 @@ scale-up.
   company's.
 - **What's hardest to build, and does it fit the deadline?** By far the
   hardest piece in the plan. Today the model is one fixed formula for one
-  kind of initiative. To read any company's logic, it has to become a
-  general engine made of tested building blocks that a profile configures,
-  and the reconciliation has to compare it with a spreadsheet. With five
+  kind of initiative. To read any company's logic, it has to adapt to a
+  company's profile, and the reconciliation has to compare it with a
+  spreadsheet. How is still open (for example, formulas described as data
+  that one tested calculation reads); it's chosen in week 1. With five
   weeks for six PRDs, it does not fit in full without cutting elsewhere.
   Section 8 says what goes first.
 - **What are we choosing not to do?** Live sync with the company's systems,

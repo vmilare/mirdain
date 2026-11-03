@@ -75,7 +75,7 @@ same, tested engine for every customer. Only what it's applied to changes.
 | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Structure**  | P&L line names, order and grouping, so every case uses the company's own chart of accounts                                                                            |
 | **Parameters** | Tax regime and rates, payroll charges, unit costs, baseline metrics. Each becomes an assumption with its source: "your model, sheet *Budget 2027*, cell F14"        |
-| **Logic**      | How the company computes churn, revenue and cohorts, rebuilt from building blocks the engine already knows. What doesn't fit is flagged for a human, never improvised |
+| **Logic**      | How the company computes churn, revenue and cohorts, expressed in a form the engine can compute (for example, combinations of tested building blocks). What doesn't fit is flagged for a human, never improvised |
 
 **How the agent works:**
 

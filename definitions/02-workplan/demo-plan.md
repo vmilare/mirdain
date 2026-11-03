@@ -55,13 +55,13 @@ The same principles apply to every PRD (requirement R9 of PRD 01):
    formats; light and dark.
 
 **Mock first.** A clickable HTML mock of the key screens of each stage,
-with Tarumã's data, before React work. The founder iterates on it; it's
-also interview material from week 1.
+with Tarumã's data, before React work. The look is iterated there, in
+week 1.
 
 ## 4. Build order: not the journey order
 
 The journey runs 1 → 6, but we build **the engine and the heart of the demo
-first** (brief, lever map, value ideation), on a standard profile that
+first** (brief, lever map, value ideation), on a standard case that
 reproduces today's numbers, and plug company setup in afterwards. If
 ingestion runs late, the demo still works end to end. The week-by-week
 plan, with who does what and the checkpoints, is in `workplan.md`.
@@ -72,9 +72,10 @@ The cut order (section 6) is part of the plan, not a fallback.
 
 ## 5. What's missing besides the PRDs
 
-- **The engine driven by a company profile** (PRD 02). Today's model is one
-  fixed formula. This is the biggest technical piece; it gets its own tech
-  spec and decision record.
+- **An engine that adapts to each company** (PRD 02). Today's model is one
+  fixed formula. How it will adapt is still open: for example, formulas
+  described as data, or configurable templates. It's the biggest technical
+  piece, chosen in week 1 with its own decision record and tech spec.
 - **A new data shape:** company → products → features, with users.
 - **A chart approach** (technical, learning value): a React chart library
   plus hand-drawn SVG for the lever sliders, or SVG for everything.
@@ -107,12 +108,9 @@ analyst cards with live what-if, the case page and the Excel sheet.
 ## 7. How we iterate
 
 - **The mock is where appearance changes.** Minutes there, days in React.
-- **Each week's build is shown to at least one outsider** before the next
-  starts. What they do counts more than what they say.
-- **Each week tests one untested bet** (the Learn column). If a
-  conversation contradicts the next slice, we change or cut it before
-  building, and log why.
-- **Interview notes go to** `../04-research/customer-research/interviews/`.
+- **Every Saturday checkpoint** is a click-through of the week's build
+  against its "done when" (`workplan.md`). What doesn't work is fixed or
+  cut before the next week starts, and the reason is logged.
 
 ## 8. Decisions needed now
 
@@ -120,5 +118,3 @@ analyst cards with live what-if, the case page and the Excel sheet.
 2. **The build order** in section 4 and the weeks in `workplan.md`.
 3. **Mock first**, this week.
 4. **Chart approach** (section 5).
-5. **Who you can interview** in weeks 1-2: the plan assumes 5 PMs and
-   2 CFOs by the demo.
