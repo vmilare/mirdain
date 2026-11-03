@@ -1,7 +1,7 @@
 # Workplan
 
 - **Today:** 2026-11-03
-- **Deadline:** live demo by 2026-12-31, about 8 weeks away.
+- **Deadline:** live demo by 2026-12-10, about 5 weeks away (moved from 2026-12-31 on 2026-11-03).
 - **Build plan and block status:** `engineering/tech_specs/plan.md`,
   section 5. This file covers the project as a whole: build, customers,
   business.
@@ -26,10 +26,13 @@ Draft, for the founder to adjust:
 | 3 | **Update the pyramid with evidence** | Ratings in `definitions/03-ideation/2-underserved-needs.md` replaced with interview data, and each hypothesis marked supported or rejected |
 | 4 | **Decide what to change for the demo** | Changes written as PRDs in `definitions/05-prds/` and specs in `engineering/tech_specs/` |
 | 5 | **Explore the business** | The payer, a first pricing hypothesis and a first go-to-market hypothesis written down |
-| 6 | **Final demo** | By 2026-12-31 |
+| 6 | **Final demo** | By 2026-12-10 |
 
 ## Scope guardrails
 
-- Cut order if late (from `engineering/tech_specs/plan.md`): Excel import,
-  then risk register (F20), risk map (F15), CFO summary (F9), portfolio (F8).
+- Cut order if late (updated 2026-11-03 in
+  `definitions/03-ideation/4-feature-set.md`): deck (F25), lever flags
+  (F24), Excel import (F16), risk register (F20), case page (F25),
+  portfolio (F8). The lever map (F23) needs the risk map's ranking (F15),
+  so F15 is no longer cut.
 - New features need a need from the pyramid and, from now on, a PRD.

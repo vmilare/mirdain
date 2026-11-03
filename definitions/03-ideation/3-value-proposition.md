@@ -31,7 +31,7 @@ says where we choose to compete.
 | Scenarios (N4) | ●● | ●● | ●●● | Match |
 | Speed of a first draft | ●● | ●●● | ● | Match |
 | Flexibility to model anything | ●●● | ●● | ●●● | **Don't compete** |
-| Connected to the company's real financial data | ● | ● | ●●● | **Don't compete** (for now) |
+| Built on the company's own financial model (structure, taxes, logic), reconciled with it | ● | ● | ●●● | **Better**, through company setup (vision 2026-11-03, untested). Was "Don't compete". Live sync with company systems is still out |
 
 ## Candidate value proposition (hypothesis)
 

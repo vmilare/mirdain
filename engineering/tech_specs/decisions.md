@@ -17,6 +17,23 @@ Format for each entry:
 
 ---
 
+### 2026-11-03: AI stays in the user's Claude for now (option A)
+- **Context:** the product vision puts a visual analyst with chat inside the
+  web app. Today AI runs in the user's Claude through the skill and the MCP
+  server, and our code makes no AI API calls (2026-10-29).
+- **Options:** (A) keep AI in Claude, with briefs and suggestions rendered
+  in the web app; (B) call an AI API from our own code, inside the web app;
+  (C) render our visuals inside Claude with MCP Apps.
+- **Decision:** A for the implementation and the 2026-12-10 demo. B is the
+  vision's target, to be decided again later with its own ADR.
+- **Why:** A is built and tested, needs no API key, billing or AI code of
+  our own, and keeps the demo scope inside five weeks.
+- **Consequences:** analyst briefs need a way to reach the web app, through
+  MCP tools that store them as suggestions or evidence. The web app renders
+  them; it never generates them. Moving to B later means adding an AI
+  client behind the same service layer, so the model, ledger and inbox
+  don't change.
+
 ### 2026-11-03: New work follows an adapted version of AWS AI-DLC
 - **Decision:** from the next feature on, each PRD becomes an intent in
   `tech_specs/YYMMDD-label/`, built from `_template/`. `plan.md` stays as the

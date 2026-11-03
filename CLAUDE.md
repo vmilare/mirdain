@@ -17,12 +17,36 @@ proposes hypotheses and challenges. It never produces the numbers. The product
 never answers yes or no. It shows what has to be true, and how confident we
 are, and the PM decides.
 
+**The journey** (vision, 2026-11-03):
+
+0. **Company setup** (optional, once, led by Finance): an agent reads the
+   company's Excel model and writes a company profile for our same tested
+   engine. It adapts configuration, never code; the profile counts only once
+   it reproduces the company's spreadsheet and Finance signs it.
+1. **Brief**, shaped by Olsen's pyramid. Core, needed to model: company,
+   customer, need, value proposition, the ask and the bar (rough answers
+   are fine). Optional at any point: the change (Figma, screens) and
+   research; when missing, the analysis goes on.
+2. **Map:** the few assumptions the P&L depends on, as levers traced to
+   their sources. During Map and Iterate the app is a visual thinking
+   partner: a mini analyst that researches the web and shows distilled
+   briefs, charts and implementation examples beside the case, easy to chat
+   with. Computed, found and suggested content look different.
+3. **Iterate:** the app takes over with sourced analogues, options,
+   challenges, questions, conflicts and next steps. Each shows its effect on
+   the numbers; the PM adopts, adapts or dismisses. AI is creative about
+   ideas, never about numbers.
+4. **Defend:** one story in three formats (case page, deck, Excel).
+5. **Track:** the frozen version against actuals.
+
+Full vision: `definitions/01-problem-statement/product-vision.md`.
+
 ## Context
 
 - **Phase:** first working prototype built (blocks B0-B7 on 2026-10-29). Next:
   rehearse the demo (B8) and start customer interviews. Status is in
   `engineering/tech_specs/plan.md`, section 5.
-- **Deadline:** a live demo by 2026-12-31. The demo runs locally on the
+- **Deadline:** a live demo by 2026-12-10. The demo runs locally on the
   founder's laptop. Hosting comes after it.
 - **Customer (working hypothesis):** the user is the PM, the champion is the
   Head of Product, and the CFO is the final approver. Who pays is open.
@@ -34,12 +58,14 @@ are, and the PM decides.
   `definitions/03-ideation/demo-scenario.md`.
 - **Interfaces:** a web app (review, defend to the CFO, track) and an MCP
   server plus a Claude skill (AI reasoning in the user's own Claude). Both are
-  thin layers over the same model and storage.
+  thin layers over the same model and storage. In the vision, the analyst
+  and its chat move into the web app (see tenet 3).
 - **Users:** a single user, with no login.
 
 ## Goals
 
 Product goals, meaning what the PM can do:
+
 1. Estimate how a new initiative would affect the company's P&L.
 2. Test and compare scenarios.
 3. Defend the case to the CFO and investors so the initiative gets dedicated
@@ -48,9 +74,10 @@ Product goals, meaning what the PM can do:
    realizado).
 
 Project goals:
+
 1. **Validate a business** (decided 2026-10-19), not build a portfolio piece.
    Real customer conversations, our own pricing and go-to-market matter.
-2. Ship the live demo by 2026-12-31.
+2. Ship the live demo by 2026-12-10.
 3. Teach the user TypeScript and its ecosystem by building the app.
 
 ## Tenets
@@ -70,7 +97,10 @@ Project goals:
    through the skill and our MCP server, and its output lands in a suggestion
    inbox in the web app. A suggestion becomes an assumption only after the
    user accepts it and becomes its owner. Its source is then recorded as "AI
-   suggestion".
+   suggestion". *Where AI runs* (decided 2026-11-03): the vision has the
+   analyst inside the web app (option B), but the implementation and the
+   demo keep AI in the user's Claude (option A). Moving to B needs its own
+   decision and ADR.
 4. **Projected vs actual is a core feature.** A projection can be frozen as a
    committed version (the "orçado"). Actuals are compared against that frozen
    version, never against the live, editable one.

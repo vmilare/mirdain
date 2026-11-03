@@ -7,7 +7,7 @@ Pyramid layer 4 (solution space). Candidate features, each tied to a need from
 unnoticed), *performance* (more is better), *delighter* (unexpected, creates
 enthusiasm).
 
-| ID | Feature | Need | Kano | Customer reason | Demo by 2026-12-31? |
+| ID | Feature | Need | Kano | Customer reason | Demo by 2026-12-10? |
 |---|---|---|---|---|---|
 | F1 | Initiative P&L builder with guided lines (incl. revenue taxes, payroll charges) | N3 | Must-have | "I don't forget lines the CFO will ask about." | Yes |
 | F2 | Assumption ledger: value, unit, source, owner, confidence, history | N2 | Performance | "I can answer 'where does this 3% come from?'" | Yes |
@@ -17,7 +17,7 @@ enthusiasm).
 | F6 | Staged funding: checkpoints that unlock the next tranche | N7 | Delighter | "The CFO can say yes to a small first step." | Light version |
 | F7 | Evidence behind each assumption: short guided questions (which customer, which need, what evidence) that ground the business case | N1, N2, N8 | Performance | "Every pillar of my case is grounded, and I can show it." | **Yes, light version** (decided 2026-10-19) |
 | F8 | Portfolio view: compare a team's initiatives | N6 | Performance | (Head of Product) "I prioritize with one standard." | Maybe one screen |
-| F9 | CFO-ready case summary (one page) | N2 | Performance | "I walk into the meeting with something clean." | To discuss |
+| F9 | CFO-ready case summary (one page). *Absorbed into F25 on 2026-11-03* | N2 | Performance | "I walk into the meeting with something clean." | See F25 |
 | F10 | AI challenges weak assumptions and anticipates the CFO's questions. Runs in Claude (skill + MCP); outputs arrive as suggestions (F21) | N1, N2 | Delighter | "Someone stress-tests my case before the CFO does." | **Yes** (decided 2026-10-29) |
 | F11 | CSV/Excel upload of actuals | N5 | Performance | "I don't type every month by hand." | Merged into F16 (2026-10-29) |
 | F12 | MCP server: build and query the case from the PM's own AI assistant. Numbers still come from the model, and write tools only propose (decided 2026-10-21) | N1–N4 (a second channel, not a new need) | Delighter? (untested) | "I work in the assistant I already use, and the numbers still hold up with the CFO." | **Yes**, with a Claude skill (decided 2026-10-29) |
@@ -30,6 +30,9 @@ enthusiasm).
 | F19 | Initiative types and driver templates (defensive/retention, monetization, cost reduction). AI proposes the type; the template is deterministic | N3 | Must-have | "I start from the right P&L shape for this kind of bet, not a blank sheet." | Yes (retention template only) |
 | F20 | Risk register: non-financial risks (fraud, regulation, operational), proposed by AI, each with a human owner and a mitigation | N2 | Performance | "I've already thought about what can go wrong." | Light |
 | F22 | Research library: upload market research and focus-group reports the company contracted. Claude reads them and proposes findings as evidence linked to assumptions, with page references. The tool flags where internal data and the market research disagree (decided 2026-10-29) | N1, N2 | Performance | "The research we paid for actually reaches the numbers, and I can show the market agrees with our own data." | Yes, light (one survey, one focus-group report) |
+| F23 | Lever map: the few assumptions that drive the result, each shown as a lever with its value, pessimistic/base/optimistic marks, break-even line, confidence color, evidence chip and owner, ranked by impact. Dragging reruns the model instantly (what-if, saves nothing); keeping a value needs a reason and goes into history (added 2026-11-03) | N2, N4 | Performance | "I see in one screen what my case rests on, and I feel how much each number matters." | To decide; recommended **yes**, built on F15 ranking |
+| F24 | Pins and flags: AI challenges and proposed ranges appear on the lever they concern (still accepted in F21); the PM can flag a lever as wrong with a note, and Claude reads open flags through MCP and answers with new suggestions (added 2026-11-03) | N1, N2 | Delighter | "I correct the AI by pointing at the number, not by writing another prompt." | To decide; pins yes, flags if time |
+| F25 | Case story in three formats from one source: a self-contained case page (HTML), a deck, and an extended Excel workbook. Same seven beats, same numbers, stamped with version, date and owner. Absorbs F9 (added 2026-11-03) | N2, N3 | Performance | "The CFO, FP&A and the tech lead each get the case in the form they read, and none of them sees a different number." | To decide; recommended **case page only** for the demo |
 | F21 | Suggestion inbox: every AI output lands here, and the PM accepts it (becoming its owner, source "AI suggestion") or rejects it. Core principle 3 | N2 | Must-have | "Nothing enters my case without my say." | Yes |
 
 ## F7 in detail: grounding the assumptions
@@ -86,3 +89,11 @@ skill (written instructions, not app code). The code we write is the model
 (F1–F5, F13, F14 break-even, F19 retention template), the MCP server (F12),
 the suggestion inbox (F21) and the web app. **Cut order if late:** F16
 import → F20 → F15 → F9 → F8.
+
+**Update 2026-11-03 (levers and the case story):** the founder's vision
+(`definitions/01-problem-statement/product-vision.md`) adds F23-F25. The
+model already computes everything they show, so the work is in the web app
+and the export. **Recommended for the demo:** F23 (lever map) and the case
+page from F25. The deck and a formula-based Excel wait for CFO interviews.
+**Cut order if late** becomes: F25 deck → F24 flags → F16 import → F20 →
+F25 case page → F8.
