@@ -1,0 +1,192 @@
+# PRD 06: Product pitch
+
+- **Status:** draft
+- **Feature:** F25, F16 in `../03-ideation/4-feature-set.md`
+- **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
+- **Journey moment:** 4 defend
+- **Demo plan:** stage 6 in `../02-workplan/demo-plan.md`
+- **Mock:** pending (week 1 clickable mock)
+- **Last updated:** 2026-11-03
+
+---
+
+# Part A: Working backwards
+
+## 1. The five customer questions
+
+| Question | Answer |
+|---|---|
+| Who is the customer? | The PM preparing the approval meeting, and the CFO, FP&A and tech lead who receive the case. The trigger: the meeting is booked. |
+| What is their problem or opportunity? | "Help me defend where each number comes from" (N2), "show me how my initiative becomes P&L lines, correctly" (N3). Today the PM rebuilds the work as slides and a spreadsheet, the numbers drift between them, and Finance has to fit the case into its own model by hand. |
+| What is the most important benefit? | **The case leaves the app as one story, with the same numbers in every format, ready to drop into the company's own model.** |
+| How do we know what they need? | **Guess.** The founder's diagram (2026-11-03) and the decision that CFOs and FP&A work in Excel (decision log, 2026-10-29). `untested`. Test: ask CFOs in what format the last case they approved arrived, and what they did with it. |
+| What does the experience look like? | 1. When the case is ready, the PM opens the pitch. 2. The app builds a case page: the seven beats of the story with charts. 3. A dashboard sums the case up on one screen for the meeting. 4. An Excel sheet gives the feature's P&L in the company's own lines, ready for FP&A to add to their model. 5. Each output is stamped with its version, date and owner. |
+
+## 2. Press release
+
+*Figures come from the current Tarumã demo data, computed by the model.
+Recheck them once the demo data and the company profile change.*
+
+**Headline:** Case Lab turns a product case into a pitch Finance can drop into its own model.
+
+**Subheading:** For PMs and finance teams at Brazilian scale-ups: one story,
+the same numbers, as a page, a dashboard and an Excel sheet in the
+company's own lines.
+
+**São Paulo, 2026-12-10.** Case Lab's product pitch turns a finished case
+into what the approval meeting needs: a case page with the full story, a
+one-screen dashboard, and an Excel sheet built in the company's own P&L
+lines. Every format shows the same numbers, stamped with the version they
+come from.
+
+**The problem.** The night before the CFO meeting, PMs copy numbers into
+slides and a spreadsheet. The two drift apart, the CFO spots the difference,
+and FP&A still has to rebuild the case to fit the company's budget.
+
+**The solution.** Case Lab writes the story from the case itself: the ask,
+the "do nothing" baseline, how the bet pays, what has to be true, how sure
+we are, what was considered and the deal. For Finance, it exports the
+feature's P&L in the company's own lines, so it slots next to their model.
+
+**Quote from us.** "The pitch shouldn't be a second piece of work. It's the
+same case, told for the person reading it." (imagined), founder.
+
+**How it works.** In Tarumã's case, the page opens with the ask and the
+answer to the CFO's first question: the base scenario pays back in month 16,
+and a retention gain of 0.638 points is enough to pay back by month 24. The
+dashboard shows it in one screen, and FP&A downloads the sheet.
+
+**Quote from a customer.** "For once, the numbers in the slides and in the
+spreadsheet were the same, and the sheet already had our line names."
+(imagined), a CFO at a Brazilian scale-up.
+
+**Get started.** Open the pitch from any case.
+
+## 3. FAQ
+
+### Customer FAQ
+
+- **Can I edit the case page?** The numbers no; they come from the case.
+  The PM can write the text of the summary and choose which cards to show
+  under "what we considered".
+- **Does the Excel sheet change our model?** No. It's a separate sheet in
+  your model's line structure. FP&A pastes or links it into their workbook.
+- **Which version do these show?** The one stamped on top: the live draft,
+  or a frozen version if you froze it.
+- **Can I send the case page to someone without Case Lab?** Yes, it opens
+  on its own and prints to PDF.
+- **What does the tech team get?** The cost levers (team, timeline,
+  infrastructure, AI cost) and the technical risks, each with its owner, in
+  their own section.
+
+### Internal FAQ
+
+- **Why this, and why now?** The demo has to end with something a CFO would
+  keep. Today's Defend tab and Excel export are close, but tables only.
+- **What's the riskiest assumption, and how do we test it this week?** That
+  CFOs prefer a page or dashboard over their own spreadsheet. Test: show the
+  case page and the sheet to a CFO and watch which one they open first.
+- **Which tenets are at stake, and how does this respect them?** Tenet 1:
+  outputs are rendered from the stored case and the model; no output has a
+  number of its own. Tenet 4: outputs say which version they show. Rounding
+  half-even happens only in the outputs.
+- **What's hardest to build, and does it fit the deadline?** The Excel sheet
+  in the company's own lines depends on company setup (PRD 02). Without a
+  signed profile, it uses the standard lines and says so.
+- **What are we choosing not to do?** Writing into the company's own
+  workbook (founder's choice, 2026-11-03: a separate sheet). A slide deck
+  file. Tracking actuals after approval: Track stays in the product but is
+  not in the 2026-12-10 demo.
+- **What would make us cut it?** If late, the dashboard goes first, then the
+  page falls back to the current Defend tab. Freeze stays as long as
+  possible: it's already built, and it's the demo's closing beat.
+
+## 4. What success looks like
+
+| When | Success looks like | Target | How we'll see it |
+|---|---|---|---|
+| Demo day | The audience leaves with the case page in hand | The page opened and printed in the demo | Demo run |
+| Customer conversations | CFOs say what they'd do with the sheet | 1 of 2 CFOs says FP&A would paste it into the model | Interview notes |
+| After the demo | Someone asks for the case page of their own case | 1 request | Follow-ups |
+
+**Failure looks like:** CFOs ignore the page and ask for "the spreadsheet
+with formulas". Then the sheet becomes the main output, and we revisit the
+open decision on formulas.
+
+---
+
+# Part B: Definition
+
+## 5. User stories
+
+- As a PM, I want the case turned into a story automatically, so that I
+  don't rebuild my work as slides the night before.
+- As a CFO, I want one screen with the ask, the result and what has to be
+  true, so that the meeting is about the assumptions.
+- As FP&A, I want the feature's P&L in our own lines, so that I can add it
+  to our model without retyping.
+- As a tech lead, I want to see what was assumed about my team's work, so
+  that I can stand behind the cost numbers.
+
+## 6. Requirements
+
+| # | Requirement | Priority | Done when |
+|---|---|---|---|
+| R1 | A case page with the seven beats: the question and the ask, do nothing, how the bet pays, what has to be true, how sure we are, what we considered, the deal | must | Tarumã's page shows all seven with charts |
+| R2 | The case page opens on its own (no app needed) and prints cleanly to PDF | must | A saved page opens on another computer; the PDF has no cut charts |
+| R3 | A dashboard: one screen with the ask, net impact, payback against the bar, the top levers and confidence | should | Fits one screen on the demo laptop |
+| R4 | An Excel sheet with the feature's P&L in the company's own lines, monthly, per scenario, plus assumptions and sources | must | Line names match Tarumã's budget model; values match the app |
+| R5 | Every output stamped with version (live draft or frozen), date and owner | must | All three outputs show the same stamp |
+| R6 | The same numbers in every output | must | Payback and net impact are identical in the page, the dashboard and the sheet |
+| R7 | A section for the tech team: cost levers and technical risks with owners | should | The page lists team, timeline, infrastructure and AI cost with owners |
+| R8 | Freeze the version that goes to approval; the frozen version can't be edited, and the live draft continues beside it | should | Freezing stamps "Frozen: Approved by the CFO" on every output, and editing the draft doesn't change them |
+
+## 7. Where each thing on the screen comes from
+
+| What the screen shows | Kind | From |
+|---|---|---|
+| Every number, chart and scenario | computed | The model, on the stored case |
+| The ask, the bar, the summary text | entered | The PM (brief and pitch) |
+| "What we considered" | entered and suggested | Cards the PM adopted or dismissed (PRD 05) |
+| Sources of facts | found | As stored with each card |
+| Line structure of the sheet | entered | The signed company profile (PRD 02) |
+
+- Money in BRL, rounded half-even only in the outputs. Both languages; the
+  output follows the PM's chosen language.
+- **Terms (pt-BR):** pitch = *apresentação do caso*; case page = *página do
+  caso*; dashboard = *painel*; version stamp = *carimbo de versão*.
+
+## 8. Out of scope and cut order
+
+- **Not in this PRD:** a slide deck file, writing into the company's
+  workbook, Excel with live formulas, tracking actuals (Track, out of the
+  demo), sharing links.
+- **If late, cut in this order:** tech section (R7, keep it in the page
+  body) → dashboard (R3) → freeze (R8) → the case page falls back to
+  today's Defend tab plus the Excel sheet.
+
+## 9. In the demo
+
+- **Script beat:** the close. "The meeting is tomorrow." Open the pitch: the
+  case page with its seven beats, the dashboard, then download the sheet and
+  open it next to Tarumã's budget model: same line names. **Closing beat:**
+  the CFO approves, Ana freezes the version, and the stamp changes on every
+  output. "From here, every month we compare this frozen version with what
+  actually happened." The demo ends there; Track itself is not shown.
+- **What the audience sees:** one story, three formats, the same numbers,
+  in the company's own language.
+- **If Claude, MCP or the web search fails:** nothing here depends on them.
+
+## 10. Open questions
+
+- Is the dashboard part of the case page (its first screen) or a separate
+  output?
+- Does the case page need the company's logo and colors?
+- Should the sheet include formulas that reference its own assumptions, or
+  values only? (open decision "Excel with formulas?")
+
+## Change log
+
+- 2026-11-03: first draft, from the founder's journey diagram.
+- 2026-11-03: freeze (R8) raised from could to should; it is the demo's
+  closing beat and points to Track without demoing it.

@@ -1,3 +1,5 @@
+	
+
 # Product vision
 
 Status: untested. Written 2026-11-03 from the founder's direction, revised
@@ -69,11 +71,11 @@ the application to it, **by writing a company profile, never by changing
 the application's code.** The engine that computes every number stays the
 same, tested engine for every customer. Only what it's applied to changes.
 
-| Level | What the profile captures from the company's model |
-|---|---|
-| **Structure** | P&L line names, order and grouping, so every case uses the company's own chart of accounts |
-| **Parameters** | Tax regime and rates, payroll charges, unit costs, baseline metrics. Each becomes an assumption with its source: "your model, sheet *Budget 2027*, cell F14" |
-| **Logic** | How the company computes churn, revenue and cohorts, rebuilt from building blocks the engine already knows. What doesn't fit is flagged for a human, never improvised |
+| Level                | What the profile captures from the company's model                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Structure**  | P&L line names, order and grouping, so every case uses the company's own chart of accounts                                                                            |
+| **Parameters** | Tax regime and rates, payroll charges, unit costs, baseline metrics. Each becomes an assumption with its source: "your model, sheet *Budget 2027*, cell F14"        |
+| **Logic**      | How the company computes churn, revenue and cohorts, rebuilt from building blocks the engine already knows. What doesn't fit is flagged for a human, never improvised |
 
 **How the agent works:**
 
@@ -118,23 +120,23 @@ sentence or two each is enough, and a rough answer is fine. Together they
 say who the bet is for, why it should work, what it costs and what it must
 earn back:
 
-| Brief section | Key questions to the PM | What it becomes in the case |
-|---|---|---|
-| **Company context** | What does the company sell, to whom, at what size? Which business model and tax regime? What are today's numbers for the product you want to change? (After company setup, most of this is already known.) | The baseline ("do nothing"), the P&L lines and taxes, the benchmarks that apply |
-| **Target customer** | Who exactly is affected? Which segment, how many? | The size of the segment: who the levers act on |
-| **Underserved need** | What problem do they have? How do they solve it today, and what does that cost them? | Why adoption should happen, and how strong it could be |
-| **Value proposition** | Why is your change better than what they use now, including competitors? | The expected effect: more usage, less churn, more revenue per customer |
-| **The ask** | What do you need: team, time, budget, one-off costs? A rough estimate is enough ("one squad, about six months") | The cost lines. Without them there is no net impact to compute |
-| **The bar** | What must the case achieve to be approved: the payback the CFO expects, a budget cap, your manager's goals? If you're not sure, say what you think the bar is | What the case is tested against: break-even, payback target, and "what has to be true" to clear it |
+| Brief section               | Key questions to the PM                                                                                                                                                                                    | What it becomes in the case                                                                        |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Company context**   | What does the company sell, to whom, at what size? Which business model and tax regime? What are today's numbers for the product you want to change? (After company setup, most of this is already known.) | The baseline ("do nothing"), the P&L lines and taxes, the benchmarks that apply                    |
+| **Target customer**   | Who exactly is affected? Which segment, how many?                                                                                                                                                          | The size of the segment: who the levers act on                                                     |
+| **Underserved need**  | What problem do they have? How do they solve it today, and what does that cost them?                                                                                                                       | Why adoption should happen, and how strong it could be                                             |
+| **Value proposition** | Why is your change better than what they use now, including competitors?                                                                                                                                   | The expected effect: more usage, less churn, more revenue per customer                             |
+| **The ask**           | What do you need: team, time, budget, one-off costs? A rough estimate is enough ("one squad, about six months")                                                                                            | The cost lines. Without them there is no net impact to compute                                     |
+| **The bar**           | What must the case achieve to be approved: the payback the CFO expects, a budget cap, your manager's goals? If you're not sure, say what you think the bar is                                              | What the case is tested against: break-even, payback target, and "what has to be true" to clear it |
 
 **Optional, at any moment of the journey.** The PM adds them when they
 exist, at the start or weeks later. Each one sharpens the case when it
 arrives:
 
-| Brief section | Key questions to the PM | What it becomes in the case | If it doesn't exist yet |
-|---|---|---|---|
-| **The change** | What exactly changes for the user? Show it: Figma file, prototype, screens or a description | The kind of initiative, its cost drivers, and the friction that limits adoption | The application works from the value proposition and the closest analogues, assumes typical friction, and labels it a guess |
-| **Evidence you already have** | Customer research, interviews, surveys, internal data, past experiments | The source and confidence of each assumption | Levers start from analogues and benchmarks, at low confidence |
+| Brief section                       | Key questions to the PM                                                                     | What it becomes in the case                                                     | If it doesn't exist yet                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **The change**                | What exactly changes for the user? Show it: Figma file, prototype, screens or a description | The kind of initiative, its cost drivers, and the friction that limits adoption | The application works from the value proposition and the closest analogues, assumes typical friction, and labels it a guess |
+| **Evidence you already have** | Customer research, interviews, surveys, internal data, past experiments                     | The source and confidence of each assumption                                    | Levers start from analogues and benchmarks, at low confidence                                                               |
 
 **The brief must never feel like homework:**
 
@@ -173,14 +175,14 @@ It uses AI to be **creative about ideas**, and the model to stay **exact
 about numbers**. It comes back with six kinds of moves, each a card the PM
 can adopt, adapt or dismiss:
 
-| Move | What the application says (illustrative) |
-|---|---|
-| **Analogue** | "A digital bank in Australia launched payments through its assistant; active usage rose in the first three months [source]. But their customers were already heavy chat users, and yours mostly use the chatbot for support. Suggested range for adoption: 10-25%, not 30%." |
-| **Option** | "Three ways to shape this bet: (A) all customers at once; (B) a pilot with 5% of chatbot users and a control group; (C) only customers who already send Pix weekly. B costs less up front and turns your weakest assumption into evidence in 8 weeks." |
-| **Challenge** | "Your churn gain compares users and non-users of the chatbot. Engaged customers do both, so this overstates the effect. The CFO will ask." |
-| **Question** | "You haven't said what Pix limits apply in the chat. It changes the fraud-loss line. What's the plan?" |
-| **Conflict** | "Your survey says 40% would use it; your chatbot logs show 6% of conversations already ask for a Pix. Which one do you trust, and why?" |
-| **Refine** | "Your two weakest levers are adoption and churn gain, and both are guesses. Cheapest next step: count Pix requests in last quarter's chatbot logs (1-2 days, internal data). Strongest next step: a pilot with a control group (8 weeks). Either one would narrow your payback range more than anything else you could do." |
+| Move                | What the application says (illustrative)                                                                                                                                                                                                                                                                                    |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Analogue**  | "A digital bank in Australia launched payments through its assistant; active usage rose in the first three months [source]. But their customers were already heavy chat users, and yours mostly use the chatbot for support. Suggested range for adoption: 10-25%, not 30%."                                                |
+| **Option**    | "Three ways to shape this bet: (A) all customers at once; (B) a pilot with 5% of chatbot users and a control group; (C) only customers who already send Pix weekly. B costs less up front and turns your weakest assumption into evidence in 8 weeks."                                                                      |
+| **Challenge** | "Your churn gain compares users and non-users of the chatbot. Engaged customers do both, so this overstates the effect. The CFO will ask."                                                                                                                                                                                  |
+| **Question**  | "You haven't said what Pix limits apply in the chat. It changes the fraud-loss line. What's the plan?"                                                                                                                                                                                                                      |
+| **Conflict**  | "Your survey says 40% would use it; your chatbot logs show 6% of conversations already ask for a Pix. Which one do you trust, and why?"                                                                                                                                                                                     |
+| **Refine**    | "Your two weakest levers are adoption and churn gain, and both are guesses. Cheapest next step: count Pix requests in last quarter's chatbot logs (1-2 days, internal data). Strongest next step: a pilot with a control group (8 weeks). Either one would narrow your payback range more than anything else you could do." |
 
 **Refine: next steps that make the numbers better.** Whenever a lever rests
 on a guess or a missing input, the application proposes how to firm it up.
@@ -252,14 +254,14 @@ always in sync:
 opens with a three-line *"so what for your case"*, then shows a chart, then
 the sources. It takes under two minutes to read:
 
-| Brief | What it shows | Example question it answers |
-|---|---|---|
-| **Market scan** | Who launched something similar, where and when, on a timeline | "Who already did this?" |
-| **Implementation gallery** | How others built it: the flow, the limits, the channel, what they launched first, with links to public material | "What does a good version look like?" |
-| **Benchmark range** | The PM's value plotted against what analogues achieved | "Is my 30% adoption realistic?" |
-| **What drives the result** | Levers ranked by how much they move payback, as one chart | "Which assumption will the CFO attack?" |
-| **Options side by side** | Two or three shapes of the bet, each with its own payback and cost | "Should we pilot first?" |
-| **Risks and rules** | Regulation, fraud and operational risks found in the research, each with a source | "What can go wrong, and who has been fined for it?" |
+| Brief                            | What it shows                                                                                                   | Example question it answers                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| **Market scan**            | Who launched something similar, where and when, on a timeline                                                   | "Who already did this?"                             |
+| **Implementation gallery** | How others built it: the flow, the limits, the channel, what they launched first, with links to public material | "What does a good version look like?"               |
+| **Benchmark range**        | The PM's value plotted against what analogues achieved                                                          | "Is my 30% adoption realistic?"                     |
+| **What drives the result** | Levers ranked by how much they move payback, as one chart                                                       | "Which assumption will the CFO attack?"             |
+| **Options side by side**   | Two or three shapes of the bet, each with its own payback and cost                                              | "Should we pilot first?"                            |
+| **Risks and rules**        | Regulation, fraud and operational risks found in the research, each with a source                               | "What can go wrong, and who has been fined for it?" |
 
 **Easy to talk to.** The PM can chat in plain language, in English or
 Portuguese, and the answers come back in the same visual form: a chart, a
@@ -311,11 +313,11 @@ everyone, with the same numbers:
    owners.
 7. **The deal:** staged checkpoints and what we will track after approval.
 
-| Format | For | Why |
-|---|---|---|
-| **Case page** | CFO, Head of Product, anyone it's forwarded to | The full story with charts; opens anywhere |
-| **Deck** | The approval meeting, investors | One message per slide |
-| **Excel workbook** | FP&A | Assumptions, sources, history and the monthly P&L per scenario |
+| Format                   | For                                            | Why                                                            |
+| ------------------------ | ---------------------------------------------- | -------------------------------------------------------------- |
+| **Case page**      | CFO, Head of Product, anyone it's forwarded to | The full story with charts; opens anywhere                     |
+| **Deck**           | The approval meeting, investors                | One message per slide                                          |
+| **Excel workbook** | FP&A                                           | Assumptions, sources, history and the monthly P&L per scenario |
 
 **For the tech team:** the case shows what was assumed about their work
 (team, timeline, infrastructure and AI costs, technical risks), each with a
@@ -331,12 +333,12 @@ the company's own history becomes its strongest analogue.
 
 ## What makes it powerful
 
-| Against | Why the PM switches |
-|---|---|
-| **A chatbot** | The chatbot has ideas but no memory, no sources the CFO accepts, and numbers that change on every run. Here the ideas are just as rich, but the numbers are exact and every one is traced. |
-| **A spreadsheet** | The spreadsheet computes, but it doesn't challenge, bring analogues, propose options, or say which assumption is weak. |
-| **Asking FP&A** | FP&A is trusted but slow, and the PM loses ownership. Here the PM arrives at FP&A with a case already built on FP&A's own model, reconciled to the centavo. |
-| **FP&A planning software** | Built for the company-wide plan and owned by Finance. Here one initiative at a time, owned by the PM, on Finance's own logic. |
+| Against                          | Why the PM switches                                                                                                                                                                        |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **A chatbot**              | The chatbot has ideas but no memory, no sources the CFO accepts, and numbers that change on every run. Here the ideas are just as rich, but the numbers are exact and every one is traced. |
+| **A spreadsheet**          | The spreadsheet computes, but it doesn't challenge, bring analogues, propose options, or say which assumption is weak.                                                                     |
+| **Asking FP&A**            | FP&A is trusted but slow, and the PM loses ownership. Here the PM arrives at FP&A with a case already built on FP&A's own model, reconciled to the centavo.                                |
+| **FP&A planning software** | Built for the company-wide plan and owned by Finance. Here one initiative at a time, owned by the PM, on Finance's own logic.                                                              |
 
 ## Non-negotiables
 

@@ -17,6 +17,10 @@
 
 ## Next steps
 
+**From 2026-11-03, the demo work follows `demo-plan.md`** (scope,
+appearance, screens, five-week sequence, how we iterate). The table below
+stays as the project-level view.
+
 Draft, for the founder to adjust:
 
 | # | Step | Done when |
@@ -30,9 +34,5 @@ Draft, for the founder to adjust:
 
 ## Scope guardrails
 
-- Cut order if late (updated 2026-11-03 in
-  `definitions/03-ideation/4-feature-set.md`): deck (F25), lever flags
-  (F24), Excel import (F16), risk register (F20), case page (F25),
-  portfolio (F8). The lever map (F23) needs the risk map's ranking (F15),
-  so F15 is no longer cut.
+- Cut order if late: `demo-plan.md`, section 6 (across the six PRDs).
 - New features need a need from the pyramid and, from now on, a PRD.

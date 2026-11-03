@@ -43,9 +43,12 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
 
 ## Context
 
-- **Phase:** first working prototype built (blocks B0-B7 on 2026-10-29). Next:
-  rehearse the demo (B8) and start customer interviews. Status is in
-  `engineering/tech_specs/plan.md`, section 5.
+- **Phase:** first working prototype built (blocks B0-B7 on 2026-10-29).
+  Next: six PRDs for the demo, one per stage of the founder's journey (app
+  structure, company setup, product brief, lever map, value ideation,
+  product pitch), in `definitions/05-prds/`. Scope, build order and cut
+  order: `definitions/02-workplan/demo-plan.md`. Track is not in the demo.
+  Customer interviews start in parallel.
 - **Deadline:** a live demo by 2026-12-10. The demo runs locally on the
   founder's laptop. Hosting comes after it.
 - **Customer (working hypothesis):** the user is the PM, the champion is the
@@ -60,7 +63,8 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   server plus a Claude skill (AI reasoning in the user's own Claude). Both are
   thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
-- **Users:** a single user, with no login.
+- **Users:** a few named users with login (user and password), one
+  company, no roles yet (decided 2026-11-03, reversing "no login").
 
 ## Goals
 
