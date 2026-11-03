@@ -9,7 +9,7 @@ Format for each entry:
 ```
 ### YYYY-MM-DD: <decision>
 - Context: what forced the decision
-- Options: what we considered (with the Python equivalent, if any)
+- Options: what we considered
 - Decision: what we chose
 - Why: the reason, including learning value
 - Consequences: what this makes easier or harder
@@ -42,7 +42,7 @@ Format for each entry:
 ### 2026-10-29: Libraries for the prototype
 - **Decision:** `decimal.js`, `zod`, `node:sqlite`, `express`,
   `@modelcontextprotocol/sdk`, React + Vite, `react-i18next`, `exceljs`.
-- **Why:** the reasons and Python equivalents are in `plan.md`, section 2.
+- **Why:** the reasons are in `plan.md`, section 2.
 
 ### 2026-10-29: One local SQLite file for storage
 - **Options:** browser storage, or a small local server with SQLite.

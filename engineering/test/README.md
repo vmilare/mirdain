@@ -24,11 +24,3 @@ and confirmed on 2026-11-03.
 - Use fictional BRL figures only (tenet 6).
 - `npm run typecheck` is part of "tests pass": Vitest strips types without
   checking them.
-
-## Python comparison
-
-| pytest | Vitest |
-|---|---|
-| `def test_x():` | `it("x", (): void => { ... })` |
-| `assert a == b` | `expect(a).toBe(b)` |
-| `pytest` | `npx vitest run` |

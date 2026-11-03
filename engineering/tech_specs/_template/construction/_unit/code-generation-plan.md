@@ -16,7 +16,6 @@ is clean, and its concept is in the learning log.
 - **Structure:** its main parts (types, functions, exports)
 - **New concept:** for example, `interface`. Link the earlier log if it's
   already covered.
-- **Python comparison:** for example, a `dataclass` or `TypedDict`
 - **Test:** `<path/to/file>.test.ts`, next to the file, covering which rule
   or example from the functional design
 

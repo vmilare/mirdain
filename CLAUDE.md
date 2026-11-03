@@ -157,6 +157,8 @@ learnings/           Daily learning logs and exercises/
 ## How we work (learning mode)
 
 The user knows Python and is learning JavaScript/TypeScript through this project.
+Explain concepts directly, on their own terms. **Don't compare them with
+Python** (the user's preference, 2026-11-03).
 
 - **Default workflow (since 2026-10-29):** Claude writes the app's code and
   its tests in small steps, following `engineering/tech_specs/plan.md`. With
@@ -166,18 +168,14 @@ The user knows Python and is learning JavaScript/TypeScript through this project
 - The user can still ask to type a file themselves. Then Claude outlines it
   and reviews it.
 - For every file, explain in plain language what it does and why it exists.
-- Point out what is similar to or different from Python. For example: `const`
-  vs a Python variable, `interface` vs `dataclass`/`TypedDict`, `npm` vs `pip`,
-  `package.json` vs `pyproject.toml`, Vitest vs pytest.
 - When introducing a library, explain what problem it solves, what the
-  alternatives are, what the Python equivalent would be, and why we chose it.
+  alternatives are, and why we chose it.
   Prefer widely used, well-documented libraries over niche ones.
 - Work in small steps, one new concept at a time. Explain every terminal
   command before running it.
 - **Learning log:** `learnings/learning_log_YYYY-MM-DD.md`, using the date the
   topic was learned. Edit that day's file if it exists, otherwise create it.
-  Each topic gets a plain-language explanation, examples and the comparison
-  with Python. Each block of code built gets a "code map" section (what was
+  Each topic gets a plain-language explanation and examples. Each block of code built gets a "code map" section (what was
   built, file by file). Open exercises go at the end of the file.
 - **Code style:**
   - Descriptive names.

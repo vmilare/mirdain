@@ -40,18 +40,18 @@ folders. Everything else may import the model.
 
 ## Tech stack
 
-| Need | Choice | Python equivalent |
-|---|---|---|
-| Language | TypeScript | Python with type hints, but checked before running |
-| Exact money math | `decimal.js` | `decimal.Decimal` |
-| Checking outside data | `zod` | `pydantic` |
-| Database | `node:sqlite` (built into Node) | `sqlite3` |
-| HTTP API | `express` | Flask |
-| MCP server | `@modelcontextprotocol/sdk` | `mcp` Python SDK |
-| UI | React + Vite | — |
-| Translations | `react-i18next` | `gettext` / Babel |
-| Excel | `exceljs` | `openpyxl` |
-| Tests | Vitest | pytest |
+| Need | Choice |
+|---|---|
+| Language | TypeScript (types checked before the code runs) |
+| Exact money math | `decimal.js` |
+| Checking outside data | `zod` |
+| Database | `node:sqlite` (built into Node) |
+| HTTP API | `express` |
+| MCP server | `@modelcontextprotocol/sdk` |
+| UI | React + Vite |
+| Translations | `react-i18next` |
+| Excel | `exceljs` |
+| Tests | Vitest |
 
 Node 22.18 or newer is required: Node runs the `.ts` files directly and
 provides the built-in SQLite.
