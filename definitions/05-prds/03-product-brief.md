@@ -75,6 +75,12 @@ It told me the one number I didn't have was the one the case depends on."
   net impact to compute, and without what it must earn back there's nothing
   to test it against. If you're not sure about the bar, write what you think
   it is; the app labels it your estimate.
+- **Where does the bar come from?** From the company's goals, which
+  Finance entered at setup, so you start from the bar the CFO will use.
+  You can change it for this feature with a one-line reason. The change is
+  kept in the history and shown in the pitch: "this case uses an 18-month
+  payback, not the company's 12, because…". Before setup, you type it and
+  it's labeled your estimate.
 - **What do I do when I don't have the data?** Skip it. The app goes on,
   says what it assumed, and suggests how to get the data that matters most.
 - **What does the AI see, and can it change my brief?** It reads your
@@ -96,7 +102,9 @@ It told me the one number I didn't have was the one the case depends on."
   attachments is suggested until the PM accepts it.
 - **What's hardest to build, and does it fit the deadline?** Ranking the
   gaps "by how much they'd change the result" needs the lever map's ranking
-  (PRD 04). Until then, the gaps are listed in a fixed order.
+  (PRD 04). Until then, the gaps are listed in a fixed order. Smaller risk:
+  for R9, our MCP server has to hand the screen images to the PM's Claude.
+  MCP can return images in a tool result; we try it early, in the spec.
 - **What are we choosing not to do?** Reading Figma files directly; a long
   guided discovery course.
 - **What would make us cut it?** Nothing; it's a must. Its "should" parts
@@ -136,8 +144,9 @@ rest moves into questions the analyst asks later.
 | # | Requirement | Priority | Done when |
 |---|---|---|---|
 | R1 | Register a feature on a product: name and one sentence on what changes | must | The feature appears on its product with the brief open |
-| R2 | The brief shows, read-only, what's known from company setup and the product | must | Tarumã's company data and the digital account's KPIs appear without typing |
-| R3 | Core questions: target customer, need, value proposition, the ask (team, time, budget, one-off costs), the bar (payback the CFO expects, budget cap, goals) | must | All five can be saved with short or rough answers; the bar can be marked "my estimate" |
+| R2 | The brief shows, read-only, what's known from company setup and the product, including the product dashboard's KPIs (PRD 01, section 7) with their source chips | must | Tarumã's company data and the digital account's KPIs appear without typing; before setup, they say "standard template" |
+| R3 | Core questions: target customer, need, value proposition, the ask (team, time, budget, one-off costs), the bar (payback, budget cap, goals) | must | All five can be saved with short or rough answers; before setup, the bar can be marked "my estimate" |
+| R10 | The bar starts from the company goals (PRD 02, R2). The PM can override it for this feature with a one-line reason; the override keeps its history and shows in the pitch (PRD 06) | must | Tarumã's brief opens with the company's payback bar filled in; overriding it asks for a reason, and the pitch shows both bars |
 | R4 | Optional parts: the change (one or more screen images in order, each with an optional caption, or a description) and research (files), each shown as "not provided, the analyst will assume" until filled | must | Skipping both still lets the PM move on to the lever map |
 | R5 | Attachments are read and what they contain is proposed as evidence, waiting for the PM | must | The demo survey produces proposed findings with page references |
 | R6 | Brief answers keep their history | must | Editing an answer shows the old one with user and date |
@@ -151,6 +160,8 @@ rest moves into questions the analyst asks later.
 |---|---|---|
 | Feature name, one-sentence change, core answers | entered | The PM |
 | Company and product data | entered | Company setup (PRD 02) and the product |
+| Product KPIs | entered or computed | PRD 01's dashboard: inputs from the signed profile or baseline file, ratios from the model |
+| The bar | entered | The company goals (PRD 02), or the PM's override with its reason |
 | Attachments | entered | The PM's files |
 | Findings from attachments | suggested | The analyst (Claude), with document and page |
 | What's missing, and why | suggested | The analyst |
@@ -159,7 +170,9 @@ rest moves into questions the analyst asks later.
 
 - History is kept for every answer. Both languages.
 - **Terms (pt-BR):** brief = *briefing*; the ask = *o pedido*; the bar =
-  *a régua* (payback exigido); what's missing = *o que falta*.
+  *a régua* (payback exigido); what's missing = *o que falta*; the change
+  = *a mudança*; screen = *tela*; not designed yet = *ainda não
+  desenhada*; override = *ajuste da régua*.
 
 ## 8. Out of scope and cut order
 
@@ -180,12 +193,12 @@ rest moves into questions the analyst asks later.
 - **What the audience sees:** company data already filled in, short answers,
   files attached, and a list of what's still missing.
 - **If Claude, MCP or the web search fails:** the brief itself works without
-  Claude. Findings from attachments are pre-loaded as proposals.
+  Claude. Findings from attachments, and the request for the confirmation
+  screen, are pre-loaded as proposals.
 
 ## 10. Open questions
 
-- Does "the bar" come from the company goals (PRD 02) by default, with the
-  PM able to override it for this feature?
+- None left. The bar was answered on 2026-11-04 (R10).
 
 ## Change log
 
@@ -196,3 +209,6 @@ rest moves into questions the analyst asks later.
 - 2026-11-04: "the change" is one or more screens in order, as few as
   possible; the analyst asks for another screen only when a step it can't
   see would change an assumption (R9).
+- 2026-11-04: review: the bar starts from the company goals, with a
+  reasoned override (R10); R2 and sources follow PRD 01's dashboard; R9
+  in the fallback and cut order; MCP image risk; pt-BR terms.

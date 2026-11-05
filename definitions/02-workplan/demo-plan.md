@@ -95,8 +95,8 @@ Across all six PRDs, first to last:
    (01 R14), filters (01 R13), cohort chart (01 R12), the KPI map from the
    profile (01 R10), then the KPI cards (01 R5, R11). Also adding and
    hiding levers (04 R6), ranked gaps (03 R8).
-2. Profile updates (02 R8), risks with owners (05 R10), tech section
-   (06 R7), case progress (05 R11).
+2. Profile updates (02 R8), the analyst's screen request (03 R9), risks
+   with owners (05 R10), tech section (06 R7), case progress (05 R11).
 3. Named scenarios (05 R9), market levers (04 R5), the dashboard (06 R3),
    freeze in the pitch (06 R8).
 4. The logic level of the company profile (02), current projects (01).
