@@ -12,3 +12,6 @@ data/
 # Build output and editor/OS clutter.
 dist/
 .DS_Store
+
+# Obsidian editor settings: personal, not part of the project.
+.obsidian/

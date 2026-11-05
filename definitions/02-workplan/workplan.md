@@ -13,11 +13,13 @@
   click-through of the week's work against its "done when", fixes, the
   next PRD reviews, and any cuts. Sunday is off. Week 1's checkpoint is on
   Thu 11-05.
-- **PRDs are reviewed just in time,** before their inception, together with the
+- **PRDs are reviewed just in time,** before their spec, together with the
   mock of their screens. Only PRD 01 and PRD 03 are reviewed in week 1.
-- **Every piece is built through the AI-DLC framework** (adapted, see
-  `engineering/tech_specs/README.md`): one intent folder per piece, with
-  approval gates in its `aidlc-state.md`. See "Tech specs (AI-DLC)" below.
+- **Each PRD goes through two steps:** a **spec** (one sitting: technical
+  requirements, units of work and a bolt plan in
+  `engineering/tech_specs/YYMMDD-label/`, approved before code starts), then
+  the **build** (code and tests in small steps, one new concept per step in
+  the day's learning log).
 - **The engine comes first.** The engine is the financial model: the code
   that turns assumptions into the P&L, payback and break-even. Every screen
   after the brief runs on it, so it's reworked first so it can adapt to a
@@ -30,59 +32,23 @@
   tech spec, not a PRD: the customer sees its effects through PRDs 02, 04,
   05 and 06.
 
-## Tech specs (AI-DLC)
-
-Seven intents: the engine and one per PRD. Each is copied from
-`engineering/tech_specs/_template/` and named after the day it starts.
-
-| Intent folder | Traces to | Inception (gate) | Construction | Build and test (gate) |
-|---|---|---|---|---|
-| `261105-engine` | PRDs 02, 04, 05, 06 (no PRD of its own) | Thu 11-05 | Thu 11-12 → Fri 11-13 | Sat 11-14 |
-| `261105-app-structure` | PRD 01 | Thu 11-05 | Mon 11-16 → Tue 11-17 | Tue 11-17 |
-| `261118-product-brief` | PRD 03 | Wed 11-18 (morning) | Wed 11-18 | Wed 11-18 |
-| `261119-lever-map` | PRD 04 | Thu 11-19 (morning) | Thu 11-19 → Fri 11-20 | Sat 11-21 |
-| `261123-value-ideation` | PRD 05 | Mon 11-23 (morning) | Mon 11-23 → Wed 11-25 | Wed 11-25 |
-| `261126-company-setup` | PRD 02 | Thu 11-26 (morning) | Thu 11-26 → Mon 11-30 | Mon 11-30 |
-| `261201-product-pitch` | PRD 06 | Tue 12-01 (morning) | Tue 12-01 → Wed 12-02 | Wed 12-02 |
-
-**What each stage produces, and where it sits in the plan:**
-
-- **Inception** (one sitting, on the day shown): requirements, user
-  stories, units of work and the bolt plan, in `inception/`. **Gate:**
-  approved before any code. The engine's inception includes its decision
-  record, since its approach is chosen the same day.
-- **Construction**, repeated **per unit** on the build days:
-  - before the code: the functional design and the code-generation plan
-    (which files, in what order, and the one new concept each brings);
-  - after the code: the unit-test instructions and the code summary
-    (what was built, traced to the requirements).
-  - **Gate:** each unit's design and plan are approved before its code.
-- **Build and test**, once per intent on its last day:
-  `construction/build-and-test.md` with the test results. **Gate:** the
-  intent is done, and the PRD's status moves to `shipped`.
-- `aidlc-state.md` is ticked at every gate, with dated notes when the plan
-  changes.
-
-To fit the calendar, the documents stay short: a page or less each, and
-units small enough that design, plan and code fit in the same day.
-
 ## When each piece is developed
 
-| Piece | Review and mock | Inception | Construction | Done by |
-|---|---|---|---|---|
+| Piece                                                                 | Review and mock                                  | Spec      | Build                  | Done by             |
+| --------------------------------------------------------------------- | ------------------------------------------------ | --------- | ---------------------- | ------------------- |
 | Engine that adapts to a company (tech spec, shared by 02, 04, 05, 06) | — (PRD 04, open question 1, answered Wed 11-04) | Thu 11-05 | Thu 11-12 → Fri 11-13 | **Sat 11-14** |
-| 01 App structure | Wed 11-04 → Thu 11-05 | Thu 11-05 | Mon 11-16 → Tue 11-17 | **Tue 11-17** |
-| 03 Product brief | Wed 11-04 → Thu 11-05 | Wed 11-18 | Wed 11-18 | **Wed 11-18** |
-| 04 Lever map | Sat 11-14 | Thu 11-19 | Thu 11-19 → Fri 11-20 | **Sat 11-21** |
-| 05 Value ideation | Sat 11-14 | Mon 11-23 | Mon 11-23 → Wed 11-25 | **Sat 11-28** |
-| 02 Company setup | Sat 11-21 | Thu 11-26 | Thu 11-26 → Mon 11-30 | **Mon 11-30** |
-| 06 Product pitch | Sat 11-28 | Tue 12-01 | Tue 12-01 → Wed 12-02 | **Wed 12-02** |
+| 01 App structure                                                      | Wed 11-04 → Thu 11-05                           | Thu 11-05 | Mon 11-16 → Tue 11-17 | **Tue 11-17** |
+| 03 Product brief                                                      | Wed 11-04 → Thu 11-05                           | Wed 11-18 | Wed 11-18              | **Wed 11-18** |
+| 04 Lever map                                                          | Sat 11-14                                        | Thu 11-19 | Thu 11-19 → Fri 11-20 | **Sat 11-21** |
+| 05 Value ideation                                                     | Sat 11-14                                        | Mon 11-23 | Mon 11-23 → Wed 11-25 | **Sat 11-28** |
+| 02 Company setup                                                      | Sat 11-21                                        | Thu 11-26 | Thu 11-26 → Mon 11-30 | **Mon 11-30** |
+| 06 Product pitch                                                      | Sat 11-28                                        | Tue 12-01 | Tue 12-01 → Wed 12-02 | **Wed 12-02** |
 
 ```
             Week 1     Week 2        Week 3              Week 4              Week 5              Buffer
             11-03→05   11-12→14      11-16→21            11-23→28            11-30→12-05         12-07→09
 Review      01, 03     04, 05 (Sat)  02 (Sat)            06 (Sat)
-Inception   eng., 01
+Specs       eng., 01
 Engine                 ███
 PRD 01                               ██
 PRD 03                                 █
@@ -95,63 +61,63 @@ Demo                                                                            
 
 ## Week 1: agree what we build (Tue 11-03 → Thu 11-05)
 
-| Day | To-do | Output |
-|---|---|---|
-| Tue 11-03 | Write the vision, the six PRDs, the demo plan, this workplan and the hours log | Done (commits `4819898` → `ce2f4ae`) |
-| Wed 11-04 | Review PRD 01 (app structure) and PRD 03 (product brief), and answer their open questions | 2 PRDs revised |
-| | Answer PRD 04's open question 1 only: is the lever map about the levers of the business, with the feature attached in value ideation? It shapes the engine choice | Answer in PRD 04 |
-| | Clickable mock of the PRD 01 and PRD 03 screens: log in, My Products, My Company, My Settings, the brief | Mock link |
-| Thu 11-05 | Iterate on the mock; approve PRD 01 and PRD 03 | 2 PRDs `approved` |
-| | Technical decisions: chart approach, offline font and design tokens, how login works locally, and **how the engine adapts to a company** (compare two or three options on today's Tarumã case, for example formulas described as data or configurable templates, and pick one) | 4 entries in `engineering/tech_specs/decisions.md` |
-| | AI-DLC inception for the engine (`261105-engine`) and PRD 01 (`261105-app-structure`) | 2 intents through their inception gate |
-| | **Checkpoint** | |
+| Day       | To-do                                                                                                                                                                                                                                                                                 | Output                                               |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Tue 11-03 | Write the vision, the six PRDs, the demo plan, this workplan and the hours log                                                                                                                                                                                                        | Done (commits `4819898` → `ce2f4ae`)            |
+| Wed 11-04 | Review PRD 01 (app structure) and PRD 03 (product brief), and answer their open questions                                                                                                                                                                                             | 2 PRDs revised                                       |
+|           | Answer PRD 04's open question 1 only: is the lever map about the levers of the business, with the feature attached in value ideation? It shapes the engine choice                                                                                                                     | Answer in PRD 04                                     |
+|           | Clickable mock of the PRD 01 and PRD 03 screens: log in, My Products, My Company, My Settings, the brief                                                                                                                                                                              | Mock link                                            |
+| Thu 11-05 | Iterate on the mock; approve PRD 01 and PRD 03                                                                                                                                                                                                                                        | 2 PRDs `approved`                                  |
+|           | Technical decisions: chart approach, offline font and design tokens, how login works locally, and **how the engine adapts to a company** (compare two or three options on today's Tarumã case, for example formulas described as data or configurable templates, and pick one) | 4 entries in `engineering/tech_specs/decisions.md` |
+|           | Specs for the engine and for PRD 01                                                                                                                                                                                                                                                   | 2 intents approved                                   |
+|           | **Checkpoint**                                                                                                                                                                                                                                                                  |                                                      |
 
 **Done when:** PRD 01 and PRD 03 approved with their mock, PRD 04's open
-question answered, technical decisions logged, two intents through inception.
+question answered, technical decisions logged, two specs approved.
 
 ## Week 2: the engine (Thu 11-12 → Sat 11-14)
 
-| Day | To-do | Output |
-|---|---|---|
-| Thu 11-12 | Engine, first step: build the approach chosen on 11-05, for example the structure that describes P&L lines, parameters and formulas, and the calculation that reads it | A first working version with unit tests |
-| Fri 11-13 | Engine, second step: today's retention model expressed in the new form (the standard case), checked against today's numbers (base payback month 16, break-even 0.638 points, cumulative R$ 18,625,318 at month 36); the API and MCP server switch to it | All model tests pass |
-| Sat 11-14 | Fixes from the week | **Engine done** |
-| | Rehearse today's demo once, on the new engine, as a safety net | Notes on what broke |
-| | Review PRD 04 (lever map) and PRD 05 (value ideation), with the mock of their screens | 2 PRDs `approved` |
-| | **Checkpoint** | |
+| Day       | To-do                                                                                                                                                                                                                                                   | Output                                  |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| Thu 11-12 | Engine, first step: build the approach chosen on 11-05, for example the structure that describes P&L lines, parameters and formulas, and the calculation that reads it                                                                                  | A first working version with unit tests |
+| Fri 11-13 | Engine, second step: today's retention model expressed in the new form (the standard case), checked against today's numbers (base payback month 16, break-even 0.638 points, cumulative R$ 18,625,318 at month 36); the API and MCP server switch to it | All model tests pass                    |
+| Sat 11-14 | Fixes from the week                                                                                                                                                                                                                                     | **Engine done**                   |
+|           | Rehearse today's demo once, on the new engine, as a safety net                                                                                                                                                                                          | Notes on what broke                     |
+|           | Review PRD 04 (lever map) and PRD 05 (value ideation), with the mock of their screens                                                                                                                                                                   | 2 PRDs `approved`                     |
+|           | **Checkpoint**                                                                                                                                                                                                                                    |                                         |
 
 **Done when:** the engine reproduces today's numbers exactly, and today's
 demo still runs on it.
 
 ## Week 3: structure, brief and levers (Mon 11-16 → Sat 11-21)
 
-| Day | To-do | Output |
-|---|---|---|
-| Mon 11-16 | PRD 01: company → products → features, and users, in storage; demo loader updated | New data shape |
-| Tue 11-17 | PRD 01: login, and every change signed by the logged-in user; the app shell from the mock (My Products, My Company, My Settings, the journey steps, the look, both languages) | **PRD 01 done** |
-| Wed 11-18 | Inception for PRD 03 (`261118-product-brief`, morning), then the brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it | **PRD 03 done** |
-| Thu 11-19 | Inception for PRD 04 (`261119-lever-map`, morning), then the domain lever library for payment accounts (part of the standard case), break-even for any lever and the ranking by effect on the result (tested) | Levers ranked |
-| Fri 11-20 | PRD 04: the lever map screen; feature-lever links proposed by Claude | Map on screen |
-| Sat 11-21 | Fixes from the week | **PRD 04 done** |
-| | The fictional Tarumã budget workbook, generated by a script, with issues planted on purpose (a hard-coded number, a hidden sheet) | `.xlsx` in the demo data |
-| | Review PRD 02 (company setup), with the mock of registration, the proposed profile and the reconciliation report | PRD `approved` |
-| | **Checkpoint** | |
+| Day       | To-do                                                                                                                                                                                | Output                     |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| Mon 11-16 | PRD 01: company → products → features, and users, in storage; demo loader updated                                                                                                  | New data shape             |
+| Tue 11-17 | PRD 01: login, and every change signed by the logged-in user; the app shell from the mock (My Products, My Company, My Settings, the journey steps, the look, both languages)        | **PRD 01 done**      |
+| Wed 11-18 | Spec for PRD 03 (morning), then the brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it                                                      | **PRD 03 done**      |
+| Thu 11-19 | Spec for PRD 04 (morning), then the domain lever library for payment accounts (part of the standard case), break-even for any lever and the ranking by effect on the result (tested) | Levers ranked              |
+| Fri 11-20 | PRD 04: the lever map screen; feature-lever links proposed by Claude                                                                                                                 | Map on screen              |
+| Sat 11-21 | Fixes from the week                                                                                                                                                                  | **PRD 04 done**      |
+|           | The fictional Tarumã budget workbook, generated by a script, with issues planted on purpose (a hard-coded number, a hidden sheet)                                                   | `.xlsx` in the demo data |
+|           | Review PRD 02 (company setup), with the mock of registration, the proposed profile and the reconciliation report                                                                     | PRD `approved`           |
+|           | **Checkpoint**                                                                                                                                                                 |                            |
 
 **Done when:** log in as Ana, open Tarumã's digital account, add the Pix
 feature, fill the brief, and see the ranked lever map.
 
 ## Week 4: value ideation and company setup (Mon 11-23 → Sat 11-28)
 
-| Day | To-do | Output |
-|---|---|---|
-| Mon 11-23 | Inception for PRD 05 (`261123-value-ideation`, morning), then the new kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox | Cards land in the panel |
-| Tue 11-24 | PRD 05: live what-if while a lever is dragged; "keep this value" with a reason; the P&L in the company's lines; computed / found / suggested styles | Dragging moves the numbers |
-| Wed 11-25 | PRD 05: the Claude skill rewritten around the new journey; the effect preview on cards (should); a full run with a real Claude | **PRD 05 musts done** |
-| Thu 11-26 | Inception for PRD 02 (`261126-company-setup`, morning), then registration form and company goals; reading the workbook (sheets, formulas, values) and the MCP tool that gives it to Claude, with flags for hard-coded numbers and hidden sheets | Workbook readable by Claude |
-| Fri 11-27 | PRD 02: the company-setup skill (Claude proposes the profile, each item with its cell); the review screen | Proposed profile on screen |
-| Sat 11-28 | Fixes from the week | |
-| | Review PRD 06 (product pitch), with the mock of the case page, the dashboard and the Excel sheet | PRD `approved` |
-| | **Checkpoint** | |
+| Day       | To-do                                                                                                                                                                                                                    | Output                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- |
+| Mon 11-23 | Spec for PRD 05 (morning), then the new kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox | Cards land in the panel     |
+| Tue 11-24 | PRD 05: live what-if while a lever is dragged; "keep this value" with a reason; the P&L in the company's lines; computed / found / suggested styles                                                                      | Dragging moves the numbers  |
+| Wed 11-25 | PRD 05: the Claude skill rewritten around the new journey; the effect preview on cards (should); a full run with a real Claude                                                                                           | **PRD 05 musts done** |
+| Thu 11-26 | Spec for PRD 02 (morning), then registration form and company goals; reading the workbook (sheets, formulas, values) and the MCP tool that gives it to Claude, with flags for hard-coded numbers and hidden sheets       | Workbook readable by Claude |
+| Fri 11-27 | PRD 02: the company-setup skill (Claude proposes the profile, each item with its cell); the review screen                                                                                                                | Proposed profile on screen  |
+| Sat 11-28 | Fixes from the week                                                                                                                                                                                                      |                             |
+|           | Review PRD 06 (product pitch), with the mock of the case page, the dashboard and the Excel sheet                                                                                                                         | PRD `approved`            |
+|           | **Checkpoint**                                                                                                                                                                                                     |                             |
 
 **Done when:** on the standard case, end to end: brief → lever map →
 Claude's cards land → drag, adopt and keep a value. Tarumã's workbook is
@@ -159,25 +125,25 @@ read and its profile proposed.
 
 ## Week 5: reconciliation, the pitch and the demo (Mon 11-30 → Sat 12-05)
 
-| Day | To-do | Output |
-|---|---|---|
-| Mon 11-30 | PRD 02: reconciliation line by line against the workbook; sign-off; cases switch to the signed profile | **PRD 02 done** |
-| Tue 12-01 | Inception for PRD 06 (`261201-product-pitch`, morning), then the case page with the seven beats, printable to PDF | Case page |
-| Wed 12-02 | PRD 06: the Excel sheet in the company's lines, the version stamp, freeze; the dashboard (should) | **PRD 06 done** |
+| Day       | To-do                                                                                                                                                                                                                                         | Output                                   |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| Mon 11-30 | PRD 02: reconciliation line by line against the workbook; sign-off; cases switch to the signed profile                                                                                                                                        | **PRD 02 done**                    |
+| Tue 12-01 | Spec for PRD 06 (morning), then the case page with the seven beats, printable to PDF                                                                                                                                                          | Case page                                |
+| Wed 12-02 | PRD 06: the Excel sheet in the company's lines, the version stamp, freeze; the dashboard (should)                                                                                                                                             | **PRD 06 done**                    |
 | Thu 12-03 | Demo data v2: users (PM, Head of Product, FP&A), the workbook, the brief, a chatbot screen image, pre-seeded analyst cards from real public facts with sources, a pre-proposed profile as fallback. Demo script v2, with a fallback for every live moment | `npm run demo` loads it all; script v2 |
-| Fri 12-04 | Rehearsal 1, in English, with a real Claude connected through MCP; fixes | Notes on what broke |
-| Sat 12-05 | Rehearsal 2, in Portuguese | |
-| | **Checkpoint** | |
+| Fri 12-04 | Rehearsal 1, in English, with a real Claude connected through MCP; fixes                                                                                                                                                                      | Notes on what broke                      |
+| Sat 12-05 | Rehearsal 2, in Portuguese                                                                                                                                                                                                                    |                                          |
+|           | **Checkpoint**                                                                                                                                                                                                                          |                                          |
 
 **Done when:** two full runs of demo script v2 without fixes.
 
 ## Buffer and demo (Mon 12-07 → Thu 12-10)
 
-| Day | To-do |
-|---|---|
-| Mon 12-07 → Tue 12-08 | Fixes only, no new features |
-| Wed 12-09 | Final rehearsal |
-| **Thu 12-10** | Reset the demo data in the morning. **Demo.** |
+| Day                    | To-do                                               |
+| ---------------------- | --------------------------------------------------- |
+| Mon 12-07 → Tue 12-08 | Fixes only, no new features                         |
+| Wed 12-09              | Final rehearsal                                     |
+| **Thu 12-10**    | Reset the demo data in the morning. **Demo.** |
 
 ## Not scheduled: done only if a checkpoint frees time
 
@@ -195,13 +161,13 @@ picked up, in this order, only if a checkpoint finds time to spare:
 
 The cut order itself is in `demo-plan.md`, section 6.
 
-| Checkpoint | If this isn't true | Then |
-|---|---|---|
-| Thu 11-05 | PRD 01, PRD 03, the engine approach and both inceptions are approved | Week 2 starts by finishing them; the engine build moves to Sat 11-14 and Mon 11-16 |
-| Sat 11-14 | The engine reproduces today's numbers | Stop and fix it before anything else; every later screen depends on it |
-| Sat 11-21 | PRD 01, PRD 03 and PRD 04 are done | Login falls back to today's name picker; PRD 02 drops its logic level (structure and parameters only) |
-| Sat 11-28 | Value ideation works end to end, and the profile is proposed | The demo uses the pre-proposed profile; PRD 06 keeps its musts only (case page, Excel sheet, stamp) |
-| Sat 12-05 | Two clean rehearsals | Cut every remaining "should" and "could" that failed in rehearsal |
+| Checkpoint | If this isn't true                                           | Then                                                                                                  |
+| ---------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| Thu 11-05  | PRD 01, PRD 03 and the engine approach are approved          | Week 2 starts by finishing them; the engine build moves to Sat 11-14 and Mon 11-16                    |
+| Sat 11-14  | The engine reproduces today's numbers                        | Stop and fix it before anything else; every later screen depends on it                                |
+| Sat 11-21  | PRD 01, PRD 03 and PRD 04 are done                           | Login falls back to today's name picker; PRD 02 drops its logic level (structure and parameters only) |
+| Sat 11-28  | Value ideation works end to end, and the profile is proposed | The demo uses the pre-proposed profile; PRD 06 keeps its musts only (case page, Excel sheet, stamp)   |
+| Sat 12-05  | Two clean rehearsals                                         | Cut every remaining "should" and "could" that failed in rehearsal                                     |
 
 ## What gets learned each week
 
