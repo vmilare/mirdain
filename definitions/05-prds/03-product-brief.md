@@ -6,7 +6,7 @@
 - **Journey moment:** 1 brief
 - **Demo plan:** stage 3 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-04
 
 ---
 
@@ -65,6 +65,12 @@ It told me the one number I didn't have was the one the case depends on."
 - **Do I have to fill in everything before I see a result?** No. The core
   is five short answers, and rough ones are fine: "one squad, about six
   months" is a valid ask. The screens and research are optional.
+- **How many screens should I attach?** As few as you can; one is a good
+  start. The analyst looks at what you attached and asks for another
+  screen only when a step it can't see would change an assumption in the
+  case, and it says which step and why ("show the confirmation step: it
+  decides how many customers drop off"). If that screen doesn't exist yet,
+  say so: the analyst assumes the step and labels it.
 - **Why are the ask and the bar required?** Without what it costs there's no
   net impact to compute, and without what it must earn back there's nothing
   to test it against. If you're not sure about the bar, write what you think
@@ -132,11 +138,12 @@ rest moves into questions the analyst asks later.
 | R1 | Register a feature on a product: name and one sentence on what changes | must | The feature appears on its product with the brief open |
 | R2 | The brief shows, read-only, what's known from company setup and the product | must | Tarumã's company data and the digital account's KPIs appear without typing |
 | R3 | Core questions: target customer, need, value proposition, the ask (team, time, budget, one-off costs), the bar (payback the CFO expects, budget cap, goals) | must | All five can be saved with short or rough answers; the bar can be marked "my estimate" |
-| R4 | Optional parts: the change (screens or description) and research (files), each shown as "not provided, the analyst will assume" until filled | must | Skipping both still lets the PM move on to the lever map |
+| R4 | Optional parts: the change (one or more screen images in order, each with an optional caption, or a description) and research (files), each shown as "not provided, the analyst will assume" until filled | must | Skipping both still lets the PM move on to the lever map |
 | R5 | Attachments are read and what they contain is proposed as evidence, waiting for the PM | must | The demo survey produces proposed findings with page references |
 | R6 | Brief answers keep their history | must | Editing an answer shows the old one with user and date |
 | R7 | A "what's missing" list: each gap, why it matters, and the suggested way to fill it | should | The Tarumã brief shows at least three gaps, the top one being the retention evidence |
 | R8 | The gaps are ranked by how much they'd change the result | could | The order matches the lever ranking of PRD 04 |
+| R9 | The analyst judges whether the screens attached make the feature clear enough for the case, keeping the number of screens to a minimum. It asks for another screen only when a step it can't see would change an assumption, names that step and the assumption, and asks for one screen at a time. The PM can answer "not designed yet", and the step is then assumed and labeled. The request is a gap in the "what's missing" list (R7) | should | With one screen of the Tarumã chatbot drafting a Pix, the analyst asks for exactly one more: the confirmation step, tied to adoption. With both attached, it asks for none |
 
 ## 7. Where each thing on the screen comes from
 
@@ -147,6 +154,7 @@ rest moves into questions the analyst asks later.
 | Attachments | entered | The PM's files |
 | Findings from attachments | suggested | The analyst (Claude), with document and page |
 | What's missing, and why | suggested | The analyst |
+| A request for another screen, with the step and the assumption it affects | suggested | The analyst, from the screens attached (R9) |
 | Ranking of what's missing | computed | The lever ranking (PRD 04) |
 
 - History is kept for every answer. Both languages.
@@ -157,14 +165,18 @@ rest moves into questions the analyst asks later.
 
 - **Not in this PRD:** reading Figma directly, video or audio, a guided
   discovery course, the brief for a new product with no baseline.
-- **If late, cut in this order:** ranked gaps (R8) → the "what's missing"
+- **If late, cut in this order:** ranked gaps (R8) → the analyst's screen
+  request (R9, the PM attaches what they choose) → the "what's missing"
   list (R7, the analyst says it in Claude instead).
 
 ## 9. In the demo
 
 - **Script beat:** after company setup. Ana adds "Pix through the chatbot"
-  to the digital account, answers the five core questions, attaches a
-  screen of the chatbot flow and the survey.
+  to the digital account, answers the five core questions, attaches one
+  screen of the chatbot drafting a Pix, and the survey. The analyst asks
+  for one more screen, the confirmation step, because it decides how many
+  customers drop off before the Pix is sent. Ana attaches it, and the
+  request leaves the "what's missing" list.
 - **What the audience sees:** company data already filled in, short answers,
   files attached, and a list of what's still missing.
 - **If Claude, MCP or the web search fails:** the brief itself works without
@@ -174,7 +186,6 @@ rest moves into questions the analyst asks later.
 
 - Does "the bar" come from the company goals (PRD 02) by default, with the
   PM able to override it for this feature?
-- Is "the change" one screen image, or several screens in order?
 
 ## Change log
 
@@ -182,3 +193,6 @@ rest moves into questions the analyst asks later.
 - 2026-11-03: renumbered 03, after the founder's six-stage journey; adds
   "compile what's known" and "what's missing"; rest of Part A and Part B
   written.
+- 2026-11-04: "the change" is one or more screens in order, as few as
+  possible; the analyst asks for another screen only when a step it can't
+  see would change an assumption (R9).
