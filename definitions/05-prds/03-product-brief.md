@@ -75,12 +75,13 @@ It told me the one number I didn't have was the one the case depends on."
   net impact to compute, and without what it must earn back there's nothing
   to test it against. If you're not sure about the bar, write what you think
   it is; the app labels it your estimate.
-- **Where does the bar come from?** From the company's goals, which
-  Finance entered at setup, so you start from the bar the CFO will use.
-  You can change it for this feature with a one-line reason. The change is
-  kept in the history and shown in the pitch: "this case uses an 18-month
-  payback, not the company's 12, because…". Before setup, you type it and
-  it's labeled your estimate.
+- **Where does the bar come from? Can I change it?** From the company's
+  goals, which Finance entered at setup. It's the perimeter every feature
+  is judged against, so you can't change it on your own. You can ask for an
+  exception with a reason ("an 18-month payback, not 12, because…"); it
+  applies only once FP&A approves it, and the pitch shows both bars and
+  who approved. Before setup, you type the bar and it's labeled your
+  estimate.
 - **What do I do when I don't have the data?** Skip it. The app goes on,
   says what it assumed, and suggests how to get the data that matters most.
 - **What does the AI see, and can it change my brief?** It reads your
@@ -138,6 +139,18 @@ rest moves into questions the analyst asks later.
   case uses them as evidence.
 - As a PM, I want to see what's missing and why it matters, so that I know
   what to find out next.
+- As a PM, I want to know quickly whether an idea is worth my time, so that
+  I invest in it or pivot before spending weeks on it.
+- As a PM, I want to know whether this feature was done elsewhere, how, and
+  with what results, so that I learn from it. (Served by the analyst's
+  market scan and analogues, PRD 04 and 05.)
+- As a PM, I want to see how the feature could improve my product and its
+  financials, from reliable sources I can check, so that I trust what the
+  AI brings. (Every finding shows its source and the PM accepts it; the AI
+  never produces a number. PRD 05.)
+- As a PM, I want the brief and each iteration to be simple and complete,
+  with only the information relevant to my ask, so that I'm not buried in
+  detail.
 
 ## 6. Requirements
 
@@ -146,7 +159,7 @@ rest moves into questions the analyst asks later.
 | R1 | Register a feature on a product: name and one sentence on what changes | must | The feature appears on its product with the brief open |
 | R2 | The brief shows, read-only, what's known from company setup and the product, including the product dashboard's KPIs (PRD 01, section 7) with their source chips | must | Tarumã's company data and the digital account's KPIs appear without typing; before setup, they say "standard template" |
 | R3 | Core questions: target customer, need, value proposition, the ask (team, time, budget, one-off costs), the bar (payback, budget cap, goals) | must | All five can be saved with short or rough answers; before setup, the bar can be marked "my estimate" |
-| R10 | The bar starts from the company goals (PRD 02, R2). The PM can override it for this feature with a one-line reason; the override keeps its history and shows in the pitch (PRD 06) | must | Tarumã's brief opens with the company's payback bar filled in; overriding it asks for a reason, and the pitch shows both bars |
+| R10 | The bar comes from the company goals (PRD 02, R2) and is the perimeter the feature is judged against. The PM can't change it alone: they can request an exception with a reason, which applies only after FP&A approves it. Until then, the case is judged against the company's bar. The request and approval keep their history, and the pitch (PRD 06) shows both bars and the approver | must | Tarumã's brief opens with the company's payback bar, read-only for the PM; an exception request waits for FP&A, and only after approval does the result use it |
 | R4 | Optional parts: the change (one or more screen images in order, each with an optional caption, or a description) and research (files), each shown as "not provided, the analyst will assume" until filled | must | Skipping both still lets the PM move on to the lever map |
 | R5 | Attachments are read and what they contain is proposed as evidence, waiting for the PM | must | The demo survey produces proposed findings with page references |
 | R6 | Brief answers keep their history | must | Editing an answer shows the old one with user and date |
@@ -161,7 +174,7 @@ rest moves into questions the analyst asks later.
 | Feature name, one-sentence change, core answers | entered | The PM |
 | Company and product data | entered | Company setup (PRD 02) and the product |
 | Product KPIs | entered or computed | PRD 01's dashboard: inputs from the signed profile or baseline file, ratios from the model |
-| The bar | entered | The company goals (PRD 02), or the PM's override with its reason |
+| The bar | entered | The company goals (PRD 02); an exception only once FP&A approves the PM's request |
 | Attachments | entered | The PM's files |
 | Findings from attachments | suggested | The analyst (Claude), with document and page |
 | What's missing, and why | suggested | The analyst |
@@ -172,7 +185,7 @@ rest moves into questions the analyst asks later.
 - **Terms (pt-BR):** brief = *briefing*; the ask = *o pedido*; the bar =
   *a régua* (payback exigido); what's missing = *o que falta*; the change
   = *a mudança*; screen = *tela*; not designed yet = *ainda não
-  desenhada*; override = *ajuste da régua*.
+  desenhada*; exception to the bar = *exceção à régua*.
 
 ## 8. Out of scope and cut order
 
@@ -209,6 +222,9 @@ rest moves into questions the analyst asks later.
 - 2026-11-04: "the change" is one or more screens in order, as few as
   possible; the analyst asks for another screen only when a step it can't
   see would change an assumption (R9).
-- 2026-11-04: review: the bar starts from the company goals, with a
-  reasoned override (R10); R2 and sources follow PRD 01's dashboard; R9
+- 2026-11-04: review: the bar starts from the company goals (R10); R2 and sources follow PRD 01's dashboard; R9
   in the fallback and cut order; MCP image risk; pt-BR terms.
+- 2026-11-04: restored after an editor saved an old copy over the file.
+  Added the founder's four user stories. The bar is the company's
+  perimeter: the PM can't change it alone; an exception needs FP&A's
+  approval (R10, founder's answer).
