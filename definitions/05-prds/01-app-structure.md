@@ -1,11 +1,11 @@
 # PRD 01: App structure
 
-- **Status:** draft
+- **Status:** review
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
-- **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04)
+- **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04) · [live link](https://claude.ai/artifact/S12Rnb9ytSsVNXXmjTmwnW)
 - **Last updated:** 2026-11-04
 
 ---
