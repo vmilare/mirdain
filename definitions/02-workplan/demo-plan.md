@@ -81,7 +81,7 @@ The cut order (section 6) is part of the plan, not a fallback.
   plus hand-drawn SVG for the lever sliders, or SVG for everything.
 - **A font and design tokens** that work offline.
 - **Translations** for every new screen, from the start.
-- **Demo data v2:** the Tarumã workbook, users (PM, FP&A, CFO), the brief,
+- **Demo data v2:** the Tarumã workbook, users (PM, Head of Product, FP&A), the brief,
   a chatbot screen image, pre-seeded analyst cards from real public facts
   with sources.
 - **A fallback for every live moment** (each PRD's section 9).

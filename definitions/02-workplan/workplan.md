@@ -164,7 +164,7 @@ read and its profile proposed.
 | Mon 11-30 | PRD 02: reconciliation line by line against the workbook; sign-off; cases switch to the signed profile | **PRD 02 done** |
 | Tue 12-01 | Inception for PRD 06 (`261201-product-pitch`, morning), then the case page with the seven beats, printable to PDF | Case page |
 | Wed 12-02 | PRD 06: the Excel sheet in the company's lines, the version stamp, freeze; the dashboard (should) | **PRD 06 done** |
-| Thu 12-03 | Demo data v2: users (PM, FP&A, CFO), the workbook, the brief, a chatbot screen image, pre-seeded analyst cards from real public facts with sources, a pre-proposed profile as fallback. Demo script v2, with a fallback for every live moment | `npm run demo` loads it all; script v2 |
+| Thu 12-03 | Demo data v2: users (PM, Head of Product, FP&A), the workbook, the brief, a chatbot screen image, pre-seeded analyst cards from real public facts with sources, a pre-proposed profile as fallback. Demo script v2, with a fallback for every live moment | `npm run demo` loads it all; script v2 |
 | Fri 12-04 | Rehearsal 1, in English, with a real Claude connected through MCP; fixes | Notes on what broke |
 | Sat 12-05 | Rehearsal 2, in Portuguese | |
 | | **Checkpoint** | |

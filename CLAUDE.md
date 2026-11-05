@@ -64,7 +64,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
 - **Users:** a few named users with login (user and password), one
-  company, no roles yet (decided 2026-11-03, reversing "no login").
+  company, no roles yet (decided 2026-11-03, reversing "no login"). They
+  are the PM, the Head of Product and FP&A. The CFO doesn't log in and
+  gets the case as a pitch (decided 2026-11-04).
 
 ## Goals
 

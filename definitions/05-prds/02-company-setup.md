@@ -128,7 +128,7 @@ standard templates stay the engine.
 
 - As FP&A, I want to register the company, its offerings and their standard
   prices, so that every case starts from what we actually sell.
-- As a CFO, I want to enter the company's financial goals, so that every
+- As FP&A, I want to enter the financial goals the CFO set, so that every
   case is judged against them.
 - As FP&A, I want to upload our financial model and get a proposed profile
   with cell references, so that I can check how the app understood us.
@@ -149,13 +149,13 @@ standard templates stay the engine.
 | R6 | Reconciliation: the app runs the company's inputs and compares each line with the spreadsheet, showing match, difference and reason | must | The report shows every P&L line with its status |
 | R7 | A person in Finance signs off the profile and becomes its owner; until then cases use the standard templates | must | A case shows "standard template" before sign-off and "company profile, signed by …" after |
 | R8 | Uploading a new version proposes the changes, and shows which numbers would change in cases in progress | could | A second upload shows a list of changes |
-| R9 | The agent maps each KPI of the product dashboard (PRD 01, section 7) to its inputs in the workbook and to the company's own definition, or marks it missing; Finance signs the map with the profile | should | Tarumã's map points each KPI to its cells and marks paid CAC as missing (no new customers by channel in the workbook) |
+| R9 | The agent maps each KPI of the product dashboard (PRD 01, section 7) to its inputs in the workbook and to the company's own definition, or marks it missing. Finance also sets the LTV horizon and discount rate (defaults: 36 months, the company's cost of capital). Finance signs both with the profile | should | Tarumã's map points each KPI to its cells and marks paid CAC as missing (no new customers by channel in the workbook) |
 
 ## 7. Where each thing on the screen comes from
 
 | What the screen shows | Kind | From |
 |---|---|---|
-| Registration, offerings, prices, goals | entered | FP&A, CFO |
+| Registration, offerings, prices, goals | entered | FP&A (goals as the CFO set them) |
 | Sheets, formulas and values of the workbook | entered | The uploaded file, read as it is |
 | Proposed profile (lines, parameters, logic) | suggested | The agent, with cell references; waits for sign-off |
 | Issues in the workbook | suggested | The agent |
@@ -196,7 +196,8 @@ standard templates stay the engine.
   revenue, headcount? (Ask in CFO conversations.)
 - What does the fictional Tarumã workbook contain, and which issues do we
   plant on purpose?
-- Who signs off: FP&A, the controller or the CFO?
+- Who signs off: FP&A or the controller? (The CFO doesn't log in;
+  decision log, 2026-11-04.)
 - Is setup self-serve, or an onboarding service we sell? (open decisions)
 
 ## Change log
@@ -205,3 +206,5 @@ standard templates stay the engine.
   ingestion is in the demo by the founder's decision.
 - 2026-11-04: R9 added, the KPI map that the product dashboard (PRD 01)
   reads.
+- 2026-11-04: FP&A enters the CFO's goals and signs off, since the CFO
+  doesn't log in; R9 adds the LTV horizon and discount rate.

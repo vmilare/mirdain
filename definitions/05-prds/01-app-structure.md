@@ -16,7 +16,7 @@
 
 | Question                              | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Who is the customer?                  | Everyone who touches a case at the company: the PM who builds it, the Head of Product who reviews it, the CFO and FP&A who approve it. This is what they see when they open the app.                                                                                                                                                                                                                                                                                   |
+| Who is the customer?                  | Everyone who touches a case at the company: the PM who builds it, the Head of Product who reviews it, and FP&A who checks the numbers. This is what they see when they open the app. The CFO approves the case from the pitch (PRD 06) and doesn't log in.                                                                                                                                                                                                                                                                                   |
 | What is their problem or opportunity? | "Help me defend where each number comes from" (N2), and "compare my team's initiatives the same way" (N6). Today a business case is a file that lives in someone's drive. Nobody knows which version is current, who changed a number, or what else the team is proposing for the same product.                                                                                                                                                                        |
 | What is the most important benefit?   | **One place where the company, its products and every initiative on them live together, and every change carries the name of the person who made it.**                                                                                                                                                                                                                                                                                                           |
 | How do we know what they need?        | There was a conversation with an scale-up CFO that he described the need to understand how some initiatives were going to impact PnL. Meaning that that happened after the initiatives were decided, this clear can show the need. Interview some PMs to understand how to implement in a way that will be helpful for them later on                                                                                                                                   |
@@ -68,8 +68,16 @@ are proposing for my product before we all fight for the same squad."
   and a feature are enough to start. Company setup (PRD 02) makes the
   numbers fit your company, and the app tells you what it assumed until
   then.
-- **Who can see my cases?** Everyone with a login at your company. There
-  are no roles or permissions yet.
+- **Who can see my cases?** Everyone with a login at your company: PMs,
+  the Head of Product and FP&A. There are no roles or permissions yet. The
+  CFO doesn't log in; they get the case as a pitch (PRD 06).
+- **Can an internal platform, like our chatbot, be a product?** No. A
+  product is something the company sells, because only then do customers,
+  revenue, CAC and LTV mean something. A feature belongs to one product and
+  names the platforms it uses: "Pix through the chatbot" sits under the
+  digital account and names the AI chatbot. The platform's costs that the
+  feature adds, like AI cost per conversation, are cost lines in the
+  feature's case.
 - **What does a product's dashboard show?** The product's unit economics
   today, in the terms a CFO or an investor uses: how many customers are
   active, how long they stay (retention by cohort), what each one earns and
@@ -94,7 +102,8 @@ are proposing for my product before we all fight for the same squad."
 - **What's the riskiest assumption, and how do we test it this week?** That
   more than one person at a company opens the app at all. If only the PM
   uses it, login and products are overhead. Test: ask PMs who else touched
-  their last case, and whether the CFO would log in or only read an export.
+  their last case, and whether the Head of Product and FP&A would log in or
+  only read an export.
 - **Which tenets are at stake, and how does this respect them?** Tenet 2
   (traceability) gets stronger: the owner of a change is the logged-in
   user. This reverses the 2026-10-17 decision "single user, no login"
@@ -147,12 +156,12 @@ Then products and login stay, but the effort goes to the pitch exports
 - As a Head of Product, I want to see unit economics by cohort, region and
   channel, so that I know where the product is healthy and where a feature
   should aim.
-- As a CFO, I want every KPI to show its source and definition, so that I
+- As FP&A, I want every KPI to show its source and definition, so that we
   don't argue about whose CAC is right before discussing the feature.
 - As a Head of Product, I want to see every feature proposed for a product,
   so that I can compare them before they compete for the same team.
-- As a CFO, I want to see the company's current P&L next to the cases, so
-  that I judge each case against the business as it is.
+- As a Head of Product, I want to see the company's current P&L next to
+  the cases, so that I judge each case against the business as it is.
 
 ## 6. Requirements
 
@@ -171,6 +180,7 @@ Then products and login stay, but the effort goes to the pitch exports
 | R11 | Contribution margin, CAC, predicted LTV, LTV/CAC and CAC payback are computed by the model, with unit tests, and each card shows its formula and inputs | should | Tests cover each formula; clicking a card shows the formula with Tarumã's inputs |
 | R12 | A cohort retention chart: one curve per cohort, the quarter customers joined the platform | should | The digital account shows four to six quarterly curves |
 | R13 | Filter the dashboard by cohort, region and acquisition channel, from the baseline file | could | Choosing cohort 2025-Q1 and Nordeste changes every card and the chart |
+| R14 | Only things the company sells are products. A feature belongs to one product and names the internal platforms it uses, picked from a list kept in My Company | should | "Pix through the chatbot" sits under the digital account and names the AI chatbot |
 
 ## 7. Where each thing on the screen comes from
 
@@ -190,7 +200,8 @@ Then products and login stay, but the effort goes to the pitch exports
   empresa*; My Settings = *Minhas configurações*; feature = *funcionalidade*;
   current P&L = *DRE atual*; active customer = *cliente ativo*; cost to
   serve = *custo de servir*; contribution margin = *margem de contribuição*;
-  primacy = *principalidade*; cohort = *safra*.
+  primacy = *principalidade*; cohort = *safra*; internal platform =
+  *plataforma interna*.
 
 ### The product dashboard (R5, R10 to R13)
 
@@ -264,9 +275,12 @@ LTV = sum for t = 0 .. H−1 of  CM × r^t ÷ (1 + d)^t
 - **CM:** contribution margin per active customer per month (not revenue).
 - **r:** monthly retention of the slice being viewed. One rate per group,
   per the decision of 2026-10-29. A curve shaped by cohort age comes later.
-- **d:** monthly discount rate, from the company's cost of capital in the
-  profile. Tarumã: 1.2% a month.
-- **H:** horizon, set by Finance at setup. Default 36 months.
+- **d:** monthly discount rate. Default: the company's cost of capital.
+  Tarumã: 1.2% a month.
+- **H:** horizon. Default: 36 months.
+
+Finance can change both d and H at setup (PRD 02, R9). They are signed
+with the profile, and every product's LTV uses them.
 
 Why this and not "revenue per customer ÷ churn": that shortcut counts
 revenue instead of margin, assumes customers forever and ignores the time
@@ -296,8 +310,10 @@ Before that, "not modeled yet".
 
 - **Not in this PRD:** roles and permissions, more than one company,
   password recovery, single sign-on, hosting, moving features between
-  products, a portfolio comparison screen (F8).
-- **If late, cut in this order:** dashboard filters (R13) → cohort chart
+  products, a portfolio comparison screen (F8), dashboards for internal
+  platforms, a CFO login.
+- **If late, cut in this order:** the platforms a feature uses (R14) →
+  dashboard filters (R13) → cohort chart
   (R12) → the KPI map from the profile (R10; cards show the standard
   template's definitions) → the rest of the product dashboard (R5, R11) →
   current projects in My Company → login (R1, fall back to today's name
@@ -319,14 +335,10 @@ Before that, "not modeled yet".
 
 ## 10. Open questions
 
-- Is a "product" always something the company sells, or can it be an
-  internal platform (the chatbot itself)?
-- Which KPIs in the catalog do CFOs and Heads of Product actually look at,
-  and how does each company define "active" and CAC? (Proposed in section
-  7; confirm in the first CFO and PM conversations.)
-- Does Finance accept a 36-month LTV horizon and the cost of capital as the
-  discount rate, or do they use their own?
-- Does the CFO log in, or only receive the pitch (PRD 06)?
+- **To validate, not open:** the KPI catalog in section 7 stays as proposed
+  for the demo (2026-11-04). In the first CFO and PM conversations, check
+  which KPIs they actually look at and how their company defines "active"
+  and CAC.
 
 ## Change log
 
@@ -335,3 +347,7 @@ Before that, "not modeled yet".
   catalog, predicted LTV, CAC, cohort chart, filters) that follows the
   signed company profile; R10 to R13 added; cut order and demo beat
   updated.
+- 2026-11-04: open questions answered (decision log, 2026-11-04): only
+  sold things are products and features name the platforms they use (R14);
+  Finance sets the LTV horizon and discount rate; the CFO doesn't log in
+  and gets the pitch. The KPI catalog stays, to validate in interviews.
