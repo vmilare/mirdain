@@ -100,9 +100,9 @@ Claude runs this before a PRD moves from `review` to `approved`:
 
 | # | PRD | Status | Tech spec |
 |---|---|---|---|
-| 01 | [App structure](01-app-structure.md) | draft | — |
+| 01 | [App structure](01-app-structure.md) | review | — |
 | 02 | [Company setup](02-company-setup.md) | draft | — |
-| 03 | [Product brief](03-product-brief.md) | draft | — |
+| 03 | [Product brief](03-product-brief.md) | review | — |
 | 04 | [Lever map](04-lever-map.md) | draft | — |
 | 05 | [Value ideation](05-value-ideation.md) | draft | — |
 | 06 | [Product pitch](06-product-pitch.md) | draft | — |
