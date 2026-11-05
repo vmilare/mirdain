@@ -149,6 +149,7 @@ standard templates stay the engine.
 | R6 | Reconciliation: the app runs the company's inputs and compares each line with the spreadsheet, showing match, difference and reason | must | The report shows every P&L line with its status |
 | R7 | A person in Finance signs off the profile and becomes its owner; until then cases use the standard templates | must | A case shows "standard template" before sign-off and "company profile, signed by …" after |
 | R8 | Uploading a new version proposes the changes, and shows which numbers would change in cases in progress | could | A second upload shows a list of changes |
+| R9 | The agent maps each KPI of the product dashboard (PRD 01, section 7) to its inputs in the workbook and to the company's own definition, or marks it missing; Finance signs the map with the profile | should | Tarumã's map points each KPI to its cells and marks paid CAC as missing (no new customers by channel in the workbook) |
 
 ## 7. Where each thing on the screen comes from
 
@@ -202,3 +203,5 @@ standard templates stay the engine.
 
 - 2026-11-03: first draft, from the founder's journey diagram. Full
   ingestion is in the demo by the founder's decision.
+- 2026-11-04: R9 added, the KPI map that the product dashboard (PRD 01)
+  reads.

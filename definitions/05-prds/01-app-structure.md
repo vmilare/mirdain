@@ -14,17 +14,17 @@
 
 ## 1. The five customer questions
 
-| Question | Answer |
-|---|---|
-| Who is the customer? | Everyone who touches a case at the company: the PM who builds it, the Head of Product who reviews it, the CFO and FP&A who approve it. This is what they see when they open the app. |
-| What is their problem or opportunity? | "Help me defend where each number comes from" (N2), and "compare my team's initiatives the same way" (N6). Today a business case is a file that lives in someone's drive. Nobody knows which version is current, who changed a number, or what else the team is proposing for the same product. |
-| What is the most important benefit? | **One place where the company, its products and every initiative on them live together, and every change carries the name of the person who made it.** |
-| How do we know what they need? | **Guess.** The founder's diagram (`PRD-Brief-Description.pdf`, 2026-11-03). Traceability (N2) and comparing initiatives (N6) are `untested`. Test: ask PMs where their last business case lives now, and who else has edited it. |
-| What does the experience look like? | 1. The user logs in with their user and password. 2. **My Products** lists the company's products, each with a few KPIs and its features in progress. 3. They add a new product or a new feature on an existing one, which opens that feature's journey (brief, lever map, ideation, pitch). 4. **My Company** shows who the company is, its current projects and its current P&L. 5. **My Settings** holds their name, language, user and password. |
+| Question                              | Answer                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Who is the customer?                  | Everyone who touches a case at the company: the PM who builds it, the Head of Product who reviews it, the CFO and FP&A who approve it. This is what they see when they open the app.                                                                                                                                                                                                                                                                                   |
+| What is their problem or opportunity? | "Help me defend where each number comes from" (N2), and "compare my team's initiatives the same way" (N6). Today a business case is a file that lives in someone's drive. Nobody knows which version is current, who changed a number, or what else the team is proposing for the same product.                                                                                                                                                                        |
+| What is the most important benefit?   | **One place where the company, its products and every initiative on them live together, and every change carries the name of the person who made it.**                                                                                                                                                                                                                                                                                                           |
+| How do we know what they need?        | There was a conversation with an scale-up CFO that he described the need to understand how some initiatives were going to impact PnL. Meaning that that happened after the initiatives were decided, this clear can show the need. Interview some PMs to understand how to implement in a way that will be helpful for them later on                                                                                                                                   |
+| What does the experience look like?   | 1. The user logs in with their user and password. 2. **My Products** lists the company's products, each with its unit economics today (active customers, retention by cohort, margin per customer, CAC, predicted LTV) and its features in progress. 3. They add a new product or a new feature on an existing one, which opens that feature's journey (brief, lever map, ideation, pitch). 4. **My Company** shows who the company is, its current projects and its current P&L. 5. **My Settings** holds their name, language, user and password. |
 
 ## 2. Press release
 
-**Headline:** Case Lab puts every product bet, and every number behind it, in one place.
+**Headline:** Case Lab puts every product bet, and every number behind it, in one place making the new stardard for product development in the age of the AI.
 
 **Subheading:** For product and finance teams at Brazilian scale-ups: the
 company, its products and every initiative on them, with a name on every
@@ -45,7 +45,7 @@ organized: a company, its products, and the features proposed for each. Each
 person logs in, so the app knows who entered, changed or approved each
 number.
 
-**Quote from us.** "A number with no name behind it is the first one a CFO
+**Quote from us.** "A number with no solid numbers behind it is the first one a CFO
 throws out. We wanted every number to have an owner from the first click."
 (imagined), founder.
 
@@ -70,9 +70,18 @@ are proposing for my product before we all fight for the same squad."
   then.
 - **Who can see my cases?** Everyone with a login at your company. There
   are no roles or permissions yet.
-- **What does a product's dashboard show?** A few KPIs of the product as it
-  is today (active customers, retention, revenue per customer), from your
-  company setup or your baseline file, and the features proposed for it.
+- **What does a product's dashboard show?** The product's unit economics
+  today, in the terms a CFO or an investor uses: how many customers are
+  active, how long they stay (retention by cohort), what each one earns and
+  costs to serve per month, what it costs to win one (CAC), and what one is
+  worth over its life (predicted LTV). From those come LTV/CAC and CAC
+  payback. Every number shows where it came from: a cell in your financial
+  model, a column in your baseline file, or a calculation by the model. A
+  KPI your model can't support isn't hidden: its card says which input is
+  missing. If your baseline file is split by cohort, region or acquisition
+  channel, you can filter the whole dashboard by them. Below the KPIs are
+  the features proposed for the product, each with the KPI it aims to move.
+  Details in section 7.
 - **Can I move a feature to another product?** Not yet.
 - **Where is my data?** On the computer running the app. Nothing is sent
   anywhere else.
@@ -98,14 +107,26 @@ are proposing for my product before we all fight for the same squad."
 - **What would make us cut it?** If the reshaping eats the time for the
   lever map or value ideation, login is cut first and the name picker of
   today stays.
+- **Why investor metrics on a product dashboard?** Because the CFO already
+  judges the company with them, and a feature's case is more convincing when
+  it moves a number the CFO tracks: "+1 point of monthly retention adds
+  R$ 14 to each customer's lifetime value" lands; "+1 point of retention"
+  doesn't. The LTV and CAC math lives in the model, so the feature's case
+  (PRD 04, 05) can reuse it.
+- **What's the riskiest assumption in the dashboard?** That a company's
+  budget workbook holds what the KPIs need. Most don't: they have totals by
+  month, not cohorts, regions or channels, and often no count of new
+  customers by channel. That's why the slices come from a separate baseline
+  file, and why a missing KPI is shown as a gap. Test: ask FP&A in the first
+  CFO conversation where their CAC and cohort numbers live today.
 
 ## 4. What success looks like
 
-| When | Success looks like | Target | How we'll see it |
-|---|---|---|---|
-| Demo day | The audience understands the app is for the whole team, not one PM | At least one question about using it across a team | Questions after the demo |
-| Customer conversations | PMs name other people who'd use it with them | 3 of 5 PMs name at least one colleague (Head of Product, FP&A) | Interview notes |
-| After the demo | A company asks to try it with more than one person | 1 request | Follow-ups |
+| When                   | Success looks like                                                 | Target                                                         | How we'll see it         |
+| ---------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
+| Demo day               | The audience understands the app is for the whole team, not one PM | At least one question about using it across a team             | Questions after the demo |
+| Customer conversations | PMs name other people who'd use it with them                       | 3 of 5 PMs name at least one colleague (Head of Product, FP&A) | Interview notes          |
+| After the demo         | A company asks to try it with more than one person                 | 1 request                                                      | Follow-ups               |
 
 **Failure looks like:** PMs say they'd use it alone and send the CFO a file.
 Then products and login stay, but the effort goes to the pitch exports
@@ -123,6 +144,11 @@ Then products and login stay, but the effort goes to the pitch exports
   starts from what we already know about that product.
 - As a PM, I want to see the KPIs of my product today, so that I know the
   baseline my feature has to beat.
+- As a Head of Product, I want to see unit economics by cohort, region and
+  channel, so that I know where the product is healthy and where a feature
+  should aim.
+- As a CFO, I want every KPI to show its source and definition, so that I
+  don't argue about whose CAC is right before discussing the feature.
 - As a Head of Product, I want to see every feature proposed for a product,
   so that I can compare them before they compete for the same team.
 - As a CFO, I want to see the company's current P&L next to the cases, so
@@ -130,48 +156,163 @@ Then products and login stay, but the effort goes to the pitch exports
 
 ## 6. Requirements
 
-| # | Requirement | Priority | Done when |
-|---|---|---|---|
-| R1 | Users log in with a user and password; the app shows who is logged in | must | A user can log in, log out, and can't open a page without logging in |
-| R2 | Three main areas: My Products, My Company, My Settings | must | Each is one click from anywhere in the app |
-| R3 | My Products lists products; each can be opened and managed (name, description) | must | A user can add, rename and open a product |
-| R4 | A user can add a new feature to a product, or a new product; a feature opens its journey (brief, lever map, ideation, pitch) | must | Adding a feature lands on its brief, with the journey steps visible |
-| R5 | Each product has a dashboard: a few KPIs of the product today and its features with their status | should | The digital account shows its KPIs and the Pix feature with its current step |
-| R6 | My Company shows company info, current projects and the current P&L | must | After company setup, all three show; before, each says what's missing |
-| R7 | My Settings: name, language (English / Portuguese), change password | must | Changing the language changes every label, number and date format |
-| R8 | Every change in the app is recorded under the logged-in user | must | The history of any assumption shows the user's name, not a typed name |
-| R9 | The look follows the vision: calm, one accent color, results always visible, light and dark | must | Matches the approved mock |
+| #  | Requirement                                                                                                                  | Priority | Done when                                                                    |
+| -- | ---------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------- |
+| R1 | Users log in with a user and password; the app shows who is logged in                                                        | must     | A user can log in, log out, and can't open a page without logging in         |
+| R2 | Three main areas: My Products, My Company, My Settings                                                                       | must     | Each is one click from anywhere in the app                                   |
+| R3 | My Products lists products; each can be opened and managed (name, description)                                               | must     | A user can add, rename and open a product                                    |
+| R4 | A user can add a new feature to a product, or a new product; a feature opens its journey (brief, lever map, ideation, pitch) | must     | Adding a feature lands on its brief, with the journey steps visible          |
+| R5 | Each product has a dashboard of its unit economics today (the KPI catalog in section 7) and its features with their status  | should   | The digital account shows the catalog with Tarumã's numbers and the Pix feature with its current step |
+| R6 | My Company shows company info, current projects and the current P&L                                                          | must     | After company setup, all three show; before, each says what's missing        |
+| R7 | My Settings: name, language (English / Portuguese), change password                                                          | must     | Changing the language changes every label, number and date format            |
+| R8 | Every change in the app is recorded under the logged-in user                                                                 | must     | The history of any assumption shows the user's name, not a typed name        |
+| R9 | The look follows the vision: calm, one accent color, results always visible, light and dark                                  | must     | Matches the approved mock                                                    |
+| R10 | Each KPI card follows the signed company profile: its source chip names the cell or file column; a KPI the profile can't support shows as missing, with the input it needs | should | Tarumã's workbook has no new customers by channel, so paid CAC shows as missing until the baseline file is loaded |
+| R11 | Contribution margin, CAC, predicted LTV, LTV/CAC and CAC payback are computed by the model, with unit tests, and each card shows its formula and inputs | should | Tests cover each formula; clicking a card shows the formula with Tarumã's inputs |
+| R12 | A cohort retention chart: one curve per cohort, the quarter customers joined the platform | should | The digital account shows four to six quarterly curves |
+| R13 | Filter the dashboard by cohort, region and acquisition channel, from the baseline file | could | Choosing cohort 2025-Q1 and Nordeste changes every card and the chart |
 
 ## 7. Where each thing on the screen comes from
 
-| What the screen shows | Kind | From |
-|---|---|---|
-| User, products, features, company info | entered | The users |
-| Product KPIs today | entered or computed | Company setup (PRD 02) or the baseline file; computed values come from the model |
-| Current P&L | computed | The company profile (PRD 02) run by the model |
-| Feature status (which journey step) | computed | Where the feature is in its journey |
-| Current projects | entered | My Company |
+| What the screen shows                  | Kind                | From                                                                             |
+| -------------------------------------- | ------------------- | -------------------------------------------------------------------------------- |
+| User, products, features, company info | entered             | The users                                                                        |
+| Product KPI inputs (counts, revenue, costs, spend) | entered | Cells of the signed company profile (PRD 02) or columns of the baseline file |
+| Product KPI ratios (margin, CAC, LTV, LTV/CAC, payback) | computed | The model, from those inputs                                          |
+| Where each KPI's inputs live, and the company's definition of it | suggested, then entered | The setup agent proposes it; Finance signs it with the profile |
+| Current P&L                            | computed            | The company profile (PRD 02) run by the model                                    |
+| Feature status (which journey step)    | computed            | Where the feature is in its journey                                              |
+| Current projects                       | entered             | My Company                                                                       |
 
 - History is kept for every change, with the user and date.
 - Money in BRL, rounded half-even only when shown. Both languages.
 - **Terms (pt-BR):** My Products = *Meus produtos*; My Company = *Minha
   empresa*; My Settings = *Minhas configurações*; feature = *funcionalidade*;
-  current P&L = *DRE atual*.
+  current P&L = *DRE atual*; active customer = *cliente ativo*; cost to
+  serve = *custo de servir*; contribution margin = *margem de contribuição*;
+  primacy = *principalidade*; cohort = *safra*.
+
+### The product dashboard (R5, R10 to R13)
+
+**The questions it answers.** The ones an investor asks of any business
+line, in this order, following the unit-economics and cohort analysis that
+VCs use (a16z's "16 startup metrics" is the common reference; listed
+Brazilian digital banks publish the same KPIs every quarter, so they are
+also the comps a CFO knows):
+
+1. **Scale and engagement:** is the base growing, and does it use us?
+2. **Retention:** do customers stay, and are newer cohorts better or worse?
+3. **Monetization and cost to serve:** what does one active customer earn
+   and cost each month?
+4. **Unit economics:** is a new customer worth what we pay to win one?
+
+Company-level efficiency metrics (burn multiple, Rule of 40, runway) belong
+in My Company, not here, and are not in this PRD. Market size belongs to the
+brief (PRD 03).
+
+**The KPI catalog.** Tarumã's values are fictional and illustrative, a
+target for the Tarumã workbook (demo data v2); the shipped values come from
+that workbook through the model.
+
+| KPI | Question | Definition | Inputs from | Tarumã (illustrative) |
+|---|---|---|---|---|
+| Active customers | 1 | Accounts with at least one transaction in the last 30 days (or the company's own definition, signed at setup) | Workbook | 1.5 M of 2.4 M accounts |
+| Activity rate | 1 | Active customers ÷ total accounts | Workbook | 62% |
+| Primacy rate | 1 | Share of active customers whose main income lands in the account | Baseline file | 18% |
+| Monthly retention, by cohort | 2 | 1 − (customers lost in the month ÷ active at its start), per cohort (the quarter the customer opened their account) | Baseline file | 97.5% (2.5% churn) |
+| Revenue per active customer (ARPAC), by line | 3 | Each revenue line ÷ average active customers, per month | Workbook P&L and drivers | R$ 8.40: float 3.90, interchange 3.10, partner credit 0.90, other 0.50 |
+| Cost to serve per active customer | 3 | Processing, support (human and AI), cloud and fraud losses ÷ average active customers, per month | Workbook P&L | R$ 3.20 |
+| Contribution margin per active customer | 3 | ARPAC − revenue taxes − cost to serve | Computed | R$ 4.50 (54% of revenue) |
+| CAC, fully loaded, blended and paid | 4 | (Media spend + onboarding cost: KYC check, card issuing) ÷ new active customers. Paid CAC uses paid channels' spend and customers only | Workbook (spend), baseline file (new customers by channel) | Blended R$ 54, paid R$ 122 |
+| Predicted LTV | 4 | See below | Computed | R$ 91 |
+| LTV/CAC | 4 | Predicted LTV ÷ CAC. A common VC rule of thumb wants 3 or more | Computed | Blended 1.7, paid 0.7 |
+| CAC payback | 4 | CAC ÷ monthly contribution margin per active customer (the usual convention, which ignores churn) | Computed | Blended 12 months; paid customers never pay back within the 36-month horizon |
+
+**The story these numbers tell**, written as card titles (demo plan, "an
+analyst's deck, not a dashboard"): "Each active customer earns R$ 4.50 a
+month after the cost to serve them." "Organic customers pay back in a year;
+paid ones never do." "Each point of monthly retention adds R$ 14 to a
+customer's lifetime value." The last card is the bridge to the Pix feature,
+a defensive bet on retention.
+
+**How the dashboard follows what the setup agent read.** The dashboard is
+not a fixed screen. It shows the company as the signed profile describes it:
+
+1. At setup (PRD 02, R9), the agent maps each KPI in the catalog to the
+   workbook: which cells hold its inputs, and how the company defines it
+   (for example, "active" as a transaction in 30 days, not a login in 90).
+   It proposes; Finance signs the map with the rest of the profile.
+2. Each card is in one of three states, and they look different: **from
+   your model** (source chip with sheet and cell, signed by whom), **from
+   your baseline file** (file, column and date), or **missing** (which input
+   is absent and where it could come from, for example "marketing spend is
+   in the P&L, but new customers by channel isn't in the workbook: add it to
+   the baseline file"). A gap is a finding for Finance, so it's shown.
+3. The agent never computes a KPI. It only says where the inputs live. The
+   model computes every ratio (tenet 1).
+4. Before setup, the cards use the standard template's definitions and say
+   so.
+
+**Predicted LTV, defined.** The model computes the sum, over a horizon
+of H months, of the monthly contribution margin per active customer, times
+the share of customers still active, discounted:
+
+```
+LTV = sum for t = 0 .. H−1 of  CM × r^t ÷ (1 + d)^t
+```
+
+- **CM:** contribution margin per active customer per month (not revenue).
+- **r:** monthly retention of the slice being viewed. One rate per group,
+  per the decision of 2026-10-29. A curve shaped by cohort age comes later.
+- **d:** monthly discount rate, from the company's cost of capital in the
+  profile. Tarumã: 1.2% a month.
+- **H:** horizon, set by Finance at setup. Default 36 months.
+
+Why this and not "revenue per customer ÷ churn": that shortcut counts
+revenue instead of margin, assumes customers forever and ignores the time
+value of money. For Tarumã it gives R$ 336, 3.7 times the R$ 91 above, and a
+CFO who notices stops trusting every other number. LTV's confidence is the
+lowest of its inputs; cohorts with less than six months of data are flagged
+as extrapolated.
+
+**Filters (R13).** By cohort (the quarter customers joined the
+platform, i.e. opened their account), region (the five
+macro-regions) and acquisition channel (organic, paid, referral). They need
+a baseline file with one row per month × cohort × region × channel: active
+and new customers, revenue by line, cost to serve and spend. Rows are
+aggregates, never individual customers, which keeps the file small and keeps
+personal data out (LGPD). A filter re-runs the same model on the slice; it
+never changes the baseline. A slice with fewer than 1,000 active customers
+shows a "small sample" warning. Without a baseline file, the filters are
+hidden and a note says what file would turn them on.
+
+**Features on the product.** Below the KPIs, each feature shows its journey
+step and the KPI it aims to move (from its lever map, PRD 04). Once its case
+has numbers, it also shows the projected change, for example "Pix through
+the chatbot: +X points of retention among feature users, +R$ Y of LTV each".
+Before that, "not modeled yet".
 
 ## 8. Out of scope and cut order
 
 - **Not in this PRD:** roles and permissions, more than one company,
   password recovery, single sign-on, hosting, moving features between
   products, a portfolio comparison screen (F8).
-- **If late, cut in this order:** product dashboard KPIs (R5) → current
-  projects in My Company → login (R1, fall back to today's name picker,
-  keeping R8 with the chosen name).
+- **If late, cut in this order:** dashboard filters (R13) → cohort chart
+  (R12) → the KPI map from the profile (R10; cards show the standard
+  template's definitions) → the rest of the product dashboard (R5, R11) →
+  current projects in My Company → login (R1, fall back to today's name
+  picker, keeping R8 with the chosen name). If R5 goes, R11's formulas still
+  get built when PRD 04 or 05 needs LTV.
 
 ## 9. In the demo
 
 - **Script beat:** the opening. "This is Tarumã's workspace." Log in as
-  Ana Souza (PM), open My Products → Digital account, show its KPIs, add
-  the feature "Pix through the chatbot".
+  Ana Souza (PM), open My Products → Digital account. Read two cards:
+  "organic customers pay back in a year; paid ones never do" and "each
+  point of retention adds R$ 14 to a customer's lifetime value". Click one
+  to show its source cell and formula. On the cohort chart, point at the newest
+  cohort's curve sitting below the older ones. Then add the feature "Pix through the chatbot": a
+  retention bet, aimed at the card the audience just saw.
 - **What the audience sees:** a company with products and a feature being
   born, before any number is discussed.
 - **If Claude, MCP or the web search fails:** nothing here depends on them.
@@ -180,10 +321,17 @@ Then products and login stay, but the effort goes to the pitch exports
 
 - Is a "product" always something the company sells, or can it be an
   internal platform (the chatbot itself)?
-- Which three to five KPIs does a product dashboard show for a payment
-  institution, and do they come from setup or from the baseline file?
+- Which KPIs in the catalog do CFOs and Heads of Product actually look at,
+  and how does each company define "active" and CAC? (Proposed in section
+  7; confirm in the first CFO and PM conversations.)
+- Does Finance accept a 36-month LTV horizon and the cost of capital as the
+  discount rate, or do they use their own?
 - Does the CFO log in, or only receive the pitch (PRD 06)?
 
 ## Change log
 
 - 2026-11-03: first draft, from the founder's journey diagram.
+- 2026-11-04: the product dashboard becomes a unit-economics view (KPI
+  catalog, predicted LTV, CAC, cohort chart, filters) that follows the
+  signed company profile; R10 to R13 added; cut order and demo beat
+  updated.
