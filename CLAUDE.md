@@ -27,8 +27,10 @@ are, and the PM decides.
    customer, need, value proposition, the ask and the bar (rough answers
    are fine). Optional at any point: the change (Figma, screens) and
    research; when missing, the analysis goes on.
-2. **Map:** the few assumptions the P&L depends on, as levers traced to
-   their sources. During Map and Iterate the app is a visual thinking
+2. **Map:** the product's value levers (domain, market, company), ranked
+   by how much they move its result and traced to their sources, with the
+   ones the feature touches highlighted. The feature's own assumptions
+   attach to them in Iterate (decided 2026-11-04). During Map and Iterate the app is a visual thinking
    partner: a mini analyst that researches the web and shows distilled
    briefs, charts and implementation examples beside the case, easy to chat
    with. Computed, found and suggested content look different.

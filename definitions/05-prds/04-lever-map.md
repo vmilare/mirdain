@@ -6,7 +6,7 @@
 - **Journey moment:** 2 map
 - **Demo plan:** stage 4 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-04
 
 ---
 
@@ -20,7 +20,7 @@
 | What is their problem or opportunity? | "Show what has to be true for this to work" (N4) and "help me defend where each number comes from" (N2). A PM knows the feature, not the economics of the business. They can't tell which numbers drive the company's results, so they argue about the wrong ones. |
 | What is the most important benefit? | **The PM sees the few levers that create value for this company, ranked by how much they matter, and which of them the feature moves.** |
 | How do we know what they need? | **Guess.** The founder's diagram (2026-11-03) and the vision's "levers, not prompts". `untested`. Test: give PMs the ranked map and ask "what would make this fail?"; watch whether they point at levers or read tables. |
-| What does the experience look like? | 1. From the brief, the PM opens the lever map. 2. The app shows the value levers of the business, from three sources: what drives value in this **domain** (payment accounts: retention, balances, card spend, cost to serve), what's moving in the **market** (competitors, rates, rules), and what the **company's** own model tracks. 3. Levers are ranked by how much the company's result changes when each one moves across its plausible range. 4. The levers the feature touches are highlighted, with the reason. 5. Each lever shows today's value, its range and its source. |
+| What does the experience look like? | 1. From the brief, the PM opens the lever map. 2. The app shows the value levers of the product's business (one product, e.g. Tarumã's digital account), whether or not the feature exists, from three sources: what drives value in this **domain** (payment accounts: retention, balances, card spend, cost to serve), what's moving in the **market** (competitors, rates, rules), and what the **company's** own model tracks. 3. Levers are ranked by how much the product's result changes when each one moves across its plausible range. 4. The levers the feature touches are highlighted, with the reason. The feature's own assumptions (adoption, retention gain, AI cost per conversation) are not levers: they attach to these levers in value ideation (PRD 05). 5. Each lever shows today's value, its range and its source. |
 
 ## 2. Press release
 
@@ -43,7 +43,7 @@ and the conversation ends early.
 company's domain, what's happening in its market, and what the company's
 own financial model tracks. It turns them into levers, each with today's
 value, a range and a source, and ranks them by their effect on the
-company's result.
+product's result.
 
 **Quote from us.** "The first question a CFO asks is 'which number does
 this move, and by how much does that matter?'. The lever map answers it
@@ -68,7 +68,7 @@ scale-up.
   domain (how businesses like yours make money), the market (found on the
   web, with source and date), and your company's own model (from setup).
 - **How is the ranking calculated?** Each lever is moved from the low to the
-  high end of its plausible range, and the change in the company's result is
+  high end of its plausible range, and the change in the product's result is
   measured by the model. The bigger the change, the higher the lever.
 - **Can I add or remove a lever?** You can add one, or hide one with a
   reason. Hidden levers stay visible in the history.
@@ -77,23 +77,33 @@ scale-up.
   (PRD 05).
 - **Why is my feature linked to these levers?** The analyst proposes the
   links from your brief, each with a reason. You accept or reject them.
+- **Where are my feature's own numbers, like adoption?** Not on the map.
+  The map is your product's business as it is today. Your feature's
+  assumptions come in value ideation (PRD 05), where each one attaches to
+  the lever it moves: "retention gain among feature users" attaches to
+  monthly retention.
+- **Is this the same as my product's dashboard?** It starts from the same
+  numbers. The dashboard (PRD 01) shows the KPIs as they are; the map
+  turns them into levers, each with a range, and ranks them.
 
 ### Internal FAQ
 
 - **Why this, and why now?** It's the bridge between the brief (words) and
   value ideation (numbers). Without it, ideation has nothing to move.
 - **What's the riskiest assumption, and how do we test it this week?** That
-  a ranking by "effect on the company's result" means something to a PM. It
+  a ranking by "effect on the product's result" means something to a PM. It
   may only mean something to Finance. Test: show the ranked map to a PM and
   a CFO, and ask each what they'd do with it.
 - **Which tenets are at stake, and how does this respect them?** Tenet 1:
   the ranking is computed by the model, never by AI. Tenet 2: each lever
   has a value, unit, source, owner, confidence and date. Tenet 3: market
   levers and feature links are suggested until the PM accepts them.
-- **What's hardest to build, and does it fit the deadline?** The ranking
-  needs the company's result as a whole, which depends on company setup
-  (PRD 02). Without a signed profile, levers are ranked within the
-  feature's own P&L instead, and the screen says so.
+- **What's hardest to build, and does it fit the deadline?** The engine
+  has to model the product's baseline as driver formulas (levers), with a
+  feature as a change on top of it. Today's model only computes the
+  feature's incremental P&L. This is the main input to the engine decision
+  on Thu 11-05. Without a signed profile, the levers use the standard
+  template's baseline for the product, and the screen says so.
 - **What are we choosing not to do?** A full company-wide driver tree;
   levers for sectors other than payment accounts.
 - **What would make us cut it?** It isn't cut; if late, it ships with the
@@ -118,7 +128,7 @@ features. Then the map becomes a side panel of value ideation, not a step.
 
 - As a PM, I want to see the value levers of my business in one place, so
   that I know which numbers matter before I argue for my feature.
-- As a PM, I want the levers ranked by how much they change the company's
+- As a PM, I want the levers ranked by how much they change my product's
   result, so that I focus on what the CFO cares about.
 - As a PM, I want to see which levers my feature moves and why, so that my
   case is about the right numbers.
@@ -131,18 +141,19 @@ features. Then the map becomes a side panel of value ideation, not a step.
 |---|---|---|---|
 | R1 | The map lists value levers, each labeled by source: domain, market or company | must | Tarumã's map shows levers from all three sources, each with its label |
 | R2 | Each lever shows today's value, unit, plausible range, source, owner and confidence | must | Clicking any lever shows all six |
-| R3 | Levers are ranked by how much the company's result changes across each lever's range | must | The order matches the model's computation, and the change is shown next to each lever |
+| R3 | Levers are ranked by how much the product's result changes across each lever's range | must | The order matches the model's computation, and the change is shown next to each lever |
 | R4 | The levers the feature moves are highlighted, each with the reason; links are suggested until accepted | must | The Pix feature highlights retention and AI cost, with reasons, after the PM accepts them |
 | R5 | Market levers come with their source and date | should | Every market lever shows a link and a date |
 | R6 | The PM can add a lever, or hide one with a reason | could | A hidden lever leaves a history entry |
-| R7 | Without a signed company profile, levers are ranked within the feature's own P&L, and the screen says so | must | A case with no setup shows the notice and still ranks |
+| R7 | Without a signed company profile, the levers use the standard template's baseline for the product, and the screen says so | must | A case with no setup shows the notice and still ranks |
+| R8 | The map holds one product's business levers only. The feature's own assumptions are not levers; they attach to a lever in value ideation (PRD 05) | must | Tarumã's map shows retention, balances, card spend, cost to serve and CAC, and no feature-only numbers such as adoption |
 
 ## 7. Where each thing on the screen comes from
 
 | What the screen shows | Kind | From |
 |---|---|---|
 | Domain levers | computed | The engine's template for the sector (a fixed, tested library) |
-| Company levers and their values | entered | The signed company profile (PRD 02) |
+| Company levers and their values | entered | The signed company profile (PRD 02): the same inputs as the product dashboard (PRD 01, section 7) |
 | Market levers and their values | found | The web, with source and date; suggested until the PM accepts |
 | Range of each lever | entered or found | The PM, the profile, or a sourced benchmark |
 | Ranking and the change shown per lever | computed | The model |
@@ -173,14 +184,15 @@ features. Then the map becomes a side panel of value ideation, not a step.
 
 ## 10. Open questions
 
-- **Interpretation to confirm:** the map shows the value levers of the
-  *business* (domain, market, company), and the feature's own assumptions
-  attach to them in value ideation (PRD 05). Is that the intent of the
-  diagram?
-- "The company's result": annual contribution margin, net revenue, or the
-  goal set in company setup?
+- "The product's result" that ranks the levers: annual contribution
+  margin, predicted LTV, or the goal set in company setup?
 - What makes a range "plausible" when there is no benchmark?
 
 ## Change log
 
 - 2026-11-03: first draft, from the founder's journey diagram.
+- 2026-11-04: interpretation confirmed by the founder: the map shows the
+  business levers of one product; the feature's assumptions attach to them
+  in value ideation (new R8). Ranking is by the product's result; without
+  setup, the standard template's baseline (R7). Linked to PRD 01's
+  dashboard.
