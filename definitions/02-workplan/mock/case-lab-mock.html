@@ -1,0 +1,1379 @@
+<meta charset="utf-8">
+<title>Case Lab Mock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one calm column of work (max 1180px) under a sticky app bar; the
+   product dashboard reads top to bottom: findings, KPIs by question, cohorts,
+   features. Tokens follow web/src/styles.css (warm neutral, deep green). */
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --surface-2: #efefe8;
+  --ink: #1b1c19;
+  --muted: #5d5f57;
+  --faint: #85877e;
+  --line: #deded5;
+  --accent: #0f6e5a;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2efe9;
+  --ai: #4f4bb0;
+  --ai-soft: #ecebf8;
+  --warn: #7a5200;
+  --warn-soft: #fbf0d4;
+  --bad: #a8291d;
+  --good: #1d6b45;
+  --cohort-1: #cfd1c8;
+  --cohort-2: #b6b8ae;
+  --cohort-3: #9c9e94;
+  --cohort-4: #7f8177;
+  --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --radius: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141513; --surface: #1d1e1b; --surface-2: #272824; --ink: #ecece6;
+    --muted: #a8aaa0; --faint: #7f8178; --line: #34352f; --accent: #45b89a;
+    --accent-ink: #0b1f19; --accent-soft: #17332b; --ai: #a7a3f2; --ai-soft: #26253f;
+    --warn: #f0c870; --warn-soft: #3a2f12; --bad: #f08a80; --good: #6fcf9c;
+    --cohort-1: #3c3e38; --cohort-2: #52544d; --cohort-3: #696b63; --cohort-4: #82847b;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141513; --surface: #1d1e1b; --surface-2: #272824; --ink: #ecece6;
+  --muted: #a8aaa0; --faint: #7f8178; --line: #34352f; --accent: #45b89a;
+  --accent-ink: #0b1f19; --accent-soft: #17332b; --ai: #a7a3f2; --ai-soft: #26253f;
+  --warn: #f0c870; --warn-soft: #3a2f12; --bad: #f08a80; --good: #6fcf9c;
+  --cohort-1: #3c3e38; --cohort-2: #52544d; --cohort-3: #696b63; --cohort-4: #82847b;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 15px;
+  line-height: 1.5;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface);
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+h1 { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 17px; font-weight: 600; }
+h3 { font-size: 15px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.label {
+  font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--muted); font-weight: 500;
+}
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* App bar */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.bar-inner {
+  max-width: 1180px; margin: 0 auto; min-height: 56px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding-block: 8px;
+}
+.brand { font-weight: 600; font-size: 16px; display: flex; align-items: center; gap: 8px; }
+.brand-mark {
+  width: 22px; height: 22px; border-radius: 6px; background: var(--accent);
+  display: inline-grid; place-items: center; color: var(--accent-ink); font-size: 12px; font-weight: 600;
+}
+.nav { display: flex; gap: 2px; flex-wrap: wrap; }
+.nav a {
+  text-decoration: none; color: var(--muted); padding: 6px 10px; border-radius: 8px; font-weight: 500;
+}
+.nav a[aria-current="page"] { color: var(--ink); background: var(--surface-2); }
+.who { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.avatar {
+  width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-items: center; font-weight: 600; font-size: 12px;
+}
+
+/* Mock controls strip */
+.mockbar {
+  background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 13px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.mockbar-inner {
+  max-width: 1180px; margin: 0 auto; padding-block: 6px;
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+}
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+.seg button {
+  border: 0; background: transparent; padding: 3px 10px; cursor: pointer; color: var(--muted);
+}
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+
+/* Page */
+main {
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 64px;
+}
+.page { max-width: 1180px; margin: 0 auto; display: grid; gap: 28px; }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.page-head > div { display: grid; gap: 6px; min-width: 0; }
+.crumbs { font-size: 13px; color: var(--muted); }
+.crumbs a { color: var(--muted); }
+section { display: grid; gap: 12px; min-width: 0; }
+.section-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; min-width: 0; }
+.notice {
+  border-radius: var(--radius); padding: 14px 16px; background: var(--warn-soft); color: var(--ink);
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between;
+}
+.notice strong { color: var(--warn); }
+
+.btn {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+  padding: 7px 14px; cursor: pointer; font-weight: 500; text-decoration: none; color: var(--ink);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { border-color: var(--faint); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* Source chips: how content says where it came from */
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  font-size: 12px; line-height: 1.3; padding: 3px 8px; border-radius: 999px;
+  background: var(--surface-2); color: var(--muted); border: 1px solid transparent;
+}
+.chip .dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--faint); }
+.chip.model .dot { background: var(--accent); }
+.chip.file .dot { background: var(--ink); }
+.chip.computed .dot { background: transparent; border: 1.5px solid var(--accent); }
+.chip.template .dot { background: var(--faint); }
+.chip.missing { background: var(--warn-soft); color: var(--warn); }
+.chip.missing .dot { background: var(--warn); }
+.chip.ai { background: var(--ai-soft); color: var(--ai); }
+.chip.ai .dot { background: var(--ai); }
+.chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Finding cards: the finding is the title, then a small chart, then the source */
+.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.finding { display: grid; gap: 14px; align-content: start; }
+.finding h3 { font-size: 16px; line-height: 1.35; }
+.stack { display: flex; gap: 2px; height: 26px; border-radius: 4px; overflow: hidden; }
+.stack span { display: block; height: 100%; }
+.stack-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
+.stack-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.hbars { display: grid; gap: 8px; }
+.hbar { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; font-size: 12px; }
+.hbar-track { position: relative; height: 16px; }
+.hbar-fill { position: absolute; inset: 0 auto 0 0; border-radius: 0 4px 4px 0; }
+.hbar-val { position: absolute; top: -1px; font-size: 12px; white-space: nowrap; }
+.hatch { background: repeating-linear-gradient(135deg, var(--cohort-3) 0 3px, transparent 3px 7px); }
+
+/* KPI cards */
+.kpi-groups { display: grid; gap: 22px; }
+.kpi-group { display: grid; gap: 10px; }
+.kpi-group-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.kpi-group-head .q { color: var(--muted); font-size: 14px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.kpi {
+  text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; display: grid; gap: 6px; align-content: start; cursor: pointer; min-width: 0;
+}
+.kpi:hover { border-color: var(--faint); }
+.kpi .v { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+.kpi .v2 { font-family: var(--font-num); font-size: 13px; color: var(--muted); }
+.kpi .name { font-size: 13px; font-weight: 500; color: var(--muted); }
+.kpi.missing { border-style: dashed; background: transparent; }
+.kpi.missing .v { color: var(--warn); font-size: 18px; font-family: var(--font-ui); }
+
+/* Filters */
+.filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; }
+.field { display: grid; gap: 4px; font-size: 13px; min-width: 0; }
+.field > span { color: var(--muted); }
+select, input[type="text"], input[type="password"], textarea {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 10px; max-width: 100%;
+}
+textarea { width: 100%; resize: vertical; min-height: 64px; line-height: 1.45; }
+.warn-line { color: var(--warn); font-size: 13px; }
+
+/* Cohort chart */
+.chart-wrap { position: relative; }
+.chart-wrap svg { display: block; width: 100%; height: auto; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 14px; height: 2px; display: inline-block; border-radius: 1px; }
+.axis text { fill: var(--muted); font-size: 11px; font-family: var(--font-num); }
+.grid line { stroke: var(--line); stroke-width: 1; }
+.tooltip {
+  position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgb(0 0 0 / 0.12);
+  min-width: 150px; z-index: 2;
+}
+.tooltip .row { display: flex; justify-content: space-between; gap: 14px; }
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 500; color: var(--muted); }
+td.num, th.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+tr.total td { font-weight: 600; }
+
+/* Features */
+.features { display: grid; gap: 10px; }
+.feature {
+  display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px;
+}
+.feature .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.steps { display: inline-flex; gap: 3px; align-items: center; }
+.steps i { width: 18px; height: 5px; border-radius: 3px; background: var(--line); display: inline-block; }
+.steps i.on { background: var(--accent); }
+
+/* Products list */
+.products { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.product {
+  text-decoration: none; color: inherit; display: grid; gap: 12px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+}
+.product:hover { border-color: var(--faint); }
+.product-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.product-nums div { display: grid; gap: 2px; }
+.product-nums b { font-family: var(--font-num); font-weight: 500; font-size: 17px; }
+
+/* Two-column layouts */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.cols-even { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+.dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; font-size: 14px; }
+.dl dt { color: var(--muted); }
+.dl dd { margin: 0; min-width: 0; }
+.list-plain { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.list-plain li { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
+
+/* Journey stepper */
+.journey { display: flex; flex-wrap: wrap; gap: 6px; }
+.journey span {
+  font-size: 13px; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+}
+.journey span[aria-current="step"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+
+/* Brief */
+.q-block { display: grid; gap: 6px; }
+.q-block label { font-weight: 500; font-size: 14px; }
+.bar-box {
+  display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; align-items: center;
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface-2);
+}
+.screens { display: flex; flex-wrap: wrap; gap: 14px; }
+.screen { display: grid; gap: 6px; width: 172px; }
+.phone {
+  width: 172px; height: 300px; border-radius: 22px; border: 6px solid var(--ink); background: #f4f6f5;
+  padding: 10px 8px; display: grid; align-content: start; gap: 7px; font-size: 10px; color: #1b1c19; overflow: hidden;
+}
+.phone .ph-top { font-weight: 600; font-size: 10px; color: #0f6e5a; border-bottom: 1px solid #dde3e0; padding-bottom: 5px; }
+.phone .b-user { justify-self: end; background: #0f6e5a; color: #fff; padding: 5px 8px; border-radius: 10px 10px 2px 10px; max-width: 85%; }
+.phone .b-bot { background: #fff; border: 1px solid #dde3e0; padding: 6px 8px; border-radius: 10px 10px 10px 2px; max-width: 92%; display: grid; gap: 3px; }
+.phone .ph-btn { background: #0f6e5a; color: #fff; text-align: center; border-radius: 7px; padding: 5px; font-weight: 600; }
+.phone .ph-bio { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #0f6e5a; justify-self: center; display: grid; place-items: center; color: #0f6e5a; font-weight: 600; margin-top: 8px; }
+.screen-add {
+  width: 172px; height: 300px; border: 1.5px dashed var(--line); border-radius: 22px; display: grid; place-items: center;
+  color: var(--muted); background: transparent; cursor: pointer; text-align: center; padding: 16px;
+}
+.ai-card {
+  border: 1.5px dashed var(--ai); border-radius: var(--radius); padding: 14px; display: grid; gap: 10px; background: var(--surface);
+}
+.ai-mark {
+  display: inline-grid; place-items: center; font-size: 10px; font-weight: 600; letter-spacing: 0.04em;
+  width: 22px; height: 18px; border-radius: 5px; background: var(--ai); color: var(--surface);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.missing-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: gap; }
+.missing-list li { display: grid; gap: 3px; padding-left: 28px; position: relative; font-size: 14px; }
+.missing-list li::before {
+  counter-increment: gap; content: counter(gap); position: absolute; left: 0; top: 1px;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--warn-soft); color: var(--warn);
+  font-size: 12px; font-weight: 600; display: grid; place-items: center;
+}
+.missing-list li.done { opacity: 0.5; text-decoration: line-through; }
+
+/* Drawer */
+.scrim { position: fixed; inset: 0; background: rgb(0 0 0 / 0.28); z-index: 20; }
+.drawer {
+  position: fixed; top: 0; right: 0; bottom: 0; width: min(440px, 100%); z-index: 21;
+  background: var(--surface); border-left: 1px solid var(--line); overflow-y: auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) 20px;
+  display: grid; gap: 16px; align-content: start;
+}
+.formula {
+  font-family: var(--font-num); font-size: 13px; background: var(--surface-2); border-radius: 8px; padding: 12px;
+  overflow-x: auto; white-space: pre;
+}
+.inputs { display: grid; gap: 10px; }
+.input-row { display: grid; gap: 4px; border-bottom: 1px solid var(--line); padding-bottom: 10px; }
+.input-row .top { display: flex; justify-content: space-between; gap: 12px; }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 8px; font-size: 14px; z-index: 30;
+}
+
+/* Login */
+.login { min-height: 70vh; display: grid; place-items: center; }
+.login form { width: min(380px, 100%); display: grid; gap: 14px; }
+.login .field input { width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .drawer { animation: slide 0.18s ease-out; }
+  @keyframes slide { from { transform: translateX(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+}
+</style>
+
+<div id="app"></div>
+
+<script>
+// Everything on this page is a mock with fictional data (tenet 6).
+// The numbers are computed here only to make the mock clickable; in the app
+// they come from the tested model (tenet 1).
+var APP_NAME = "Case Lab";
+
+// ---------- Text (en / pt-BR) ----------
+var TEXT = {
+  en: {
+    mockLabel: "Clickable mock · fictional data",
+    stateLabel: "Company setup",
+    before: "Before",
+    after: "After",
+    langLabel: "Language",
+    themeLabel: "Theme",
+    system: "System", light: "Light", dark: "Dark",
+    navProducts: "My Products", navCompany: "My Company", navSettings: "My Settings",
+    logout: "Log out", role: "PM",
+    loginTitle: "Log in to {app}", loginUser: "User", loginPass: "Password", loginBtn: "Log in",
+    loginNote: "Mock: any password works.",
+    productsTitle: "My Products", productsSub: "Tarumã's products and the features proposed for each.",
+    addProduct: "Add a product",
+    pActive: "Active customers", pRetention: "Monthly retention", pLtv: "Predicted LTV",
+    featuresCount: "{n} features in progress", featuresNone: "No features yet",
+    digitalAccount: "Digital account", digitalAccountDesc: "Payment account for individuals, with Pix and a card.",
+    partnerCredit: "Partner credit", partnerCreditDesc: "Personal loans offered in the app through a partner bank.",
+    notInMock: "Only the digital account is built out in this mock.",
+    templateNotice: "Finance hasn't set up Tarumã yet.",
+    templateNoticeBody: "These numbers use the standard template's definitions. Paid CAC and primacy need inputs the template doesn't have.",
+    goSetup: "Simulate FP&A sign-off",
+    signedNotice: "Company profile signed by Carla Mendes (Finance) on 2026-11-26 · Orçamento 2027.xlsx",
+    filters: "Filters", cohort: "Cohort", region: "Region", channel: "Acquisition channel",
+    all: "All", allCohorts: "All cohorts", allRegions: "All regions", allChannels: "All channels",
+    organic: "Organic", paid: "Paid", referral: "Referral",
+    sudeste: "Southeast", sul: "South", nordeste: "Northeast", norte: "North", centro: "Center-West",
+    filtersFrom: "From the baseline file, one row per month × cohort × region × channel.",
+    filtersHidden: "Load a baseline file split by cohort, region and channel to filter the dashboard.",
+    smallSample: "Small sample: fewer than 1,000 active customers in this slice. Read with care.",
+    findingsTitle: "What the numbers say",
+    f1: "Each active customer earns {cm} a month after the cost to serve them.",
+    f1Src: "ARPAC {arpac} − revenue taxes {tax} − cost to serve {cts}",
+    f2: "The average customer pays back in {pb} months. A paid one never does: worth {ltv}, it costs {cac}.",
+    f2Src: "Payback = CAC ÷ monthly margin. LTV over 36 months, with churn and discount.",
+    f3: "Each point of monthly retention adds {d} to a customer's lifetime value.",
+    f3Src: "Predicted LTV at three retention rates; everything else held.",
+    margin: "Margin", costToServe: "Cost to serve", taxes: "Revenue taxes",
+    avgCustomer: "Average", paidCustomer: "Paid",
+    monthsShort: "{n} mo", neverIn36: "never within 36 mo",
+    q1: "Scale and engagement", q1q: "Is the base growing, and does it use us?",
+    q2: "Retention", q2q: "Do customers stay, and are newer cohorts better or worse?",
+    q3: "Monetization and cost to serve", q3q: "What does one active customer earn and cost each month?",
+    q4: "Unit economics", q4q: "Is a new customer worth what we pay to win one?",
+    kActive: "Active customers", kActiveSub: "of {n} accounts",
+    kActivity: "Activity rate", kActivitySub: "active ÷ accounts",
+    kPrimacy: "Primacy rate", kPrimacySub: "main income lands here",
+    kRetention: "Monthly retention", kRetentionSub: "{c} churn a month",
+    kArpac: "Revenue per active customer", kArpacSub: "per month",
+    kCts: "Cost to serve", kCtsSub: "per active customer, per month",
+    kCm: "Contribution margin", kCmSub: "{p} of revenue",
+    kCac: "CAC, fully loaded", kCacSubAll: "blended · paid {paid}", kCacSubOne: "{ch} only",
+    kLtv: "Predicted LTV", kLtvSub: "36 months, discounted",
+    kLtvCac: "LTV/CAC", kLtvCacSubAll: "blended · paid {paid}", kLtvCacSubOne: "{ch} only",
+    kPayback: "CAC payback", kPaybackSubAll: "blended · paid {paid}", kPaybackSubOne: "{ch} only",
+    missingVal: "Missing",
+    needChannel: "Needs new customers by channel. Add it to the baseline file.",
+    needBaseline: "Needs a baseline file with income inflows.",
+    srcModel: "Your model · {cell}", srcFile: "Baseline file · {col} · Oct 2026",
+    srcComputed: "Computed by the model", srcTemplate: "Standard template", srcMissing: "Missing input",
+    cohortTitle: "Retention by cohort",
+    cohortSub: "Share of each cohort still active, by months since joining. A cohort is the quarter customers opened their account.",
+    cohortNeeds: "The cohort chart needs a baseline file split by cohort.",
+    monthsSince: "Months since joining", stillActive: "still active",
+    showTable: "Show table", showChart: "Show chart",
+    newest: "newest", oldest: "oldest",
+    featuresTitle: "Features on this product", addFeature: "Add a feature",
+    stepOf: "{s} · step {i} of 4", aimsAt: "Aims at: {k}", uses: "Uses: {p}", notModeled: "Not modeled yet",
+    by: "by {who}",
+    fPix: "Pix through the chatbot", fSalary: "Salary portability nudge",
+    stepBrief: "Brief", stepMap: "Lever map", stepIdeation: "Value ideation", stepPitch: "Pitch",
+    chatbot: "AI chatbot", coreBanking: "Core banking", fraudEngine: "Fraud engine",
+    drawerClose: "Close", formula: "Formula", inputs: "Inputs", result: "Result", definition: "Definition",
+    signedBy: "signed by Carla Mendes (Finance)",
+    companyTitle: "My Company", companySub: "Who Tarumã is, its goals, its profile and its current P&L.",
+    about: "About", cName: "Name", cLicense: "License", cLicenseV: "Payment institution",
+    cEmployees: "Employees", cHq: "Headquarters", cSector: "Sector", cSectorV: "Fintech · digital accounts",
+    goals: "Financial goals for 2027", goalsSub: "Entered by FP&A, as the CFO set them. Every feature is judged against them.",
+    gPayback: "Payback of a new initiative", gPaybackV: "≤ 12 months",
+    gMargin: "Contribution margin", gMarginV: "≥ 50% of revenue",
+    gRevenue: "Gross revenue", gRevenueV: "R$ 175 M",
+    profile: "Company profile", profileNone: "Not set up. Cases use the standard template.",
+    profileSigned: "Signed by Carla Mendes (Finance) on 2026-11-26",
+    profileFile: "Orçamento 2027.xlsx · matches every P&L line except one (a hard-coded adjustment in DRE!F31)",
+    ltvSettings: "LTV settings", ltvH: "Horizon", ltvHV: "36 months", ltvD: "Discount rate", ltvDV: "1.2% a month (cost of capital)",
+    platforms: "Internal platforms", platformsSub: "Not products. Features name the platforms they use.",
+    addPlatform: "Add a platform", usedBy: "Used by: {f}",
+    projects: "Current projects",
+    pnl: "Current P&L", pnlSub: "October 2026, R$ thousands. Computed by the model from the signed profile.",
+    pnlNone: "Appears after company setup.",
+    lGross: "Gross revenue", lTax: "Revenue taxes", lNet: "Net revenue", lCts: "Cost to serve",
+    lCm: "Contribution margin", lAcq: "Acquisition (media and onboarding)", lPeople: "People",
+    lOther: "Other operating costs", lEbitda: "EBITDA",
+    settingsTitle: "My Settings", sName: "Name", sLang: "Language", sTheme: "Theme",
+    sPassword: "Change password", sCurrent: "Current password", sNew: "New password", sSave: "Change password",
+    passwordChanged: "Password changed",
+    langEn: "English", langPt: "Português (Brasil)",
+    briefTitle: "Brief", briefOn: "on {p}",
+    known: "What we already know", knownSub: "From company setup and the product. Read-only.",
+    core: "The core", coreSub: "Short or rough answers are fine.",
+    qCustomer: "Target customer", qNeed: "Need", qValue: "Value proposition", qAsk: "The ask", qBar: "The bar",
+    aCustomer: "Active Tarumã customers who already use the in-app chatbot (about 1 in 3).",
+    aNeed: "Sending a Pix takes six taps through menus; people already ask the chatbot to do it.",
+    aValue: "Say who and how much; the assistant drafts the Pix and you confirm with your usual authentication.",
+    aAsk: "One squad (5 people) for about 6 months, plus a security review.",
+    barValue: "Payback ≤ 12 months", barFrom: "From company goals, set by FP&A. You can't change it on your own.",
+    barRequest: "Request an exception", barProposed: "Proposed bar", barReason: "Reason",
+    barReasonPh: "Why this feature needs a different bar",
+    barSend: "Send to FP&A", barCancel: "Cancel",
+    barPending: "Waiting for FP&A: {v}. Until they approve, the case is judged against 12 months.",
+    barEstimate: "My estimate of the bar", barEstimateNote: "Before company setup, the bar is your estimate.",
+    change: "The change", changeSub: "Optional. Attach as few screens as you can; the analyst asks for more only when a step changes the case.",
+    screen: "Screen {n}", cap1: "The assistant drafts the Pix", cap2: "Confirm with biometrics",
+    addScreen: "Add a screen",
+    aiRequest: "Show the confirmation step.",
+    aiRequestWhy: "It decides how many customers drop off before the Pix is sent, which sets adoption, the lever this case depends on most after retention.",
+    attachIt: "Attach screen", notDesigned: "Not designed yet", dismiss: "Dismiss",
+    notDesignedNote: "Confirmation step assumed: same as today's Pix confirmation. Labeled as an assumption.",
+    research: "Research", researchSub: "Optional. Findings are proposed and wait for you.",
+    surveyFile: "Survey · Paying by chat (contracted, Sep 2026)",
+    find1: "31% of chatbot users say they would send a Pix by chat.",
+    find1Ref: "Survey, p. 14 · stated intent",
+    find2: "Only 40–60% of stated intent usually turns into use in the first year.",
+    find2Ref: "Survey, p. 14 · note from the research firm",
+    find3: "Sending to the wrong person worries 57%, more than a scam (41%).",
+    find3Ref: "Survey, p. 3",
+    adopt: "Adopt", adapt: "Adapt", adopted: "Adopted as evidence", dismissed: "Dismissed",
+    missingTitle: "What's still missing",
+    missingSub: "In a fixed order until the lever map ranks them.",
+    m1: "Retention evidence", m1Why: "Internal data is observational: engaged customers both use the chatbot and stay. It decides the payback.",
+    m1How: "Plan a pilot with a control group.",
+    m2: "The confirmation screen", m2Why: "Sets how many customers drop off before sending.", m2How: "Attach one screen.",
+    m3: "Fraud and error loss rate", m3Why: "No history for chatbot-initiated Pix.", m3How: "Ask Risk for a benchmark.",
+    m4: "AI cost per conversation", m4Why: "A new cost line on the chatbot platform.", m4How: "Vendor price list × tokens per conversation.",
+    next: "Next: lever map", notInThisMock: "Not in this mock",
+    saved: "Saved"
+  },
+  pt: {
+    mockLabel: "Protótipo clicável · dados fictícios",
+    stateLabel: "Configuração da empresa",
+    before: "Antes", after: "Depois",
+    langLabel: "Idioma", themeLabel: "Tema",
+    system: "Sistema", light: "Claro", dark: "Escuro",
+    navProducts: "Meus produtos", navCompany: "Minha empresa", navSettings: "Minhas configurações",
+    logout: "Sair", role: "PM",
+    loginTitle: "Entrar no {app}", loginUser: "Usuário", loginPass: "Senha", loginBtn: "Entrar",
+    loginNote: "Protótipo: qualquer senha funciona.",
+    productsTitle: "Meus produtos", productsSub: "Os produtos da Tarumã e as funcionalidades propostas para cada um.",
+    addProduct: "Adicionar produto",
+    pActive: "Clientes ativos", pRetention: "Retenção mensal", pLtv: "LTV previsto",
+    featuresCount: "{n} funcionalidades em andamento", featuresNone: "Nenhuma funcionalidade ainda",
+    digitalAccount: "Conta digital", digitalAccountDesc: "Conta de pagamento para pessoas físicas, com Pix e cartão.",
+    partnerCredit: "Crédito com parceiro", partnerCreditDesc: "Empréstimo pessoal no app, por meio de um banco parceiro.",
+    notInMock: "Só a conta digital está completa neste protótipo.",
+    templateNotice: "O Financeiro ainda não configurou a Tarumã.",
+    templateNoticeBody: "Estes números usam as definições do modelo padrão. CAC pago e principalidade precisam de dados que o modelo padrão não tem.",
+    goSetup: "Simular aprovação do FP&A",
+    signedNotice: "Perfil financeiro aprovado por Carla Mendes (Financeiro) em 26/11/2026 · Orçamento 2027.xlsx",
+    filters: "Filtros", cohort: "Safra", region: "Região", channel: "Canal de aquisição",
+    all: "Todos", allCohorts: "Todas as safras", allRegions: "Todas as regiões", allChannels: "Todos os canais",
+    organic: "Orgânico", paid: "Pago", referral: "Indicação",
+    sudeste: "Sudeste", sul: "Sul", nordeste: "Nordeste", norte: "Norte", centro: "Centro-Oeste",
+    filtersFrom: "Do arquivo de base, uma linha por mês × safra × região × canal.",
+    filtersHidden: "Carregue um arquivo de base dividido por safra, região e canal para filtrar o painel.",
+    smallSample: "Amostra pequena: menos de 1.000 clientes ativos neste recorte. Leia com cuidado.",
+    findingsTitle: "O que os números dizem",
+    f1: "Cada cliente ativo gera {cm} por mês depois do custo de servi-lo.",
+    f1Src: "ARPAC {arpac} − impostos sobre receita {tax} − custo de servir {cts}",
+    f2: "O cliente médio se paga em {pb} meses. O pago nunca se paga: vale {ltv} e custa {cac}.",
+    f2Src: "Payback = CAC ÷ margem mensal. LTV em 36 meses, com churn e desconto.",
+    f3: "Cada ponto de retenção mensal soma {d} ao valor de vida de um cliente.",
+    f3Src: "LTV previsto em três taxas de retenção; o resto mantido.",
+    margin: "Margem", costToServe: "Custo de servir", taxes: "Impostos sobre receita",
+    avgCustomer: "Médio", paidCustomer: "Pago",
+    monthsShort: "{n} meses", neverIn36: "não se paga em 36 meses",
+    q1: "Escala e engajamento", q1q: "A base cresce, e ela nos usa?",
+    q2: "Retenção", q2q: "Os clientes ficam, e as safras novas são melhores ou piores?",
+    q3: "Monetização e custo de servir", q3q: "Quanto um cliente ativo gera e custa por mês?",
+    q4: "Unit economics", q4q: "Um cliente novo vale o que pagamos para conquistá-lo?",
+    kActive: "Clientes ativos", kActiveSub: "de {n} contas",
+    kActivity: "Taxa de atividade", kActivitySub: "ativos ÷ contas",
+    kPrimacy: "Principalidade", kPrimacySub: "renda principal cai aqui",
+    kRetention: "Retenção mensal", kRetentionSub: "{c} de churn ao mês",
+    kArpac: "Receita por cliente ativo", kArpacSub: "por mês",
+    kCts: "Custo de servir", kCtsSub: "por cliente ativo, por mês",
+    kCm: "Margem de contribuição", kCmSub: "{p} da receita",
+    kCac: "CAC completo", kCacSubAll: "médio · pago {paid}", kCacSubOne: "só {ch}",
+    kLtv: "LTV previsto", kLtvSub: "36 meses, descontado",
+    kLtvCac: "LTV/CAC", kLtvCacSubAll: "médio · pago {paid}", kLtvCacSubOne: "só {ch}",
+    kPayback: "Payback do CAC", kPaybackSubAll: "médio · pago {paid}", kPaybackSubOne: "só {ch}",
+    missingVal: "Faltando",
+    needChannel: "Precisa de clientes novos por canal. Inclua no arquivo de base.",
+    needBaseline: "Precisa de um arquivo de base com entradas de renda.",
+    srcModel: "Seu modelo · {cell}", srcFile: "Arquivo de base · {col} · out/2026",
+    srcComputed: "Calculado pelo modelo", srcTemplate: "Modelo padrão", srcMissing: "Dado faltando",
+    cohortTitle: "Retenção por safra",
+    cohortSub: "Parcela de cada safra ainda ativa, por meses desde a entrada. A safra é o trimestre em que o cliente abriu a conta.",
+    cohortNeeds: "O gráfico de safras precisa de um arquivo de base dividido por safra.",
+    monthsSince: "Meses desde a entrada", stillActive: "ainda ativos",
+    showTable: "Ver tabela", showChart: "Ver gráfico",
+    newest: "mais nova", oldest: "mais antiga",
+    featuresTitle: "Funcionalidades deste produto", addFeature: "Adicionar funcionalidade",
+    stepOf: "{s} · etapa {i} de 4", aimsAt: "Mira: {k}", uses: "Usa: {p}", notModeled: "Ainda sem modelo",
+    by: "por {who}",
+    fPix: "Pix pelo chatbot", fSalary: "Incentivo à portabilidade de salário",
+    stepBrief: "Briefing", stepMap: "Mapa de alavancas", stepIdeation: "Ideação de valor", stepPitch: "Pitch",
+    chatbot: "Chatbot com IA", coreBanking: "Core bancário", fraudEngine: "Motor antifraude",
+    drawerClose: "Fechar", formula: "Fórmula", inputs: "Entradas", result: "Resultado", definition: "Definição",
+    signedBy: "aprovado por Carla Mendes (Financeiro)",
+    companyTitle: "Minha empresa", companySub: "Quem é a Tarumã, suas metas, seu perfil e sua DRE atual.",
+    about: "Sobre", cName: "Nome", cLicense: "Licença", cLicenseV: "Instituição de pagamento",
+    cEmployees: "Funcionários", cHq: "Sede", cSector: "Setor", cSectorV: "Fintech · contas digitais",
+    goals: "Metas financeiras de 2027", goalsSub: "Inseridas pelo FP&A, como definidas pelo CFO. Toda funcionalidade é julgada por elas.",
+    gPayback: "Payback de uma nova iniciativa", gPaybackV: "≤ 12 meses",
+    gMargin: "Margem de contribuição", gMarginV: "≥ 50% da receita",
+    gRevenue: "Receita bruta", gRevenueV: "R$ 175 mi",
+    profile: "Perfil financeiro da empresa", profileNone: "Não configurado. Os casos usam o modelo padrão.",
+    profileSigned: "Aprovado por Carla Mendes (Financeiro) em 26/11/2026",
+    profileFile: "Orçamento 2027.xlsx · bate com todas as linhas da DRE exceto uma (um ajuste fixo em DRE!F31)",
+    ltvSettings: "Parâmetros do LTV", ltvH: "Horizonte", ltvHV: "36 meses", ltvD: "Taxa de desconto", ltvDV: "1,2% ao mês (custo de capital)",
+    platforms: "Plataformas internas", platformsSub: "Não são produtos. As funcionalidades indicam as plataformas que usam.",
+    addPlatform: "Adicionar plataforma", usedBy: "Usada por: {f}",
+    projects: "Projetos atuais",
+    pnl: "DRE atual", pnlSub: "Outubro de 2026, R$ mil. Calculada pelo modelo a partir do perfil aprovado.",
+    pnlNone: "Aparece depois da configuração da empresa.",
+    lGross: "Receita bruta", lTax: "Impostos sobre receita", lNet: "Receita líquida", lCts: "Custo de servir",
+    lCm: "Margem de contribuição", lAcq: "Aquisição (mídia e onboarding)", lPeople: "Pessoas",
+    lOther: "Outros custos operacionais", lEbitda: "EBITDA",
+    settingsTitle: "Minhas configurações", sName: "Nome", sLang: "Idioma", sTheme: "Tema",
+    sPassword: "Trocar senha", sCurrent: "Senha atual", sNew: "Nova senha", sSave: "Trocar senha",
+    passwordChanged: "Senha trocada",
+    langEn: "English", langPt: "Português (Brasil)",
+    briefTitle: "Briefing", briefOn: "em {p}",
+    known: "O que já sabemos", knownSub: "Da configuração da empresa e do produto. Somente leitura.",
+    core: "O essencial", coreSub: "Respostas curtas ou aproximadas valem.",
+    qCustomer: "Cliente-alvo", qNeed: "Necessidade", qValue: "Proposta de valor", qAsk: "O pedido", qBar: "A régua",
+    aCustomer: "Clientes ativos da Tarumã que já usam o chatbot do app (cerca de 1 em 3).",
+    aNeed: "Mandar um Pix leva seis toques pelos menus; as pessoas já pedem isso ao chatbot.",
+    aValue: "Diga para quem e quanto; o assistente prepara o Pix e você confirma com sua autenticação de sempre.",
+    aAsk: "Um squad (5 pessoas) por cerca de 6 meses, mais uma revisão de segurança.",
+    barValue: "Payback ≤ 12 meses", barFrom: "Das metas da empresa, definidas pelo FP&A. Você não pode mudá-la sozinho.",
+    barRequest: "Pedir uma exceção", barProposed: "Régua proposta", barReason: "Motivo",
+    barReasonPh: "Por que esta funcionalidade precisa de outra régua",
+    barSend: "Enviar ao FP&A", barCancel: "Cancelar",
+    barPending: "Aguardando o FP&A: {v}. Até a aprovação, o caso é julgado por 12 meses.",
+    barEstimate: "Minha estimativa da régua", barEstimateNote: "Antes da configuração da empresa, a régua é sua estimativa.",
+    change: "A mudança", changeSub: "Opcional. Anexe o mínimo de telas; o analista pede mais só quando uma etapa muda o caso.",
+    screen: "Tela {n}", cap1: "O assistente prepara o Pix", cap2: "Confirmação com biometria",
+    addScreen: "Adicionar tela",
+    aiRequest: "Mostre a etapa de confirmação.",
+    aiRequestWhy: "Ela decide quantos clientes desistem antes de enviar o Pix, o que define a adoção, a alavanca de que o caso mais depende depois da retenção.",
+    attachIt: "Anexar tela", notDesigned: "Ainda não desenhada", dismiss: "Descartar",
+    notDesignedNote: "Etapa de confirmação assumida: igual à confirmação de Pix de hoje. Marcada como premissa.",
+    research: "Pesquisa", researchSub: "Opcional. Os achados são propostos e esperam por você.",
+    surveyFile: "Pesquisa · Pagar pelo chat (contratada, set/2026)",
+    find1: "31% dos usuários do chatbot dizem que mandariam um Pix pelo chat.",
+    find1Ref: "Pesquisa, p. 14 · intenção declarada",
+    find2: "Só 40–60% da intenção declarada costuma virar uso no primeiro ano.",
+    find2Ref: "Pesquisa, p. 14 · nota do instituto",
+    find3: "Mandar para a pessoa errada preocupa 57%, mais que um golpe (41%).",
+    find3Ref: "Pesquisa, p. 3",
+    adopt: "Adotar", adapt: "Adaptar", adopted: "Adotado como evidência", dismissed: "Descartado",
+    missingTitle: "O que ainda falta",
+    missingSub: "Em ordem fixa até o mapa de alavancas ordená-los.",
+    m1: "Evidência de retenção", m1Why: "Os dados internos são observacionais: clientes engajados usam o chatbot e também ficam. Isso decide o payback.",
+    m1How: "Planejar um piloto com grupo de controle.",
+    m2: "A tela de confirmação", m2Why: "Define quantos clientes desistem antes de enviar.", m2How: "Anexar uma tela.",
+    m3: "Taxa de perda por fraude e erro", m3Why: "Não há histórico de Pix iniciado pelo chatbot.", m3How: "Pedir um benchmark a Riscos.",
+    m4: "Custo de IA por conversa", m4Why: "Uma nova linha de custo da plataforma do chatbot.", m4How: "Tabela do fornecedor × tokens por conversa.",
+    next: "Próximo: mapa de alavancas", notInThisMock: "Fora deste protótipo",
+    saved: "Salvo"
+  }
+};
+
+// ---------- State ----------
+var state = {
+  lang: "en",
+  theme: "system",
+  setup: false,
+  answers: {},
+  loggedIn: false,
+  filters: { cohort: "all", region: "all", channel: "all" },
+  drawer: null,
+  showTable: false,
+  screenRequest: "open",
+  screens: 1,
+  barForm: false,
+  barPending: null,
+  barProposed: "18",
+  barReason: "",
+  findings: { find1: "proposed", find2: "proposed", find3: "proposed" },
+  toast: null
+};
+
+function t(key, vars) {
+  var table = TEXT[state.lang] || TEXT.en;
+  var text = table[key];
+  if (text === undefined) { text = TEXT.en[key]; }
+  if (text === undefined) { text = key; }
+  if (vars) {
+    Object.keys(vars).forEach(function (name) {
+      text = text.split("{" + name + "}").join(vars[name]);
+    });
+  }
+  return text;
+}
+
+function esc(value) {
+  return String(value).replace(/[&<>"]/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c];
+  });
+}
+
+// ---------- Formatting (follows the selected language) ----------
+function locale() { return state.lang === "pt" ? "pt-BR" : "en-US"; }
+function money(value, digits) {
+  var d = digits === undefined ? 2 : digits;
+  return new Intl.NumberFormat(locale(), { style: "currency", currency: "BRL", minimumFractionDigits: d, maximumFractionDigits: d }).format(value);
+}
+function pct(value, digits) {
+  var d = digits === undefined ? 1 : digits;
+  return new Intl.NumberFormat(locale(), { style: "percent", minimumFractionDigits: d, maximumFractionDigits: d }).format(value);
+}
+function compact(value) {
+  return new Intl.NumberFormat(locale(), { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+function plain(value, digits) {
+  var d = digits === undefined ? 0 : digits;
+  return new Intl.NumberFormat(locale(), { minimumFractionDigits: d, maximumFractionDigits: d }).format(value);
+}
+
+// ---------- Fictional Tarumã data (PRD 01, section 7) ----------
+var BASE = {
+  accounts: 2400000,
+  active: 1500000,
+  primacy: 0.18,
+  retention: 0.975,
+  arpac: { float: 3.90, interchange: 3.10, credit: 0.90, other: 0.50 },
+  taxRate: 0.70 / 8.40,
+  cts: { processing: 1.10, support: 0.90, cloud: 0.70, fraud: 0.50 },
+  discount: 0.012,
+  horizon: 36
+};
+var REGIONS = {
+  all: { share: 1, arpac: 1, ret: 0, cts: 1 },
+  sudeste: { share: 0.48, arpac: 1.08, ret: 0.002, cts: 0.97 },
+  sul: { share: 0.15, arpac: 1.04, ret: 0.003, cts: 0.98 },
+  nordeste: { share: 0.24, arpac: 0.86, ret: -0.004, cts: 1.04 },
+  centro: { share: 0.10, arpac: 0.96, ret: -0.001, cts: 1.0 },
+  norte: { share: 0.03, arpac: 0.80, ret: -0.006, cts: 1.08 }
+};
+var CHANNELS = {
+  all: { share: 1, ret: 0, cac: null },
+  organic: { share: 0.56, ret: 0.003, cac: 22 },
+  referral: { share: 0.13, ret: 0.002, cac: 30 },
+  paid: { share: 0.31, ret: -0.006, cac: 122 }
+};
+var COHORTS = {
+  all: { share: 1, ret: 0, months: 12 },
+  "2025-Q3": { share: 0.09, ret: 0.001, months: 12, offset: 1.0 },
+  "2025-Q4": { share: 0.09, ret: 0.0005, months: 12, offset: 0.6 },
+  "2026-Q1": { share: 0.08, ret: 0, months: 9, offset: 0 },
+  "2026-Q2": { share: 0.08, ret: -0.003, months: 6, offset: -1.4 },
+  "2026-Q3": { share: 0.07, ret: -0.006, months: 3, offset: -2.8 }
+};
+var COHORT_ORDER = ["2025-Q3", "2025-Q4", "2026-Q1", "2026-Q2", "2026-Q3"];
+// Share of a cohort still active, by month since joining (base curve, %).
+var BASE_CURVE = [100, 91, 87.5, 85, 83, 81.3, 79.8, 78.4, 77.1, 75.9, 74.7, 73.6, 72.5];
+
+function sumValues(obj) {
+  var total = 0;
+  Object.keys(obj).forEach(function (k) { total += obj[k]; });
+  return total;
+}
+
+// Predicted LTV: sum over H months of CM × r^t ÷ (1 + d)^t (PRD 01).
+function ltvOf(cm, retention) {
+  var total = 0;
+  for (var month = 0; month < BASE.horizon; month++) {
+    total += cm * Math.pow(retention, month) / Math.pow(1 + BASE.discount, month);
+  }
+  return total;
+}
+
+function blendedCac() {
+  var total = 0;
+  ["organic", "referral", "paid"].forEach(function (k) { total += CHANNELS[k].share * CHANNELS[k].cac; });
+  return total;
+}
+
+function compute(f) {
+  var region = REGIONS[f.region];
+  var channel = CHANNELS[f.channel];
+  var cohort = COHORTS[f.cohort];
+  var slice = region.share * channel.share * cohort.share;
+  var arpacLines = {};
+  Object.keys(BASE.arpac).forEach(function (k) { arpacLines[k] = BASE.arpac[k] * region.arpac; });
+  var arpac = sumValues(arpacLines);
+  var tax = arpac * BASE.taxRate;
+  var cts = sumValues(BASE.cts) * region.cts;
+  var cm = arpac - tax - cts;
+  var retention = BASE.retention + region.ret + channel.ret + cohort.ret;
+  var cac = channel.cac === null ? blendedCac() : channel.cac;
+  var ltv = ltvOf(cm, retention);
+  var paidLtv = ltvOf(cm, BASE.retention + region.ret + CHANNELS.paid.ret + cohort.ret);
+  return {
+    accounts: BASE.accounts * slice,
+    active: BASE.active * slice,
+    activity: BASE.active / BASE.accounts,
+    primacy: BASE.primacy + (region.arpac - 1) * 0.2,
+    retention: retention,
+    arpacLines: arpacLines,
+    arpac: arpac,
+    tax: tax,
+    cts: cts,
+    cm: cm,
+    cac: cac,
+    paidCac: CHANNELS.paid.cac,
+    ltv: ltv,
+    paidLtv: paidLtv,
+    ltvCac: ltv / cac,
+    paidLtvCac: paidLtv / CHANNELS.paid.cac,
+    payback: cac / cm,
+    paidPayback: CHANNELS.paid.cac / cm,
+    ltvDown: ltvOf(cm, retention - 0.01),
+    ltvUp: ltvOf(cm, retention + 0.01),
+    smallSample: BASE.active * slice < 1000,
+    channelName: f.channel === "all" ? null : t(f.channel)
+  };
+}
+
+// ---------- Routing (hash) ----------
+var ROUTES = ["login", "products", "digital-account", "partner-credit", "company", "my-settings", "brief"];
+function currentRoute() {
+  var name = location.hash.replace("#", "");
+  if (!state.loggedIn) { return "login"; }
+  if (ROUTES.indexOf(name) === -1 || name === "login") { return "products"; }
+  return name;
+}
+function go(route) {
+  if (location.hash === "#" + route) { render(); } else { location.hash = route; }
+}
+
+// ---------- Small building blocks ----------
+function chip(kind, text) {
+  return '<span class="chip ' + kind + '"><span class="dot" aria-hidden="true"></span><span class="chip-text">' + esc(text) + "</span></span>";
+}
+function sourceChip(source) {
+  if (!state.setup) { return source.kind === "missing" ? chip("missing", t("srcMissing")) : chip("template", t("srcTemplate")); }
+  if (source.kind === "model") { return chip("model", t("srcModel", { cell: source.ref })); }
+  if (source.kind === "file") { return chip("file", t("srcFile", { col: source.ref })); }
+  return chip("computed", t("srcComputed"));
+}
+
+function renderBar() {
+  var route = currentRoute();
+  var nav = "";
+  if (state.loggedIn) {
+    var links = [["products", "navProducts"], ["company", "navCompany"], ["my-settings", "navSettings"]];
+    nav = '<nav class="nav" aria-label="Main">';
+    links.forEach(function (l) {
+      var on = route === l[0] || (l[0] === "products" && ["digital-account", "partner-credit", "brief"].indexOf(route) !== -1);
+      nav += '<a href="#' + l[0] + '"' + (on ? ' aria-current="page"' : "") + ">" + t(l[1]) + "</a>";
+    });
+    nav += "</nav>";
+    nav += '<div class="who"><span class="avatar" aria-hidden="true">AS</span><span>Ana Souza · ' + t("role") + '</span><button class="btn ghost" data-act="logout">' + t("logout") + "</button></div>";
+  }
+  return '<header class="bar"><div class="bar-inner"><div class="brand"><span class="brand-mark" aria-hidden="true">C</span>' + esc(APP_NAME) + "</div>" + nav + "</div></header>";
+}
+
+function seg(act, options, current) {
+  var html = '<span class="seg" role="group">';
+  options.forEach(function (o) {
+    html += '<button type="button" data-act="' + act + '" data-val="' + o[0] + '" aria-pressed="' + (current === o[0]) + '">' + o[1] + "</button>";
+  });
+  return html + "</span>";
+}
+
+function renderMockBar() {
+  return '<div class="mockbar"><div class="mockbar-inner">' +
+    '<strong>' + t("mockLabel") + "</strong>" +
+    '<span>' + t("stateLabel") + " " + seg("setup", [["before", t("before")], ["after", t("after")]], state.setup ? "after" : "before") + "</span>" +
+    '<span>' + t("langLabel") + " " + seg("lang", [["en", "EN"], ["pt", "PT"]], state.lang) + "</span>" +
+    '<span>' + t("themeLabel") + " " + seg("theme", [["system", t("system")], ["light", t("light")], ["dark", t("dark")]], state.theme) + "</span>" +
+    "</div></div>";
+}
+
+// ---------- Views ----------
+function viewLogin() {
+  return '<div class="login"><form class="panel" data-form="login">' +
+    "<h1>" + t("loginTitle", { app: esc(APP_NAME) }) + "</h1>" +
+    '<label class="field" for="login-user"><span>' + t("loginUser") + '</span><input type="text" id="login-user" value="ana.souza" autocomplete="username"></label>' +
+    '<label class="field" for="login-pass"><span>' + t("loginPass") + '</span><input type="password" id="login-pass" value="mock-password" autocomplete="current-password"></label>' +
+    '<button class="btn primary" type="submit">' + t("loginBtn") + "</button>" +
+    '<p class="small muted">' + t("loginNote") + "</p></form></div>";
+}
+
+function viewProducts() {
+  var k = compute({ cohort: "all", region: "all", channel: "all" });
+  var html = '<div class="page"><div class="page-head"><div><h1>' + t("productsTitle") + '</h1><p class="muted">' + t("productsSub") + "</p></div>" +
+    '<button class="btn" data-act="toast" data-val="notInThisMock">' + t("addProduct") + "</button></div>";
+  html += '<div class="products">';
+  html += '<a class="product" href="#digital-account"><div><h2>' + t("digitalAccount") + '</h2><p class="muted small">' + t("digitalAccountDesc") + "</p></div>" +
+    '<div class="product-nums">' +
+    '<div><span class="label">' + t("pActive") + '</span><b>' + compact(k.active) + "</b></div>" +
+    '<div><span class="label">' + t("pRetention") + '</span><b>' + pct(k.retention) + "</b></div>" +
+    '<div><span class="label">' + t("pLtv") + '</span><b>' + money(k.ltv, 0) + "</b></div></div>" +
+    '<span class="small muted">' + t("featuresCount", { n: 2 }) + "</span></a>";
+  html += '<a class="product" href="#partner-credit"><div><h2>' + t("partnerCredit") + '</h2><p class="muted small">' + t("partnerCreditDesc") + "</p></div>" +
+    '<div class="product-nums">' +
+    '<div><span class="label">' + t("pActive") + '</span><b>' + compact(210000) + "</b></div>" +
+    '<div><span class="label">' + t("pRetention") + '</span><b>' + pct(0.962) + "</b></div>" +
+    '<div><span class="label">' + t("pLtv") + "</span><b>—</b></div></div>" +
+    '<span class="small muted">' + t("featuresNone") + "</span></a>";
+  return html + "</div></div>";
+}
+
+function viewPartnerCredit() {
+  return '<div class="page"><div class="page-head"><div><p class="crumbs"><a href="#products">' + t("navProducts") + "</a> /</p><h1>" + t("partnerCredit") + "</h1></div></div>" +
+    '<div class="panel muted">' + t("notInMock") + "</div></div>";
+}
+
+function setupNotice() {
+  if (state.setup) {
+    return '<p class="small muted">' + chip("model", t("signedNotice")) + "</p>";
+  }
+  return '<div class="notice"><div><strong>' + t("templateNotice") + "</strong> " + t("templateNoticeBody") + '</div><button class="btn" data-act="setup" data-val="after">' + t("goSetup") + "</button></div>";
+}
+
+function viewFilters() {
+  if (!state.setup) {
+    return '<p class="small muted">' + t("filtersHidden") + "</p>";
+  }
+  function select(id, key, options) {
+    var html = '<label class="field" for="' + id + '"><span>' + t(key) + '</span><select id="' + id + '" data-filter="' + key + '">';
+    options.forEach(function (o) {
+      html += '<option value="' + o[0] + '"' + (state.filters[key] === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+    });
+    return html + "</select></label>";
+  }
+  var cohorts = [["all", t("allCohorts")]];
+  COHORT_ORDER.slice().reverse().forEach(function (c) { cohorts.push([c, c]); });
+  var regions = [["all", t("allRegions")], ["sudeste", t("sudeste")], ["nordeste", t("nordeste")], ["sul", t("sul")], ["centro", t("centro")], ["norte", t("norte")]];
+  var channels = [["all", t("allChannels")], ["organic", t("organic")], ["referral", t("referral")], ["paid", t("paid")]];
+  var k = compute(state.filters);
+  return '<div class="filters">' + select("f-cohort", "cohort", cohorts) + select("f-region", "region", regions) + select("f-channel", "channel", channels) +
+    '<p class="small muted" style="flex-basis:100%">' + t("filtersFrom") + "</p>" +
+    (k.smallSample ? '<p class="warn-line" style="flex-basis:100%">⚠ ' + t("smallSample") + "</p>" : "") + "</div>";
+}
+
+function viewFindings(k) {
+  if (!state.setup) { return ""; }
+  var total = k.arpac;
+  var stack = '<div class="stack" role="img" aria-label="' + esc(t("f1Src", { arpac: money(k.arpac), tax: money(k.tax), cts: money(k.cts) })) + '">' +
+    '<span style="width:' + (k.cm / total * 100) + '%;background:var(--accent)"></span>' +
+    '<span style="width:' + (k.cts / total * 100) + '%;background:var(--cohort-3)"></span>' +
+    '<span style="width:' + (k.tax / total * 100) + '%;background:var(--cohort-1)"></span></div>' +
+    '<div class="stack-legend"><span><i style="background:var(--accent)"></i>' + t("margin") + " " + money(k.cm) + "</span>" +
+    '<span><i style="background:var(--cohort-3)"></i>' + t("costToServe") + " " + money(k.cts) + "</span>" +
+    '<span><i style="background:var(--cohort-1)"></i>' + t("taxes") + " " + money(k.tax) + "</span></div>";
+  var card1 = '<article class="panel finding"><h3>' + t("f1", { cm: money(k.cm) }) + "</h3>" + stack + chip("computed", t("f1Src", { arpac: money(k.arpac), tax: money(k.tax), cts: money(k.cts) })) + "</article>";
+
+  var avgCac = blendedCac();
+  var avgPb = avgCac / k.cm;
+  var scale = 36;
+  var bars = '<div class="hbars">' +
+    '<div class="hbar"><span>' + t("avgCustomer") + '</span><span class="hbar-track"><span class="hbar-fill" style="width:' + Math.min(avgPb / scale, 1) * 100 + '%;background:var(--accent)"></span><span class="hbar-val num" style="left:calc(' + Math.min(avgPb / scale, 1) * 100 + '% + 6px)">' + t("monthsShort", { n: plain(avgPb) }) + "</span></span></div>" +
+    '<div class="hbar"><span>' + t("paidCustomer") + '</span><span class="hbar-track"><span class="hbar-fill hatch" style="width:100%"></span><span class="hbar-val" style="right:4px;background:var(--surface);padding:0 4px;border-radius:3px">' + t("neverIn36") + "</span></span></div></div>";
+  var card2 = '<article class="panel finding"><h3>' + t("f2", { pb: plain(avgPb), ltv: money(k.paidLtv, 0), cac: money(k.paidCac, 0) }) + "</h3>" + bars + chip("computed", t("f2Src")) + "</article>";
+
+  var vals = [[k.retention - 0.01, k.ltvDown], [k.retention, k.ltv], [k.retention + 0.01, k.ltvUp]];
+  var max = k.ltvUp;
+  var rbars = '<div class="hbars">';
+  vals.forEach(function (v, i) {
+    var w = v[1] / max * 100;
+    rbars += '<div class="hbar"><span class="num">' + pct(v[0]) + '</span><span class="hbar-track"><span class="hbar-fill" style="width:' + (w * 0.78) + '%;background:' + (i === 1 ? "var(--accent)" : "var(--cohort-2)") + '"></span><span class="hbar-val num" style="left:calc(' + (w * 0.78) + '% + 6px)">' + money(v[1], 0) + "</span></span></div>";
+  });
+  rbars += "</div>";
+  var card3 = '<article class="panel finding"><h3>' + t("f3", { d: money(k.ltvUp - k.ltv, 0) }) + "</h3>" + rbars + chip("computed", t("f3Src")) + "</article>";
+  return '<section><h2>' + t("findingsTitle") + '</h2><div class="findings">' + card1 + card2 + card3 + "</div></section>";
+}
+
+function kpiCard(id, name, value, sub, source) {
+  if (source.kind === "missing" || (source.missingBefore && !state.setup)) {
+    return '<button class="kpi missing" data-act="drawer" data-val="' + id + '"><span class="name">' + name + '</span><span class="v">' + t("missingVal") + '</span><span class="small muted">' + source.need + "</span>" + chip("missing", t("srcMissing")) + "</button>";
+  }
+  return '<button class="kpi" data-act="drawer" data-val="' + id + '"><span class="name">' + name + '</span><span class="v">' + value + "</span>" +
+    (sub ? '<span class="v2">' + sub + "</span>" : "") + sourceChip(source) + "</button>";
+}
+
+function viewKpis(k) {
+  var one = k.channelName;
+  var paidMissing = !state.setup;
+  function group(qKey, cards) {
+    return '<div class="kpi-group"><div class="kpi-group-head"><h3>' + t(qKey) + '</h3><span class="q">' + t(qKey + "q") + '</span></div><div class="kpis">' + cards + "</div></div>";
+  }
+  var cacSub = one ? t("kCacSubOne", { ch: one }) : (paidMissing ? "" : t("kCacSubAll", { paid: money(k.paidCac, 0) }));
+  var ltvCacSub = one ? t("kLtvCacSubOne", { ch: one }) : (paidMissing ? "" : t("kLtvCacSubAll", { paid: plain(k.paidLtvCac, 1) }));
+  var pbSub = one ? t("kPaybackSubOne", { ch: one }) : (paidMissing ? "" : t("kPaybackSubAll", { paid: t("monthsShort", { n: plain(k.paidPayback) }) }));
+  return '<section><div class="kpi-groups">' +
+    group("q1",
+      kpiCard("active", t("kActive"), compact(k.active), t("kActiveSub", { n: compact(k.accounts) }), { kind: "model", ref: "Drivers!C6" }) +
+      kpiCard("activity", t("kActivity"), pct(k.activity, 0), t("kActivitySub"), { kind: "computed" }) +
+      kpiCard("primacy", t("kPrimacy"), pct(k.primacy, 0), t("kPrimacySub"), { kind: "file", ref: "primacy", missingBefore: true, need: t("needBaseline") })) +
+    group("q2",
+      kpiCard("retention", t("kRetention"), pct(k.retention), t("kRetentionSub", { c: pct(1 - k.retention) }), { kind: "file", ref: "retention" })) +
+    group("q3",
+      kpiCard("arpac", t("kArpac"), money(k.arpac), t("kArpacSub"), { kind: "model", ref: "DRE!E8:E11" }) +
+      kpiCard("cts", t("kCts"), money(k.cts), t("kCtsSub"), { kind: "model", ref: "DRE!E15:E18" }) +
+      kpiCard("cm", t("kCm"), money(k.cm), t("kCmSub", { p: pct(k.cm / k.arpac, 0) }), { kind: "computed" })) +
+    group("q4",
+      kpiCard("cac", t("kCac"), money(k.cac, 0), cacSub, { kind: "computed" }) +
+      kpiCard("ltv", t("kLtv"), money(k.ltv, 0), t("kLtvSub"), { kind: "computed" }) +
+      kpiCard("ltvcac", t("kLtvCac"), plain(k.ltvCac, 1) + "×", ltvCacSub, { kind: "computed" }) +
+      kpiCard("payback", t("kPayback"), t("monthsShort", { n: plain(k.payback) }), pbSub, { kind: "computed" }) +
+      (paidMissing && !one ? kpiCard("paidcac", t("kCac") + " · " + t("paid"), "", "", { kind: "missing", need: t("needChannel") }) : "")) +
+    "</div></section>";
+}
+
+// Cohort curve for one cohort, shifted by the region and channel filters.
+function cohortCurve(name) {
+  var c = COHORTS[name];
+  var drift = REGIONS[state.filters.region].ret + CHANNELS[state.filters.channel].ret;
+  var points = [];
+  for (var m = 0; m <= c.months; m++) {
+    var v = BASE_CURVE[m] + c.offset * Math.min(m, 3) / 3;
+    v = v * Math.pow(1 + drift, m);
+    points.push([m, Math.min(100, v)]);
+  }
+  return points;
+}
+
+function highlightedCohort() {
+  return state.filters.cohort === "all" ? COHORT_ORDER[COHORT_ORDER.length - 1] : state.filters.cohort;
+}
+
+function viewCohortChart() {
+  if (!state.setup) {
+    return '<section class="panel"><div class="section-head"><h2>' + t("cohortTitle") + '</h2></div><p class="muted small">' + t("cohortNeeds") + "</p></section>";
+  }
+  var hi = highlightedCohort();
+  var greys = ["var(--cohort-1)", "var(--cohort-2)", "var(--cohort-3)", "var(--cohort-4)"];
+  var legend = '<div class="chart-legend">';
+  var greyIndex = 0;
+  var colors = {};
+  COHORT_ORDER.forEach(function (c) {
+    if (c === hi) { colors[c] = "var(--accent)"; } else { colors[c] = greys[Math.min(greyIndex, 3)]; greyIndex++; }
+    legend += '<span><i style="background:' + colors[c] + (c === hi ? ";height:3px" : "") + '"></i>' + c + "</span>";
+  });
+  legend += "</div>";
+
+  var head = '<div class="section-head"><div><h2>' + t("cohortTitle") + '</h2><p class="small muted">' + t("cohortSub") + '</p></div><button class="btn" data-act="table">' + (state.showTable ? t("showChart") : t("showTable")) + "</button></div>";
+  if (state.showTable) {
+    var cols = [0, 1, 3, 6, 9, 12];
+    var table = '<div class="table-scroll"><table><thead><tr><th>' + t("cohort") + "</th>";
+    cols.forEach(function (m) { table += '<th class="num">' + t("monthsShort", { n: m }) + "</th>"; });
+    table += "</tr></thead><tbody>";
+    COHORT_ORDER.forEach(function (c) {
+      var pts = cohortCurve(c);
+      table += "<tr><td>" + c + "</td>";
+      cols.forEach(function (m) { table += '<td class="num">' + (pts[m] ? plain(pts[m][1], 1) + "%" : "—") + "</td>"; });
+      table += "</tr>";
+    });
+    table += "</tbody></table></div>";
+    return '<section class="panel">' + head + table + "</section>";
+  }
+
+  var W = 720, H = 300, L = 44, R = 92, T = 14, B = 40;
+  var yMin = 65, yMax = 100;
+  function x(m) { return L + m / 12 * (W - L - R); }
+  function y(v) { return T + (yMax - v) / (yMax - yMin) * (H - T - B); }
+  var svg = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(t("cohortTitle")) + '">';
+  svg += '<g class="grid">';
+  [70, 80, 90, 100].forEach(function (v) { svg += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '"></line>'; });
+  svg += '</g><g class="axis">';
+  [70, 80, 90, 100].forEach(function (v) { svg += '<text x="' + (L - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v + "%</text>"; });
+  [0, 3, 6, 9, 12].forEach(function (m) { svg += '<text x="' + x(m) + '" y="' + (H - B + 18) + '" text-anchor="middle">' + m + "</text>"; });
+  svg += '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(t("monthsSince")) + "</text></g>";
+  var order = COHORT_ORDER.filter(function (c) { return c !== hi; }).concat([hi]);
+  order.forEach(function (c) {
+    var pts = cohortCurve(c);
+    var d = "";
+    pts.forEach(function (p, i) { d += (i === 0 ? "M" : "L") + x(p[0]).toFixed(1) + " " + y(p[1]).toFixed(1); });
+    var isHi = c === hi;
+    svg += '<path d="' + d + '" fill="none" stroke="' + colors[c] + '" stroke-width="' + (isHi ? 2.5 : 2) + '" stroke-linejoin="round" stroke-linecap="round"></path>';
+    var last = pts[pts.length - 1];
+    if (isHi || (c === COHORT_ORDER[0] && COHORTS[hi].months < 12)) {
+      svg += '<circle cx="' + x(last[0]) + '" cy="' + y(last[1]) + '" r="4" fill="' + colors[c] + '" stroke="var(--surface)" stroke-width="2"></circle>';
+      svg += '<text x="' + (x(last[0]) + 8) + '" y="' + (y(last[1]) + 4) + '" style="fill:var(--ink);font-size:11px;font-family:var(--font-num)">' + c + "</text>";
+    }
+  });
+  svg += '<line id="cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="var(--faint)" stroke-width="1" visibility="hidden"></line>';
+  svg += '<rect id="hit" x="' + L + '" y="' + T + '" width="' + (W - L - R) + '" height="' + (H - T - B) + '" fill="transparent"></rect>';
+  svg += "</svg>";
+  return '<section class="panel">' + head + legend + '<div class="chart-wrap" id="chart" data-w="' + W + '" data-l="' + L + '" data-r="' + R + '">' + svg + '<div class="tooltip" id="tip" hidden></div></div></section>';
+}
+
+function viewFeatures() {
+  function feature(name, stepKey, stepIndex, aims, uses, who, route) {
+    var steps = '<span class="steps" aria-hidden="true">';
+    for (var i = 1; i <= 4; i++) { steps += '<i class="' + (i <= stepIndex ? "on" : "") + '"></i>'; }
+    steps += "</span>";
+    return '<div class="feature"><div style="display:grid;gap:4px;min-width:0"><h3>' + (route ? '<a href="#' + route + '">' + name + "</a>" : name) + '</h3><div class="meta"><span>' + steps + " " + t("stepOf", { s: t(stepKey), i: stepIndex }) + "</span><span>" + t("aimsAt", { k: aims }) + "</span>" +
+      (uses ? "<span>" + t("uses", { p: uses }) + "</span>" : "") + "<span>" + t("by", { who: who }) + '</span></div></div><span class="small muted">' + t("notModeled") + "</span></div>";
+  }
+  return '<section><div class="section-head"><h2>' + t("featuresTitle") + '</h2><a class="btn primary" href="#brief">' + t("addFeature") + '</a></div><div class="features">' +
+    feature(t("fPix"), "stepBrief", 1, t("kRetention"), t("chatbot"), "Ana Souza", "brief") +
+    feature(t("fSalary"), "stepMap", 2, t("kPrimacy"), "", "Fernanda Alves", null) +
+    "</div></section>";
+}
+
+function viewAccount() {
+  var k = compute(state.setup ? state.filters : { cohort: "all", region: "all", channel: "all" });
+  return '<div class="page"><div class="page-head"><div><p class="crumbs"><a href="#products">' + t("navProducts") + "</a> /</p><h1>" + t("digitalAccount") + "</h1>" + setupNotice() + "</div></div>" +
+    viewFilters() + viewFindings(k) + viewKpis(k) + viewCohortChart() + viewFeatures() + "</div>";
+}
+
+function viewCompany() {
+  var k = compute({ cohort: "all", region: "all", channel: "all" });
+  var about = '<div class="panel" style="display:grid;gap:12px"><h2>' + t("about") + '</h2><dl class="dl">' +
+    "<dt>" + t("cName") + "</dt><dd>Tarumã Instituição de Pagamento S.A.</dd>" +
+    "<dt>" + t("cLicense") + "</dt><dd>" + t("cLicenseV") + "</dd>" +
+    "<dt>" + t("cSector") + "</dt><dd>" + t("cSectorV") + "</dd>" +
+    "<dt>" + t("cEmployees") + '</dt><dd class="num">' + plain(420) + "</dd>" +
+    "<dt>" + t("cHq") + "</dt><dd>São Paulo, SP</dd></dl></div>";
+  var goals = '<div class="panel" style="display:grid;gap:12px"><div><h2>' + t("goals") + '</h2><p class="small muted">' + t("goalsSub") + '</p></div><dl class="dl">' +
+    "<dt>" + t("gPayback") + '</dt><dd class="num">' + t("gPaybackV") + "</dd>" +
+    "<dt>" + t("gMargin") + '</dt><dd class="num">' + t("gMarginV") + "</dd>" +
+    "<dt>" + t("gRevenue") + '</dt><dd class="num">' + t("gRevenueV") + "</dd></dl></div>";
+  var profile = '<div class="panel" style="display:grid;gap:12px"><h2>' + t("profile") + "</h2>" +
+    (state.setup
+      ? "<div>" + chip("model", t("profileSigned")) + '</div><p class="small muted">' + t("profileFile") + '</p><h3>' + t("ltvSettings") + '</h3><dl class="dl"><dt>' + t("ltvH") + "</dt><dd>" + t("ltvHV") + "</dd><dt>" + t("ltvD") + "</dt><dd>" + t("ltvDV") + "</dd></dl>"
+      : '<p class="muted">' + t("profileNone") + '</p><div><button class="btn primary" data-act="setup" data-val="after">' + t("goSetup") + "</button></div>") + "</div>";
+  var platforms = '<div class="panel" style="display:grid;gap:12px"><div><h2>' + t("platforms") + '</h2><p class="small muted">' + t("platformsSub") + '</p></div><ul class="list-plain">' +
+    "<li><span>" + t("chatbot") + '</span><span class="small muted">' + t("usedBy", { f: t("fPix") }) + "</span></li>" +
+    "<li><span>" + t("coreBanking") + "</span></li><li><span>" + t("fraudEngine") + '</span></li></ul><div><button class="btn" data-act="toast" data-val="notInThisMock">' + t("addPlatform") + "</button></div></div>";
+  var projects = '<div class="panel" style="display:grid;gap:12px"><h2>' + t("projects") + '</h2><ul class="list-plain">' +
+    '<li><a href="#brief">' + t("fPix") + '</a><span class="small muted">' + t("stepBrief") + "</span></li>" +
+    "<li><span>" + t("fSalary") + '</span><span class="small muted">' + t("stepMap") + "</span></li></ul></div>";
+
+  var pnl;
+  if (state.setup) {
+    var gross = k.active * k.arpac / 1000;
+    var tax = k.active * k.tax / 1000;
+    var cts = k.active * k.cts / 1000;
+    var acq = 62500 * blendedCac() / 1000;
+    var people = 5200, other = 1400;
+    var rows = [["lGross", gross, false], ["lTax", -tax, false], ["lNet", gross - tax, true], ["lCts", -cts, false],
+      ["lCm", gross - tax - cts, true], ["lAcq", -acq, false], ["lPeople", -people, false], ["lOther", -other, false],
+      ["lEbitda", gross - tax - cts - acq - people - other, true]];
+    pnl = '<div class="table-scroll"><table><tbody>';
+    rows.forEach(function (r) {
+      pnl += '<tr class="' + (r[2] ? "total" : "") + '"><td>' + t(r[0]) + '</td><td class="num">' + plain(r[1]) + "</td></tr>";
+    });
+    pnl += "</tbody></table></div>";
+  } else {
+    pnl = '<p class="muted">' + t("pnlNone") + "</p>";
+  }
+  var pnlPanel = '<div class="panel" style="display:grid;gap:12px"><div><h2>' + t("pnl") + '</h2><p class="small muted">' + t("pnlSub") + "</p></div>" + pnl + "</div>";
+
+  return '<div class="page"><div class="page-head"><div><h1>' + t("companyTitle") + '</h1><p class="muted">' + t("companySub") + "</p></div></div>" +
+    '<div class="cols-even">' + about + goals + profile + pnlPanel + platforms + projects + "</div></div>";
+}
+
+function viewSettings() {
+  return '<div class="page"><div class="page-head"><div><h1>' + t("settingsTitle") + '</h1></div></div><div class="cols-even">' +
+    '<div class="panel" style="display:grid;gap:14px">' +
+    '<label class="field" for="s-name"><span>' + t("sName") + '</span><input type="text" id="s-name" value="Ana Souza"></label>' +
+    '<label class="field" for="s-lang"><span>' + t("sLang") + '</span><select id="s-lang" data-set="lang"><option value="en"' + (state.lang === "en" ? " selected" : "") + ">" + t("langEn") + '</option><option value="pt"' + (state.lang === "pt" ? " selected" : "") + ">" + t("langPt") + "</option></select></label>" +
+    '<label class="field" for="s-theme"><span>' + t("sTheme") + '</span><select id="s-theme" data-set="theme"><option value="system"' + (state.theme === "system" ? " selected" : "") + ">" + t("system") + '</option><option value="light"' + (state.theme === "light" ? " selected" : "") + ">" + t("light") + '</option><option value="dark"' + (state.theme === "dark" ? " selected" : "") + ">" + t("dark") + "</option></select></label></div>" +
+    '<form class="panel" style="display:grid;gap:14px" data-form="password"><h2>' + t("sPassword") + "</h2>" +
+    '<label class="field" for="s-current"><span>' + t("sCurrent") + '</span><input type="password" id="s-current" autocomplete="current-password"></label>' +
+    '<label class="field" for="s-new"><span>' + t("sNew") + '</span><input type="password" id="s-new" autocomplete="new-password"></label>' +
+    '<div><button class="btn primary" type="submit">' + t("sSave") + "</button></div></form></div></div>";
+}
+
+function phoneScreen(n) {
+  if (n === 1) {
+    return '<div class="phone" aria-hidden="true"><div class="ph-top">Tarumã · Assistente</div>' +
+      '<div class="b-user">manda 50 pro João</div>' +
+      '<div class="b-bot"><b>Pix de R$ 50,00</b><span>Para: João Pereira</span><span>Chave: (11) 9••••-4321</span></div>' +
+      '<div class="ph-btn">Revisar e confirmar</div></div>';
+  }
+  return '<div class="phone" aria-hidden="true"><div class="ph-top">Confirmar Pix</div>' +
+    '<div class="b-bot"><b>R$ 50,00 → João Pereira</b><span>Banco Exemplo · chave celular</span></div>' +
+    '<div class="ph-bio">ID</div><div style="text-align:center">Confirme com sua biometria</div></div>';
+}
+
+function finding(id, textKey, refKey) {
+  var status = state.findings[id];
+  var actions;
+  if (status === "proposed") {
+    actions = '<div class="actions"><button class="btn" data-act="finding" data-id="' + id + '" data-val="adopted">' + t("adopt") + '</button><button class="btn" data-act="finding" data-id="' + id + '" data-val="adopted">' + t("adapt") + '</button><button class="btn ghost" data-act="finding" data-id="' + id + '" data-val="dismissed">' + t("dismiss") + "</button></div>";
+  } else {
+    actions = '<p class="small muted">' + t(status) + "</p>";
+  }
+  var box = status === "adopted" ? '<div class="panel" style="display:grid;gap:8px;padding:14px">' : '<div class="ai-card"' + (status === "dismissed" ? ' style="opacity:.55"' : "") + ">";
+  return box + '<div style="display:flex;gap:8px;align-items:flex-start">' + (status === "adopted" ? "" : '<span class="ai-mark">AI</span>') + "<p>" + t(textKey) + "</p></div>" + chip(status === "adopted" ? "file" : "ai", t(refKey)) + actions + "</div>";
+}
+
+function viewBrief() {
+  var k = compute({ cohort: "all", region: "all", channel: "all" });
+  var journey = '<div class="journey" aria-label="Journey"><span aria-current="step">1 · ' + t("stepBrief") + "</span><span>2 · " + t("stepMap") + "</span><span>3 · " + t("stepIdeation") + "</span><span>4 · " + t("stepPitch") + "</span></div>";
+  var head = '<div class="page-head"><div><p class="crumbs"><a href="#products">' + t("navProducts") + '</a> / <a href="#digital-account">' + t("digitalAccount") + "</a> /</p><h1>" + t("fPix") + "</h1>" + journey + "</div></div>";
+
+  var known = '<section class="panel"><div class="section-head"><h2>' + t("known") + '</h2><span class="small muted">' + t("knownSub") + "</span></div>" +
+    '<div class="kpis">' +
+    kpiCard("active", t("kActive"), compact(k.active), "", { kind: "model", ref: "Drivers!C6" }) +
+    kpiCard("retention", t("kRetention"), pct(k.retention), "", { kind: "file", ref: "retention" }) +
+    kpiCard("cm", t("kCm"), money(k.cm), "", { kind: "computed" }) +
+    kpiCard("ltv", t("kLtv"), money(k.ltv, 0), "", { kind: "computed" }) + "</div></section>";
+
+  function q(id, labelKey, answerKey) {
+    return '<div class="q-block"><label for="' + id + '">' + t(labelKey) + '</label><textarea id="' + id + '" rows="2">' + esc(state.answers[id] !== undefined ? state.answers[id] : t(answerKey)) + "</textarea></div>";
+  }
+  var bar;
+  if (!state.setup) {
+    bar = '<div class="q-block"><label for="q-bar">' + t("qBar") + '</label><input type="text" id="q-bar" value="12" style="width:120px"><span class="small muted">' + t("barEstimateNote") + "</span></div>";
+  } else {
+    var barInner = '<div><strong class="num">' + t("barValue") + '</strong><p class="small muted">' + t("barFrom") + "</p></div>";
+    if (state.barPending) {
+      barInner += '<span class="chip missing"><span class="dot"></span><span class="chip-text">' + esc(t("barPending", { v: t("monthsShort", { n: state.barPending }) })) + "</span></span>";
+    } else if (!state.barForm) {
+      barInner += '<button class="btn" data-act="barForm">' + t("barRequest") + "</button>";
+    }
+    bar = '<div class="q-block"><span style="font-weight:500;font-size:14px">' + t("qBar") + '</span><div class="bar-box">' + barInner + "</div>";
+    if (state.barForm && !state.barPending) {
+      bar += '<form class="panel" data-form="bar" style="display:grid;gap:10px">' +
+        '<label class="field" for="bar-months"><span>' + t("barProposed") + '</span><input type="text" id="bar-months" value="' + esc(state.barProposed) + '" style="width:120px"></label>' +
+        '<label class="field" for="bar-reason"><span>' + t("barReason") + '</span><textarea id="bar-reason" placeholder="' + esc(t("barReasonPh")) + '">' + esc(state.barReason) + "</textarea></label>" +
+        '<div class="actions"><button class="btn primary" type="submit">' + t("barSend") + '</button><button class="btn ghost" type="button" data-act="barCancel">' + t("barCancel") + "</button></div></form>";
+    }
+    bar += "</div>";
+  }
+  var core = '<section class="panel" style="display:grid;gap:14px"><div class="section-head"><h2>' + t("core") + '</h2><span class="small muted">' + t("coreSub") + "</span></div>" +
+    q("q-customer", "qCustomer", "aCustomer") + q("q-need", "qNeed", "aNeed") + q("q-value", "qValue", "aValue") + q("q-ask", "qAsk", "aAsk") + bar + "</section>";
+
+  var screens = '<div class="screens">';
+  screens += '<figure class="screen" style="margin:0">' + phoneScreen(1) + '<figcaption class="small"><b>' + t("screen", { n: 1 }) + "</b> · " + t("cap1") + "</figcaption></figure>";
+  if (state.screens >= 2) {
+    screens += '<figure class="screen" style="margin:0">' + phoneScreen(2) + '<figcaption class="small"><b>' + t("screen", { n: 2 }) + "</b> · " + t("cap2") + "</figcaption></figure>";
+  } else {
+    screens += '<button class="screen-add" data-act="attach">+ ' + t("addScreen") + "</button>";
+  }
+  screens += "</div>";
+  var request = "";
+  if (state.screenRequest === "open") {
+    request = '<div class="ai-card"><div style="display:flex;gap:8px;align-items:flex-start"><span class="ai-mark">AI</span><div><p><b>' + t("aiRequest") + '</b></p><p class="small muted">' + t("aiRequestWhy") + "</p></div></div>" +
+      '<div class="actions"><button class="btn primary" data-act="attach">' + t("attachIt") + '</button><button class="btn" data-act="notDesigned">' + t("notDesigned") + '</button><button class="btn ghost" data-act="dismissRequest">' + t("dismiss") + "</button></div></div>";
+  } else if (state.screenRequest === "notDesigned") {
+    request = '<p class="small muted">' + chip("template", t("notDesignedNote")) + "</p>";
+  }
+  var change = '<section class="panel" style="display:grid;gap:14px"><div class="section-head"><h2>' + t("change") + '</h2></div><p class="small muted">' + t("changeSub") + "</p>" + screens + request + "</section>";
+
+  var research = '<section class="panel" style="display:grid;gap:12px"><div class="section-head"><h2>' + t("research") + '</h2><span class="small muted">' + t("researchSub") + "</span></div>" +
+    "<div>" + chip("file", t("surveyFile")) + "</div>" +
+    finding("find1", "find1", "find1Ref") + finding("find2", "find2", "find2Ref") + finding("find3", "find3", "find3Ref") + "</section>";
+
+  var screenDone = state.screenRequest !== "open";
+  var missing = '<aside class="panel" style="display:grid;gap:12px;position:sticky;top:calc(72px + env(safe-area-inset-top, 0px))"><div><h2>' + t("missingTitle") + '</h2><p class="small muted">' + t("missingSub") + '</p></div><ol class="missing-list">' +
+    "<li><b>" + t("m1") + '</b><span class="small muted">' + t("m1Why") + '</span><span class="small">→ ' + t("m1How") + "</span></li>" +
+    '<li class="' + (screenDone ? "done" : "") + '"><b>' + t("m2") + '</b><span class="small muted">' + t("m2Why") + '</span><span class="small">→ ' + t("m2How") + "</span></li>" +
+    "<li><b>" + t("m3") + '</b><span class="small muted">' + t("m3Why") + '</span><span class="small">→ ' + t("m3How") + "</span></li>" +
+    "<li><b>" + t("m4") + '</b><span class="small muted">' + t("m4Why") + '</span><span class="small">→ ' + t("m4How") + "</span></li></ol>" +
+    '<button class="btn primary" data-act="toast" data-val="notInThisMock">' + t("next") + " →</button></aside>";
+
+  return '<div class="page">' + head + '<div class="cols"><div style="display:grid;gap:20px;min-width:0">' + known + core + change + research + "</div>" + missing + "</div></div>";
+}
+
+// ---------- KPI drawer: formula, inputs and sources (PRD 01, R11) ----------
+function drawerContent(id) {
+  var k = compute(state.setup ? state.filters : { cohort: "all", region: "all", channel: "all" });
+  var src = function (kind, ref) { return sourceChip({ kind: kind, ref: ref }); };
+  var defs = {
+    active: { name: t("kActive"), formula: "accounts with ≥ 1 transaction in the last 30 days", result: compact(k.active),
+      inputs: [[t("kActive"), compact(k.active), src("model", "Drivers!C6")]] },
+    activity: { name: t("kActivity"), formula: "activity = active ÷ accounts", result: pct(k.activity, 0),
+      inputs: [[t("kActive"), compact(BASE.active), src("model", "Drivers!C6")], ["Accounts", compact(BASE.accounts), src("model", "Drivers!C5")]] },
+    primacy: { name: t("kPrimacy"), formula: "primacy = active with main income here ÷ active", result: pct(k.primacy, 0),
+      inputs: [[t("kPrimacy"), pct(k.primacy, 0), src("file", "primacy")]] },
+    retention: { name: t("kRetention"), formula: "r = 1 − lost in the month ÷ active at its start", result: pct(k.retention),
+      inputs: [[t("kRetention"), pct(k.retention), src("file", "retention")]] },
+    arpac: { name: t("kArpac"), formula: "ARPAC = Σ revenue lines ÷ average active", result: money(k.arpac),
+      inputs: [["Float", money(k.arpacLines.float), src("model", "DRE!E8")], ["Interchange", money(k.arpacLines.interchange), src("model", "DRE!E9")], ["Partner credit", money(k.arpacLines.credit), src("model", "DRE!E10")], ["Other", money(k.arpacLines.other), src("model", "DRE!E11")]] },
+    cts: { name: t("kCts"), formula: "cost to serve = Σ serving costs ÷ average active", result: money(k.cts),
+      inputs: [["Processing", money(BASE.cts.processing), src("model", "DRE!E15")], ["Support (human + AI)", money(BASE.cts.support), src("model", "DRE!E16")], ["Cloud", money(BASE.cts.cloud), src("model", "DRE!E17")], ["Fraud losses", money(BASE.cts.fraud), src("model", "DRE!E18")]] },
+    cm: { name: t("kCm"), formula: "CM = ARPAC − revenue taxes − cost to serve", result: money(k.cm),
+      inputs: [[t("kArpac"), money(k.arpac), src("model", "DRE!E8:E11")], [t("taxes"), money(k.tax), src("model", "Premissas!C4")], [t("kCts"), money(k.cts), src("model", "DRE!E15:E18")]] },
+    cac: { name: t("kCac"), formula: "CAC = (media + onboarding) ÷ new active customers", result: money(k.cac, 0),
+      inputs: [["Media spend", money(2000000, 0), src("model", "DRE!E22")], ["Onboarding (KYC + card)", money(22, 0), src("model", "Drivers!C14")], ["New active customers", plain(62500), src("file", "new_customers")]] },
+    paidcac: { name: t("kCac") + " · " + t("paid"), formula: "paid CAC = paid media ÷ new paid customers + onboarding", result: t("missingVal"),
+      inputs: [["New customers by channel", t("missingVal"), chip("missing", t("needChannel"))]] },
+    ltv: { name: t("kLtv"), formula: "LTV = Σ (t = 0 … H−1)  CM × r^t ÷ (1 + d)^t", result: money(k.ltv, 0),
+      inputs: [["CM", money(k.cm), src("computed")], ["r", pct(k.retention), src("file", "retention")], ["d", pct(BASE.discount) + " / mo", state.setup ? chip("model", "Premissas!C8 · " + t("signedBy")) : chip("template", t("srcTemplate"))], ["H", "36", state.setup ? chip("model", "Premissas!C9 · " + t("signedBy")) : chip("template", t("srcTemplate"))]] },
+    ltvcac: { name: t("kLtvCac"), formula: "LTV/CAC = predicted LTV ÷ CAC", result: plain(k.ltvCac, 1) + "×",
+      inputs: [[t("kLtv"), money(k.ltv, 0), src("computed")], [t("kCac"), money(k.cac, 0), src("computed")]] },
+    payback: { name: t("kPayback"), formula: "payback = CAC ÷ monthly CM   (ignores churn)", result: t("monthsShort", { n: plain(k.payback) }),
+      inputs: [[t("kCac"), money(k.cac, 0), src("computed")], ["CM", money(k.cm), src("computed")]] }
+  };
+  var d = defs[id];
+  var rows = "";
+  d.inputs.forEach(function (i) {
+    rows += '<div class="input-row"><div class="top"><span>' + esc(i[0]) + '</span><b class="num">' + i[1] + "</b></div><div>" + i[2] + "</div></div>";
+  });
+  return '<div class="section-head"><h2>' + d.name + '</h2><button class="btn ghost" data-act="closeDrawer">' + t("drawerClose") + "</button></div>" +
+    '<div style="display:grid;gap:6px"><span class="label">' + t("formula") + '</span><div class="formula">' + esc(d.formula) + "</div></div>" +
+    '<div style="display:grid;gap:8px"><span class="label">' + t("inputs") + '</span><div class="inputs">' + rows + "</div></div>" +
+    '<div style="display:grid;gap:4px"><span class="label">' + t("result") + '</span><span class="num" style="font-size:24px">' + d.result + "</span>" + chip("computed", t("srcComputed")) + "</div>";
+}
+
+// ---------- Render ----------
+function render() {
+  var route = currentRoute();
+  var views = {
+    login: viewLogin, products: viewProducts, "digital-account": viewAccount, "partner-credit": viewPartnerCredit,
+    company: viewCompany, "my-settings": viewSettings, brief: viewBrief
+  };
+  document.documentElement.lang = state.lang === "pt" ? "pt-BR" : "en";
+  var html = renderBar() + renderMockBar() + "<main>" + views[route]() + "</main>";
+  if (state.drawer) {
+    html += '<div class="scrim" data-act="closeDrawer"></div><aside class="drawer" role="dialog" aria-modal="true">' + drawerContent(state.drawer) + "</aside>";
+  }
+  if (state.toast) { html += '<div class="toast" role="status">' + esc(t(state.toast)) + "</div>"; }
+  document.getElementById("app").innerHTML = html;
+  wireChart();
+}
+
+function applyTheme() {
+  if (state.theme === "system") { document.documentElement.removeAttribute("data-theme"); }
+  else { document.documentElement.setAttribute("data-theme", state.theme); }
+}
+
+function showToast(key) {
+  state.toast = key;
+  render();
+  setTimeout(function () { state.toast = null; render(); }, 2200);
+}
+
+// Hover layer for the cohort chart: crosshair plus a tooltip per month.
+function wireChart() {
+  var wrap = document.getElementById("chart");
+  if (!wrap) { return; }
+  var svg = wrap.querySelector("svg");
+  var hit = wrap.querySelector("#hit");
+  var cross = wrap.querySelector("#cross");
+  var tip = wrap.querySelector("#tip");
+  var W = Number(wrap.dataset.w), L = Number(wrap.dataset.l), R = Number(wrap.dataset.r);
+  function onMove(event) {
+    var box = svg.getBoundingClientRect();
+    var sx = (event.clientX - box.left) / box.width * W;
+    var m = Math.max(0, Math.min(12, Math.round((sx - L) / (W - L - R) * 12)));
+    var px = L + m / 12 * (W - L - R);
+    cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
+    var rows = '<div style="margin-bottom:4px"><b>' + t("monthsShort", { n: m }) + "</b> · " + t("stillActive") + "</div>";
+    COHORT_ORDER.slice().reverse().forEach(function (c) {
+      var pts = cohortCurve(c);
+      var v = pts[m] ? plain(pts[m][1], 1) + "%" : "—";
+      rows += '<div class="row"><span>' + c + (c === highlightedCohort() ? " ●" : "") + '</span><span class="num">' + v + "</span></div>";
+    });
+    tip.innerHTML = rows;
+    tip.hidden = false;
+    var left = px / W * box.width + 14;
+    if (left + 170 > box.width) { left = px / W * box.width - 184; }
+    tip.style.left = Math.max(0, left) + "px";
+    tip.style.top = "8px";
+  }
+  hit.addEventListener("pointermove", onMove);
+  hit.addEventListener("pointerdown", onMove);
+  hit.addEventListener("pointerleave", function () { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+}
+
+// ---------- Events ----------
+document.addEventListener("click", function (event) {
+  var el = event.target.closest("[data-act]");
+  if (!el) { return; }
+  var act = el.dataset.act;
+  var val = el.dataset.val;
+  if (act === "setup") { state.setup = val === "after"; if (!state.setup) { state.filters = { cohort: "all", region: "all", channel: "all" }; state.barForm = false; } render(); }
+  else if (act === "lang") { state.lang = val; render(); }
+  else if (act === "theme") { state.theme = val; applyTheme(); render(); }
+  else if (act === "logout") { state.loggedIn = false; go("login"); }
+  else if (act === "drawer") { state.drawer = val; render(); }
+  else if (act === "closeDrawer") { state.drawer = null; render(); }
+  else if (act === "table") { state.showTable = !state.showTable; render(); }
+  else if (act === "attach") { state.screens = 2; state.screenRequest = "attached"; render(); }
+  else if (act === "notDesigned") { state.screenRequest = "notDesigned"; render(); }
+  else if (act === "dismissRequest") { state.screenRequest = "dismissed"; render(); }
+  else if (act === "finding") { state.findings[el.dataset.id] = val; render(); }
+  else if (act === "barForm") { state.barForm = true; render(); }
+  else if (act === "barCancel") { state.barForm = false; render(); }
+  else if (act === "toast") { showToast(val); }
+});
+
+document.addEventListener("change", function (event) {
+  var el = event.target;
+  if (el.dataset.filter) { state.filters[el.dataset.filter] = el.value; render(); }
+  if (el.dataset.set === "lang") { state.lang = el.value; render(); }
+  if (el.dataset.set === "theme") { state.theme = el.value; applyTheme(); render(); }
+});
+
+document.addEventListener("input", function (event) {
+  if (event.target.id === "bar-months") { state.barProposed = event.target.value; }
+  if (event.target.id === "bar-reason") { state.barReason = event.target.value; }
+  if (event.target.id.indexOf("q-") === 0) { state.answers[event.target.id] = event.target.value; }
+});
+
+document.addEventListener("submit", function (event) {
+  event.preventDefault();
+  var form = event.target.dataset.form;
+  if (form === "login") { state.loggedIn = true; go("products"); }
+  else if (form === "password") { showToast("passwordChanged"); }
+  else if (form === "bar") { state.barPending = state.barProposed || "18"; state.barForm = false; render(); }
+});
+
+document.addEventListener("keydown", function (event) {
+  if (event.key === "Escape" && state.drawer) { state.drawer = null; render(); }
+});
+
+window.addEventListener("hashchange", render);
+applyTheme();
+render();
+</script>

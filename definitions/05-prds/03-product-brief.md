@@ -5,7 +5,7 @@
 - **Serves need:** N1, N3, N8 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 1 brief
 - **Demo plan:** stage 3 in `../02-workplan/demo-plan.md`
-- **Mock:** pending (week 1 clickable mock)
+- **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04)
 - **Last updated:** 2026-11-04
 
 ---

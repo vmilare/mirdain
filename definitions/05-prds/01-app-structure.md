@@ -5,7 +5,7 @@
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
-- **Mock:** pending (week 1 clickable mock)
+- **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04)
 - **Last updated:** 2026-11-04
 
 ---
@@ -245,12 +245,12 @@ that workbook through the model.
 | CAC, fully loaded, blended and paid | 4 | (Media spend + onboarding cost: KYC check, card issuing) ÷ new active customers. Paid CAC uses paid channels' spend and customers only | Workbook (spend), baseline file (new customers by channel) | Blended R$ 54, paid R$ 122 |
 | Predicted LTV | 4 | See below | Computed | R$ 91 |
 | LTV/CAC | 4 | Predicted LTV ÷ CAC. A common VC rule of thumb wants 3 or more | Computed | Blended 1.7, paid 0.7 |
-| CAC payback | 4 | CAC ÷ monthly contribution margin per active customer (the usual convention, which ignores churn) | Computed | Blended 12 months; paid customers never pay back within the 36-month horizon |
+| CAC payback | 4 | CAC ÷ monthly contribution margin per active customer (the usual convention, which ignores churn) | Computed | Blended 12 months; paid 27 months by this formula. Counting churn, paid customers never pay back: their LTV (R$ 84, with their lower retention) is below their CAC (R$ 122) |
 
 **The story these numbers tell**, written as card titles (demo plan, "an
 analyst's deck, not a dashboard"): "Each active customer earns R$ 4.50 a
-month after the cost to serve them." "Organic customers pay back in a year;
-paid ones never do." "Each point of monthly retention adds R$ 14 to a
+month after the cost to serve them." "The average customer pays back in a
+year; a paid one never does." "Each point of monthly retention adds R$ 14 to a
 customer's lifetime value." The last card is the bridge to the Pix feature,
 a defensive bet on retention.
 
@@ -336,8 +336,8 @@ Before that, "not modeled yet".
     say "standard template", and paid CAC shows as missing.
   - **Setup.** FP&A teaches the app how Tarumã counts (PRD 02's beat).
   - **After setup.** Back on the digital account, the cards now show
-    Tarumã's cells, "signed by FP&A". Read two finding cards: "organic
-    customers pay back in a year; paid ones never do" and "each point of
+    Tarumã's cells, "signed by FP&A". Read two finding cards: "the average
+    customer pays back in a year; a paid one never does" and "each point of
     retention adds R$ 14 to a customer's lifetime value". Click one to
     show its source cell and formula. On the cohort chart, point at the
     newest cohort's curve sitting below the older ones. Then add the
@@ -371,3 +371,6 @@ Before that, "not modeled yet".
   in My Company (R6) and its sources in section 7. Evidence level stated;
   press release headline and quote tightened; the demo beat becomes a
   before-and-after around company setup.
+- 2026-11-04: mock built. Payback wording fixed: "the average customer"
+  pays back in a year (not "organic"), and paid customers pay back in 27
+  months by the usual formula but never once churn is counted.
