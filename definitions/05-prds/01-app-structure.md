@@ -6,7 +6,7 @@
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-04
 
 ---
 
@@ -19,12 +19,12 @@
 | Who is the customer?                  | Everyone who touches a case at the company: the PM who builds it, the Head of Product who reviews it, and FP&A who checks the numbers. This is what they see when they open the app. The CFO approves the case from the pitch (PRD 06) and doesn't log in.                                                                                                                                                                                                                                                                                   |
 | What is their problem or opportunity? | "Help me defend where each number comes from" (N2), and "compare my team's initiatives the same way" (N6). Today a business case is a file that lives in someone's drive. Nobody knows which version is current, who changed a number, or what else the team is proposing for the same product.                                                                                                                                                                        |
 | What is the most important benefit?   | **One place where the company, its products and every initiative on them live together, and every change carries the name of the person who made it.**                                                                                                                                                                                                                                                                                                           |
-| How do we know what they need?        | There was a conversation with an scale-up CFO that he described the need to understand how some initiatives were going to impact PnL. Meaning that that happened after the initiatives were decided, this clear can show the need. Interview some PMs to understand how to implement in a way that will be helpful for them later on                                                                                                                                   |
+| How do we know what they need?        | **Anecdote.** One conversation with a scale-up CFO, who needed to see how initiatives would hit the P&L, but only after they had been decided. That points more to N3 and Track than to N2/N6. `untested` for app structure. Test: ask PMs who else touched their last case, and where it lives now. |
 | What does the experience look like?   | 1. The user logs in with their user and password. 2. **My Products** lists the company's products, each with its unit economics today (active customers, retention by cohort, margin per customer, CAC, predicted LTV) and its features in progress. 3. They add a new product or a new feature on an existing one, which opens that feature's journey (brief, lever map, ideation, pitch). 4. **My Company** shows who the company is, its current projects and its current P&L. 5. **My Settings** holds their name, language, user and password. |
 
 ## 2. Press release
 
-**Headline:** Case Lab puts every product bet, and every number behind it, in one place making the new stardard for product development in the age of the AI.
+**Headline:** Case Lab puts every product bet, and every number behind it, in one place.
 
 **Subheading:** For product and finance teams at Brazilian scale-ups: the
 company, its products and every initiative on them, with a name on every
@@ -45,8 +45,9 @@ organized: a company, its products, and the features proposed for each. Each
 person logs in, so the app knows who entered, changed or approved each
 number.
 
-**Quote from us.** "A number with no solid numbers behind it is the first one a CFO
-throws out. We wanted every number to have an owner from the first click."
+**Quote from us.** "A number with no name and no source behind it is the
+first one a CFO throws out. We wanted every number to have an owner and a
+source from the first click."
 (imagined), founder.
 
 **How it works.** Log in. Open **My Products**, pick the digital account,
@@ -112,10 +113,13 @@ are proposing for my product before we all fight for the same squad."
   "one case" to "company, products, features" touches storage, the API, the
   MCP tools and every screen. Login itself is small; the reshaping is not.
 - **What are we choosing not to do?** Roles and permissions, more than one
-  company, password recovery, hosting.
+  company, password recovery, hosting, a CFO login (the CFO gets the
+  pitch), dashboards for internal platforms, and company-level efficiency
+  metrics (burn multiple, Rule of 40).
 - **What would make us cut it?** If the reshaping eats the time for the
-  lever map or value ideation, login is cut first and the name picker of
-  today stays.
+  lever map or value ideation, we cut in the order of section 8: the
+  product dashboard goes first, and login goes last, falling back to
+  today's name picker.
 - **Why investor metrics on a product dashboard?** Because the CFO already
   judges the company with them, and a feature's case is more convincing when
   it moves a number the CFO tracks: "+1 point of monthly retention adds
@@ -135,6 +139,7 @@ are proposing for my product before we all fight for the same squad."
 | ---------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------- | ------------------------ |
 | Demo day               | The audience understands the app is for the whole team, not one PM | At least one question about using it across a team             | Questions after the demo |
 | Customer conversations | PMs name other people who'd use it with them                       | 3 of 5 PMs name at least one colleague (Head of Product, FP&A) | Interview notes          |
+| CFO conversations      | CFOs recognize the dashboard's KPIs as the ones they already use   | 2 of 3 CFOs                                                    | Interview notes          |
 | After the demo         | A company asks to try it with more than one person                 | 1 request                                                      | Follow-ups               |
 
 **Failure looks like:** PMs say they'd use it alone and send the CFO a file.
@@ -172,7 +177,7 @@ Then products and login stay, but the effort goes to the pitch exports
 | R3 | My Products lists products; each can be opened and managed (name, description)                                               | must     | A user can add, rename and open a product                                    |
 | R4 | A user can add a new feature to a product, or a new product; a feature opens its journey (brief, lever map, ideation, pitch) | must     | Adding a feature lands on its brief, with the journey steps visible          |
 | R5 | Each product has a dashboard of its unit economics today (the KPI catalog in section 7) and its features with their status  | should   | The digital account shows the catalog with Tarumã's numbers and the Pix feature with its current step |
-| R6 | My Company shows company info, current projects and the current P&L                                                          | must     | After company setup, all three show; before, each says what's missing        |
+| R6 | My Company shows company info, current projects, the current P&L and the list of internal platforms (used by R14)           | must     | After company setup, all four show; before, each says what's missing         |
 | R7 | My Settings: name, language (English / Portuguese), change password                                                          | must     | Changing the language changes every label, number and date format            |
 | R8 | Every change in the app is recorded under the logged-in user                                                                 | must     | The history of any assumption shows the user's name, not a typed name        |
 | R9 | The look follows the vision: calm, one accent color, results always visible, light and dark                                  | must     | Matches the approved mock                                                    |
@@ -193,6 +198,9 @@ Then products and login stay, but the effort goes to the pitch exports
 | Current P&L                            | computed            | The company profile (PRD 02) run by the model                                    |
 | Feature status (which journey step)    | computed            | Where the feature is in its journey                                              |
 | Current projects                       | entered             | My Company                                                                       |
+| Internal platforms list                | entered             | My Company, kept by FP&A or the Head of Product                                  |
+| The platforms a feature uses           | entered             | The PM, picked from that list                                                    |
+| A feature's projected change on the dashboard | computed     | The model, from the feature's case (PRD 04, 05)                                  |
 
 - History is kept for every change, with the user and date.
 - Money in BRL, rounded half-even only when shown. Both languages.
@@ -322,15 +330,22 @@ Before that, "not modeled yet".
 
 ## 9. In the demo
 
-- **Script beat:** the opening. "This is Tarumã's workspace." Log in as
-  Ana Souza (PM), open My Products → Digital account. Read two cards:
-  "organic customers pay back in a year; paid ones never do" and "each
-  point of retention adds R$ 14 to a customer's lifetime value". Click one
-  to show its source cell and formula. On the cohort chart, point at the newest
-  cohort's curve sitting below the older ones. Then add the feature "Pix through the chatbot": a
-  retention bet, aimed at the card the audience just saw.
-- **What the audience sees:** a company with products and a feature being
-  born, before any number is discussed.
+- **Script beat:** in two parts, around company setup (PRD 02).
+  - **Before setup (the opening).** "This is Tarumã's workspace." Log in
+    as Ana Souza (PM) and open My Products → Digital account. The cards
+    say "standard template", and paid CAC shows as missing.
+  - **Setup.** FP&A teaches the app how Tarumã counts (PRD 02's beat).
+  - **After setup.** Back on the digital account, the cards now show
+    Tarumã's cells, "signed by FP&A". Read two finding cards: "organic
+    customers pay back in a year; paid ones never do" and "each point of
+    retention adds R$ 14 to a customer's lifetime value". Click one to
+    show its source cell and formula. On the cohort chart, point at the
+    newest cohort's curve sitting below the older ones. Then add the
+    feature "Pix through the chatbot": a retention bet, aimed at the card
+    the audience just saw.
+- **What the audience sees:** the same dashboard before and after the app
+  learns the company, then a feature being born, aimed at a number the
+  CFO tracks.
 - **If Claude, MCP or the web search fails:** nothing here depends on them.
 
 ## 10. Open questions
@@ -351,3 +366,8 @@ Before that, "not modeled yet".
   sold things are products and features name the platforms they use (R14);
   Finance sets the LTV horizon and discount rate; the CFO doesn't log in
   and gets the pitch. The KPI catalog stays, to validate in interviews.
+- 2026-11-04: review fixes: the internal FAQ's cut order matches section
+  8, new non-goals, a success target for the dashboard, the platforms list
+  in My Company (R6) and its sources in section 7. Evidence level stated;
+  press release headline and quote tightened; the demo beat becomes a
+  before-and-after around company setup.

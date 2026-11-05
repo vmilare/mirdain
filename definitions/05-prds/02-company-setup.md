@@ -6,7 +6,7 @@
 - **Journey moment:** 0 setup
 - **Demo plan:** stage 2 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-04
 
 ---
 
@@ -180,11 +180,13 @@ standard templates stay the engine.
 
 ## 9. In the demo
 
-- **Script beat:** right after the opening. "Before any PM starts, Finance
-  teaches the app how Tarumã counts." Show the registration, upload the
-  fictional Tarumã budget model, show the proposed profile with cell
-  references and the reconciliation ("matches every line except one").
-  Sign off as the FP&A user.
+- **Script beat:** right after the opening, where the digital account's
+  dashboard showed "standard template" and a missing paid CAC (PRD 01).
+  "Before any PM goes further, Finance teaches the app how Tarumã counts."
+  Show the registration, upload the fictional Tarumã budget model, show
+  the proposed profile with cell references, the KPI map, and the
+  reconciliation ("matches every line except one"). Sign off as the FP&A
+  user, then go back to the dashboard, now filled with Tarumã's cells.
 - **What the audience sees:** the app adapting to a company's own
   spreadsheet, and proving it.
 - **If Claude, MCP or the web search fails:** a profile proposed earlier is
@@ -208,3 +210,5 @@ standard templates stay the engine.
   reads.
 - 2026-11-04: FP&A enters the CFO's goals and signs off, since the CFO
   doesn't log in; R9 adds the LTV horizon and discount rate.
+- 2026-11-04: the demo beat returns to PRD 01's dashboard after sign-off
+  (before-and-after).
