@@ -1,7 +1,7 @@
 import { ModelInputError } from "../checks.ts";
 import { decimalFromString } from "../decimal.ts";
 import { dependenciesOf } from "./tree.ts";
-import type { DriverTree, NodeId, TreeNode } from "./tree.ts";
+import type { DriverTree, NodeId, Operation, TreeNode } from "./tree.ts";
 
 // Checks a driver tree before it runs, and finds the order to compute it in.
 // A broken tree throws a ModelInputError naming the node, instead of
@@ -20,7 +20,7 @@ export function checkTree(tree: DriverTree): CheckedTree {
   }
   const nodesById: Map<NodeId, TreeNode> = indexNodesById(tree.nodes);
   checkReferences(tree.nodes, nodesById);
-  checkConstants(tree.nodes);
+  checkOperationFields(tree.nodes);
   return { tree: tree, order: orderDependenciesFirst(tree.nodes) };
 }
 
@@ -47,17 +47,25 @@ function checkReferences(nodes: TreeNode[], nodesById: Map<NodeId, TreeNode>): v
   }
 }
 
-// Rule 4: a constant is a number written as text.
-function checkConstants(nodes: TreeNode[]): void {
+// Rule 4: a constant is a number written as text, and a sum or product
+// reads at least one node.
+function checkOperationFields(nodes: TreeNode[]): void {
   for (const node of nodes) {
-    if (node.operation.kind !== "constant") {
-      continue;
+    const operation: Operation = node.operation;
+    if (operation.kind === "constant") {
+      checkConstantText(node.id, operation.value);
     }
-    try {
-      decimalFromString(node.operation.value);
-    } catch (error: unknown) {
-      throw new ModelInputError(`Constant "${node.id}" isn't a number: "${node.operation.value}"`);
+    if ((operation.kind === "sum" && operation.terms.length === 0) || (operation.kind === "product" && operation.factors.length === 0)) {
+      throw new ModelInputError(`Node "${node.id}" is a ${operation.kind} of nothing`);
     }
+  }
+}
+
+function checkConstantText(id: NodeId, text: string): void {
+  try {
+    decimalFromString(text);
+  } catch (error: unknown) {
+    throw new ModelInputError(`Constant "${id}" isn't a number: "${text}"`);
   }
 }
 

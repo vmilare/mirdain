@@ -110,6 +110,12 @@ describe("checkTree: broken trees", (): void => {
     ]))).toThrow('Constant "rate" isn\'t a number: "1,5"');
   });
 
+  it("refuses a sum of nothing", (): void => {
+    expect((): CheckedTree => checkTree(tree([
+      node("total", { kind: "sum", terms: [] }),
+    ]))).toThrow('Node "total" is a sum of nothing');
+  });
+
   it("throws errors the app shows to the person", (): void => {
     expect((): CheckedTree => checkTree(tree([
       node("a", { kind: "sum", terms: ["missing"] }),
