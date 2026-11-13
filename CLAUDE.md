@@ -49,6 +49,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
 ## Context
 
 - **Phase:** first working prototype built (blocks B0-B7 on 2026-10-29).
+  The financial model became an engine on 2026-11-12: a driver tree
+  described as data, with today's case as its standard tree
+  (`engineering/tech_specs/261112-engine/`).
   Next: six PRDs for the demo, one per stage of the founder's journey (app
   structure, company setup, product brief, lever map, value ideation,
   product pitch), in `definitions/05-prds/`. Scope, build order and cut
