@@ -5,7 +5,7 @@
   Decision: `../decisions.md`, 2026-11-12, "The engine is a driver tree
   described as data".
 - **Started:** 2026-11-12
-- **Current stage:** Construction, U1 tree
+- **Current stage:** Construction, U2 evaluator (next: Fri 11-13)
 
 ## Stages and approval gates
 
@@ -20,7 +20,7 @@ Tick a stage only after the user has approved its artifacts.
 ### Construction (repeat per unit)
 | Unit | Functional design | Code-generation plan | Unit tests | Code summary |
 |---|---|---|---|---|
-| U1 tree | [ ] | [ ] | [ ] | [ ] |
+| U1 tree | [x] | [x] | [x] | [x] |
 | U2 evaluator | [ ] | [ ] | [ ] | [ ] |
 | U3 standard retention tree | [ ] | [ ] | [ ] | [ ] |
 | U4 switch-over | [ ] | [ ] | [ ] | [ ] |
@@ -37,3 +37,4 @@ Tick a stage only after the user has approved its artifacts.
   detection uses a plain loop (Kahn's algorithm) instead of recursion, so
   the evaluator just walks the nodes in order (tenet 8: simple over
   clever). U1 starts the same evening.
+- 2026-11-12: U1 done: 27 tests pass, typecheck clean.
