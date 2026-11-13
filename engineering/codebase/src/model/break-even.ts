@@ -1,8 +1,8 @@
 import { requireWholeNumberBetween } from "./checks.ts";
 import { decimalFromString, ONE, ZERO } from "./decimal.ts";
 import type { Decimal } from "./decimal.ts";
+import { standardTreeSeries } from "./engine/retention-adapter.ts";
 import { findPaybackMonth } from "./payback.ts";
-import { baselineRetentionInMonth } from "./retention-bridge.ts";
 import { monthlyCostPerFeatureUser, monthlyRevenuePerCustomer, runRetentionCase } from "./retention-case.ts";
 import type { RetentionCaseInputs } from "./retention-case.ts";
 
@@ -80,20 +80,24 @@ function retainedUserMarginIsPositive(inputs: RetentionCaseInputs): boolean {
 }
 
 // The gain that brings feature users' retention to 100% in the month where
-// the baseline is highest. Any bigger gain is an invalid input.
+// the baseline is highest. Any bigger gain is an invalid input. The baseline
+// is a straight line, so its highest point is at launch or at the end; both
+// are read from the engine's baseline retention node.
 function largestPossibleGain(inputs: RetentionCaseInputs): Decimal {
-  const firstMonth: Decimal = baselineRetentionInMonth(
-    inputs.baselineMonthlyRetention,
-    inputs.baselineRetentionTrendPerMonth,
-    inputs.launchMonth,
-  );
-  const lastMonth: Decimal = baselineRetentionInMonth(
-    inputs.baselineMonthlyRetention,
-    inputs.baselineRetentionTrendPerMonth,
-    inputs.horizonMonths,
-  );
+  const withoutGain: RetentionCaseInputs = { ...inputs, retentionGainAmongFeatureUsers: ZERO };
+  const baseline: Decimal[] = standardTreeSeries(withoutGain, "baselineRetention");
+  const firstMonth: Decimal = valueAtMonth(baseline, inputs.launchMonth);
+  const lastMonth: Decimal = valueAtMonth(baseline, inputs.horizonMonths);
   const highestBaseline: Decimal = firstMonth.greaterThan(lastMonth) ? firstMonth : lastMonth;
   return ONE.minus(highestBaseline);
+}
+
+function valueAtMonth(series: Decimal[], month: number): Decimal {
+  const value: Decimal | undefined = series[month - 1];
+  if (value === undefined) {
+    throw new Error(`No month ${month} in a ${series.length}-month series`);
+  }
+  return value;
 }
 
 function paysBackInTime(inputs: RetentionCaseInputs, gain: Decimal, targetPaybackMonth: number): boolean {
