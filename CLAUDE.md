@@ -1,8 +1,9 @@
 # CLAUDE.md
 
-Mírdain is a placeholder codename. This file is the short, always-loaded
-briefing. Detail lives in `definitions/` (what and why), `engineering/` (how)
-and `learnings/` (the learning log). Read the relevant one before a task.
+Mírdain is the product's name (decided 2026-11-12). This file is the short,
+always-loaded briefing. Detail lives in `definitions/` (what and why),
+`engineering/` (how) and `learnings/` (the learning log). Read the relevant
+one before a task.
 
 ## Product vision
 
@@ -20,9 +21,11 @@ are, and the PM decides.
 **The journey** (vision, 2026-11-03):
 
 0. **Company setup** (optional, once, led by Finance): an agent reads the
-   company's Excel model and writes a company profile for our same tested
-   engine. It adapts configuration, never code; the profile counts only once
-   it reproduces the company's spreadsheet and Finance signs it.
+   company's past 24 months in Excel (income statement, balance sheet, cash
+   flow, operating figures) and writes a company profile for our same tested
+   engine, plus up to 3 strategic goals. It adapts configuration, never code;
+   the profile counts only once the engine replays the company's past months
+   and Finance signs it (decided 2026-11-12).
 1. **Brief**, shaped by Olsen's pyramid. Core, needed to model: company,
    customer, need, value proposition, the ask and the bar (rough answers
    are fine). Optional at any point: the change (Figma, screens) and
@@ -65,9 +68,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   server plus a Claude skill (AI reasoning in the user's own Claude). Both are
   thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
-- **Users:** a few named users with login (user and password), one
-  company, no roles yet (decided 2026-11-03, reversing "no login"). They
-  are the PM, the Head of Product and FP&A. The CFO doesn't log in and
+- **Users:** a few named users, one company, no roles yet. They sign in by
+  picking their name; passwords come last, only if time allows (decided
+  2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
   gets the case as a pitch (decided 2026-11-04).
 
 ## Goals
@@ -117,7 +120,10 @@ Project goals:
    stored as text.
 6. **Demo data is fictional.** It uses made-up BRL figures and never any real
    company's data.
-7. **No Tolkien imagery, names or lore** anywhere in the product.
+7. **No Tolkien imagery, names or lore** anywhere in the product, with one
+   exception: the name Mírdain itself (founder's call, 2026-11-12, against
+   the trademark risk logged in the decision log). Nothing else from
+   Tolkien: no other names, places, quotes or imagery.
 8. **Simple over clever.** Readable code beats short code.
 
 ## Working agreements
@@ -146,6 +152,7 @@ definitions/         What we build, for whom, and why
   03-ideation/         Product-Market Fit Pyramid (layers 1-5), demo scenario
   04-research/         desk-research/ and customer-research/ (interviews)
   05-prds/             One PRD per feature (from now on)
+  brand/               Brand kit: logos, colours, Jost, starter landing page
 engineering/         How we build it. package.json lives here
   tech_specs/          plan.md (blocks B0-B8), AI-DLC templates, tech ADRs
   codebase/            src/, web/, demo/, skill/, docs/ (Claude setup, demo script)
@@ -175,12 +182,15 @@ learnings/           Daily learning logs and exercises/
 ## Naming
 
 - The product's display name lives in exactly one constant, `APP_NAME`, in
-  `engineering/codebase/src/config/app.ts`. It's currently a placeholder,
-  "Case Lab". All UI text reads it from there. Never hard-code the name
-  anywhere else in the code.
+  `engineering/codebase/src/config/app.ts`: "Mírdain". All UI text reads it
+  from there. Never hard-code the name anywhere else in the code.
+- The brand kit (logos, colours, Jost, a starter landing page) is in
+  `definitions/brand/`; the app's logo files are in
+  `engineering/codebase/web/public/brand/`. Use the logo files as they are:
+  no recolouring or stretching.
 - The lowercase `mirdain` appears only in the repo folder name, the GitHub
-  repo name and the `name` field of `package.json`, because none of those can
-  read a constant. Folder names stay neutral for the same reason.
+  repo name, the `name` field of `package.json` and the brand kit's file
+  names. Folder names stay neutral.
 
 ## Language and locale
 

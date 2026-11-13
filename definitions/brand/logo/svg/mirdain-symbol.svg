@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Mírdain symbol">
+  <title>Mírdain symbol</title>
+  <polygon points="60,8 105,34 80.8,48 60,36" fill="#b02640" stroke="#b02640" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="105,34 105,86 80.8,72 80.8,48" fill="#8c172b" stroke="#8c172b" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="105,86 60,112 60,84 80.8,72" fill="#690f1f" stroke="#690f1f" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="60,112 15,86 39.2,72 60,84" fill="#7a1425" stroke="#7a1425" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="15,86 15,34 39.2,48 39.2,72" fill="#a51f38" stroke="#a51f38" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="15,34 60,8 60,36 39.2,48" fill="#c8374f" stroke="#c8374f" stroke-width="0.6" stroke-linejoin="round"/>
+  <polygon points="60,36 80.8,48 80.8,72 60,84 39.2,72 39.2,48" fill="#9b1b30" stroke="#9b1b30" stroke-width="0.6" stroke-linejoin="round"/>
+</svg>

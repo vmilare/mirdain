@@ -1,12 +1,12 @@
 # PRD 01: App structure
 
-- **Status:** review
+- **Status:** approved (2026-11-12)
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
 - **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04) · [live link](https://claude.ai/artifact/S12Rnb9ytSsVNXXmjTmwnW)
-- **Last updated:** 2026-11-04
+- **Last updated:** 2026-11-12
 
 ---
 
@@ -24,13 +24,13 @@
 
 ## 2. Press release
 
-**Headline:** Case Lab puts every product bet, and every number behind it, in one place.
+**Headline:** Mírdain puts every product bet, and every number behind it, in one place.
 
 **Subheading:** For product and finance teams at Brazilian scale-ups: the
 company, its products and every initiative on them, with a name on every
 change.
 
-**São Paulo, 2026-12-10.** Case Lab now opens on the company's own products.
+**São Paulo, 2026-12-10.** Mírdain now opens on the company's own products.
 Each product shows its key numbers and the initiatives being proposed for
 it, and each initiative carries its full journey from first idea to the
 pitch for the CFO. Every change is signed by the person who made it.
@@ -40,7 +40,7 @@ When the CFO asks who set the churn assumption, or which version is the
 latest, nobody is sure. And the Head of Product never sees, side by side,
 what each PM is proposing for the same product.
 
-**The solution.** Case Lab organizes the work the way the company is
+**The solution.** Mírdain organizes the work the way the company is
 organized: a company, its products, and the features proposed for each. Each
 person logs in, so the app knows who entered, changed or approved each
 number.
@@ -172,13 +172,13 @@ Then products and login stay, but the effort goes to the pitch exports
 
 | #  | Requirement                                                                                                                  | Priority | Done when                                                                    |
 | -- | ---------------------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------------------------------- |
-| R1 | Users log in with a user and password; the app shows who is logged in                                                        | must     | A user can log in, log out, and can't open a page without logging in         |
+| R1 | Users sign in by picking their name (passwords only if week 5's buffer allows; decision log, 2026-11-12); the app shows who is signed in | must     | A user can sign in, sign out, and can't open a page without signing in       |
 | R2 | Three main areas: My Products, My Company, My Settings                                                                       | must     | Each is one click from anywhere in the app                                   |
 | R3 | My Products lists products; each can be opened and managed (name, description)                                               | must     | A user can add, rename and open a product                                    |
 | R4 | A user can add a new feature to a product, or a new product; a feature opens its journey (brief, lever map, ideation, pitch) | must     | Adding a feature lands on its brief, with the journey steps visible          |
 | R5 | Each product has a dashboard of its unit economics today (the KPI catalog in section 7) and its features with their status  | should   | The digital account shows the catalog with Tarumã's numbers and the Pix feature with its current step |
 | R6 | My Company shows company info, current projects, the current P&L and the list of internal platforms (used by R14)           | must     | After company setup, all four show; before, each says what's missing         |
-| R7 | My Settings: name, language (English / Portuguese), change password                                                          | must     | Changing the language changes every label, number and date format            |
+| R7 | My Settings: name, language (English / Portuguese); change password once passwords exist                                    | must     | Changing the language changes every label, number and date format            |
 | R8 | Every change in the app is recorded under the logged-in user                                                                 | must     | The history of any assumption shows the user's name, not a typed name        |
 | R9 | The look follows the vision: calm, one accent color, results always visible, light and dark                                  | must     | Matches the approved mock                                                    |
 | R10 | Each KPI card follows the signed company profile: its source chip names the cell or file column; a KPI the profile can't support shows as missing, with the input it needs | should | Tarumã's workbook has no new customers by channel, so paid CAC shows as missing until the baseline file is loaded |
@@ -374,3 +374,7 @@ Before that, "not modeled yet".
 - 2026-11-04: mock built. Payback wording fixed: "the average customer"
   pays back in a year (not "organic"), and paid customers pay back in 27
   months by the usual formula but never once churn is counted.
+- 2026-11-12: approved by the founder, with the mock. Next: the tech
+  spec (`engineering/tech_specs/261105-app-structure/`).
+- 2026-11-12: sign-in by name picker for now; passwords last (R1, R7).
+  The look moves to white and ruby, after Attio (decision log).

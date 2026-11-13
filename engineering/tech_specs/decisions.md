@@ -17,6 +17,69 @@ Format for each entry:
 
 ---
 
+### 2026-11-12: The engine is a driver tree described as data
+- **Context:** the engine must adapt to a company (PRD 02), rank levers by
+  their effect (PRD 04), run three scenarios (PRD 05) and value the result
+  (DCF, EV/Sales). Company setup now reads past statements, not the
+  company's budget formulas (decision log, 2026-11-12).
+- **Options:** (A) free-text formulas, as read from Excel, parsed and
+  evaluated; (B) a few fixed, tested templates chosen by settings; (C) a
+  driver tree stored as data, whose nodes use a closed set of tested
+  operations (sum, product, cohort retention…).
+- **Decision:** C. Today's retention model becomes the first tree (the
+  standard case). A company profile says which nodes exist, maps them to
+  the company's P&L lines and fills their values from history. Each input
+  holds pessimistic / base / optimistic values; the tree runs once per
+  scenario. Goals select a branch; valuation nodes sit on top.
+- **Why:** no formula parsing is needed now that the input is history (A's
+  risk, no gain). B can't take a valuation layer or a company's extra line
+  without new code. C keeps every operation unit-tested (tenet 1) while the
+  structure stays configuration. Learning value: tagged unions and
+  recursion.
+- **Consequences:** must reproduce today's numbers exactly (payback month
+  16, break-even 0.638 points, R$ 18,625,318 at month 36) before anything
+  is built on it. The spec defines the operations, the node shape and the
+  statements' line structure.
+
+### 2026-11-12: Charts with Recharts, sliders in hand-drawn SVG
+- **Context:** the lever map, the case and the pitch need charts; the lever
+  sliders need custom drawing (range, break-even line, today's value).
+- **Options:** Recharts; Chart.js (canvas); Visx (low-level); SVG for
+  everything.
+- **Decision:** Recharts for charts; hand-drawn SVG React components for
+  the sliders.
+- **Why:** Recharts is the most widely used React chart library, draws SVG
+  and is built from React components, so it sits beside our own SVG.
+  Canvas is harder to style piece by piece; Visx means more code.
+- **Consequences:** one new dependency. Chart colours come from the design
+  tokens; ruby never colours a number.
+
+### 2026-11-12: Fonts installed locally; design tokens as CSS variables
+- **Context:** the new look follows Attio (decision log, 2026-11-12), whose
+  interface uses Inter. The mock loads IBM Plex from Google Fonts.
+- **Options:** a Google Fonts link; fonts installed from npm.
+- **Decision:** Inter from npm (Fontsource) for the interface and every
+  number (tabular figures); Jost, the brand font from the brand kit, for
+  page titles and the wordmark (its woff2 files and licence are in
+  `definitions/brand/website/assets/fonts/`); JetBrains Mono for code-like
+  values. Tokens are CSS variables carried over from the mock, with the
+  brand kit's ruby and neutrals (`definitions/brand/brand/tokens.css`).
+- **Why:** same effort as a link, no dependence on the venue's wifi, and a
+  tool that holds company financials doesn't call a third party on every
+  page load. Attio's reading serif (Tiempos) is a paid font, so it isn't
+  used.
+- **Consequences:** fonts ship with the app bundle.
+
+### 2026-11-12: Users in the local SQLite file; sign-in by name for now
+- **Context:** every change must be signed by a user (PRD 01); passwords
+  were deferred (decision log, 2026-11-12).
+- **Options:** passwords and sessions now; a users table with a name picker.
+- **Decision:** a `users` table in the shared SQLite file, chosen from a
+  picker. Password hashing and sessions only if week 5's buffer allows.
+- **Why:** owners need users now; passwords add nothing the demo shows.
+- **Consequences:** the API must not trust the picker for anything beyond
+  the demo; this is local-only until passwords land.
+
 ### 2026-11-03: AI stays in the user's Claude for now (option A)
 - **Context:** the product vision puts a visual analyst with chat inside the
   web app. Today AI runs in the user's Claude through the skill and the MCP

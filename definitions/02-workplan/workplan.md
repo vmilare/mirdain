@@ -67,8 +67,8 @@ Demo                                                                            
 | Wed 11-04 | Review PRD 01 (app structure) and PRD 03 (product brief), and answer their open questions                                                                                                                                                                                             | 2 PRDs revised                                       |
 |           | Answer PRD 04's open question 1 only: is the lever map about the levers of the business, with the feature attached in value ideation? It shapes the engine choice                                                                                                                     | Answer in PRD 04                                     |
 |           | Clickable mock of the PRD 01 and PRD 03 screens: log in, My Products, My Company, My Settings, the brief                                                                                                                                                                              | Done: [mock](mock/case-lab-mock.html), [live link](https://claude.ai/artifact/S12Rnb9ytSsVNXXmjTmwnW) |
-| Thu 11-05 | Iterate on the mock; approve PRD 01 and PRD 03                                                                                                                                                                                                                                        | 2 PRDs `approved`                                  |
-|           | Technical decisions: chart approach, offline font and design tokens, how login works locally, and **how the engine adapts to a company** (compare two or three options on today's Tarumã case, for example formulas described as data or configurable templates, and pick one) | 4 entries in `engineering/tech_specs/decisions.md` |
+| Thu 11-05 | Iterate on the mock; approve PRD 01 and PRD 03                                                                                                                                                                                                                                        | Done 11-12                                          |
+|           | Technical decisions: chart approach, offline font and design tokens, how login works locally, and **how the engine adapts to a company** (compare two or three options on today's Tarumã case, for example formulas described as data or configurable templates, and pick one) | Done 11-12: 4 entries in `engineering/tech_specs/decisions.md` |
 |           | Specs for the engine and for PRD 01                                                                                                                                                                                                                                                   | 2 intents approved                                   |
 |           | **Checkpoint**                                                                                                                                                                                                                                                                  |                                                      |
 
@@ -94,12 +94,12 @@ demo still runs on it.
 | Day       | To-do                                                                                                                                                                                | Output                     |
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
 | Mon 11-16 | PRD 01: company → products → features, and users, in storage; demo loader updated                                                                                                  | New data shape             |
-| Tue 11-17 | PRD 01: login, and every change signed by the logged-in user; the app shell from the mock (My Products, My Company, My Settings, the journey steps, the look, both languages)        | **PRD 01 done**      |
+| Tue 11-17 | PRD 01: sign-in by name picker, and every change signed by that user; the app shell from the mock (My Products, My Company, My Settings, the journey steps, the look, both languages)        | **PRD 01 done**      |
 | Wed 11-18 | Spec for PRD 03 (morning), then the brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it                                                      | **PRD 03 done**      |
 | Thu 11-19 | Spec for PRD 04 (morning), then the domain lever library for payment accounts (part of the standard case), break-even for any lever and the ranking by effect on the result (tested) | Levers ranked              |
 | Fri 11-20 | PRD 04: the lever map screen; feature-lever links proposed by Claude                                                                                                                 | Map on screen              |
 | Sat 11-21 | Fixes from the week                                                                                                                                                                  | **PRD 04 done**      |
-|           | The fictional Tarumã budget workbook, generated by a script, with issues planted on purpose (a hard-coded number, a hidden sheet)                                                   | `.xlsx` in the demo data |
+|           | Tarumã's fictional past 24 months (three statements plus operating figures), generated by a script, with one month planted that doesn't tie                                       | `.xlsx` in the demo data |
 |           | Review PRD 02 (company setup), with the mock of registration, the proposed profile and the reconciliation report                                                                     | PRD `approved`           |
 |           | **Checkpoint**                                                                                                                                                                 |                            |
 
@@ -150,7 +150,8 @@ read and its profile proposed.
 With five fewer days, these "shoulds" and "coulds" have no slot. They are
 picked up, in this order, only if a checkpoint finds time to spare:
 
-1. PRD 05: case progress (R11), named scenarios (R9), risks with owners (R10).
+1. PRD 05: case progress (R11), risks with owners (R10). (The three
+   scenarios, R9, became a must on 11-12.)
 2. PRD 06: the tech section (R7).
 3. PRD 01: product dashboard KPIs (R5).
 4. PRD 03: the "what's missing" list and its ranking (R7, R8).
@@ -165,7 +166,7 @@ The cut order itself is in `demo-plan.md`, section 6.
 | ---------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- |
 | Thu 11-05  | PRD 01, PRD 03 and the engine approach are approved          | Week 2 starts by finishing them; the engine build moves to Sat 11-14 and Mon 11-16                    |
 | Sat 11-14  | The engine reproduces today's numbers                        | Stop and fix it before anything else; every later screen depends on it                                |
-| Sat 11-21  | PRD 01, PRD 03 and PRD 04 are done                           | Login falls back to today's name picker; PRD 02 drops its logic level (structure and parameters only) |
+| Sat 11-21  | PRD 01, PRD 03 and PRD 04 are done                           | PRD 02 drops its logic level (structure and parameters only). Login is already a name picker (11-12) |
 | Sat 11-28  | Value ideation works end to end, and the profile is proposed | The demo uses the pre-proposed profile; PRD 06 keeps its musts only (case page, Excel sheet, stamp)   |
 | Sat 12-05  | Two clean rehearsals                                         | Cut every remaining "should" and "could" that failed in rehearsal                                     |
 

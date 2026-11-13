@@ -15,7 +15,7 @@ update `CLAUDE.md`.
 | **Excel with formulas?** | Excel export of values exists (F16) | FP&A may want live formulas to audit. Formulas would be a second copy of the model that can disagree with it (tenet 1). Values plus a methodology sheet avoid that | F16, F25 |
 | **Tech team's role** | In the vision, tech owns the cost levers and reads the case (2026-11-03) | Whether that is a real need, or the tech lead never sees business cases today | `definitions/01-problem-statement/product-vision.md` |
 | **Hosting** | The demo runs locally on the founder's laptop | Where the product is hosted after the demo | — |
-| **Product name** | `APP_NAME` is the placeholder "Case Lab" | The real name | `engineering/codebase/src/config/app.ts` |
+| **Product name** | Decided 2026-11-12: Mírdain (decision log) | A trademark search (INPI and the Tolkien Estate's marks) before any public use | `engineering/codebase/src/config/app.ts` |
 | **Business model** | — | Pricing, payer, go-to-market. Whether company setup is self-serve or an onboarding service | — |
 
 Open technical questions are in `engineering/tech_specs/plan.md`, section 7.

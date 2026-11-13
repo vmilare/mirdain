@@ -1,4 +1,4 @@
-# Case Lab: implementation plan
+# Mírdain: implementation plan
 
 Applied Agentic AI Independent Study, Fall B 2026. Victor Milare.
 Condensed from the internal workplan (`workplan.md`) and demo plan
@@ -6,7 +6,7 @@ Condensed from the internal workplan (`workplan.md`) and demo plan
 
 ## 1. Goal
 
-Ship a working live demo of Case Lab by **Thursday 2026-12-10**. In about
+Ship a working live demo of Mírdain by **Thursday 2026-12-10**. In about
 15 minutes, a fictional Brazilian payment company, Tarumã, goes from its own
 Excel budget model to a business case the CFO can audit. The case is for
 launching Pix payments through the company's in-app chatbot.

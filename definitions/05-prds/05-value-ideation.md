@@ -6,7 +6,7 @@
 - **Journey moment:** 3 iterate
 - **Demo plan:** stage 5 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-12
 
 ---
 
@@ -20,19 +20,19 @@
 | What is their problem or opportunity? | "Is my idea worth pursuing?" (N1), "show what has to be true" (N4), "help me defend each number" (N2). Today the PM either tweaks a spreadsheet alone, without knowing what others did, or asks a chatbot that answers in paragraphs with numbers nobody can check. |
 | What is the most important benefit? | **The PM sees, as they think, how their idea creates value and what it risks, on the company's own P&L, with a partner that brings examples and options.** |
 | How do we know what they need? | **Guess.** The founder's direction (vision, 2026-11-03): a visual thinking partner, not prompts back. `untested`. Test: show a visual analyst card and a plain chat answer to the same question; ask which one they'd forward to their Head of Product. |
-| What does the experience look like? | 1. The case and the analyst sit side by side. 2. The analyst brings cards: who did this elsewhere and with what result, a benchmark range, options for shaping the bet, challenges, risks, next steps. Each shows its effect on payback before the PM decides. 3. The PM drags a lever and sees the P&L, payback and break-even move at once. 4. They keep what they believe, with a reason. 5. They build scenarios ("pilot first", "all customers") and compare them, on the company's own P&L lines. |
+| What does the experience look like? | 1. The case and the analyst sit side by side. 2. The analyst brings cards: who did this elsewhere and with what result, a benchmark range, options for shaping the bet, challenges, risks, next steps. Each shows its effect on payback before the PM decides. 3. The PM drags a lever and sees the P&L, payback and break-even move at once. 4. They keep what they believe, with a reason. 5. They set a pessimistic, base and optimistic value for each lever, inside ranges taken from published studies, and compare the three scenarios on the company's own P&L lines. |
 
 ## 2. Press release
 
 *Figures come from the current Tarumã demo data, computed by the model.
 Recheck them once the demo data and the company profile change.*
 
-**Headline:** Case Lab gives every PM a sharp analyst and numbers the CFO can audit.
+**Headline:** Mírdain gives every PM a sharp analyst and numbers the CFO can audit.
 
 **Subheading:** For PMs at Brazilian scale-ups: see how your idea creates
 value and what it risks, test options live, on your company's own P&L.
 
-**São Paulo, 2026-12-10.** Case Lab's value ideation pairs the PM with an AI
+**São Paulo, 2026-12-10.** Mírdain's value ideation pairs the PM with an AI
 analyst that researches what others did, proposes options and challenges
 the weak spots, while every number comes from a tested model. The PM drags
 a lever and the P&L, payback and break-even move instantly, in the
@@ -79,9 +79,12 @@ scale-up.
   "Keep this value" asks for a reason and adds it to the lever's history.
 - **Whose P&L is this?** Your company's: its lines, taxes and logic, from
   company setup. Without setup, it's the standard template, and it says so.
-- **How many scenarios can I make?** Pessimistic, base and optimistic are
-  always there. You can add named scenarios ("pilot first") that change a
-  few levers.
+- **How many scenarios can I make?** Three: pessimistic, base and
+  optimistic. Each lever's range comes from published studies and data,
+  with sources, and you pick the value for each scenario.
+- **What about goals like NPS or brand awareness?** They reach the P&L
+  through a stated link (for example, NPS → retention). The analyst brings
+  studies that bound that link, and you own the value you pick.
 - **Where do I chat with the analyst?** For now, in your own Claude, next
   to the app. Its cards appear here.
 
@@ -104,8 +107,8 @@ scale-up.
 - **What are we choosing not to do?** Chat inside the app (vision option B;
   the demo uses option A). A proactive analyst that works while the PM is
   away.
-- **What would make us cut it?** Nothing; it's a must. Named scenarios and
-  the effect preview can be cut (section 8).
+- **What would make us cut it?** Nothing; it's a must. The effect preview
+  can be cut (section 8).
 
 ## 4. What success looks like
 
@@ -150,7 +153,7 @@ the PM's own data, and the market scan becomes optional.
 | R6 | "Keep this value" asks for a reason and adds it to history | must | The old value and the reason appear in the lever's history |
 | R7 | The P&L uses the company's own lines from company setup | must | Tarumã's case shows the same line names as its budget model |
 | R8 | Each card shows its effect on payback before it's adopted | should | "Payback moves from month 16 to month 22" on a range card |
-| R9 | Named scenarios that change a few levers, compared side by side with the base | should | "Pilot first" and "Launch to all" side by side, each with payback |
+| R9 | Three scenarios, pessimistic / base / optimistic: each lever and proxy link holds three values inside a sourced range; the three results sit side by side | must | Tarumã's case shows all three, each with payback and value (DCF and EV/Sales), and each value traces to its range card |
 | R10 | Risks listed with owner and mitigation | should | Fraud, wrong recipient and prompt injection appear with owners |
 | R11 | Case progress: how many levers rest on evidence instead of guesses, and which ones the CFO is most likely to attack. The PM decides when the case is ready; the app never says so | should | Tarumã's case shows, for example, "7 of 10 levers rest on evidence", and the count rises when evidence is added |
 
@@ -173,12 +176,12 @@ the PM's own data, and the market scan becomes optional.
 
 ## 8. Out of scope and cut order
 
-- **Not in this PRD:** chat inside the app, a proactive analyst working in
+- **Not in this PRD:** custom named scenarios, chat inside the app, a proactive analyst working in
   the background, flags that Claude reads later, Monte Carlo or
   probabilistic ranges.
 - **If late, cut in this order:** risks with owners (R10, keep them as
-  cards) → case progress (R11) → named scenarios (R9, keep
-  pessimistic/base/optimistic) → effect preview (R8).
+  cards) → case progress (R11) → effect preview (R8). The three
+  scenarios (R9) are never cut.
 
 ## 9. In the demo
 
@@ -206,3 +209,6 @@ the PM's own data, and the market scan becomes optional.
 - 2026-11-03: first draft, from the founder's journey diagram.
 - 2026-11-03: added R11, case progress (from the vision: iteration ends
   when the PM decides, and the app shows how far the case has come).
+- 2026-11-12: R9 becomes three fixed scenarios, a must; ranges come from
+  sourced studies, including proxy links for NPS and awareness (decision
+  log, 2026-11-12).

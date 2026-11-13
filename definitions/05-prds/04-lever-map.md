@@ -6,7 +6,7 @@
 - **Journey moment:** 2 map
 - **Demo plan:** stage 4 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-04
+- **Last updated:** 2026-11-12
 
 ---
 
@@ -24,12 +24,12 @@
 
 ## 2. Press release
 
-**Headline:** Case Lab shows PMs where the value in their business really comes from.
+**Headline:** Mírdain shows PMs where the value in their business really comes from.
 
 **Subheading:** For PMs at Brazilian scale-ups: a ranked map of the levers
 that drive your company's results, and which ones your idea moves.
 
-**São Paulo, 2026-12-10.** Case Lab's lever map lays out the handful of
+**São Paulo, 2026-12-10.** Mírdain's lever map lays out the handful of
 numbers that create value for a company, ranked by how much each one
 moves the result. Before any case is argued, the PM knows which levers
 matter, which ones their feature touches, and where each value comes from.
@@ -39,7 +39,7 @@ satisfaction, usage. The CFO thinks in what moves the P&L. Without knowing
 which levers matter most for this company, the PM brings the wrong numbers,
 and the conversation ends early.
 
-**The solution.** Case Lab combines three things: how value works in the
+**The solution.** Mírdain combines three things: how value works in the
 company's domain, what's happening in its market, and what the company's
 own financial model tracks. It turns them into levers, each with today's
 value, a range and a source, and ranks them by their effect on the
@@ -196,3 +196,6 @@ features. Then the map becomes a side panel of value ideation, not a step.
   in value ideation (new R8). Ranking is by the product's result; without
   setup, the standard template's baseline (R7). Linked to PRD 01's
   dashboard.
+- 2026-11-12: the company's main goal (PRD 02 R2) selects the branch of
+  the driver tree whose levers are highlighted; ranges come from sourced
+  studies (decision log, 2026-11-12). Ranking metric still open.

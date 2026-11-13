@@ -6,7 +6,7 @@
 - **Journey moment:** 4 defend
 - **Demo plan:** stage 6 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-03
+- **Last updated:** 2026-11-12
 
 ---
 
@@ -27,13 +27,13 @@
 *Figures come from the current Tarumã demo data, computed by the model.
 Recheck them once the demo data and the company profile change.*
 
-**Headline:** Case Lab turns a product case into a pitch Finance can drop into its own model.
+**Headline:** Mírdain turns a product case into a pitch Finance can drop into its own model.
 
 **Subheading:** For PMs and finance teams at Brazilian scale-ups: one story,
 the same numbers, as a page, a dashboard and an Excel sheet in the
 company's own lines.
 
-**São Paulo, 2026-12-10.** Case Lab's product pitch turns a finished case
+**São Paulo, 2026-12-10.** Mírdain's product pitch turns a finished case
 into what the approval meeting needs: a case page with the full story, a
 one-screen dashboard, and an Excel sheet built in the company's own P&L
 lines. Every format shows the same numbers, stamped with the version they
@@ -43,7 +43,7 @@ come from.
 slides and a spreadsheet. The two drift apart, the CFO spots the difference,
 and FP&A still has to rebuild the case to fit the company's budget.
 
-**The solution.** Case Lab writes the story from the case itself: the ask,
+**The solution.** Mírdain writes the story from the case itself: the ask,
 the "do nothing" baseline, how the bet pays, what has to be true, how sure
 we are, what was considered and the deal. For Finance, it exports the
 feature's P&L in the company's own lines, so it slots next to their model.
@@ -73,7 +73,7 @@ spreadsheet were the same, and the sheet already had our line names."
   your model's line structure. FP&A pastes or links it into their workbook.
 - **Which version do these show?** The one stamped on top: the live draft,
   or a frozen version if you froze it.
-- **Can I send the case page to someone without Case Lab?** Yes, it opens
+- **Can I send the case page to someone without Mírdain?** Yes, it opens
   on its own and prints to PDF.
 - **What does the tech team get?** The cost levers (team, timeline,
   infrastructure, AI cost) and the technical risks, each with its owner, in
@@ -140,6 +140,7 @@ open decision on formulas.
 | R6 | The same numbers in every output | must | Payback and net impact are identical in the page, the dashboard and the sheet |
 | R7 | A section for the tech team: cost levers and technical risks with owners | should | The page lists team, timeline, infrastructure and AI cost with owners |
 | R8 | Freeze the version that goes to approval; the frozen version can't be edited, and the live draft continues beside it | should | Freezing stamps "Frozen: Approved by the CFO" on every output, and editing the draft doesn't change them |
+| R9 | The feature's effect on the company's value, two ways side by side: NPV of incremental free cash flow (DCF, Finance's discount rate) and incremental revenue × an EV/Sales multiple with its source, date and range; per scenario | should | Tarumã's page shows both values for the three scenarios, and the multiple links to its source |
 
 ## 7. Where each thing on the screen comes from
 
@@ -150,6 +151,8 @@ open decision on formulas.
 | "What we considered" | entered and suggested | Cards the PM adopted or dismissed (PRD 05) |
 | Sources of facts | found | As stored with each card |
 | Line structure of the sheet | entered | The signed company profile (PRD 02) |
+| EV/Sales multiple | found | A sourced benchmark the PM accepted |
+| Discount rate | entered | Finance, at setup (PRD 02 R9) |
 
 - Money in BRL, rounded half-even only in the outputs. Both languages; the
   output follows the PM's chosen language.
@@ -190,3 +193,5 @@ open decision on formulas.
 - 2026-11-03: first draft, from the founder's journey diagram.
 - 2026-11-03: freeze (R8) raised from could to should; it is the demo's
   closing beat and points to Track without demoing it.
+- 2026-11-12: R9 added, the valuation effect (DCF and EV/Sales; decision
+  log, 2026-11-12).

@@ -1,6 +1,6 @@
 # PRD 03: Product brief
 
-- **Status:** review
+- **Status:** approved (2026-11-12)
 - **Feature:** F26 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N1, N3, N8 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 1 brief
@@ -24,14 +24,14 @@
 
 ## 2. Press release
 
-**Headline:** Case Lab turns a PM's idea into the start of a business case in minutes.
+**Headline:** Mírdain turns a PM's idea into the start of a business case in minutes.
 
 **Subheading:** For PMs at Brazilian scale-ups: say what you want to change,
-attach what you have, and Case Lab tells you what's missing.
+attach what you have, and Mírdain tells you what's missing.
 
-**São Paulo, 2026-12-10.** Case Lab's product brief lets a PM start a case
+**São Paulo, 2026-12-10.** Mírdain's product brief lets a PM start a case
 from a few short answers and the files they already have. It builds on what
-the company already told Case Lab, and it ranks the information still
+the company already told Mírdain, and it ranks the information still
 missing by how much it would change the answer.
 
 **The problem.** A PM with a good idea faces a blank spreadsheet and a CFO
@@ -41,7 +41,7 @@ they either spend a week on a model or show up with a slide and a guess.
 **The solution.** The brief asks only what a CFO will need, in the PM's
 words: who the change is for, what problem it solves, why it beats the
 alternatives, what it costs and what it must earn back. Everything else
-can come later. Case Lab reads what's attached, fills in what the company
+can come later. Mírdain reads what's attached, fills in what the company
 already knows, and lists the gaps worth closing first.
 
 **Quote from us.** "PMs don't lack ideas; they lack a starting point Finance
@@ -228,3 +228,5 @@ rest moves into questions the analyst asks later.
   Added the founder's four user stories. The bar is the company's
   perimeter: the PM can't change it alone; an exception needs FP&A's
   approval (R10, founder's answer).
+- 2026-11-12: approved by the founder, with the mock. Next: the tech
+  spec, due Wed 11-18.
