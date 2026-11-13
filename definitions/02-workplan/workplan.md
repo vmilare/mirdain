@@ -36,7 +36,7 @@
 
 | Piece                                                                 | Review and mock                                  | Spec      | Build                  | Done by             |
 | --------------------------------------------------------------------- | ------------------------------------------------ | --------- | ---------------------- | ------------------- |
-| Engine that adapts to a company (tech spec, shared by 02, 04, 05, 06) | — (PRD 04, open question 1, answered Wed 11-04) | Thu 11-05 | Thu 11-12 → Fri 11-13 | **Sat 11-14** |
+| Engine that adapts to a company (tech spec, shared by 02, 04, 05, 06) | — (PRD 04, open question 1, answered Wed 11-04) | Thu 11-12 (`engineering/tech_specs/261112-engine/`) | Fri 11-13 → Mon 11-16 | **Sat 11-14** (today's numbers on the engine) |
 | 01 App structure                                                      | Wed 11-04 → Thu 11-05                           | Thu 11-05 | Mon 11-16 → Tue 11-17 | **Tue 11-17** |
 | 03 Product brief                                                      | Wed 11-04 → Thu 11-05                           | Wed 11-18 | Wed 11-18              | **Wed 11-18** |
 | 04 Lever map                                                          | Sat 11-14                                        | Thu 11-19 | Thu 11-19 → Fri 11-20 | **Sat 11-21** |
