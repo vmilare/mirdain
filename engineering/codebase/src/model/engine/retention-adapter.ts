@@ -13,7 +13,7 @@ import type { NodeId } from "./tree.ts";
 // MCP, Excel, web) don't change; only what's behind runRetentionCase does.
 
 // Checked once: the standard tree is a constant, so its order never changes.
-const CHECKED_STANDARD_TREE: CheckedTree = checkTree(STANDARD_RETENTION_TREE);
+export const CHECKED_STANDARD_TREE: CheckedTree = checkTree(STANDARD_RETENTION_TREE);
 
 export function runStandardRetentionTree(inputs: RetentionCaseInputs): PnlMonth[] {
   return toPnlMonths(evaluateStandardTree(inputs));

@@ -1,9 +1,11 @@
 import { requireWholeNumberBetween } from "./checks.ts";
-import { decimalFromString, ONE, ZERO } from "./decimal.ts";
+import { ONE, ZERO } from "./decimal.ts";
 import type { Decimal } from "./decimal.ts";
-import { standardTreeSeries } from "./engine/retention-adapter.ts";
-import { findPaybackMonth } from "./payback.ts";
-import { monthlyCostPerFeatureUser, monthlyRevenuePerCustomer, runRetentionCase } from "./retention-case.ts";
+import { CHECKED_STANDARD_TREE, standardTreeSeries } from "./engine/retention-adapter.ts";
+import { findInputBreakEven } from "./engine/results.ts";
+import type { InputBreakEven } from "./engine/results.ts";
+import { retentionInputValues } from "./engine/standard-retention-tree.ts";
+import { monthlyCostPerFeatureUser, monthlyRevenuePerCustomer } from "./retention-case.ts";
 import type { RetentionCaseInputs } from "./retention-case.ts";
 
 // F14, break-even only: the smallest retention gain among feature users that
@@ -11,11 +13,11 @@ import type { RetentionCaseInputs } from "./retention-case.ts";
 // right?" into the question the CFO can actually discuss: "is X points
 // plausible?".
 //
-// Found by bisection: try the middle of a range, keep the half that holds
-// the answer, repeat. A fixed number of steps keeps it deterministic
+// Found by bisection on the engine (engine/results.ts): try the middle of a
+// range, keep the half that holds the answer, repeat a fixed number of times
 // (core principle 1): the same inputs always give the same digits.
 
-export const BISECTION_STEPS: number = 50;
+export { BISECTION_STEPS } from "./engine/results.ts";
 
 export interface BreakEvenFound {
   kind: "found";
@@ -48,26 +50,27 @@ export function findBreakEvenRetentionGain(
     return { kind: "unprofitable-users" };
   }
 
-  let tooLow: Decimal = ZERO;
-  let enough: Decimal = largestPossibleGain(inputs);
+  const result: InputBreakEven = findInputBreakEven(CHECKED_STANDARD_TREE, retentionInputValues(inputs), inputs.horizonMonths, {
+    input: "retentionGainAmongFeatureUsers",
+    from: ZERO,
+    to: largestPossibleGain(inputs),
+    cumulativeNode: "cumulativeNetImpact",
+    targetMonth: targetPaybackMonth,
+  });
+  switch (result.kind) {
+    case "found":
+      return { kind: "found", retentionGain: result.value };
+    case "pays-across-range":
+      return { kind: "found", retentionGain: ZERO };
+    case "never-pays-in-range":
+      return { kind: "out-of-reach" };
+    default:
+      return unreachableResult(result);
+  }
+}
 
-  if (!paysBackInTime(inputs, enough, targetPaybackMonth)) {
-    return { kind: "out-of-reach" };
-  }
-  if (paysBackInTime(inputs, tooLow, targetPaybackMonth)) {
-    return { kind: "found", retentionGain: ZERO };
-  }
-
-  const two: Decimal = decimalFromString("2");
-  for (let step: number = 0; step < BISECTION_STEPS; step++) {
-    const middle: Decimal = tooLow.plus(enough).dividedBy(two);
-    if (paysBackInTime(inputs, middle, targetPaybackMonth)) {
-      enough = middle;
-    } else {
-      tooLow = middle;
-    }
-  }
-  return { kind: "found", retentionGain: enough };
+function unreachableResult(result: never): never {
+  throw new Error(`Unknown break-even result: ${JSON.stringify(result)}`);
 }
 
 // Why bisection works: a bigger gain means more retained customers. If each
@@ -98,10 +101,4 @@ function valueAtMonth(series: Decimal[], month: number): Decimal {
     throw new Error(`No month ${month} in a ${series.length}-month series`);
   }
   return value;
-}
-
-function paysBackInTime(inputs: RetentionCaseInputs, gain: Decimal, targetPaybackMonth: number): boolean {
-  const trial: RetentionCaseInputs = { ...inputs, retentionGainAmongFeatureUsers: gain };
-  const paybackMonth: number | null = findPaybackMonth(runRetentionCase(trial));
-  return paybackMonth !== null && paybackMonth <= targetPaybackMonth;
 }
