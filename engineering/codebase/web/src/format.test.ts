@@ -18,6 +18,16 @@ describe("formatMoney", (): void => {
     expect(formatMoney("0.135", "en", 2)).toBe("R$0.14");
   });
 
+  it("puts negatives in parentheses, in both languages", (): void => {
+    expect(formatMoney("-1234.5", "en", 2)).toBe("(R$1,234.50)");
+    expect(plain(formatMoney("-1234.5", "pt-BR", 2))).toBe("(R$ 1.234,50)");
+    expect(formatCount("-1500", "en", 0)).toBe("(1,500)");
+  });
+
+  it("shows a negative that rounds to zero as a plain zero", (): void => {
+    expect(formatMoney("-0.001", "en", 2)).toBe("R$0.00");
+  });
+
   it("formats a 28-digit value without float errors", (): void => {
     expect(formatMoney("18625318.27793997292195973380", "en", 2)).toBe("R$18,625,318.28");
   });

@@ -15,15 +15,26 @@ function isNumericText(text: string): text is Intl.StringNumericLiteral {
   return /^-?\d+(\.\d+)?$/.test(text);
 }
 
+// Negatives print in accounting style, "(R$1,234.50)", in both languages:
+// that's how a CFO reads a P&L, and it keeps red free for the brand accent.
+// Intl's own `currencySign: "accounting"` does this in English only, so we
+// format the magnitude and add the parentheses ourselves.
 function format(text: string, language: Language, options: Intl.NumberFormatOptions): string {
-  if (!isNumericText(text)) {
+  const negative: boolean = text.startsWith("-");
+  const magnitude: string = negative ? text.slice(1) : text;
+  if (!isNumericText(magnitude)) {
     return text;
   }
   const formatter: Intl.NumberFormat = new Intl.NumberFormat(localeFor(language), {
     ...options,
     roundingMode: "halfEven",
   });
-  return formatter.format(text);
+  const formatted: string = formatter.format(magnitude);
+  // "-0.001" rounds to "R$0.00": a zero gets no parentheses.
+  if (negative && /[1-9]/.test(formatted)) {
+    return `(${formatted})`;
+  }
+  return formatted;
 }
 
 export function formatMoney(text: string, language: Language, fractionDigits: number): string {

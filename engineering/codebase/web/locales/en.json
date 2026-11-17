@@ -6,8 +6,10 @@
     "loading": "Loading…",
     "error": "Something went wrong: {{message}}",
     "noInitiatives": "No cases yet. Load the demo with: npm run demo",
+    "needName": "Type your name in the sidebar first: every change is signed.",
     "case": "Case",
-    "needName": "Type your name at the top first: every change is signed."
+    "cases": "Cases",
+    "theme": "Theme"
   },
   "tabs": {
     "assumptions": "Assumptions",
@@ -152,6 +154,11 @@
   "languageName": {
     "en": "English",
     "pt-BR": "Português (Brasil)"
+  },
+  "theme": {
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
   },
   "defend": {
     "compare": "The three scenarios side by side",

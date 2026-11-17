@@ -17,6 +17,24 @@ Format for each entry:
 
 ---
 
+### 2026-11-17: The web app takes the approved mock's look
+- **Context:** PRD 01, R9 says the look matches the approved mock (white and
+  ruby, after Attio). The app still had the prototype's green-on-grey look
+  and a top bar.
+- **Options:** fonts from Google Fonts, as the mock loads them, or bundled
+  with the app through Fontsource (`@fontsource-variable/inter`,
+  `@fontsource/jost`); negatives in red, or in parentheses.
+- **Decision:** a sidebar shell (brand, cases, name/language/theme), the
+  mock's colour tokens with light and dark themes and a System/Light/Dark
+  switch (`web/src/theme.ts`), fonts bundled through Fontsource, and
+  negatives in parentheses in both languages (`web/src/format.ts`).
+- **Why:** the demo runs on a laptop and must look right offline; Fontsource
+  is the usual npm way to self-host open fonts. Ruby is the control colour,
+  so a red number would read as a button or an alarm; parentheses are how a
+  CFO reads a P&L. `Intl`'s accounting sign does this in English only.
+- **Consequences:** two new dependencies. The sidebar is where PRD 01's
+  My Products, My Company and My Settings will go.
+
 ### 2026-11-12: The engine is a driver tree described as data
 - **Context:** the engine must adapt to a company (PRD 02), rank levers by
   their effect (PRD 04), run three scenarios (PRD 05) and value the result

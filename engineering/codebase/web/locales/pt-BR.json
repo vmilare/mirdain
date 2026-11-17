@@ -6,8 +6,10 @@
     "loading": "Carregando…",
     "error": "Algo deu errado: {{message}}",
     "noInitiatives": "Nenhum caso ainda. Carregue a demo com: npm run demo",
+    "needName": "Digite seu nome na barra lateral primeiro: toda mudança é assinada.",
     "case": "Caso",
-    "needName": "Digite seu nome no topo primeiro: toda mudança é assinada."
+    "cases": "Casos",
+    "theme": "Tema"
   },
   "tabs": {
     "assumptions": "Premissas",
@@ -152,6 +154,11 @@
   "languageName": {
     "en": "English",
     "pt-BR": "Português (Brasil)"
+  },
+  "theme": {
+    "system": "Sistema",
+    "light": "Claro",
+    "dark": "Escuro"
   },
   "defend": {
     "compare": "Os três cenários lado a lado",

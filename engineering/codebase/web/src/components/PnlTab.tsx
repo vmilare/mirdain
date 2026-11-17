@@ -89,7 +89,7 @@ export function PnlTab(props: PnlTabProps): JSX.Element {
                   <th className="sticky">{t(`pnl.lines.${line}`)}</th>
                   {rows.map(
                     (row: Wire<PnlMonth>): JSX.Element => (
-                      <td key={row.month} className={row[line].startsWith("-") ? "negative" : ""}>
+                      <td key={row.month}>
                         {formatCell(line, row[line], language)}
                       </td>
                     ),

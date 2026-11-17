@@ -1,44 +1,92 @@
-/* Colors live in variables so dark mode only redefines them. */
+/* The look follows the approved mock (PRD 01, R9): a light sidebar beside one
+   white work area, after Attio's record views. Ruby marks controls only
+   (primary button, selection, focus) and never a number; data uses ink and
+   --data. Negatives print in parentheses (format.ts), never in red. Violet
+   marks content an AI suggested, so it never looks like a computed number.
+
+   Colours are variables, so the dark theme only redefines them. The theme
+   follows the system unless <html data-theme="light|dark"> overrides it
+   (theme.ts). */
 :root {
-  --background: #f7f7f5;
+  --bg: #ffffff;
+  --side: #fbf9f8;
   --surface: #ffffff;
-  --text: #1d1d1b;
-  --muted: #6b6b66;
-  --border: #e2e1dc;
-  --accent: #0f6e5a;
-  --accent-text: #ffffff;
-  --warning-bg: #fff4d6;
-  --warning-text: #6b4a00;
-  --error: #b42318;
-  --negative: #b42318;
-  --chip: #eeede8;
-  --low: #fde2e1;
-  --medium: #fff1c2;
-  --high: #d9f2e6;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: var(--text);
-  background: var(--background);
+  --surface-2: #f3eeec;
+  --ink: #1a1214;
+  --muted: #6b5a5e;
+  --faint: #9c8d90;
+  --line: #e9e3e0;
+  --accent: #9b1b30;
+  --accent-hover: #690f1f;
+  --accent-ink: #ffffff;
+  --accent-soft: #f8e9ec;
+  --data: #3d3033;
+  --ai: #5b4fc4;
+  --ai-soft: #efedfb;
+  --warn: #8a5a00;
+  --warn-soft: #fbf2dc;
+  --good: #1f6b4a;
+  --good-soft: #e3f1ea;
+  --font-ui: "Inter Variable", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-brand: "Jost", "Inter Variable", system-ui, sans-serif;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgb(29 26 27 / 0.05), 0 8px 24px rgb(29 26 27 / 0.08);
+  color-scheme: light;
 }
 
+/* Dark: when the system is dark and the user didn't pick light... */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #161615;
-    --surface: #20201e;
-    --text: #ecebe6;
-    --muted: #a3a29b;
-    --border: #34332f;
-    --accent: #43b79a;
-    --accent-text: #0d1f1a;
-    --warning-bg: #3a2f12;
-    --warning-text: #f3d48a;
-    --error: #f08a80;
-    --negative: #f08a80;
-    --chip: #2c2b28;
-    --low: #4a2523;
-    --medium: #463a17;
-    --high: #1d3d30;
+  :root:not([data-theme="light"]) {
+    --bg: #17100f;
+    --side: #1d1514;
+    --surface: #211918;
+    --surface-2: #2c2221;
+    --ink: #f4ecee;
+    --muted: #b8a9ac;
+    --faint: #8a7b7e;
+    --line: #3a2e2d;
+    --accent: #ea6f86;
+    --accent-hover: #f08da0;
+    --accent-ink: #1e0a0e;
+    --accent-soft: #3a1b22;
+    --data: #ddd5d8;
+    --ai: #aaa2f5;
+    --ai-soft: #27243f;
+    --warn: #f0c870;
+    --warn-soft: #3a2f12;
+    --good: #6fcf9c;
+    --good-soft: #16301f;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
   }
 }
+
+/* ...or when the user picked dark, whatever the system says. */
+:root[data-theme="dark"] {
+  --bg: #17100f;
+  --side: #1d1514;
+  --surface: #211918;
+  --surface-2: #2c2221;
+  --ink: #f4ecee;
+  --muted: #b8a9ac;
+  --faint: #8a7b7e;
+  --line: #3a2e2d;
+  --accent: #ea6f86;
+  --accent-hover: #f08da0;
+  --accent-ink: #1e0a0e;
+  --accent-soft: #3a1b22;
+  --data: #ddd5d8;
+  --ai: #aaa2f5;
+  --ai-soft: #27243f;
+  --warn: #f0c870;
+  --warn-soft: #3a2f12;
+  --good: #6fcf9c;
+  --good-soft: #16301f;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.4);
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
 
 * {
   box-sizing: border-box;
@@ -46,61 +94,68 @@
 
 body {
   margin: 0;
-  background: var(--background);
-}
-
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  padding: 12px 16px;
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-}
-
-.brand {
-  font-weight: 700;
-  margin-right: auto;
-}
-
-.field-inline {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
   font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-.content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 16px;
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
 }
 
+/* The page title is the one place Jost appears besides the brand. */
 h1 {
-  font-size: 24px;
+  font-family: var(--font-brand);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
   margin: 4px 0 8px;
 }
 
 h2 {
-  font-size: 18px;
-  margin-top: 32px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 32px 0 12px;
 }
 
 h3 {
-  font-size: 15px;
+  font-size: 14px;
+  font-weight: 600;
   margin: 0 0 6px;
 }
 
 h4 {
   font-size: 13px;
+  font-weight: 600;
   margin: 12px 0 4px;
 }
 
+p {
+  margin: 0 0 8px;
+}
+
+a {
+  color: var(--ink);
+  text-decoration-color: var(--faint);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
   margin: 0;
 }
@@ -114,49 +169,325 @@ h4 {
 }
 
 .error {
-  color: var(--error);
+  color: var(--accent);
 }
 
-.warning {
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  padding: 8px 12px;
-  border-radius: 6px;
+/* ---------- App shell: sidebar + work area ---------- */
+
+.shell {
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
 }
 
-.case-header {
-  margin-bottom: 16px;
-}
-
-.tabs,
-.toolbar {
+.side {
+  background: var(--side);
+  border-right: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  align-self: start;
+  overflow-y: auto;
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  align-items: center;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 16px;
+  flex-direction: column;
+  gap: 18px;
+  padding: 12px 10px 14px;
 }
 
-.toolbar {
-  border-bottom: none;
+/* The wordmark as the brand kit specifies it: Jost Medium, capitals, 0.2em. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 4px 8px;
+  font-family: var(--font-brand);
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
+
+.brand-mark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+/* Light symbol on light backgrounds, reversed symbol on dark ones. */
+.brand-mark.on-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .brand-mark.on-light {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .brand-mark.on-dark {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .brand-mark.on-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .brand-mark.on-dark {
+  display: block;
+}
+
+.nav {
+  display: grid;
+  gap: 1px;
+}
+
+.nav-title {
+  font-size: 12px;
+  color: var(--faint);
+  font-weight: 500;
+  padding: 0 8px 4px;
+}
+
+.nav-item {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.nav-item:hover {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.nav-item[aria-current="page"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.side-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  min-width: 0;
+}
+
+.field > span:first-child {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.who input {
+  flex: 1;
+  width: 100%;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 11px;
+  flex: none;
+}
+
+/* A segmented control: one choice out of a few, all visible. */
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--surface);
+  width: fit-content;
+}
+
+.seg button {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.seg button[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.work {
+  min-width: 0;
+  padding: 24px 16px 64px;
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+/* Narrow screens: the sidebar becomes a bar across the top. */
+@media (max-width: 860px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+    height: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 8px 16px;
+  }
+
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .nav-title {
+    display: none;
+  }
+
+  .side-foot {
+    margin-top: 0;
+    border-top: 0;
+    padding: 0;
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    align-items: end;
+  }
+}
+
+/* ---------- Controls ---------- */
 
 button {
   font: inherit;
-  font-size: 14px;
-  padding: 6px 12px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
   background: var(--surface);
-  color: var(--text);
+  color: var(--ink);
   cursor: pointer;
+  box-shadow: 0 1px 1px rgb(29 26 27 / 0.04);
+}
+
+button:hover {
+  border-color: var(--faint);
 }
 
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--accent-ink);
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  font-size: 13px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  min-width: 0;
+  max-width: 100%;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+  outline-offset: 0;
+}
+
+.field-inline {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* A file input styled as a link; the real input is hidden inside it. */
+.file-button {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--faint);
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.file-button input {
+  display: none;
+}
+
+/* ---------- Case header and tabs ---------- */
+
+.case-header {
+  margin-bottom: 20px;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-bottom: 16px;
 }
 
 .tab {
@@ -164,11 +495,33 @@ button.primary {
   border-bottom: 2px solid transparent;
   border-radius: 0;
   background: none;
+  box-shadow: none;
+  color: var(--muted);
+  padding: 8px 12px;
+  margin-bottom: -1px;
+}
+
+.tab:hover {
+  color: var(--ink);
 }
 
 .tab.active {
   border-bottom-color: var(--accent);
+  color: var(--ink);
   font-weight: 600;
+}
+
+/* The toolbar's tabs (scenarios) look like the segmented control. */
+.toolbar .tab {
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin: 0;
+  padding: 4px 11px;
+}
+
+.toolbar .tab.active {
+  background: var(--surface-2);
+  font-weight: 500;
 }
 
 .badge {
@@ -176,71 +529,117 @@ button.primary {
   margin-left: 6px;
   min-width: 20px;
   padding: 0 6px;
-  border-radius: 10px;
-  background: var(--accent);
-  color: var(--accent-text);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
   font-size: 12px;
-}
-
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 14px;
-  min-width: 0;
-}
-
-.card.missing {
-  border-style: dashed;
-}
-
-.value {
-  font-size: 22px;
   font-weight: 600;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
-.chip {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 10px;
-  background: var(--chip);
-  font-size: 12px;
-}
+/* ---------- Notices ---------- */
 
-.confidence-low {
-  background: var(--low);
-}
-
-.confidence-medium {
-  background: var(--medium);
-}
-
-.confidence-high {
-  background: var(--high);
+.warning {
+  background: var(--warn-soft);
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: var(--radius);
 }
 
 .flags {
   margin: 8px 0;
   padding: 8px 12px 8px 28px;
-  background: var(--warning-bg);
-  color: var(--warning-text);
-  border-radius: 6px;
+  background: var(--warn-soft);
+  color: var(--ink);
+  border-radius: var(--radius);
   font-size: 13px;
+}
+
+.flags::marker,
+.flags li::marker {
+  color: var(--warn);
+}
+
+/* ---------- Cards ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.card:hover {
+  border-color: var(--faint);
+}
+
+.card.missing {
+  border-style: dashed;
+  background: transparent;
+}
+
+/* An AI suggestion waits in the inbox until a person accepts it (tenet 3):
+   the dashed violet edge says "not yours yet". */
+.card.suggestion {
+  border: 1.5px dashed var(--ai);
+}
+
+.form-card {
+  margin-bottom: 8px;
+}
+
+.value {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+/* Confidence: calm tints, never the brand ruby. */
+.confidence-low {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: transparent;
+}
+
+.confidence-medium {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: transparent;
+}
+
+.confidence-high {
+  background: var(--good-soft);
+  color: var(--good);
+  border-color: transparent;
 }
 
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 2px 12px;
-  margin: 8px 0;
+  gap: 4px 14px;
+  margin: 10px 0;
 }
 
 .facts dt {
@@ -249,6 +648,7 @@ button.primary {
 
 .facts dd {
   margin: 0;
+  min-width: 0;
 }
 
 .evidence,
@@ -261,8 +661,28 @@ button.primary {
   margin-bottom: 8px;
 }
 
+.weakest > li {
+  margin-bottom: 10px;
+}
+
+.summary {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 16px;
+  margin-bottom: 14px;
+}
+
+.summary.big {
+  font-size: 17px;
+  padding: 14px 16px;
+}
+
+/* ---------- Forms ---------- */
+
 .actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
@@ -273,28 +693,17 @@ button.primary {
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
 }
 
 .form label,
-.suggestion label {
+.suggestion label,
+.row label {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 3px;
   font-size: 13px;
   color: var(--muted);
-}
-
-input,
-select {
-  font: inherit;
-  font-size: 14px;
-  padding: 5px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  min-width: 0;
 }
 
 .three-columns {
@@ -303,19 +712,32 @@ select {
   gap: 8px;
 }
 
-.summary {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px 14px;
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.form-row {
+  margin-bottom: 16px;
+}
+
+.excel-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
   margin-bottom: 12px;
 }
+
+/* ---------- Tables ---------- */
 
 /* The P&L scrolls sideways; the line names stay in view. */
 .table-scroll {
   overflow-x: auto;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -327,10 +749,16 @@ table.pnl {
 
 table.pnl th,
 table.pnl td {
-  padding: 6px 10px;
-  border-bottom: 1px solid var(--border);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
   text-align: right;
+}
+
+table.pnl thead th {
+  font-weight: 500;
+  color: var(--muted);
+  background: var(--side);
 }
 
 table.pnl th.sticky {
@@ -338,7 +766,12 @@ table.pnl th.sticky {
   left: 0;
   background: var(--surface);
   text-align: left;
+  font-weight: 500;
   z-index: 1;
+}
+
+table.pnl thead th.sticky {
+  background: var(--side);
 }
 
 table.pnl tr.total th,
@@ -346,9 +779,12 @@ table.pnl tr.total td {
   font-weight: 600;
 }
 
-td.negative {
-  color: var(--negative);
+table.pnl tbody tr:last-child th,
+table.pnl tbody tr:last-child td {
+  border-bottom: 0;
 }
+
+/* ---------- Narrow screens ---------- */
 
 @media (max-width: 600px) {
   .three-columns {
@@ -358,64 +794,4 @@ td.negative {
   .card-grid {
     grid-template-columns: 1fr;
   }
-}
-
-.excel-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 12px;
-}
-
-a {
-  color: var(--accent);
-}
-
-/* A file input styled as a button; the real input is hidden inside it. */
-.file-button {
-  color: var(--accent);
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.file-button input {
-  display: none;
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  align-items: flex-end;
-}
-
-.row label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-  color: var(--muted);
-}
-
-.form-card {
-  margin-bottom: 8px;
-}
-
-.form-row {
-  margin-bottom: 16px;
-}
-
-.summary.big {
-  font-size: 17px;
-  padding: 12px 14px;
-}
-
-.weakest > li {
-  margin-bottom: 10px;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }

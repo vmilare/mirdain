@@ -262,7 +262,7 @@ function Comparison(props: ComparisonProps): JSX.Element {
                 <td>{t(`pnl.lines.${variance.line}`)}</td>
                 <td>{amount(variance.line, variance.projected)}</td>
                 <td>{amount(variance.line, variance.actual)}</td>
-                <td className={variance.difference.startsWith("-") ? "negative" : ""}>{amount(variance.line, variance.difference)}</td>
+                <td>{amount(variance.line, variance.difference)}</td>
                 <td>{variance.differenceShare === null ? "—" : formatPercent(variance.differenceShare, props.language)}</td>
               </tr>
             ),
