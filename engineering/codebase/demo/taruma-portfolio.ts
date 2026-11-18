@@ -13,16 +13,18 @@ export const DEMO_COMPANY: Company = {
   createdOn: "2026-10-20",
 };
 
-// Carla manages access (PRD 01, R15). Names match the approved mock.
-export const DEMO_ADMINISTRATOR: NewUser = {
+// Carla is Finance (FP&A): she manages access (PRD 01, R15) and owns the
+// company's bar. Names match the approved mock.
+export const DEMO_FINANCE_USER: NewUser = {
   id: "carla-mendes",
   name: "Carla Mendes",
-  role: "administrator",
+  role: "finance",
   addedOn: "2026-10-20",
   addedBy: "Carla Mendes",
 };
 
-export const DEMO_MEMBERS: string[] = ["Ana Souza", "Rafael Costa"];
+// The PM and the Head of Product both build cases, so both get the PM role.
+export const DEMO_PM_USERS: string[] = ["Ana Souza", "Rafael Costa"];
 
 // The PM who proposes the Pix feature and signs the case's changes.
 export const DEMO_PM_NAME: string = "Ana Souza";

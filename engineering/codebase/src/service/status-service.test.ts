@@ -7,8 +7,8 @@ import { ConflictError, NotFoundError } from "./errors.ts";
 import { addFeature, addProduct, getProduct } from "./portfolio-service.ts";
 import { getFeatureStatus, moveFeature, stepBeside } from "./status-service.ts";
 
-const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "member", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
-const CARLA: User = { ...ANA, id: "carla-mendes", name: "Carla Mendes", role: "administrator" };
+const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
+const CARLA: User = { ...ANA, id: "carla-mendes", name: "Carla Mendes", role: "finance" };
 
 function databaseWithPix(): DatabaseSync {
   const database: DatabaseSync = openDatabase(":memory:");

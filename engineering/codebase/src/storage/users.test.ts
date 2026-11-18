@@ -4,9 +4,9 @@ import type { NewUser, User } from "../domain/portfolio.ts";
 import { openDatabase } from "./database.ts";
 import { insertUser, listCurrentUsers, markUserRemoved, readUser } from "./users.ts";
 
-const CARLA: NewUser = { id: "carla", name: "Carla Mendes", role: "administrator", addedOn: "2026-10-20", addedBy: "Carla Mendes" };
-const ANA: NewUser = { id: "ana", name: "Ana Souza", role: "member", addedOn: "2026-10-20", addedBy: "Carla Mendes" };
-const BRUNO: NewUser = { id: "bruno", name: "Bruno Lima", role: "member", addedOn: "2026-11-18", addedBy: "Carla Mendes" };
+const CARLA: NewUser = { id: "carla", name: "Carla Mendes", role: "finance", addedOn: "2026-10-20", addedBy: "Carla Mendes" };
+const ANA: NewUser = { id: "ana", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes" };
+const BRUNO: NewUser = { id: "bruno", name: "Bruno Lima", role: "pm", addedOn: "2026-11-18", addedBy: "Carla Mendes" };
 
 function databaseWithUsers(users: NewUser[]): DatabaseSync {
   const database: DatabaseSync = openDatabase(":memory:");

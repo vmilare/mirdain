@@ -49,8 +49,9 @@ export interface Feature {
 
 export type FeatureDetails = Pick<Feature, "name" | "description">;
 
-// No other roles (decision log, 2026-11-17).
-export type UserRole = "administrator" | "member";
+// Two roles (decision log, 2026-11-18): the PM, who builds cases, and Finance,
+// who manages access, sets the bar and approves exceptions to it.
+export type UserRole = "pm" | "finance";
 
 export interface User {
   id: string;

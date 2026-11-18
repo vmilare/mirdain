@@ -9,7 +9,7 @@ import { findSignedInUser } from "../service/user-service.ts";
 //
 // This is not security: anyone who can reach the API can send any id (ADR
 // 2026-11-12). It makes sure a change is signed by a real, current user,
-// and lets the API refuse members what only the administrator may do.
+// and lets the API refuse a PM what only Finance may do.
 export const USER_HEADER: string = "X-User-Id";
 
 // What the middleware leaves for the route handler: `response.locals` is

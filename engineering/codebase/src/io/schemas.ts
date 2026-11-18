@@ -51,7 +51,7 @@ export const isoMonthSchema: z.ZodType<IsoMonth> = z.string().regex(/^\d{4}-(0[1
 
 export const productKindSchema: z.ZodType<ProductKind> = z.enum(["existing", "hypothetical"]);
 
-export const userRoleSchema: z.ZodType<UserRole> = z.enum(["administrator", "member"]);
+export const userRoleSchema: z.ZodType<UserRole> = z.enum(["pm", "finance"]);
 
 // Built from the list itself, so the two can never disagree.
 export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);

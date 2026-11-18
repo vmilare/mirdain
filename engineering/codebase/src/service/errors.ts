@@ -35,7 +35,7 @@ export class UnauthorizedError extends Error {
   }
 }
 
-// Signed in, but not allowed to do this, e.g. a member adding a user (403).
+// Signed in, but not allowed to do this, e.g. a PM adding a user (403).
 export class ForbiddenError extends Error {
   constructor(message: string) {
     super(message);

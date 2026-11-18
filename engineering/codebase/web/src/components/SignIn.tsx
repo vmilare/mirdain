@@ -55,7 +55,7 @@ export function SignIn(props: SignInProps): JSX.Element {
                   >
                     <Avatar name={user.name} />
                     <span>{user.name}</span>
-                    {user.role === "administrator" && <span className="role">{t("role.administrator")}</span>}
+                    <span className="role">{t(`role.${user.role}`)}</span>
                   </button>
                 ),
               )}

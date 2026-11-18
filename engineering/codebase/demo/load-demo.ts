@@ -16,9 +16,9 @@ import { insertUser } from "../src/storage/users.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
 import {
-  DEMO_ADMINISTRATOR,
+  DEMO_FINANCE_USER,
   DEMO_COMPANY,
-  DEMO_MEMBERS,
+  DEMO_PM_USERS,
   DEMO_PM_NAME,
   DIGITAL_ACCOUNT,
   DIGITAL_ACCOUNT_MONTHS,
@@ -104,10 +104,10 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
 // proposes the Pix feature, whose case is the one loaded below.
 function loadPortfolio(database: DatabaseSync): void {
   saveCompany(database, DEMO_COMPANY);
-  insertUser(database, DEMO_ADMINISTRATOR);
-  const carla: User = findSignedInUser(database, DEMO_ADMINISTRATOR.id);
-  for (const name of DEMO_MEMBERS) {
-    addUser(database, name, "member", carla, SET_UP_ON);
+  insertUser(database, DEMO_FINANCE_USER);
+  const carla: User = findSignedInUser(database, DEMO_FINANCE_USER.id);
+  for (const name of DEMO_PM_USERS) {
+    addUser(database, name, "pm", carla, SET_UP_ON);
   }
   loadProduct(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_MONTHS, carla.name);
   loadProduct(database, PARTNER_CREDIT, PARTNER_CREDIT_MONTHS, carla.name);

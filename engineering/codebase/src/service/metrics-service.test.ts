@@ -12,7 +12,7 @@ import { addProduct } from "./portfolio-service.ts";
 const CARLA: User = {
   id: "carla-mendes",
   name: "Carla Mendes",
-  role: "administrator",
+  role: "finance",
   addedOn: "2026-10-20",
   addedBy: "Carla Mendes",
   removedOn: null,

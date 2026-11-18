@@ -179,7 +179,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
 }
 
 // R15: anyone may see who has access (the sign-in list needs it before anyone
-// is signed in); only the administrator adds and removes (the service checks).
+// is signed in); only Finance adds and removes (the service checks).
 function addUserRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
   app.get("/api/users", (request: Request, response: Response): void => {
     response.json(listUsers(database));

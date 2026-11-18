@@ -54,7 +54,7 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   (`engineering/tech_specs/261112-engine/`).
   The app has the approved mock's look (2026-11-17). Built so far: the
   marketing website (PRD 07, 2026-11-17) and the app structure (PRD 01,
-  2026-11-18: company, products, features, users with an administrator,
+  2026-11-18: company, products, features, users with PM and Finance roles,
   implementation status, product metrics). Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
@@ -88,8 +88,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   (AI reasoning in the user's own Claude). The web app and the MCP server
   are thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
-- **Users:** a few named users, one company. One is the administrator, who
-  adds and removes users (2026-11-17); there are no other roles. They sign
+- **Users:** a few named users, one company, each with one of two roles
+  (2026-11-18): **PM** (builds cases) or **Finance** (adds and removes users,
+  sets the company's bar, approves exceptions to it). They sign
   in by picking their name; passwords come last, only if time allows
   (decided 2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
   gets the case as a pitch (decided 2026-11-04).
@@ -282,5 +283,11 @@ Python** (the user's preference, 2026-11-03).
   `engineering/tech_specs/decisions.md`. Open questions are listed in
   `definitions/02-workplan/open-decisions.md`. Don't assume an answer to them.
 - **Progress:** tick blocks in `engineering/tech_specs/plan.md`, section 5.
+  **Always keep the build tracker current, without being asked** (founder,
+  2026-11-18): the moment a step is done (a spec approved, a build step
+  working, a PRD's "done when" checked), tick it in the tracker's shared
+  database (collection `progress`, document = the step id, data
+  `{ done: true, at: "YYYY-MM-DD" }`) and say so in the reply. Step ids are
+  in `definitions/02-workplan/demo-build-tracker.html`.
 - **Learnings:** with each build step and each new technology, Claude updates
   the day's learning log.

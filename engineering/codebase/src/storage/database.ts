@@ -168,7 +168,9 @@ const SCHEMA: string = `
 // (tech spec 261118-app-structure). A new table needs no new version: on a
 // file at this version, CREATE TABLE IF NOT EXISTS adds it. Raise it when a
 // change can't be applied that way, such as a new or changed column.
-export const SCHEMA_VERSION: number = 2;
+// Version 3 (2026-11-18): user roles became "pm" and "finance", so a file
+// holding "administrator" or "member" must be rebuilt.
+export const SCHEMA_VERSION: number = 3;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

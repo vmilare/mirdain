@@ -61,12 +61,12 @@ interface AccessProps {
   onChanged: () => void;
 }
 
-// R15: everyone sees who has access; only the administrator sees the
+// R15: everyone sees who has access; only Finance sees the
 // buttons. The API refuses anyone else anyway (403), so hiding the buttons
 // is about not offering what won't work, not about security.
 function Access(props: AccessProps): JSX.Element {
   const { t }: Text = useText();
-  const isAdministrator: boolean = props.user.role === "administrator";
+  const isFinance: boolean = props.user.role === "finance";
   const [error, setError]: State<string> = useState<string>("");
 
   return (
@@ -82,7 +82,7 @@ function Access(props: AccessProps): JSX.Element {
               key={person.id}
               person={person}
               isMe={person.id === props.user.id}
-              canRemove={isAdministrator}
+              canRemove={isFinance}
               onRemoved={props.onChanged}
               onError={setError}
             />
@@ -90,7 +90,7 @@ function Access(props: AccessProps): JSX.Element {
         )}
       </ul>
       {error !== "" && <p className="error">{error}</p>}
-      {isAdministrator && <AddUserForm onAdded={props.onChanged} />}
+      {isFinance && <AddUserForm onAdded={props.onChanged} />}
     </div>
   );
 }
@@ -160,7 +160,7 @@ interface AddUserFormProps {
 function AddUserForm(props: AddUserFormProps): JSX.Element {
   const { t }: Text = useText();
   const [name, setName]: State<string> = useState<string>("");
-  const [role, setRole]: State<UserRole> = useState<UserRole>("member");
+  const [role, setRole]: State<UserRole> = useState<UserRole>("pm");
   const [error, setError]: State<string> = useState<string>("");
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
@@ -168,7 +168,7 @@ function AddUserForm(props: AddUserFormProps): JSX.Element {
     try {
       await addUser(name, role);
       setName("");
-      setRole("member");
+      setRole("pm");
       setError("");
       props.onAdded();
     } catch (caught: unknown) {
@@ -177,7 +177,7 @@ function AddUserForm(props: AddUserFormProps): JSX.Element {
   }
 
   function changeRole(event: ChangeEvent<HTMLSelectElement>): void {
-    setRole(event.target.value === "administrator" ? "administrator" : "member");
+    setRole(event.target.value === "finance" ? "finance" : "pm");
   }
 
   return (
@@ -191,8 +191,8 @@ function AddUserForm(props: AddUserFormProps): JSX.Element {
         <label className="field">
           <span>{t("company.userRole")}</span>
           <select id="new-user-role" value={role} onChange={changeRole}>
-            <option value="member">{t("role.member")}</option>
-            <option value="administrator">{t("role.administrator")}</option>
+            <option value="pm">{t("role.pm")}</option>
+            <option value="finance">{t("role.finance")}</option>
           </select>
         </label>
         <button className="primary" type="submit" disabled={name.trim() === ""}>

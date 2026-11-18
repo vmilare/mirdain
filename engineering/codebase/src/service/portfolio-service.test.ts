@@ -14,7 +14,7 @@ const TODAY: string = "2026-11-18";
 const ANA: User = {
   id: "ana-souza",
   name: "Ana Souza",
-  role: "member",
+  role: "pm",
   addedOn: "2026-10-20",
   addedBy: "Carla Mendes",
   removedOn: null,

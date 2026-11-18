@@ -9,7 +9,7 @@ import { createApp } from "./app.ts";
 
 // These tests start the real server on a free port and talk to it over HTTP
 // with fetch, like the web app will. Each test gets a fresh in-memory case,
-// with Carla (administrator) and Ana (member) as its users.
+// with Carla (finance) and Ana (pm) as its users.
 
 const ANA: string = "ana-souza";
 const CARLA: string = "carla-mendes";
@@ -19,8 +19,8 @@ let baseUrl: string;
 
 beforeEach(async (): Promise<void> => {
   const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
-  insertUser(database, { id: CARLA, name: "Carla Mendes", role: "administrator", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
-  insertUser(database, { id: ANA, name: "Ana Souza", role: "member", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
+  insertUser(database, { id: CARLA, name: "Carla Mendes", role: "finance", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
+  insertUser(database, { id: ANA, name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
   server = createApp(database, (): string => "2026-11-02").listen(0);
   // listen() returns before the port is open; wait for the "listening" event.
   await new Promise<void>((resolve: () => void): void => {
@@ -216,11 +216,11 @@ describe("access management (PRD 01, R15)", (): void => {
   it("lists who can sign in, without signing in", async (): Promise<void> => {
     const response: Response = await sendAs(null, "GET", "/api/users", undefined);
 
-    expect(await response.json()).toMatchObject([{ name: "Carla Mendes", role: "administrator" }, { name: "Ana Souza", role: "member" }]);
+    expect(await response.json()).toMatchObject([{ name: "Carla Mendes", role: "finance" }, { name: "Ana Souza", role: "pm" }]);
   });
 
-  it("lets the administrator add and remove a user", async (): Promise<void> => {
-    const added: Response = await sendAs(CARLA, "POST", "/api/users", { name: "Bruno Lima", role: "member" });
+  it("lets Finance add and remove a user", async (): Promise<void> => {
+    const added: Response = await sendAs(CARLA, "POST", "/api/users", { name: "Bruno Lima", role: "pm" });
     const removed: Response = await sendAs(CARLA, "DELETE", "/api/users/bruno-lima", undefined);
 
     expect(added.status).toBe(201);
@@ -229,18 +229,18 @@ describe("access management (PRD 01, R15)", (): void => {
     expect(await removed.json()).toMatchObject({ removedOn: "2026-11-02", removedBy: "Carla Mendes" });
   });
 
-  it("refuses a member with 403", async (): Promise<void> => {
-    const added: Response = await send("POST", "/api/users", { name: "Bruno Lima", role: "member" });
+  it("refuses a PM with 403", async (): Promise<void> => {
+    const added: Response = await send("POST", "/api/users", { name: "Bruno Lima", role: "pm" });
     const removed: Response = await send("DELETE", `/api/users/${CARLA}`, undefined);
 
     expect([added.status, removed.status]).toEqual([403, 403]);
   });
 
-  it("never removes the last administrator", async (): Promise<void> => {
+  it("never removes the last Finance user", async (): Promise<void> => {
     const response: Response = await sendAs(CARLA, "DELETE", `/api/users/${CARLA}`, undefined);
 
     expect(response.status).toBe(409);
-    expect(await response.json()).toMatchObject({ error: expect.stringContaining("only administrator") });
+    expect(await response.json()).toMatchObject({ error: expect.stringContaining("only Finance user") });
   });
 });
 

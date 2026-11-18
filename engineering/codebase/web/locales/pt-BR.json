@@ -47,8 +47,8 @@
     }
   },
   "role": {
-    "administrator": "Administrador(a)",
-    "member": "Membro"
+    "pm": "PM",
+    "finance": "Finanças"
   },
   "products": {
     "title": "Produtos",
@@ -178,7 +178,7 @@
     "legalType": "Tipo",
     "notSetUp": "A empresa ainda não foi configurada.",
     "users": "Quem tem acesso",
-    "usersSub": "Só o administrador adiciona e remove usuários. As mudanças antigas de um usuário removido continuam com o nome dele.",
+    "usersSub": "Só Finanças adiciona e remove usuários. As mudanças antigas de um usuário removido continuam com o nome dele.",
     "addUser": "Adicionar usuário",
     "userName": "Nome",
     "userRole": "Papel",

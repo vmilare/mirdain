@@ -18,7 +18,7 @@ import { createMcpServer } from "./server.ts";
 const TEST_USER: User = {
   id: "ana-souza",
   name: "Ana Souza",
-  role: "member",
+  role: "pm",
   addedOn: "2026-10-20",
   addedBy: "Carla Mendes",
   removedOn: null,

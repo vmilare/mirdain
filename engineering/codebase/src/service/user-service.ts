@@ -5,9 +5,9 @@ import { insertUser, listCurrentUsers, markUserRemoved, readUser } from "../stor
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "./errors.ts";
 import { readableId } from "./ids.ts";
 
-// Who can sign in, and the rules for changing that (PRD 01, R15): only the
-// administrator adds and removes users, and there is always at least one
-// administrator left.
+// Who can sign in, and the rules for changing that (PRD 01, R15, with the
+// roles of 2026-11-18): only Finance adds and removes users, and there is
+// always at least one Finance user left, or nobody could manage access again.
 
 export function listUsers(database: DatabaseSync): User[] {
   return listCurrentUsers(database);
@@ -23,7 +23,7 @@ export function findSignedInUser(database: DatabaseSync, userId: string): User {
 }
 
 export function addUser(database: DatabaseSync, name: string, role: UserRole, by: User, today: IsoDate): User {
-  requireAdministrator(by);
+  requireFinance(by, "Only Finance can add or remove users");
   const cleanName: string = name.trim();
   if (cleanName === "") {
     throw new ValidationError("A user needs a name");
@@ -40,21 +40,23 @@ export function addUser(database: DatabaseSync, name: string, role: UserRole, by
 }
 
 export function removeUser(database: DatabaseSync, userId: string, by: User, today: IsoDate): User {
-  requireAdministrator(by);
+  requireFinance(by, "Only Finance can add or remove users");
   const user: User | null = readUser(database, userId);
   if (user === null || user.removedOn !== null) {
     throw new NotFoundError(`No current user "${userId}"`);
   }
-  if (user.role === "administrator" && countAdministrators(database) === 1) {
-    throw new ConflictError(`${user.name} is the only administrator. Make someone else administrator first.`);
+  if (user.role === "finance" && countFinanceUsers(database) === 1) {
+    throw new ConflictError(`${user.name} is the only Finance user. Add another Finance user first.`);
   }
   markUserRemoved(database, userId, today, by.name);
   return requireUser(database, userId);
 }
 
-function requireAdministrator(user: User): void {
-  if (user.role !== "administrator") {
-    throw new ForbiddenError("Only the administrator can add or remove users");
+// Exported because Finance also owns the company's bar and approves
+// exceptions to it (PRD 03, R10). `action` says what was refused.
+export function requireFinance(user: User, action: string): void {
+  if (user.role !== "finance") {
+    throw new ForbiddenError(action);
   }
 }
 
@@ -66,10 +68,10 @@ function requireUser(database: DatabaseSync, userId: string): User {
   return user;
 }
 
-function countAdministrators(database: DatabaseSync): number {
+function countFinanceUsers(database: DatabaseSync): number {
   let count: number = 0;
   for (const user of listCurrentUsers(database)) {
-    if (user.role === "administrator") {
+    if (user.role === "finance") {
       count += 1;
     }
   }

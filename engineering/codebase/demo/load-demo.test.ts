@@ -73,11 +73,11 @@ describe("demo case", async (): Promise<void> => {
     expect(squad?.assumption.history).toHaveLength(1);
   });
 
-  it("has Tarumã's three users, with Carla as administrator", (): void => {
+  it("has Tarumã's three users, with Carla as Finance", (): void => {
     expect(users.map((user: User): string => `${user.name} (${user.role})`)).toEqual([
-      "Carla Mendes (administrator)",
-      "Ana Souza (member)",
-      "Rafael Costa (member)",
+      "Carla Mendes (finance)",
+      "Ana Souza (pm)",
+      "Rafael Costa (pm)",
     ]);
   });
 

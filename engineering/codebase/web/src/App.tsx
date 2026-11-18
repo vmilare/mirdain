@@ -20,7 +20,7 @@ import type { Wire } from "./wire.ts";
 
 // The product: the sign-in screen until someone picks their name, then the
 // workspace (PRD 01, R1). The saved sign-in counts only while that user still
-// has access: someone the administrator removed is sent back to sign in.
+// has access: someone Finance removed is sent back to sign in.
 export function App(): JSX.Element {
   const users: Loaded<Wire<User[]>> = useLoader(fetchUsers, "users");
   const [userId, setUserId]: State<string> = useState<string>(savedUserId());
