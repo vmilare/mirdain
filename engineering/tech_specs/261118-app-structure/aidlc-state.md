@@ -3,7 +3,7 @@
 - **PRD:** `definitions/05-prds/01-app-structure.md` (approved 2026-11-18,
   with its revision box of 2026-11-17)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt A1 (U2 signed requests next)
+- **Current stage:** Construction, bolt A2 (U3 portfolio API next)
 
 ## Stages and approval gates
 
@@ -19,7 +19,7 @@ Tick a stage only after the user has approved its artifacts.
 | Unit | Functional design | Code-generation plan | Unit tests | Code summary |
 |---|---|---|---|---|
 | U1 portfolio storage | [x] | [x] | [x] | [x] |
-| U2 signed requests | [ ] | [ ] | [ ] | [ ] |
+| U2 signed requests | [x] | [x] | [x] | [x] |
 | U3 portfolio API, MCP, demo data | [ ] | [ ] | [ ] | [ ] |
 | U4 sign-in and shell | [ ] | [ ] | [ ] | [ ] |
 | U5 pages | [ ] | [ ] | [ ] | [ ] |
@@ -40,3 +40,6 @@ Tick a stage only after the user has approved its artifacts.
   answers to the three questions (decision log, 2026-11-18). U1 starts.
 - 2026-11-18: U1 done: 24 new tests, 226 in all; typecheck clean; the demo
   file rebuilds at schema version 2.
+- 2026-11-18: U2 done: 17 new tests, 243 in all. Bolt A1 done. Reads stay
+  open (Excel links can't carry a header); until U4 the web app can read
+  but not save. See the U2 code summary.

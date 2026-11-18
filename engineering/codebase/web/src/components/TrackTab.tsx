@@ -75,7 +75,7 @@ export function TrackTab(props: TrackTabProps): JSX.Element {
           <ExcelImport
             templateUrl={excelUrl(props.initiativeId, "actuals-template", language)}
             userName={props.userName}
-            upload={(file: File): Promise<ImportResult> => importActualsFile(props.initiativeId, file, props.userName)}
+            upload={(file: File): Promise<ImportResult> => importActualsFile(props.initiativeId, file)}
             onImported={props.onChanged}
           />
           <ActualForm
@@ -173,7 +173,7 @@ function ActualForm(props: ActualFormProps): JSX.Element {
     }
     const entry: Wire<ActualEntry> = { month: Number(month), line: line, value: value.trim() };
     try {
-      await saveActuals(props.initiativeId, { entries: [entry], recordedBy: props.userName });
+      await saveActuals(props.initiativeId, { entries: [entry] });
       setValue("");
       setMessage(t("track.saved"));
       props.onSaved();

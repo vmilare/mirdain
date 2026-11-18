@@ -4,16 +4,23 @@ import type { DatabaseSync } from "node:sqlite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { databaseWithCase, TEST_INITIATIVE_ID } from "../service/fixtures.ts";
+import { insertUser } from "../storage/users.ts";
 import { createApp } from "./app.ts";
 
 // These tests start the real server on a free port and talk to it over HTTP
-// with fetch, like the web app will. Each test gets a fresh in-memory case.
+// with fetch, like the web app will. Each test gets a fresh in-memory case,
+// with Carla (administrator) and Ana (member) as its users.
+
+const ANA: string = "ana-souza";
+const CARLA: string = "carla-mendes";
 
 let server: Server;
 let baseUrl: string;
 
 beforeEach(async (): Promise<void> => {
   const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
+  insertUser(database, { id: CARLA, name: "Carla Mendes", role: "administrator", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
+  insertUser(database, { id: ANA, name: "Ana Souza", role: "member", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
   server = createApp(database, (): string => "2026-11-02").listen(0);
   // listen() returns before the port is open; wait for the "listening" event.
   await new Promise<void>((resolve: () => void): void => {
@@ -31,14 +38,36 @@ afterEach((): void => {
   server.close();
 });
 
-async function send(method: string, path: string, body: unknown): Promise<Response> {
+// Sends a request signed by a user, or by nobody (null).
+async function sendAs(userId: string | null, method: string, path: string, body: unknown): Promise<Response> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (userId !== null) {
+    headers["X-User-Id"] = userId;
+  }
   return fetch(`${baseUrl}${path}`, {
     method: method,
-    headers: { "Content-Type": "application/json" },
+    headers: headers,
     // null, not undefined: our tsconfig's exactOptionalPropertyTypes is strict here.
     body: body === undefined ? null : JSON.stringify(body),
   });
 }
+
+// Most tests act as Ana, the PM.
+async function send(method: string, path: string, body: unknown): Promise<Response> {
+  return sendAs(ANA, method, path, body);
+}
+
+const SQUAD_COST_CHANGE: unknown = {
+  change: {
+    customer: "-",
+    need: "-",
+    values: { pessimistic: "150000", base: "150000", optimistic: "150000" },
+    confidence: "high",
+    owner: "Bruno (Data)",
+    reason: "Security review",
+    source: "manual",
+  },
+};
 
 describe("API", (): void => {
   it("serves the case with assumptions, flags and nothing missing", async (): Promise<void> => {
@@ -78,7 +107,6 @@ describe("API", (): void => {
         reason: "x",
         source: "manual",
       },
-      changedBy: "Ana",
     });
 
     expect(response.status).toBe(400);
@@ -95,15 +123,15 @@ describe("API", (): void => {
   it("runs the inbox flow: propose, accept with an owner, then 409 on a second decision", async (): Promise<void> => {
     const proposed: Response = await send("POST", `/api/initiatives/${TEST_INITIATIVE_ID}/suggestions`, {
       payload: { kind: "insight", category: "cfo-question", title: "Pix is free. Where's the money?", detail: "-", sources: [] },
-      proposedBy: "Claude (MCP)",
     });
     const suggestion: unknown = await proposed.json();
-    expect(suggestion).toMatchObject({ id: 1, status: "pending" });
+    expect(suggestion).toMatchObject({ id: 1, status: "pending", proposedBy: "Ana Souza" });
 
-    const accepted: Response = await send("POST", "/api/suggestions/1/accept", { owner: "Ana", decidedBy: "Ana" });
-    const again: Response = await send("POST", "/api/suggestions/1/reject", { decidedBy: "Ana" });
+    const accepted: Response = await send("POST", "/api/suggestions/1/accept", { owner: "Bruno (Data)" });
+    const again: Response = await send("POST", "/api/suggestions/1/reject", {});
 
     expect(accepted.status).toBe(200);
+    expect(await accepted.json()).toMatchObject({ status: "accepted", decidedBy: "Ana Souza" });
     expect(again.status).toBe(409);
   });
 
@@ -111,7 +139,6 @@ describe("API", (): void => {
     await send("POST", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, { label: "Approved", scenario: "base" });
     await send("POST", `/api/initiatives/${TEST_INITIATIVE_ID}/actuals`, {
       entries: [{ month: 1, line: "squadCost", value: "220000" }],
-      recordedBy: "Ana",
     });
 
     const response: Response = await send("GET", "/api/versions/1/comparison", undefined);
@@ -126,9 +153,9 @@ describe("API", (): void => {
     const template: Response = await send("GET", `/api/initiatives/${TEST_INITIATIVE_ID}/templates/assumptions.xlsx`, undefined);
     const file: ArrayBuffer = await template.arrayBuffer();
 
-    const upload: Response = await fetch(`${baseUrl}/api/initiatives/${TEST_INITIATIVE_ID}/import/assumptions?by=Ana`, {
+    const upload: Response = await fetch(`${baseUrl}/api/initiatives/${TEST_INITIATIVE_ID}/import/assumptions`, {
       method: "POST",
-      headers: { "Content-Type": "application/octet-stream" },
+      headers: { "Content-Type": "application/octet-stream", "X-User-Id": ANA },
       body: file,
     });
     const results: Response = await send("GET", `/api/initiatives/${TEST_INITIATIVE_ID}/results`, undefined);
@@ -139,13 +166,80 @@ describe("API", (): void => {
     expect(await results.json()).toMatchObject({ scenarios: { base: { paybackMonth: 16 } } });
   });
 
-  it("refuses an upload without the uploader's name", async (): Promise<void> => {
+  it("refuses an upload from nobody", async (): Promise<void> => {
     const upload: Response = await fetch(`${baseUrl}/api/initiatives/${TEST_INITIATIVE_ID}/import/actuals`, {
       method: "POST",
       headers: { "Content-Type": "application/octet-stream" },
       body: "x",
     });
 
-    expect(upload.status).toBe(400);
+    expect(upload.status).toBe(401);
+  });
+});
+
+describe("signed changes (PRD 01, R8)", (): void => {
+  it("signs a change with the signed-in user's name", async (): Promise<void> => {
+    await send("PUT", `/api/initiatives/${TEST_INITIATIVE_ID}/assumptions/squadMonthlyCost`, SQUAD_COST_CHANGE);
+    const response: Response = await send("GET", `/api/initiatives/${TEST_INITIATIVE_ID}`, undefined);
+
+    expect(await response.json()).toMatchObject({
+      assumptions: expect.arrayContaining([
+        expect.objectContaining({
+          assumption: expect.objectContaining({
+            key: "squadMonthlyCost",
+            current: expect.objectContaining({ changedBy: "Ana Souza", owner: "Bruno (Data)" }),
+          }),
+        }),
+      ]),
+    });
+  });
+
+  it("refuses a change from nobody, from an unknown id, or from a removed user, and saves nothing", async (): Promise<void> => {
+    await sendAs(CARLA, "DELETE", `/api/users/${ANA}`, undefined);
+    const fromNobody: Response = await sendAs(null, "PUT", `/api/initiatives/${TEST_INITIATIVE_ID}/assumptions/squadMonthlyCost`, SQUAD_COST_CHANGE);
+    const fromStranger: Response = await sendAs("mallory", "POST", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, { label: "x", scenario: "base" });
+    const fromRemoved: Response = await send("POST", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, { label: "x", scenario: "base" });
+    const versions: Response = await send("GET", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, undefined);
+
+    expect([fromNobody.status, fromStranger.status, fromRemoved.status]).toEqual([401, 401, 401]);
+    expect(await versions.json()).toEqual([]);
+  });
+
+  it("lets anyone read without signing in", async (): Promise<void> => {
+    const response: Response = await sendAs(null, "GET", `/api/initiatives/${TEST_INITIATIVE_ID}/results`, undefined);
+
+    expect(response.status).toBe(200);
+  });
+});
+
+describe("access management (PRD 01, R15)", (): void => {
+  it("lists who can sign in, without signing in", async (): Promise<void> => {
+    const response: Response = await sendAs(null, "GET", "/api/users", undefined);
+
+    expect(await response.json()).toMatchObject([{ name: "Carla Mendes", role: "administrator" }, { name: "Ana Souza", role: "member" }]);
+  });
+
+  it("lets the administrator add and remove a user", async (): Promise<void> => {
+    const added: Response = await sendAs(CARLA, "POST", "/api/users", { name: "Bruno Lima", role: "member" });
+    const removed: Response = await sendAs(CARLA, "DELETE", "/api/users/bruno-lima", undefined);
+
+    expect(added.status).toBe(201);
+    expect(await added.json()).toMatchObject({ id: "bruno-lima", addedBy: "Carla Mendes" });
+    expect(removed.status).toBe(200);
+    expect(await removed.json()).toMatchObject({ removedOn: "2026-11-02", removedBy: "Carla Mendes" });
+  });
+
+  it("refuses a member with 403", async (): Promise<void> => {
+    const added: Response = await send("POST", "/api/users", { name: "Bruno Lima", role: "member" });
+    const removed: Response = await send("DELETE", `/api/users/${CARLA}`, undefined);
+
+    expect([added.status, removed.status]).toEqual([403, 403]);
+  });
+
+  it("never removes the last administrator", async (): Promise<void> => {
+    const response: Response = await sendAs(CARLA, "DELETE", `/api/users/${CARLA}`, undefined);
+
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ error: expect.stringContaining("only administrator") });
   });
 });

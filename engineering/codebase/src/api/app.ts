@@ -3,10 +3,11 @@ import type { Express, NextFunction, Request, RequestHandler, Response } from "e
 import type { DatabaseSync } from "node:sqlite";
 import { ZodError } from "zod";
 import type { AssumptionKey, Evidence, IsoDate } from "../domain/assumption.ts";
+import type { User } from "../domain/portfolio.ts";
 import type { SuggestionStatus } from "../domain/suggestion.ts";
 import { actualsTemplate, assumptionsTemplate, exportCaseWorkbook, parseActualsImport, parseAssumptionsImport } from "../io/excel.ts";
 import type { ImportedAssumption, ReportLanguage } from "../io/excel.ts";
-import { assumptionKeySchema, requiredTextSchema } from "../io/schemas.ts";
+import { assumptionKeySchema } from "../io/schemas.ts";
 import type { ActualEntry } from "../model/actuals.ts";
 import { ModelInputError } from "../model/checks.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
@@ -19,8 +20,9 @@ import {
   runCase,
 } from "../service/case-service.ts";
 import type { CaseResults, CaseView } from "../service/case-service.ts";
+import type { Decision } from "../service/inbox-service.ts";
 import { importAssumptions } from "../service/import-service.ts";
-import { ConflictError, NotFoundError, ValidationError } from "../service/errors.ts";
+import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "../service/errors.ts";
 import {
   acceptSuggestion,
   listAcceptedInsights,
@@ -28,28 +30,32 @@ import {
   proposeSuggestion,
   rejectSuggestion,
 } from "../service/inbox-service.ts";
+import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
+  acceptSchema,
   addEvidenceSchema,
   changeAssumptionSchema,
-  decisionSchema,
   freezeSchema,
   idParamSchema,
   newInitiativeSchema,
+  newUserSchema,
   proposeSchema,
   recordActualsSchema,
-  rejectSchema,
   statusQuerySchema,
 } from "./requests.ts";
 import type {
+  AcceptRequest,
   AddEvidenceRequest,
   ChangeAssumptionRequest,
   FreezeRequest,
   NewInitiativeRequest,
+  NewUserRequest,
   ProposeRequest,
   RecordActualsRequest,
-  RejectRequest,
 } from "./requests.ts";
+import { requireSignedIn } from "./signed-in.ts";
+import type { SignedInMiddleware, SignedResponse } from "./signed-in.ts";
 
 // The HTTP API the web app talks to. Each route does three things only:
 // check the request with zod, call one service function, send the result.
@@ -63,12 +69,16 @@ import type {
 export function createApp(database: DatabaseSync, today: () => IsoDate): Express {
   const app: Express = express();
   app.use(express.json());
+  // Put before every route that changes something (see signed-in.ts).
+  const signed: SignedInMiddleware = requireSignedIn(database);
+
+  addUserRoutes(app, database, signed, today);
 
   app.get("/api/initiatives", (request: Request, response: Response): void => {
     response.json(listInitiatives(database));
   });
 
-  app.post("/api/initiatives", (request: Request, response: Response): void => {
+  app.post("/api/initiatives", signed, (request: Request, response: SignedResponse): void => {
     const body: NewInitiativeRequest = newInitiativeSchema.parse(request.body);
     createInitiative(database, { ...body, template: "retention", createdOn: today() });
     response.status(201).json(getCaseView(database, body.id));
@@ -82,13 +92,14 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     response.json(runCase(database, String(request.params.id)));
   });
 
-  app.put("/api/initiatives/:id/assumptions/:key", (request: Request, response: Response): void => {
+  app.put("/api/initiatives/:id/assumptions/:key", signed, (request: Request, response: SignedResponse): void => {
     const key: AssumptionKey = assumptionKeySchema.parse(request.params.key);
     const body: ChangeAssumptionRequest = changeAssumptionSchema.parse(request.body);
-    response.json(changeAssumption(database, String(request.params.id), key, body.change, body.changedBy, today()));
+    const by: string = response.locals.user.name;
+    response.json(changeAssumption(database, String(request.params.id), key, body.change, by, today()));
   });
 
-  app.post("/api/initiatives/:id/assumptions/:key/evidence", (request: Request, response: Response): void => {
+  app.post("/api/initiatives/:id/assumptions/:key/evidence", signed, (request: Request, response: SignedResponse): void => {
     const key: AssumptionKey = assumptionKeySchema.parse(request.params.key);
     const body: AddEvidenceRequest = addEvidenceSchema.parse(request.body);
     const evidence: Evidence = {
@@ -96,7 +107,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
       description: body.description,
       reference: body.reference,
       addedOn: today(),
-      addedBy: body.addedBy,
+      addedBy: response.locals.user.name,
     };
     response.status(201).json(addEvidence(database, String(request.params.id), key, evidence));
   });
@@ -106,22 +117,23 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     response.json(listInbox(database, String(request.params.id), status));
   });
 
-  app.post("/api/initiatives/:id/suggestions", (request: Request, response: Response): void => {
+  // Claude proposes through the MCP server; a person can also propose here.
+  app.post("/api/initiatives/:id/suggestions", signed, (request: Request, response: SignedResponse): void => {
     const body: ProposeRequest = proposeSchema.parse(request.body);
-    response
-      .status(201)
-      .json(proposeSuggestion(database, String(request.params.id), body.payload, body.proposedBy, today()));
+    const by: string = response.locals.user.name;
+    response.status(201).json(proposeSuggestion(database, String(request.params.id), body.payload, by, today()));
   });
 
-  app.post("/api/suggestions/:id/accept", (request: Request, response: Response): void => {
+  app.post("/api/suggestions/:id/accept", signed, (request: Request, response: SignedResponse): void => {
     const id: number = idParamSchema.parse(request.params.id);
-    response.json(acceptSuggestion(database, id, decisionSchema.parse(request.body), today()));
+    const body: AcceptRequest = acceptSchema.parse(request.body);
+    const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
+    response.json(acceptSuggestion(database, id, decision, today()));
   });
 
-  app.post("/api/suggestions/:id/reject", (request: Request, response: Response): void => {
+  app.post("/api/suggestions/:id/reject", signed, (request: Request, response: SignedResponse): void => {
     const id: number = idParamSchema.parse(request.params.id);
-    const body: RejectRequest = rejectSchema.parse(request.body);
-    response.json(rejectSuggestion(database, id, body.decidedBy, today()));
+    response.json(rejectSuggestion(database, id, response.locals.user.name, today()));
   });
 
   app.get("/api/initiatives/:id/insights", (request: Request, response: Response): void => {
@@ -132,7 +144,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     response.json(listVersions(database, String(request.params.id)));
   });
 
-  app.post("/api/initiatives/:id/versions", (request: Request, response: Response): void => {
+  app.post("/api/initiatives/:id/versions", signed, (request: Request, response: SignedResponse): void => {
     const body: FreezeRequest = freezeSchema.parse(request.body);
     response.status(201).json(freezeCase(database, String(request.params.id), body.label, body.scenario, today()));
   });
@@ -145,22 +157,41 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     response.json(listActuals(database, String(request.params.id)));
   });
 
-  app.post("/api/initiatives/:id/actuals", (request: Request, response: Response): void => {
+  app.post("/api/initiatives/:id/actuals", signed, (request: Request, response: SignedResponse): void => {
     const body: RecordActualsRequest = recordActualsSchema.parse(request.body);
-    response.json(recordActuals(database, String(request.params.id), body.entries, body.recordedBy, today()));
+    const by: string = response.locals.user.name;
+    response.json(recordActuals(database, String(request.params.id), body.entries, by, today()));
   });
 
-  addExcelRoutes(app, database, today);
+  addExcelRoutes(app, database, signed, today);
 
   app.use(sendError);
   return app;
+}
+
+// R15: anyone may see who has access (the sign-in list needs it before anyone
+// is signed in); only the administrator adds and removes (the service checks).
+function addUserRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+  app.get("/api/users", (request: Request, response: Response): void => {
+    response.json(listUsers(database));
+  });
+
+  app.post("/api/users", signed, (request: Request, response: SignedResponse): void => {
+    const body: NewUserRequest = newUserSchema.parse(request.body);
+    const by: User = response.locals.user;
+    response.status(201).json(addUser(database, body.name, body.role, by, today()));
+  });
+
+  app.delete("/api/users/:id", signed, (request: Request, response: SignedResponse): void => {
+    response.json(removeUser(database, String(request.params.id), response.locals.user, today()));
+  });
 }
 
 const XLSX_TYPE: string = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 // F16: export, downloadable templates and uploads. Uploads arrive as the
 // file's raw bytes (Content-Type: application/octet-stream).
-function addExcelRoutes(app: Express, database: DatabaseSync, today: () => IsoDate): void {
+function addExcelRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
   const rawFile: RequestHandler = express.raw({ type: "application/octet-stream", limit: "5mb" });
 
   app.get("/api/initiatives/:id/export.xlsx", async (request: Request, response: Response): Promise<void> => {
@@ -181,15 +212,15 @@ function addExcelRoutes(app: Express, database: DatabaseSync, today: () => IsoDa
     sendWorkbook(response, `${id}-actuals.xlsx`, await actualsTemplate(horizon, languageOf(request)));
   });
 
-  app.post("/api/initiatives/:id/import/assumptions", rawFile, async (request: Request, response: Response): Promise<void> => {
-    const by: string = requiredTextSchema.parse(request.query.by);
+  app.post("/api/initiatives/:id/import/assumptions", signed, rawFile, async (request: Request, response: SignedResponse): Promise<void> => {
+    const by: string = response.locals.user.name;
     const rows: ImportedAssumption[] = await parseAssumptionsImport(uploadedFile(request));
     const count: number = importAssumptions(database, String(request.params.id), rows, by, today());
     response.json({ imported: count });
   });
 
-  app.post("/api/initiatives/:id/import/actuals", rawFile, async (request: Request, response: Response): Promise<void> => {
-    const by: string = requiredTextSchema.parse(request.query.by);
+  app.post("/api/initiatives/:id/import/actuals", signed, rawFile, async (request: Request, response: SignedResponse): Promise<void> => {
+    const by: string = response.locals.user.name;
     const entries: ActualEntry[] = await parseActualsImport(uploadedFile(request));
     recordActuals(database, String(request.params.id), entries, by, today());
     response.json({ imported: entries.length });
@@ -236,6 +267,12 @@ function sendError(error: unknown, request: Request, response: Response, next: N
 }
 
 function statusFor(error: unknown): number {
+  if (error instanceof UnauthorizedError) {
+    return 401;
+  }
+  if (error instanceof ForbiddenError) {
+    return 403;
+  }
   if (error instanceof NotFoundError) {
     return 404;
   }

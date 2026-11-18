@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { EvidenceType } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
+import type { UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
   confidenceSchema,
@@ -12,14 +13,17 @@ import {
   scenarioValuesSchema,
   suggestionPayloadSchema,
   suggestionStatusSchema,
+  userRoleSchema,
 } from "../io/schemas.ts";
 import type { ActualEntry } from "../model/actuals.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
-import type { Decision } from "../service/inbox-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
+//
+// No body carries a person's name: who made a change comes from the
+// signed-in user (signed-in.ts), never from what the browser says.
 
 export type NewInitiativeRequest = Omit<Initiative, "template" | "createdOn">;
 
@@ -34,7 +38,6 @@ export const newInitiativeSchema: z.ZodType<NewInitiativeRequest> = z.object({
 
 export interface ChangeAssumptionRequest {
   change: AssumptionChange;
-  changedBy: string;
 }
 
 export const changeAssumptionSchema: z.ZodType<ChangeAssumptionRequest> = z.object({
@@ -47,43 +50,35 @@ export const changeAssumptionSchema: z.ZodType<ChangeAssumptionRequest> = z.obje
     reason: requiredTextSchema,
     source: z.enum(["manual", "import"]),
   }),
-  changedBy: requiredTextSchema,
 });
 
 export interface AddEvidenceRequest {
   type: EvidenceType;
   description: string;
   reference: string;
-  addedBy: string;
 }
 
 export const addEvidenceSchema: z.ZodType<AddEvidenceRequest> = z.object({
   type: evidenceTypeSchema,
   description: requiredTextSchema,
   reference: requiredTextSchema,
-  addedBy: requiredTextSchema,
 });
 
 export interface ProposeRequest {
   payload: SuggestionPayload;
-  proposedBy: string;
 }
 
 export const proposeSchema: z.ZodType<ProposeRequest> = z.object({
   payload: suggestionPayloadSchema,
-  proposedBy: requiredTextSchema,
 });
 
-export const decisionSchema: z.ZodType<Decision> = z.object({
-  owner: requiredTextSchema,
-  decidedBy: requiredTextSchema,
-});
-
-export interface RejectRequest {
-  decidedBy: string;
+// Accepting needs an owner: the person who will answer for the value. They
+// may not have a login (the data team, a partner), so it stays free text.
+export interface AcceptRequest {
+  owner: string;
 }
 
-export const rejectSchema: z.ZodType<RejectRequest> = z.object({ decidedBy: requiredTextSchema });
+export const acceptSchema: z.ZodType<AcceptRequest> = z.object({ owner: requiredTextSchema });
 
 export interface FreezeRequest {
   label: string;
@@ -97,12 +92,20 @@ export const freezeSchema: z.ZodType<FreezeRequest> = z.object({
 
 export interface RecordActualsRequest {
   entries: ActualEntry[];
-  recordedBy: string;
 }
 
 export const recordActualsSchema: z.ZodType<RecordActualsRequest> = z.object({
   entries: z.array(z.object({ month: z.number().int().min(1), line: pnlLineSchema, value: decimalTextSchema })),
-  recordedBy: requiredTextSchema,
+});
+
+export interface NewUserRequest {
+  name: string;
+  role: UserRole;
+}
+
+export const newUserSchema: z.ZodType<NewUserRequest> = z.object({
+  name: requiredTextSchema,
+  role: userRoleSchema,
 });
 
 // "?status=pending" in a URL; anything else means "all".

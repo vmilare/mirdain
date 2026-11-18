@@ -31,9 +31,9 @@ export function SuggestionCard(props: SuggestionCardProps): JSX.Element {
     }
     try {
       if (accept) {
-        await acceptSuggestion(suggestion.id, owner, props.userName);
+        await acceptSuggestion(suggestion.id, owner);
       } else {
-        await rejectSuggestion(suggestion.id, props.userName);
+        await rejectSuggestion(suggestion.id);
       }
       props.onDecided();
     } catch (caught: unknown) {

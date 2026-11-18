@@ -11,6 +11,7 @@ import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/sug
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { StoredFrozenVersion } from "../../src/storage/versions.ts";
+import { savedUserId } from "./session.ts";
 import type { Wire } from "./wire.ts";
 
 // Every call the web app makes to the API (src/api/app.ts), in one place.
@@ -27,6 +28,10 @@ export class ApiError extends Error {
   }
 }
 
+// The header that tells the API who is signed in (src/api/signed-in.ts).
+// Sent on every request; the API only requires it on changes.
+const USER_HEADER: string = "X-User-Id";
+
 // The one place where JSON from the server gets a type without being checked
 // field by field. It's our own server, and the server checked everything on
 // the way in, so the browser trusts its answers. Data typed by a *person*
@@ -34,7 +39,7 @@ export class ApiError extends Error {
 async function call<T>(method: string, path: string, body: unknown): Promise<Wire<T>> {
   const response: Response = await fetch(path, {
     method: method,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", [USER_HEADER]: savedUserId() },
     body: body === undefined ? null : JSON.stringify(body),
   });
   const json: unknown = await response.json();
@@ -103,12 +108,12 @@ export function fetchSuggestions(initiativeId: string, status: SuggestionStatus)
   return call<Suggestion[]>("GET", `${caseUrl(initiativeId)}/suggestions?status=${status}`, undefined);
 }
 
-export function acceptSuggestion(suggestionId: number, owner: string, decidedBy: string): Promise<Wire<Suggestion>> {
-  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/accept`, { owner: owner, decidedBy: decidedBy });
+export function acceptSuggestion(suggestionId: number, owner: string): Promise<Wire<Suggestion>> {
+  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/accept`, { owner: owner });
 }
 
-export function rejectSuggestion(suggestionId: number, decidedBy: string): Promise<Wire<Suggestion>> {
-  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/reject`, { decidedBy: decidedBy });
+export function rejectSuggestion(suggestionId: number): Promise<Wire<Suggestion>> {
+  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/reject`, {});
 }
 
 export function fetchInsights(initiativeId: string): Promise<Wire<Insight[]>> {
@@ -143,7 +148,7 @@ export interface ImportResult {
 async function upload(path: string, file: File): Promise<ImportResult> {
   const response: Response = await fetch(path, {
     method: "POST",
-    headers: { "Content-Type": "application/octet-stream" },
+    headers: { "Content-Type": "application/octet-stream", [USER_HEADER]: savedUserId() },
     body: file,
   });
   const json: unknown = await response.json();
@@ -153,12 +158,12 @@ async function upload(path: string, file: File): Promise<ImportResult> {
   return json as ImportResult;
 }
 
-export function importAssumptionsFile(initiativeId: string, file: File, by: string): Promise<ImportResult> {
-  return upload(`${caseUrl(initiativeId)}/import/assumptions?by=${encodeURIComponent(by)}`, file);
+export function importAssumptionsFile(initiativeId: string, file: File): Promise<ImportResult> {
+  return upload(`${caseUrl(initiativeId)}/import/assumptions`, file);
 }
 
-export function importActualsFile(initiativeId: string, file: File, by: string): Promise<ImportResult> {
-  return upload(`${caseUrl(initiativeId)}/import/actuals?by=${encodeURIComponent(by)}`, file);
+export function importActualsFile(initiativeId: string, file: File): Promise<ImportResult> {
+  return upload(`${caseUrl(initiativeId)}/import/actuals`, file);
 }
 
 // Links the browser downloads directly (Excel export and templates).

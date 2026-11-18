@@ -27,7 +27,7 @@ export function AssumptionsTab(props: AssumptionsTabProps): JSX.Element {
       <ExcelImport
         templateUrl={excelUrl(props.initiativeId, "assumptions-template", language)}
         userName={props.userName}
-        upload={(file: File): Promise<ImportResult> => importAssumptionsFile(props.initiativeId, file, props.userName)}
+        upload={(file: File): Promise<ImportResult> => importAssumptionsFile(props.initiativeId, file)}
         onImported={props.onChanged}
       />
       <div className="card-grid">

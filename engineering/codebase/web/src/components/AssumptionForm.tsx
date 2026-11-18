@@ -52,7 +52,6 @@ export function AssumptionForm(props: AssumptionFormProps): JSX.Element {
         reason: reason,
         source: "manual",
       },
-      changedBy: props.userName,
     };
     try {
       await saveAssumption(props.initiativeId, props.assumptionKey, request);

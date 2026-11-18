@@ -1,0 +1,38 @@
+import type { NextFunction, Request, Response } from "express";
+import type { DatabaseSync } from "node:sqlite";
+import type { User } from "../domain/portfolio.ts";
+import { UnauthorizedError } from "../service/errors.ts";
+import { findSignedInUser } from "../service/user-service.ts";
+
+// Every change is signed by the user picked at sign-in (PRD 01, R8). The web
+// app sends that user's id in this header on every request.
+//
+// This is not security: anyone who can reach the API can send any id (ADR
+// 2026-11-12). It makes sure a change is signed by a real, current user,
+// and lets the API refuse members what only the administrator may do.
+export const USER_HEADER: string = "X-User-Id";
+
+// What the middleware leaves for the route handler: `response.locals` is
+// Express's place for values that live as long as one request.
+export interface SignedLocals {
+  user: User;
+}
+
+export type SignedResponse = Response<unknown, SignedLocals>;
+
+export type SignedInMiddleware = (request: Request, response: SignedResponse, next: NextFunction) => void;
+
+// Middleware: a function Express runs before the route's own handler. It
+// either calls next() to pass the request on, or throws to stop it there
+// (Express then sends the error to `sendError`, which answers 401).
+// Only routes that change something use it; reading needs no signature.
+export function requireSignedIn(database: DatabaseSync): SignedInMiddleware {
+  return function checkSignedIn(request: Request, response: SignedResponse, next: NextFunction): void {
+    const userId: string | undefined = request.get(USER_HEADER);
+    if (userId === undefined || userId.trim() === "") {
+      throw new UnauthorizedError(`Sign in first: the request has no ${USER_HEADER} header`);
+    }
+    response.locals.user = findSignedInUser(database, userId.trim());
+    next();
+  };
+}

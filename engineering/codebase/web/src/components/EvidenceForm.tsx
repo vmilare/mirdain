@@ -44,7 +44,6 @@ export function EvidenceForm(props: EvidenceFormProps): JSX.Element {
         type: type,
         description: description,
         reference: reference,
-        addedBy: props.userName,
       });
       props.onSaved();
     } catch (caught: unknown) {
