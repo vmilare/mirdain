@@ -1,4 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
+import { z } from "zod";
 
 // One SQLite file on the PM's machine, shared by the web app's API and the
 // MCP server (decided 2026-10-29). Tests pass ":memory:" for a throwaway
@@ -91,7 +92,78 @@ const SCHEMA: string = `
     recorded_on   TEXT NOT NULL,
     recorded_by   TEXT NOT NULL
   );
+
+  -- The structure of PRD 01: one company, its products, their features, and
+  -- the people who use the app. CHECKs refuse empty names, a last line of
+  -- defence behind the service's own checks.
+  CREATE TABLE IF NOT EXISTS company (
+    id            INTEGER PRIMARY KEY CHECK (id = 1),
+    name          TEXT NOT NULL CHECK (trim(name) <> ''),
+    legal_type    TEXT NOT NULL,
+    created_on    TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS products (
+    id            TEXT PRIMARY KEY,
+    name          TEXT NOT NULL CHECK (trim(name) <> ''),
+    description   TEXT NOT NULL,
+    kind          TEXT NOT NULL,
+    created_on    TEXT NOT NULL,
+    created_by    TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS features (
+    id            TEXT PRIMARY KEY,
+    product_id    TEXT NOT NULL REFERENCES products(id),
+    -- UNIQUE: a case belongs to at most one feature.
+    initiative_id TEXT NOT NULL UNIQUE REFERENCES initiatives(id),
+    name          TEXT NOT NULL CHECK (trim(name) <> ''),
+    description   TEXT NOT NULL,
+    created_on    TEXT NOT NULL,
+    created_by    TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS users (
+    id            TEXT PRIMARY KEY,
+    name          TEXT NOT NULL CHECK (trim(name) <> ''),
+    role          TEXT NOT NULL,
+    added_on      TEXT NOT NULL,
+    added_by      TEXT NOT NULL,
+    removed_on    TEXT,
+    removed_by    TEXT
+  );
+
+  -- Two people with access can't share a name, or the sign-in list and every
+  -- "changed by" would be ambiguous. Only current users count: a removed
+  -- user's name can be given to someone new.
+  CREATE UNIQUE INDEX IF NOT EXISTS users_current_name
+    ON users(name) WHERE removed_on IS NULL;
+
+  CREATE TABLE IF NOT EXISTS product_metric_inputs (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id    TEXT NOT NULL REFERENCES products(id),
+    month         TEXT NOT NULL,
+    key           TEXT NOT NULL,
+    value         TEXT NOT NULL,
+    source        TEXT NOT NULL,
+    entered_on    TEXT NOT NULL,
+    entered_by    TEXT NOT NULL
+  );
 `;
+
+// The version of SCHEMA, kept in the file itself (PRAGMA user_version).
+// Version 1 was the prototype, which never set it, so its files read 0.
+// We don't migrate old files: the demo file is rebuilt by `npm run demo`
+// (tech spec 261118-app-structure). Raise this whenever SCHEMA changes.
+export const SCHEMA_VERSION: number = 2;
+
+// Thrown when a database file doesn't match this version of the code.
+export class OutdatedDatabaseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OutdatedDatabaseError";
+  }
+}
 
 export function openDatabase(path: string): DatabaseSync {
   const database: DatabaseSync = new DatabaseSync(path);
@@ -99,8 +171,45 @@ export function openDatabase(path: string): DatabaseSync {
   database.exec("PRAGMA foreign_keys = ON;");
   // Lets the API and the MCP server use the same file at the same time.
   database.exec("PRAGMA journal_mode = WAL;");
-  database.exec(SCHEMA);
+  prepareSchema(database);
   return database;
+}
+
+// Creates the tables in a new file, or checks that an existing file was made
+// by this version of the code. Exported apart from openDatabase so a test can
+// run it on a database it set up by hand.
+export function prepareSchema(database: DatabaseSync): void {
+  const version: number = readNumber(database, "PRAGMA user_version", "user_version");
+  if (version === SCHEMA_VERSION) {
+    // Still run it: IF NOT EXISTS makes it a no-op on a complete file.
+    database.exec(SCHEMA);
+    return;
+  }
+  if (version === 0 && countTables(database) === 0) {
+    database.exec(SCHEMA);
+    // PRAGMA can't take a "?" placeholder; the value is our own constant.
+    database.exec(`PRAGMA user_version = ${SCHEMA_VERSION};`);
+    return;
+  }
+  throw new OutdatedDatabaseError(
+    `This database file is at schema version ${version}, but this version of the app needs ${SCHEMA_VERSION}. ` +
+      "It was made by another version of the app: delete it, or run `npm run demo` to rebuild the demo file.",
+  );
+}
+
+function countTables(database: DatabaseSync): number {
+  return readNumber(database, "SELECT count(*) AS count FROM sqlite_master WHERE type = 'table'", "count");
+}
+
+// Runs a query that returns one row with one whole number in it.
+function readNumber(database: DatabaseSync, sql: string, column: string): number {
+  const row: unknown = database.prepare(sql).get();
+  const parsed: Record<string, number> = z.record(z.string(), z.number().int()).parse(row);
+  const value: number | undefined = parsed[column];
+  if (value === undefined) {
+    throw new Error(`Expected a column "${column}" from: ${sql}`);
+  }
+  return value;
 }
 
 // Runs several writes as one: either all of them are saved or none is.

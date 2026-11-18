@@ -7,6 +7,7 @@ import type {
   IsoDate,
   ScenarioValues,
 } from "../domain/assumption.ts";
+import type { IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
@@ -44,6 +45,22 @@ export const decimalTextSchema: z.ZodType<Decimal, string> = z
   .transform((text: string): Decimal => decimalFromString(text));
 
 export const isoDateSchema: z.ZodType<IsoDate> = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a date as YYYY-MM-DD");
+
+export const isoMonthSchema: z.ZodType<IsoMonth> = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Expected a month as YYYY-MM");
+
+export const productKindSchema: z.ZodType<ProductKind> = z.enum(["existing", "hypothetical"]);
+
+export const userRoleSchema: z.ZodType<UserRole> = z.enum(["administrator", "member"]);
+
+export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
+  "activeUsers",
+  "newUsers",
+  "churnedUsers",
+  "revenue",
+  "costToServe",
+  "acquisitionSpend",
+  "nps",
+]);
 
 export const confidenceSchema: z.ZodType<Confidence> = z.enum(["low", "medium", "high"]);
 

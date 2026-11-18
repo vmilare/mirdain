@@ -1,0 +1,94 @@
+import type { IsoDate } from "./assumption.ts";
+import type { Decimal } from "../model/decimal.ts";
+
+// The structure the app is organized by (PRD 01, revision of 2026-11-17):
+// one company, its products, and the features proposed for each product.
+// Each feature owns one case (an `Initiative`). Plus the people who use the
+// app, one of whom manages access.
+
+// A month as "YYYY-MM", like IsoDate an alias the checker can't enforce.
+export type IsoMonth = string;
+
+// The company running the app. There is exactly one per database file.
+export interface Company {
+  name: string;
+  // e.g. "Payment institution".
+  legalType: string;
+  createdOn: IsoDate;
+}
+
+// "existing": something the company sells today, with a baseline.
+// "hypothetical": a product that doesn't exist yet; its case is its own P&L
+// from a zero baseline (PRD 08).
+export type ProductKind = "existing" | "hypothetical";
+
+export interface Product {
+  id: string;
+  name: string;
+  description: string;
+  kind: ProductKind;
+  createdOn: IsoDate;
+  // The name of the user who added it.
+  createdBy: string;
+}
+
+// The part of a product a person can edit after creating it. Pick keeps only
+// the listed fields, so a rename can't touch the kind or who created it.
+export type ProductDetails = Pick<Product, "name" | "description">;
+
+export interface Feature {
+  id: string;
+  productId: string;
+  // The feature's case: its assumptions, P&L and versions.
+  initiativeId: string;
+  name: string;
+  description: string;
+  createdOn: IsoDate;
+  createdBy: string;
+}
+
+export type FeatureDetails = Pick<Feature, "name" | "description">;
+
+// No other roles (decision log, 2026-11-17).
+export type UserRole = "administrator" | "member";
+
+export interface User {
+  id: string;
+  name: string;
+  role: UserRole;
+  addedOn: IsoDate;
+  addedBy: string;
+  // Both null while the user still has access. A removed user is kept, so
+  // their past changes still name someone who existed.
+  removedOn: IsoDate | null;
+  removedBy: string | null;
+}
+
+// A user being added hasn't been removed. Omit drops the listed fields and
+// keeps everything else, so a new field on User reaches NewUser on its own.
+export type NewUser = Omit<User, "removedOn" | "removedBy">;
+
+// The monthly figures a product's metrics are computed from (decision log,
+// 2026-11-18). Counts are customers; money is BRL; NPS is a score from -100
+// to 100.
+export type MetricKey =
+  | "activeUsers"
+  | "newUsers"
+  | "churnedUsers"
+  | "revenue"
+  | "costToServe"
+  | "acquisitionSpend"
+  | "nps";
+
+// One figure for one product and month. A new value for the same month and
+// key is a new row; the newest is current (core principle 2).
+export interface MetricInput {
+  productId: string;
+  month: IsoMonth;
+  key: MetricKey;
+  value: Decimal;
+  // Where the figure comes from, e.g. "Operating figures, Oct 2026, row 14".
+  source: string;
+  enteredOn: IsoDate;
+  enteredBy: string;
+}
