@@ -1,12 +1,12 @@
 # PRD 01: App structure
 
-- **Status:** review (revised 2026-11-17 for the new structure; approved 2026-11-12 before that)
+- **Status:** approved (2026-11-18, with the revision box; first approved 2026-11-12)
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
 - **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04) · [live link](https://claude.ai/artifact/S12Rnb9ytSsVNXXmjTmwnW)
-- **Last updated:** 2026-11-17
+- **Last updated:** 2026-11-18
 
 
 > **Revision 2026-11-17: Company, Products and Features.** The founder's
@@ -411,3 +411,6 @@ Before that, "not modeled yet".
   R16 (implementation status, from idea to financial approval). Back to
   review until the sections are rewritten. The look from the approved mock
   is in the app.
+- 2026-11-18: approved by the founder, with the revision box as the source
+  where it disagrees with the sections below. Tech spec:
+  `engineering/tech_specs/261118-app-structure/`.

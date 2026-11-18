@@ -17,7 +17,6 @@ update `CLAUDE.md`.
 | **Hosting** | The demo runs locally on the founder's laptop | Where the product is hosted after the demo. How the Haas evaluator reaches the marketing website and the product (a local run, a recording, or an unlisted link) | PRD 07 |
 | **Product name** | Decided 2026-11-12: Mírdain (decision log) | A trademark search (INPI and the Tolkien Estate's marks) before any public use, including the marketing website | `engineering/codebase/src/config/app.ts` |
 | **Feature management** | Features belong to one product, each with goals in marketing and operating metrics it must reach to bring value; hypothetical features; create a new feature; implementation from idea to financial approval (2026-11-17) | The founder's draft is unfinished: how a feature's goals differ from a product's case ("a much more defined goal, more related to high-level marketing indicators and not fully …"), and which metrics a feature's goals can use | PRD 01, PRD 03 |
-| **Product metrics** | Existing products show new users, churned users, NPS, revenue per user, lifetime value and overall CAC (2026-11-17) | Whether the 2026-11-04 unit-economics cards (contribution margin, LTV/CAC, CAC payback, retention by cohort) stay beside them. Where NPS comes from: it isn't in the operating-figures sheet yet | PRD 01, section 7; PRD 02 |
 | **Business model** | — | Pricing, payer, go-to-market. Whether company setup is self-serve or an onboarding service | — |
 
 Open technical questions are in `engineering/tech_specs/plan.md`, section 7.

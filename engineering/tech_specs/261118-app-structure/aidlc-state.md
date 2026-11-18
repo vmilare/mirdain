@@ -1,0 +1,42 @@
+# Intent: app structure (company, products, features, users)
+
+- **PRD:** `definitions/05-prds/01-app-structure.md` (approved 2026-11-18,
+  with its revision box of 2026-11-17)
+- **Started:** 2026-11-18
+- **Current stage:** Construction, bolt A1 (U2 signed requests next)
+
+## Stages and approval gates
+
+Tick a stage only after the user has approved its artifacts.
+
+### Inception
+- [x] Requirements: `inception/requirements.md`
+- [x] User stories: `inception/stories.md`
+- [x] Units of work: `inception/unit-of-work.md`
+- [x] Bolt plan: `inception/bolt-plan.md`
+
+### Construction (repeat per unit)
+| Unit | Functional design | Code-generation plan | Unit tests | Code summary |
+|---|---|---|---|---|
+| U1 portfolio storage | [x] | [x] | [x] | [x] |
+| U2 signed requests | [ ] | [ ] | [ ] | [ ] |
+| U3 portfolio API, MCP, demo data | [ ] | [ ] | [ ] | [ ] |
+| U4 sign-in and shell | [ ] | [ ] | [ ] | [ ] |
+| U5 pages | [ ] | [ ] | [ ] | [ ] |
+| U6 implementation status | [ ] | [ ] | [ ] | [ ] |
+| U7 product metrics | [ ] | [ ] | [ ] | [ ] |
+
+- [ ] Build and test: `construction/build-and-test.md`
+
+## Log
+
+- 2026-11-18: the founder read PRD 01's revision; approved, with the
+  revision box as the source where it disagrees with the older sections.
+  Replaces the 261105-app-structure spec, which was never written.
+- 2026-11-18: inception drafted in one sitting. Three product questions
+  open in `inception/requirements.md` (metrics and NPS, who moves the
+  status, feature goals).
+- 2026-11-18: inception approved by the founder, with Claude's proposed
+  answers to the three questions (decision log, 2026-11-18). U1 starts.
+- 2026-11-18: U1 done: 24 new tests, 226 in all; typecheck clean; the demo
+  file rebuilds at schema version 2.
