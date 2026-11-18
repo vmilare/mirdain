@@ -1,0 +1,96 @@
+# PRD 08: New products
+
+- **Status:** draft
+- **Feature:** new (reverses "whole new products come later", decision log 2026-10-29)
+- **Serves need:** N2 in `../03-ideation/2-underserved-needs.md`
+- **Journey moment:** 1 brief to 4 defend, for a product instead of a feature
+- **Demo plan:** section 2 in `../02-workplan/demo-plan.md`
+- **Mock:** pending
+- **Last updated:** 2026-11-17
+
+---
+
+# Part A: Working backwards
+
+## 1. The five customer questions
+
+| Question | Answer |
+|---|---|
+| Who is the customer? | The PM (or Head of Product) proposing a product the company doesn't sell yet. FP&A checks it; the CFO approves it. |
+| What is their problem or opportunity? | A new product has no history to stand on, so its case is the easiest to wave through and the easiest to knock down. They need its own P&L, and its effect on the company's. |
+| What is the most important benefit? | The same journey as a feature, ending in the new product's P&L, the company's pro forma with and without it, and its implementation status. |
+| How do we know what they need? | Founder's call (decision log, 2026-11-17). Reasoning only; to test in interviews. |
+| What does the experience look like? | In Products, "Create a new product" opens a brief. The journey (lever map, ideation, pitch) runs as for a feature. The product then sits in the hypothetical products list, with its implementation status, until the CFO approves it. |
+
+## 2. Press release
+
+**Propose a whole new product, and show the CFO what it does to the company.**
+
+Mírdain now handles products that don't exist yet. The PM starts from a
+short brief; the analyst brings analogues and benchmark ranges for every
+driver, since there's no history; the model builds the product's P&L from
+zero and adds it to the company's pro forma statements, in three scenarios.
+
+## 3. FAQ
+
+### Internal FAQ
+
+- **What's hardest to build?** The engine measures change against a "do
+  nothing" baseline. A new product needs a second standard tree whose
+  baseline is zero, unit-tested like the first (tenet 1).
+- **Which tenets are at stake?** 1 (only the model produces numbers) and 2
+  (every assumption traced): with no history, every input is a benchmark
+  or a guess, and its confidence must say so.
+- **What would make us cut it?** If the second tree isn't tested by 11-25,
+  hypothetical products show only their brief and status.
+
+## 4. What success looks like
+
+| When | Success looks like | Target | How we'll see it |
+|---|---|---|---|
+| Demo | A new product's case changes the pro forma and the runway | Yes | Click-through |
+
+# Part B: Definition
+
+## 5. User stories
+
+- As a PM, I create a hypothetical product and build its case with the
+  same journey as a feature.
+- As FP&A, I see what the new product does to the company's pro forma and
+  runway in each scenario.
+
+## 6. Requirements
+
+| # | Requirement | Priority | Done when |
+|---|---|---|---|
+| R1 | "Create a new product" in Products opens its brief (PRD 03's core, with the product's customer, need and value proposition) | must | A product can be created and lands in the hypothetical list |
+| R2 | A new-product standard tree: the product's own P&L from zero (customers acquired, retained, revenue and cost per customer, launch cost) | must | Unit tests cover it, as for the retention tree |
+| R3 | Hypothetical products list, each with its implementation status (PRD 01, R16) | must | The list shows each product's step |
+| R4 | The product's base case feeds the company's pro forma (PRD 02, R12) | should | Adding it changes the pro forma |
+
+## 7. Where each thing on the screen comes from
+
+Every number from the engine; every input an assumption with a source,
+owner and confidence. Analogues and ranges come from the analyst as
+suggestions (tenet 3).
+
+## 8. Out of scope and cut order
+
+- **Not in this PRD:** cannibalization of existing products, a portfolio
+  comparison.
+- **If late, cut in this order:** the pro forma link (R4) → the lever map
+  and ideation for products (brief and pitch only).
+
+## 9. In the demo
+
+- **Script beat:** after the Pix feature, briefly: "the same works for a
+  product Tarumã doesn't sell yet."
+- **If Claude, MCP or the web search fails:** pre-seeded analyst cards.
+
+## 10. Open questions
+
+- Which new product Tarumã proposes in the demo.
+
+## Change log
+
+- 2026-11-17: first draft, from the founder's structure.

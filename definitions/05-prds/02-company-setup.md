@@ -6,7 +6,23 @@
 - **Journey moment:** 0 setup
 - **Demo plan:** stage 2 in `../02-workplan/demo-plan.md`
 - **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-12
+- **Last updated:** 2026-11-17
+
+
+> **Revision 2026-11-17: the company's financials.** The founder's new
+> structure (decision log, 2026-11-17) puts the company's financials in
+> the Company area of the app. On top of R1 to R9, this PRD adds:
+>
+> | # | Requirement | Priority | Done when |
+> |---|---|---|---|
+> | R10 | The three financial statements (income statement, balance sheet, cash flow) from the signed profile, month by month, with a split by product where the operating figures allow it | must | Tarumã's statements show for Oct 2026, and the income statement can be split into digital account and partner credit |
+> | R11 | Cash burn and runway: monthly net cash burn from the cash flow statement, and its projection with the months of runway left | must | Tarumã's burn and runway show, computed by the model, with their formula |
+> | R12 | Pro forma statements: the company's projection plus the chosen products' and features' cases, each in its pessimistic, base or optimistic scenario | should | Adding the Pix feature's base case changes the pro forma income statement and the runway |
+> | R13 | Goal management: FP&A adds, edits and retires the company's goals (R2) and the bar; every change is kept in a history | must | A goal's change shows who made it and when |
+> | R14 | Export the statements and pro forma to .xlsx, besides the import in R3 | should | The exported file opens in Excel with the same numbers as the screen |
+>
+> Every figure comes from the engine (tenet 1). Splitting statements by
+> product needs a rule for shared costs; it's open until the spec.
 
 ---
 
@@ -226,3 +242,6 @@ standard templates stay the engine.
   operating figures), not the budget model; reconciliation replays the
   past; goals are strategic, up to 3 (R2-R6 rewritten; decision log,
   2026-11-12).
+- 2026-11-17: the company's financials join this PRD (revision box at the
+  top): statements split by product, cash burn and runway, pro forma,
+  goal management, export (R10 to R14).

@@ -52,28 +52,43 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   The financial model became an engine on 2026-11-12: a driver tree
   described as data, with today's case as its standard tree
   (`engineering/tech_specs/261112-engine/`).
-  Next: six PRDs for the demo, one per stage of the founder's journey (app
-  structure, company setup, product brief, lever map, value ideation,
-  product pitch), in `definitions/05-prds/`. Scope, build order and cut
-  order: `definitions/02-workplan/demo-plan.md`. Track is not in the demo.
-  Customer interviews start in parallel.
+  The app has the approved mock's look (2026-11-17). Next: eight PRDs for
+  the demo in `definitions/05-prds/`: the six stages of the founder's
+  journey (app structure, company setup, product brief, lever map, value
+  ideation, product pitch), plus a marketing website (07) and new products
+  (08). Scope, build order and cut order:
+  `definitions/02-workplan/demo-plan.md`; the day-by-day plan is
+  `workplan.md`, mirrored by the build tracker
+  (`demo-build-tracker.html`, published at
+  https://claude.ai/artifact/Bz1r7TkgNJZDGeQZ56HWgC). Track is not in the
+  demo. Customer interviews start in parallel.
 - **Deadline:** a live demo by 2026-12-10. The demo runs locally on the
   founder's laptop. Hosting comes after it.
 - **Customer (working hypothesis):** the user is the PM, the champion is the
   Head of Product, and the CFO is the final approver. Who pays is open.
   Details: `definitions/03-ideation/1-target-customer.md`.
 - **Main use case:** an initiative on an **existing product**. The model
-  projects incremental impact against a baseline ("do nothing").
+  projects incremental impact against a baseline ("do nothing"). Brand-new
+  products are also in scope (2026-11-17): their case is their own P&L,
+  from a zero baseline (PRD 08).
+- **App structure (2026-11-17):** Company (financial statements split by
+  product, cash burn and runway, pro forma, goals, access, import and
+  export), Products (existing and hypothetical, each with its metrics and
+  implementation status) and Features (per product, with goals). An
+  implementation runs from idea to financial approval.
 - **Demo:** Tarumã, a fictional Brazilian payment institution, launching Pix
   through its in-app AI chatbot. Details:
   `definitions/03-ideation/demo-scenario.md`.
-- **Interfaces:** a web app (review, defend to the CFO, track) and an MCP
-  server plus a Claude skill (AI reasoning in the user's own Claude). Both are
-  thin layers over the same model and storage. In the vision, the analyst
+- **Interfaces:** a single-page marketing website for the Haas evaluator
+  (PRD 07; contact: Victor Milare, victor.milare@berkeley.edu), a web app
+  (review, defend to the CFO, track) and an MCP server plus a Claude skill
+  (AI reasoning in the user's own Claude). The web app and the MCP server
+  are thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
-- **Users:** a few named users, one company, no roles yet. They sign in by
-  picking their name; passwords come last, only if time allows (decided
-  2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
+- **Users:** a few named users, one company. One is the administrator, who
+  adds and removes users (2026-11-17); there are no other roles. They sign
+  in by picking their name; passwords come last, only if time allows
+  (decided 2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
   gets the case as a pitch (decided 2026-11-04).
 
 ## Goals

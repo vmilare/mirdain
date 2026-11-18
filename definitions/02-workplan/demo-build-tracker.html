@@ -155,7 +155,7 @@ details.week > summary:focus-visible { outline: 2px solid var(--accent); outline
       <div style="display:grid;gap:6px">
         <p class="eyebrow">Build plan · from 2026-11-03 to the demo</p>
         <h1>Mírdain Demo Build</h1>
-        <p class="muted">Six PRDs and the engine, each specced then built, to the live demo on Thursday 10 December 2026.</p>
+        <p class="muted">Eight PRDs and the engine, each specced then built, to the live demo on Thursday 10 December 2026. Re-planned 2026-11-17 for the new structure.</p>
       </div>
       <div class="stats">
         <div class="stat"><span class="eyebrow">Demo in</span><b id="st-days">–</b></div>
@@ -203,15 +203,17 @@ details.week > summary:focus-visible { outline: 2px solid var(--accent); outline
 // ---- The plan (mirrors definitions/02-workplan/workplan.md) ----
 const PIECES = [
   { id: "eng", name: "Engine", sub: "tech spec, 261105-engine", review: [], incep: ["2026-11-05"], build: ["2026-11-12", "2026-11-14"], doneBy: "2026-11-14" },
-  { id: "p01", name: "PRD 01 · App structure", sub: "261105-app-structure", review: ["2026-11-04", "2026-11-05"], incep: ["2026-11-05"], build: ["2026-11-16", "2026-11-17"], doneBy: "2026-11-17" },
-  { id: "p03", name: "PRD 03 · Product brief", sub: "261118-product-brief", review: ["2026-11-04", "2026-11-05"], incep: ["2026-11-18"], build: ["2026-11-18", "2026-11-18"], doneBy: "2026-11-18" },
-  { id: "p04", name: "PRD 04 · Lever map", sub: "261119-lever-map", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-19"], build: ["2026-11-19", "2026-11-21"], doneBy: "2026-11-21" },
-  { id: "p05", name: "PRD 05 · Value ideation", sub: "261123-value-ideation", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-23"], build: ["2026-11-23", "2026-11-25"], doneBy: "2026-11-28" },
-  { id: "p02", name: "PRD 02 · Company setup", sub: "261126-company-setup", review: ["2026-11-21", "2026-11-21"], incep: ["2026-11-26"], build: ["2026-11-26", "2026-11-30"], doneBy: "2026-11-30" },
-  { id: "p06", name: "PRD 06 · Product pitch", sub: "261201-product-pitch", review: ["2026-11-28", "2026-11-28"], incep: ["2026-12-01"], build: ["2026-12-01", "2026-12-02"], doneBy: "2026-12-02" },
-  { id: "demo", name: "Demo", sub: "data, script, rehearsals", review: [], incep: [], build: ["2026-12-03", "2026-12-09"], doneBy: "2026-12-10" },
+  { id: "p01", name: "PRD 01 · App structure", sub: "261105-app-structure, revised 11-17", review: ["2026-11-17", "2026-11-17"], incep: ["2026-11-19"], build: ["2026-11-17", "2026-11-20"], doneBy: "2026-11-20" },
+  { id: "p07", name: "PRD 07 · Marketing website", sub: "one page for the Haas evaluator", review: ["2026-11-17", "2026-11-17"], incep: [], build: ["2026-11-18", "2026-11-18"], doneBy: "2026-11-18" },
+  { id: "p03", name: "PRD 03 · Product brief", sub: "261121-product-brief", review: ["2026-11-04", "2026-11-05"], incep: ["2026-11-21"], build: ["2026-11-21", "2026-11-21"], doneBy: "2026-11-21" },
+  { id: "p04", name: "PRD 04 · Lever map", sub: "261123-lever-map", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-23"], build: ["2026-11-23", "2026-11-24"], doneBy: "2026-11-24" },
+  { id: "p08", name: "PRD 08 · New products", sub: "261124-new-products", review: ["2026-11-24", "2026-11-24"], incep: ["2026-11-24"], build: ["2026-11-24", "2026-11-25"], doneBy: "2026-11-25" },
+  { id: "p05", name: "PRD 05 · Value ideation", sub: "261126-value-ideation", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-26"], build: ["2026-11-26", "2026-11-27"], doneBy: "2026-11-28" },
+  { id: "p02", name: "PRD 02 · Company setup and financials", sub: "261130-company-setup, revised 11-17", review: ["2026-11-28", "2026-11-28"], incep: ["2026-11-30"], build: ["2026-11-30", "2026-12-02"], doneBy: "2026-12-02" },
+  { id: "p06", name: "PRD 06 · Product pitch", sub: "261203-product-pitch", review: ["2026-11-28", "2026-11-28"], incep: ["2026-12-03"], build: ["2026-12-03", "2026-12-03"], doneBy: "2026-12-03" },
+  { id: "demo", name: "Demo", sub: "data, script, rehearsals", review: [], incep: [], build: ["2026-12-04", "2026-12-09"], doneBy: "2026-12-10" },
 ];
-const PIECE_SHORT = { eng: "Engine", p01: "PRD 01", p02: "PRD 02", p03: "PRD 03", p04: "PRD 04", p05: "PRD 05", p06: "PRD 06", demo: "Demo", plan: "Plan" };
+const PIECE_SHORT = { eng: "Engine", p01: "PRD 01", p02: "PRD 02", p03: "PRD 03", p04: "PRD 04", p05: "PRD 05", p06: "PRD 06", p07: "PRD 07", p08: "PRD 08", demo: "Demo", plan: "Plan" };
 const NO_WORK = ["2026-11-06", "2026-11-11"];
 
 // t(id, piece, text, output?, gate?)
@@ -256,82 +258,98 @@ const WEEKS = [
       ] },
     ],
     checkpoint: { id: "cp-1114", date: "2026-11-14", cut: "If the engine doesn't reproduce today's numbers: stop and fix it before anything else. Every later screen depends on it." } },
-  { n: 3, title: "Structure, brief and levers", range: "Mon 11-16 → Sat 11-21",
-    doneWhen: "Log in as Ana, open Tarumã's digital account, add the Pix feature, fill the brief, and see the ranked lever map.",
+  { n: 3, title: "Look, website and structure", range: "Tue 11-17 → Sat 11-21",
+    doneWhen: "The website opens the product; Carla (administrator) adds a user; Ana opens Tarumã's digital account, sees its metrics, adds the Pix feature and fills the brief.",
     days: [
-      { date: "2026-11-16", tasks: [ t("w3-mon-shape", "p01", "PRD 01: company → products → features, and users, in storage; demo loader updated", "New data shape") ] },
       { date: "2026-11-17", tasks: [
-        t("w3-tue-login", "p01", "PRD 01: login, and every change signed by the logged-in user", "Login works"),
-        t("w3-tue-shell", "p01", "PRD 01: the app shell from the mock (My Products, My Company, My Settings, the journey steps, the look, both languages)", "Shell matches the mock"),
-        t("w3-tue-bt", "p01", "PRD 01 done: login and the app shell work", "PRD 01 done", true),
+        t("w3-tue-look", "p01", "The look from the approved mock in the app: sidebar, white and ruby, Inter and Jost bundled, light and dark, negatives in parentheses", "Commit 0ecb85f"),
+        t("w3-tue-scope", "plan", "The founder's new structure in the docs: decision log, PRD 01 and 02 revisions, PRDs 07 and 08, demo plan, workplan and this tracker", "Docs updated"),
       ] },
       { date: "2026-11-18", tasks: [
-        t("w3-wed-inc", "p03", "Spec for PRD 03 (261118-product-brief), morning", "Spec approved", true),
+        t("w3-wed-web", "p07", "The marketing website: one page for the Haas evaluator (vision, screenshots, what it does, who it's for); Contact and Access the product", "PRD 07 done", true),
+      ] },
+      { date: "2026-11-19", tasks: [
+        t("w3-mon-shape", "p01", "PRD 01: company → products → features, and users with an administrator, in storage; demo loader updated", "New data shape"),
+        t("w3-tue-login", "p01", "Access management: the administrator adds and removes users (R15); every change signed by the chosen user", "Access works"),
+      ] },
+      { date: "2026-11-20", tasks: [
+        t("w3-tue-shell", "p01", "PRD 01: Company, Products and Features in the sidebar; product metrics (new and churned users, NPS, revenue per user, LTV, CAC); implementation status (R16)", "Shell matches the structure"),
+        t("w3-tue-bt", "p01", "PRD 01 done: structure, access and implementation status work", "PRD 01 done", true),
+      ] },
+      { date: "2026-11-21", tasks: [
+        t("w3-wed-inc", "p03", "Spec for PRD 03 (261121-product-brief), morning", "Spec approved", true),
         t("w3-wed-brief", "p03", "The brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it", "Brief works"),
         t("w3-wed-bt", "p03", "PRD 03 done: the brief works end to end", "PRD 03 done", true),
       ] },
-      { date: "2026-11-19", tasks: [
-        t("w3-thu-inc", "p04", "Spec for PRD 04 (261119-lever-map), morning", "Spec approved", true),
-        t("w3-thu-levers", "p04", "Domain lever library for payment accounts (part of the standard case); break-even for any lever and the ranking by effect on the result, tested", "Levers ranked"),
-      ] },
-      { date: "2026-11-20", tasks: [ t("w3-fri-map", "p04", "The lever map screen; feature-lever links proposed by Claude", "Map on screen") ] },
-      { date: "2026-11-21", tasks: [
-        t("w3-sat-bt", "p04", "Fixes from the week; PRD 04 is done", "PRD 04 done", true),
-        t("w3-sat-wb", "p02", "The fictional Tarumã budget workbook, generated by a script, with issues planted on purpose (a hard-coded number, a hidden sheet)", ".xlsx in the demo data"),
-        t("w3-sat-r02", "p02", "Review PRD 02 (company setup), with the mock of registration, the proposed profile and the reconciliation report", "PRD approved"),
-      ] },
     ],
-    checkpoint: { id: "cp-1121", date: "2026-11-21", cut: "If PRD 01, 03 and 04 aren't done: login falls back to today's name picker, and PRD 02 drops its logic level (structure and parameters only)." } },
-  { n: 4, title: "Value ideation and company setup", range: "Mon 11-23 → Sat 11-28",
-    doneWhen: "On the standard case, end to end: brief → lever map → Claude's cards land → drag, adopt and keep a value. Tarumã's workbook is read and its profile proposed.",
+    checkpoint: { id: "cp-1121", date: "2026-11-21", cut: "If PRD 07, 01 and 03 aren't done: features stay listed inside each product and NPS shows as missing; the brief moves to Mon 11-23 and PRD 08 keeps its brief and pitch only." } },
+  { n: 4, title: "Levers, new products and ideation", range: "Mon 11-23 → Sat 11-28",
+    doneWhen: "On the standard case, end to end: brief → lever map → Claude's cards land → drag and keep a value. A hypothetical product exists with its own case.",
     days: [
       { date: "2026-11-23", tasks: [
-        t("w4-mon-inc", "p05", "Spec for PRD 05 (261123-value-ideation), morning", "Spec approved", true),
-        t("w4-mon-cards", "p05", "New kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox", "Cards land in the panel"),
+        t("w3-thu-inc", "p04", "Spec for PRD 04 (261123-lever-map), morning", "Spec approved", true),
+        t("w3-thu-levers", "p04", "Domain lever library for payment accounts; the ranking by effect on the result (the engine ranks levers since U5)", "Levers ranked"),
+        t("w3-fri-map", "p04", "The lever map screen", "Map on screen"),
       ] },
-      { date: "2026-11-24", tasks: [ t("w4-tue-whatif", "p05", "Live what-if while a lever is dragged; \"keep this value\" with a reason; the P&L in the company's lines; computed / found / suggested styles", "Dragging moves the numbers") ] },
+      { date: "2026-11-24", tasks: [
+        t("w3-sat-bt", "p04", "PRD 04 done: feature-lever links proposed by Claude", "PRD 04 done", true),
+        t("w4-tue-08inc", "p08", "Review PRD 08 (new products) and its spec (261124-new-products)", "Spec approved", true),
+        t("w4-tue-08tree", "p08", "The new-product standard tree: zero baseline, the product's own P&L, unit-tested (R2)", "Tree tests pass"),
+      ] },
       { date: "2026-11-25", tasks: [
-        t("w4-wed-skill", "p05", "The Claude skill rewritten around the new journey; a full run with a real Claude", "Skill v2"),
-        t("w4-wed-preview", "p05", "Effect preview on cards (should)", "Payback change shown on a card"),
-        t("w4-wed-bt", "p05", "PRD 05 musts done", "PRD 05 musts done", true),
+        t("w4-wed-08ui", "p08", "Create a new product; the hypothetical products list with implementation status (R1, R3)", "A product created"),
+        t("w4-wed-08bt", "p08", "PRD 08 done", "PRD 08 done", true),
       ] },
       { date: "2026-11-26", tasks: [
-        t("w4-thu-inc", "p02", "Spec for PRD 02 (261126-company-setup), morning", "Spec approved", true),
-        t("w4-thu-reg", "p02", "Registration form and company goals in My Company", "Tarumã registered"),
-        t("w4-thu-read", "p02", "Read the workbook (sheets, formulas, values) and the MCP tool that gives it to Claude, with flags for hard-coded numbers and hidden sheets", "Workbook readable by Claude"),
+        t("w4-mon-inc", "p05", "Spec for PRD 05 (261126-value-ideation), morning", "Spec approved", true),
+        t("w4-mon-cards", "p05", "New kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox", "Cards land in the panel"),
       ] },
-      { date: "2026-11-27", tasks: [ t("w4-fri-profile", "p02", "The company-setup skill (Claude proposes the profile, each item with its cell); the review screen", "Proposed profile on screen") ] },
-      { date: "2026-11-28", tasks: [ t("w4-sat-fix", "plan", "Fixes from the week"), t("w4-sat-r06", "p06", "Review PRD 06 (product pitch), with the mock of the case page, the dashboard and the Excel sheet", "PRD approved") ] },
+      { date: "2026-11-27", tasks: [
+        t("w4-tue-whatif", "p05", "Live what-if while a lever is dragged; \"keep this value\" with a reason; computed / found / suggested styles", "Dragging moves the numbers"),
+        t("w4-wed-skill", "p05", "The Claude skill rewritten around the new journey; a full run with a real Claude", "Skill v2"),
+        t("w4-wed-bt", "p05", "PRD 05 musts done", "PRD 05 musts done", true),
+      ] },
+      { date: "2026-11-28", tasks: [
+        t("w4-sat-fix", "plan", "Fixes from the week"),
+        t("w3-sat-wb", "p02", "Tarumã's fictional past 24 months by script: three statements and operating figures (with NPS), split by product, one month planted that doesn't tie", ".xlsx in the demo data"),
+        t("w3-sat-r02", "p02", "Review PRD 02's revision (statements by product, cash burn and runway, pro forma, goal management, export)", "PRD approved"),
+        t("w4-sat-r06", "p06", "Review PRD 06 (product pitch), with the mock of the case page and the Excel sheet", "PRD approved"),
+      ] },
     ],
-    checkpoint: { id: "cp-1128", date: "2026-11-28", cut: "If value ideation doesn't work end to end or the profile isn't proposed: the demo uses the pre-proposed profile, and PRD 06 keeps its musts only (case page, Excel sheet, stamp)." } },
-  { n: 5, title: "Reconciliation, the pitch and the demo", range: "Mon 11-30 → Sat 12-05",
-    doneWhen: "Two full runs of demo script v2 without fixes.",
+    checkpoint: { id: "cp-1128", date: "2026-11-28", cut: "If value ideation doesn't work end to end or no new product has a case: PRD 02 drops pro forma and export (R12, R14) and shows the whole company only; PRD 06 keeps case page, Excel sheet and stamp." } },
+  { n: 5, title: "Company financials, the pitch and the demo", range: "Mon 11-30 → Sat 12-05",
+    doneWhen: "One full run of demo script v2, from the website to the CFO's approval.",
     days: [
       { date: "2026-11-30", tasks: [
-        t("w5-mon-recon", "p02", "Reconciliation line by line against the workbook; sign-off; cases switch to the signed profile", "Reconciliation report"),
-        t("w5-mon-bt", "p02", "PRD 02 done: the profile reconciles and is signed", "PRD 02 done", true),
+        t("w4-thu-inc", "p02", "Spec for PRD 02 (261130-company-setup), morning", "Spec approved", true),
+        t("w4-thu-reg", "p02", "Registration, goals and goal management with history (R1, R2, R13)", "Tarumã registered"),
+        t("w4-thu-read", "p02", "Read the past statements and the MCP tool that gives them to Claude", "Statements readable by Claude"),
       ] },
       { date: "2026-12-01", tasks: [
-        t("w5-tue-inc", "p06", "Spec for PRD 06 (261201-product-pitch), morning", "Spec approved", true),
-        t("w5-tue-page", "p06", "The case page with the seven beats, printable to PDF", "Case page"),
+        t("w4-fri-profile", "p02", "The proposed profile, each item with its cell; the replay of past months; sign-off", "Profile signed"),
+        t("w5-tue-fin", "p02", "The three statements split by product (R10); cash burn and runway (R11)", "Statements and runway on screen"),
       ] },
       { date: "2026-12-02", tasks: [
-        t("w5-wed-sheet", "p06", "The Excel sheet in the company's lines, the version stamp, freeze", "Sheet, stamp, freeze"),
-        t("w5-wed-dash", "p06", "The dashboard (should)", "Dashboard"),
-        t("w5-wed-bt", "p06", "PRD 06 done: case page, Excel sheet, stamp and freeze", "PRD 06 done", true),
+        t("w5-wed-pf", "p02", "Pro forma with the cases' scenarios (R12, should); export (R14, should)", "Pro forma"),
+        t("w5-mon-bt", "p02", "PRD 02 done: statements, runway and the signed profile", "PRD 02 done", true),
       ] },
       { date: "2026-12-03", tasks: [
-        t("w5-thu-data", "demo", "Demo data v2: users (PM, FP&A, CFO), the workbook, the brief, a chatbot screen image, pre-seeded analyst cards with sources, a pre-proposed profile as fallback", "npm run demo loads it all"),
-        t("w5-thu-script", "demo", "Demo script v2, with a fallback for every live moment", "demo-script.md v2"),
+        t("w5-tue-inc", "p06", "Spec for PRD 06 (261203-product-pitch), morning", "Spec approved", true),
+        t("w5-tue-page", "p06", "The case page, printable to PDF; the Excel sheet in the company's lines; the version stamp and the CFO's approval (feeds PRD 01 R16)", "Case page, sheet, approval"),
+        t("w5-wed-bt", "p06", "PRD 06 done", "PRD 06 done", true),
       ] },
-      { date: "2026-12-04", tasks: [ t("w5-fri-reh1", "demo", "Rehearsal 1, in English, with a real Claude connected through MCP; fixes", "Notes on what broke") ] },
-      { date: "2026-12-05", tasks: [ t("w5-sat-reh2", "demo", "Rehearsal 2, in Portuguese", "Notes") ] },
+      { date: "2026-12-04", tasks: [
+        t("w5-thu-data", "demo", "Demo data v2: users with an administrator, the statements, the brief, a chatbot screen image, a new product, pre-seeded analyst cards with sources, a pre-proposed profile as fallback", "npm run demo loads it all"),
+        t("w5-thu-script", "demo", "Demo script v2, from the website to the CFO's approval, with a fallback for every live moment", "demo-script.md v2"),
+        t("w5-fri-shots", "p07", "Website screenshots retaken from the finished app", "Screenshots current"),
+      ] },
+      { date: "2026-12-05", tasks: [ t("w5-fri-reh1", "demo", "Rehearsal 1, in English, with a real Claude connected through MCP", "Notes on what broke") ] },
     ],
-    checkpoint: { id: "cp-1205", date: "2026-12-05", cut: "If two clean rehearsals didn't happen: cut every remaining should and could that failed in rehearsal." } },
+    checkpoint: { id: "cp-1205", date: "2026-12-05", cut: "If the rehearsal wasn't clean: cut every remaining should and could that failed in it." } },
   { n: 6, title: "Buffer and demo", range: "Mon 12-07 → Thu 12-10",
     doneWhen: "The demo runs live.",
     days: [
-      { date: "2026-12-07", tasks: [ t("b-mon-fix", "demo", "Fixes only, no new features") ] },
+      { date: "2026-12-07", tasks: [ t("w5-sat-reh2", "demo", "Rehearsal 2, in Portuguese; fixes only", "Notes") ] },
       { date: "2026-12-08", tasks: [ t("b-tue-fix", "demo", "Fixes only, no new features") ] },
       { date: "2026-12-09", tasks: [ t("b-wed-final", "demo", "Final rehearsal") ] },
       { date: "2026-12-10", tasks: [
@@ -342,9 +360,10 @@ const WEEKS = [
 ];
 
 const UNSCHEDULED = [
-  t("u-05", "p05", "PRD 05: case progress (R11), named scenarios (R9), risks with owners (R10)"),
-  t("u-06", "p06", "PRD 06: the tech section (R7)"),
-  t("u-01", "p01", "PRD 01: product dashboard KPIs (R5)"),
+  t("u-feat", "p01", "Feature management: each feature's goals in marketing and operating metrics (the founder's draft is open)"),
+  t("u-06", "p06", "PRD 06: the dashboard (should) and the tech section (R7)"),
+  t("u-05", "p05", "PRD 05: case progress (R11), risks with owners (R10)"),
+  t("u-01", "p01", "PRD 01: the unit-economics cards of 11-04 beside the new metrics"),
   t("u-03", "p03", "PRD 03: the \"what's missing\" list and its ranking (R7, R8)"),
   t("u-04", "p04", "PRD 04: market levers, adding and hiding levers (R5, R6)"),
   t("u-02", "p02", "PRD 02: profile updates (R8)"),

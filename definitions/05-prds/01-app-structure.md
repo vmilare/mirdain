@@ -1,12 +1,40 @@
 # PRD 01: App structure
 
-- **Status:** approved (2026-11-12)
+- **Status:** review (revised 2026-11-17 for the new structure; approved 2026-11-12 before that)
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
 - **Demo plan:** stage 1 in `../02-workplan/demo-plan.md`
 - **Mock:** `../02-workplan/mock/case-lab-mock.html` (2026-11-04) · [live link](https://claude.ai/artifact/S12Rnb9ytSsVNXXmjTmwnW)
-- **Last updated:** 2026-11-12
+- **Last updated:** 2026-11-17
+
+
+> **Revision 2026-11-17: Company, Products and Features.** The founder's
+> new structure (decision log, 2026-11-17) changes this PRD as below.
+> Where this box and the sections underneath disagree, this box wins until
+> the sections are rewritten at re-approval.
+>
+> | Area | What it holds | Requirements |
+> |---|---|---|
+> | **Company** | The three financial statements, split by product; cash burn and runway projections; pro forma statements with the products' implementation and their scenarios; financial goals; access management; import and export of financial information | R6 changes; the financial pieces are specified in PRD 02 |
+> | **Products** | Existing products with new users, churned users, NPS, revenue per user, lifetime value and overall CAC; hypothetical products; create a new product; implementation, from idea to financial approval | R3, R4, R5 change; new products are specified in PRD 08 |
+> | **Features** | Per product, each feature with goals in marketing and operating metrics; hypothetical features; create a new feature; implementation, from idea to financial approval | R4 changes; the founder's draft is still open (open decisions) |
+>
+> - **R2** becomes three areas: Company, Products and Features. My
+>   Settings leaves the main areas: name, language and theme sit at the
+>   bottom of the sidebar, as built on 2026-11-17.
+> - **R15 (new, must): access management.** One user is the
+>   administrator. In Company, the administrator adds and removes users;
+>   other users see the list but can't change it. A removed user's past
+>   changes keep their name. Done when: Carla (administrator) adds a user
+>   and removes them, and Ana (PM) sees no add or remove buttons.
+> - **R16 (new, must): implementation status.** Every product and feature
+>   shows where it is between idea and financial approval: idea → brief →
+>   lever map → ideation → pitch → approved by the CFO (recorded by FP&A,
+>   since the CFO doesn't log in). Done when: the Pix feature shows its
+>   current step and the date it got there.
+> - **Section 8, non-goals:** "roles and permissions" is replaced by "roles
+>   beyond administrator and user". Tracking after launch stays out.
 
 ---
 
@@ -378,3 +406,8 @@ Before that, "not modeled yet".
   spec (`engineering/tech_specs/261105-app-structure/`).
 - 2026-11-12: sign-in by name picker for now; passwords last (R1, R7).
   The look moves to white and ruby, after Attio (decision log).
+- 2026-11-17: the founder's new structure: Company, Products and Features
+  (revision box at the top). New R15 (an administrator manages access) and
+  R16 (implementation status, from idea to financial approval). Back to
+  review until the sections are rewritten. The look from the approved mock
+  is in the app.
