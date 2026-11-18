@@ -300,3 +300,14 @@ describe("implementation status (PRD 01, R16)", (): void => {
     expect([fromNobody.status, beforeIdea.status]).toEqual([401, 409]);
   });
 });
+
+describe("product metrics (PRD 01, R5)", (): void => {
+  it("answers with no month for a product without figures, and 404 for an unknown one", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    const empty: Response = await sendAs(null, "GET", "/api/products/digital-account/metrics", undefined);
+    const unknown: Response = await sendAs(null, "GET", "/api/products/nope/metrics", undefined);
+
+    expect(await empty.json()).toEqual({ month: null, cards: [] });
+    expect(unknown.status).toBe(404);
+  });
+});

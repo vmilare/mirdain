@@ -11,6 +11,7 @@ import type { Product, ProductDetails, User, UserRole } from "../../src/domain/p
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
+import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
 import type { StoredFrozenVersion } from "../../src/storage/versions.ts";
 import { savedUserId } from "./session.ts";
@@ -100,6 +101,10 @@ function productUrl(productId: string): string {
 
 export function fetchProduct(productId: string): Promise<Wire<ProductSummary>> {
   return call<ProductSummary>("GET", productUrl(productId), undefined);
+}
+
+export function fetchProductMetrics(productId: string): Promise<Wire<ProductMetrics>> {
+  return call<ProductMetrics>("GET", `${productUrl(productId)}/metrics`, undefined);
 }
 
 export function addProduct(details: ProductDetails): Promise<Wire<Product>> {

@@ -9,6 +9,7 @@ import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { StepMeter } from "./Journey.tsx";
+import { MetricsSection } from "./MetricsSection.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
 export interface ProductPageProps {
@@ -48,6 +49,7 @@ export function ProductPage(props: ProductPageProps): JSX.Element {
   return (
     <div className="stack">
       <ProductHead product={summary.product} navigate={props.navigate} onRenamed={onRenamed} />
+      <MetricsSection productId={summary.product.id} />
       <FeatureList summary={summary} navigate={props.navigate} onAdded={onFeatureAdded} />
     </div>
   );

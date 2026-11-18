@@ -72,6 +72,47 @@
     "earlier_other": "{{count}} earlier steps",
     "historyLine": "{{step}}: {{name}}, {{date}}"
   },
+  "metrics": {
+    "title": "This product today",
+    "subtitle": "{{month}}, the latest month of figures.",
+    "none": "No figures for this product yet.",
+    "card": {
+      "newUsers": "New users",
+      "churnedUsers": "Churned users",
+      "nps": "NPS",
+      "revenuePerUser": "Revenue per active user",
+      "ltv": "Lifetime value (LTV)",
+      "cac": "CAC"
+    },
+    "formula": {
+      "newUsers": "Entered as it is.",
+      "churnedUsers": "Entered as it is.",
+      "nps": "Entered as it is.",
+      "revenuePerUser": "Revenue ÷ the month's average active users (halfway between its start and end).",
+      "ltv": "Each month's margin per user, times the share still active, discounted, added up over the horizon.",
+      "cac": "Acquisition spend ÷ new users."
+    },
+    "detail": {
+      "activeUsers": "Active users at the month's end",
+      "newUsers": "New users",
+      "churnedUsers": "Churned users",
+      "revenue": "Revenue",
+      "costToServe": "Cost to serve",
+      "acquisitionSpend": "Acquisition spend",
+      "nps": "NPS",
+      "activeAtStart": "Active users at the month's start",
+      "averageActiveUsers": "Average active users",
+      "margin": "Margin per user (revenue − cost to serve)",
+      "retention": "Monthly retention",
+      "discountRate": "Monthly discount rate (standard)",
+      "horizonMonths": "Horizon (standard)"
+    },
+    "computed": "Computed by the model",
+    "missingValue": "Missing",
+    "missing": "Needs: {{inputs}}",
+    "months_one": "{{count}} month",
+    "months_other": "{{count}} months"
+  },
   "company": {
     "title": "Company",
     "about": "About",

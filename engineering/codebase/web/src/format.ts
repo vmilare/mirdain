@@ -75,3 +75,12 @@ export function formatDate(isoDate: string, language: Language): string {
   }
   return new Intl.DateTimeFormat(localeFor(language), { dateStyle: "medium", timeZone: "UTC" }).format(date);
 }
+
+// "2026-10" → "October 2026" or "outubro de 2026".
+export function formatMonth(isoMonth: string, language: Language): string {
+  const date: Date = new Date(`${isoMonth}-01T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    return isoMonth;
+  }
+  return new Intl.DateTimeFormat(localeFor(language), { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+}

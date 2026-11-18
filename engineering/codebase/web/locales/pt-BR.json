@@ -72,6 +72,47 @@
     "earlier_other": "{{count}} etapas anteriores",
     "historyLine": "{{step}}: {{name}}, {{date}}"
   },
+  "metrics": {
+    "title": "Este produto hoje",
+    "subtitle": "{{month}}, o último mês com números.",
+    "none": "Ainda não há números para este produto.",
+    "card": {
+      "newUsers": "Novos usuários",
+      "churnedUsers": "Usuários perdidos",
+      "nps": "NPS",
+      "revenuePerUser": "Receita por usuário ativo",
+      "ltv": "Valor do tempo de vida (LTV)",
+      "cac": "CAC"
+    },
+    "formula": {
+      "newUsers": "Informado como está.",
+      "churnedUsers": "Informado como está.",
+      "nps": "Informado como está.",
+      "revenuePerUser": "Receita ÷ média de usuários ativos do mês (entre o início e o fim).",
+      "ltv": "A margem por usuário de cada mês, vezes a parcela ainda ativa, descontada, somada ao longo do horizonte.",
+      "cac": "Gasto de aquisição ÷ novos usuários."
+    },
+    "detail": {
+      "activeUsers": "Usuários ativos no fim do mês",
+      "newUsers": "Novos usuários",
+      "churnedUsers": "Usuários perdidos",
+      "revenue": "Receita",
+      "costToServe": "Custo de servir",
+      "acquisitionSpend": "Gasto de aquisição",
+      "nps": "NPS",
+      "activeAtStart": "Usuários ativos no início do mês",
+      "averageActiveUsers": "Média de usuários ativos",
+      "margin": "Margem por usuário (receita − custo de servir)",
+      "retention": "Retenção mensal",
+      "discountRate": "Taxa de desconto mensal (padrão)",
+      "horizonMonths": "Horizonte (padrão)"
+    },
+    "computed": "Calculado pelo modelo",
+    "missingValue": "Faltando",
+    "missing": "Precisa de: {{inputs}}",
+    "months_one": "{{count}} mês",
+    "months_other": "{{count}} meses"
+  },
   "company": {
     "title": "Empresa",
     "about": "Sobre",

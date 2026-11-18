@@ -1191,3 +1191,92 @@ table.pnl tbody tr:last-child td {
 .steps i.on {
   background: var(--accent);
 }
+
+/* Product metrics (PRD 01, R5): one tile per number, after the mock. A
+   missing number is a dashed tile that names what it needs. */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.kpi .name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.kpi .v {
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.kpi.missing {
+  border-style: dashed;
+  background: transparent;
+}
+
+.kpi.missing .v {
+  color: var(--warn);
+  font-size: 18px;
+}
+
+/* Sources are long ("Tarumã operating figures (fictional), 2026-10"): they
+   wrap rather than being cut. */
+.source-chip {
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 8px;
+}
+
+/* An open "how it's computed" takes the whole row, so its formula and
+   inputs have room. */
+.kpi:has(details[open]) {
+  grid-column: 1 / -1;
+}
+
+.how .dl {
+  grid-template-columns: minmax(0, max-content) auto;
+  justify-content: start;
+}
+
+.how summary {
+  cursor: pointer;
+  width: fit-content;
+  list-style: none;
+}
+
+.how summary::-webkit-details-marker {
+  display: none;
+}
+
+.how[open] {
+  display: grid;
+  gap: 8px;
+}
+
+.how p {
+  margin: 0;
+}
+
+.dl.small {
+  font-size: 12px;
+  gap: 4px 12px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}

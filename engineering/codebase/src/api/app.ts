@@ -32,6 +32,7 @@ import {
 } from "../service/inbox-service.ts";
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
+import { getProductMetrics } from "../service/metrics-service.ts";
 import { moveFeature } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
@@ -209,6 +210,11 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
 
   app.get("/api/products/:id", (request: Request, response: Response): void => {
     response.json(getProduct(database, String(request.params.id)));
+  });
+
+  // R5: the product's metrics for its latest month, computed by the model.
+  app.get("/api/products/:id/metrics", (request: Request, response: Response): void => {
+    response.json(getProductMetrics(database, String(request.params.id)));
   });
 
   app.patch("/api/products/:id", signed, (request: Request, response: SignedResponse): void => {

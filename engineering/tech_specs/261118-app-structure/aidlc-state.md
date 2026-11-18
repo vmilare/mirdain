@@ -3,7 +3,7 @@
 - **PRD:** `definitions/05-prds/01-app-structure.md` (approved 2026-11-18,
   with its revision box of 2026-11-17)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt A5 (U7 product metrics next)
+- **Current stage:** Done (2026-11-18). PRD 01 built
 
 ## Stages and approval gates
 
@@ -24,9 +24,9 @@ Tick a stage only after the user has approved its artifacts.
 | U4 sign-in and shell | [x] | [x] | [x] | [x] |
 | U5 pages | [x] | [x] | [x] | [x] |
 | U6 implementation status | [x] | [x] | [x] | [x] |
-| U7 product metrics | [ ] | [ ] | [ ] | [ ] |
+| U7 product metrics | [x] | [x] | [x] | [x] |
 
-- [ ] Build and test: `construction/build-and-test.md`
+- [x] Build and test: `construction/build-and-test.md`
 
 ## Log
 
@@ -50,3 +50,5 @@ Tick a stage only after the user has approved its artifacts.
   widths, both themes, both languages. Bolt A3 done.
 - 2026-11-18: U6 done: 8 new tests, 272 in all. Status for features only;
   products get it with PRD 08's hypothetical ones. Bolt A4 done.
+- 2026-11-18: U7 done: 20 new tests, 292 in all. Bolt A5 done; all seven
+  units built the same day (founder: "go on until the last U of PRD 01").

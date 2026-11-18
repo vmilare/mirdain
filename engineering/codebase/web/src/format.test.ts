@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDate, formatMoney, formatPercent, formatValue } from "./format.ts";
+import { formatCount, formatDate, formatMoney, formatMonth, formatPercent, formatValue } from "./format.ts";
 
 // Intl puts a non-breaking space (U+00A0) after "R$" in pt-BR; normalize it
 // so the expected strings are readable.
@@ -55,5 +55,12 @@ describe("formatDate", (): void => {
   it("formats an ISO date per language, without shifting the day", (): void => {
     expect(formatDate("2026-10-29", "en")).toBe("Oct 29, 2026");
     expect(formatDate("2026-10-29", "pt-BR")).toBe("29 de out. de 2026");
+  });
+});
+
+describe("formatMonth", (): void => {
+  it("writes the month in the user's language", (): void => {
+    expect(formatMonth("2026-10", "en")).toBe("October 2026");
+    expect(formatMonth("2026-10", "pt-BR")).toBe("outubro de 2026");
   });
 });
