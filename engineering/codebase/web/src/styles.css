@@ -1390,3 +1390,75 @@ table.pnl tbody tr:last-child td {
   font-weight: 600;
   font-size: 13px;
 }
+
+
+/* ---- The brief (PRD 03) ---- */
+
+/* One answer: label, text box, who and when, history. */
+.answer {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.answer textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.answer-foot {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+/* Earlier versions of an answer, and earlier requests for the bar. */
+.history summary {
+  cursor: pointer;
+  color: var(--muted);
+  width: fit-content;
+}
+
+.history ol,
+.history ul {
+  display: grid;
+  gap: 4px;
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+}
+
+/* Screens in order: a thumbnail beside its caption and buttons. On a phone,
+   the thumbnail goes above. */
+.screens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.screen {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.screen img {
+  width: 120px;
+  max-height: 240px;
+  object-fit: contain;
+  object-position: top;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+@media (max-width: 560px) {
+  .screen {
+    flex-direction: column;
+  }
+}

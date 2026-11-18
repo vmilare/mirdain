@@ -538,5 +538,100 @@
       "made": "A project by {{name}}, UC Berkeley.",
       "fictional": "Tarumã and all its figures are fictional."
     }
+  },
+  "brief": {
+    "tabBrief": "Brief",
+    "tabCase": "Case",
+    "known": "What we already know",
+    "knownSub": "From the company and the product. Read-only.",
+    "company": "Company",
+    "product": "Product",
+    "standardTemplate": "Not set up yet: standard template",
+    "core": "The core",
+    "coreSub": "Short or rough answers are fine.",
+    "q": {
+      "customer": "Target customer",
+      "need": "Need",
+      "value": "Value proposition",
+      "ask": "The ask",
+      "change": "Or describe the change",
+      "bar": "The bar"
+    },
+    "hint": {
+      "customer": "Who is it for? e.g. Active customers who already use the in-app chatbot.",
+      "need": "What problem does it solve for them?",
+      "value": "Why would they pick this over what they do today?",
+      "ask": "What it takes: team, time, budget, one-off costs. e.g. One squad for about six months, plus a security review.",
+      "change": "If you have no screens, say in a few words what changes for the customer."
+    },
+    "save": "Save",
+    "unanswered": "Not answered yet",
+    "answeredBy": "{{name}}, {{date}}",
+    "history_one": "History: {{count}} earlier version",
+    "history_other": "History: {{count}} earlier versions",
+    "cleared": "(cleared)",
+    "notProvided": "Not provided. The analyst will assume.",
+    "remove": "Remove",
+    "uploading": "Uploading…",
+    "bar": {
+      "value": "Payback ≤ {{months}} months",
+      "source": {
+        "company": "From company goals, set by {{name}} on {{date}}. You can't change it on your own.",
+        "exception": "Exception approved by {{name}} on {{date}}. The company's bar is {{company}} months.",
+        "estimate": "My estimate ({{name}}, {{date}}). Finance hasn't set the company's bar yet.",
+        "case": "The case's default. Enter your estimate until Finance sets the company's bar."
+      },
+      "countsFrom": "Months count from the case's month 1, when spending starts.",
+      "myEstimate": "My estimate of the bar (months)",
+      "saveEstimate": "Save my estimate",
+      "request": "Request an exception",
+      "proposed": "Proposed bar (months)",
+      "reason": "Reason",
+      "reasonPlaceholder": "Why this feature needs a different bar",
+      "send": "Send to Finance",
+      "cancel": "Cancel",
+      "waiting": "Waiting for Finance: {{months}} months, asked by {{name}}. Until Finance approves, the case is judged against {{company}} months.",
+      "note": "Note (optional)",
+      "approve": "Approve",
+      "reject": "Reject",
+      "past_one": "{{count}} earlier request",
+      "past_other": "{{count}} earlier requests",
+      "requestLine": "{{months}} months, asked by {{name}} on {{date}}: “{{reason}}”.",
+      "decided": {
+        "approved": "Approved by {{name}} on {{date}}.",
+        "rejected": "Rejected by {{name}} on {{date}}."
+      }
+    },
+    "change": {
+      "title": "The change",
+      "sub": "Optional. Attach as few screens as you can; the analyst asks for more only when a step changes the case.",
+      "screen": "Screen {{n}}",
+      "caption": "Caption",
+      "addScreen": "Add a screen",
+      "up": "Move up",
+      "down": "Move down"
+    },
+    "research": {
+      "title": "Research",
+      "sub": "Optional. The analyst reads your files and proposes findings; they wait for you.",
+      "addFile": "Attach a file",
+      "fileTitle": "Title",
+      "accepted": "PNG, JPEG, PDF, Markdown, TXT or CSV, up to 5 MB.",
+      "findings": "Findings from your files",
+      "noFindings": "No findings yet. Ask your Claude to read the brief.",
+      "adopt": "Adopt as evidence",
+      "dismiss": "Dismiss"
+    }
+  },
+  "goals": {
+    "title": "Goals",
+    "barTitle": "The bar",
+    "barSub": "The payback every feature's case is judged against. Finance sets it; a PM can ask for an exception on a feature's brief.",
+    "none": "No bar yet. Until Finance sets one, each feature uses its PM's estimate.",
+    "current": "Payback ≤ {{months}} months, set by {{name}} on {{date}}.",
+    "months": "Months",
+    "set": "Set the bar",
+    "financeOnly": "Only Finance changes the bar.",
+    "countsFrom": "Months count from a case's month 1, when spending starts."
   }
 }

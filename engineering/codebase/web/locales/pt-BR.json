@@ -538,5 +538,100 @@
       "made": "Um projeto de {{name}}, UC Berkeley.",
       "fictional": "A Tarumã e todos os seus números são fictícios."
     }
+  },
+  "brief": {
+    "tabBrief": "Briefing",
+    "tabCase": "Caso",
+    "known": "O que já sabemos",
+    "knownSub": "Da empresa e do produto. Somente leitura.",
+    "company": "Empresa",
+    "product": "Produto",
+    "standardTemplate": "Ainda não configurada: modelo padrão",
+    "core": "O essencial",
+    "coreSub": "Respostas curtas ou aproximadas servem.",
+    "q": {
+      "customer": "Cliente-alvo",
+      "need": "Necessidade",
+      "value": "Proposta de valor",
+      "ask": "O pedido",
+      "change": "Ou descreva a mudança",
+      "bar": "A régua"
+    },
+    "hint": {
+      "customer": "Para quem é? Ex.: clientes ativos que já usam o chatbot do app.",
+      "need": "Que problema resolve para eles?",
+      "value": "Por que escolheriam isso em vez do que fazem hoje?",
+      "ask": "O que é preciso: time, prazo, orçamento, custos pontuais. Ex.: um squad por cerca de seis meses, mais uma revisão de segurança.",
+      "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente."
+    },
+    "save": "Salvar",
+    "unanswered": "Ainda sem resposta",
+    "answeredBy": "{{name}}, {{date}}",
+    "history_one": "Histórico: {{count}} versão anterior",
+    "history_other": "Histórico: {{count}} versões anteriores",
+    "cleared": "(apagada)",
+    "notProvided": "Não informado. O analista vai supor.",
+    "remove": "Remover",
+    "uploading": "Enviando…",
+    "bar": {
+      "value": "Payback ≤ {{months}} meses",
+      "source": {
+        "company": "Das metas da empresa, definida por {{name}} em {{date}}. Você não pode mudá-la sozinho(a).",
+        "exception": "Exceção aprovada por {{name}} em {{date}}. A régua da empresa é {{company}} meses.",
+        "estimate": "Minha estimativa ({{name}}, {{date}}). Finanças ainda não definiu a régua da empresa.",
+        "case": "O padrão do caso. Informe sua estimativa até Finanças definir a régua da empresa."
+      },
+      "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa.",
+      "myEstimate": "Minha estimativa da régua (meses)",
+      "saveEstimate": "Salvar minha estimativa",
+      "request": "Pedir uma exceção à régua",
+      "proposed": "Régua proposta (meses)",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Por que esta funcionalidade precisa de outra régua",
+      "send": "Enviar para Finanças",
+      "cancel": "Cancelar",
+      "waiting": "Aguardando Finanças: {{months}} meses, pedido por {{name}}. Até Finanças aprovar, o caso é avaliado contra {{company}} meses.",
+      "note": "Observação (opcional)",
+      "approve": "Aprovar",
+      "reject": "Rejeitar",
+      "past_one": "{{count}} pedido anterior",
+      "past_other": "{{count}} pedidos anteriores",
+      "requestLine": "{{months}} meses, pedido por {{name}} em {{date}}: “{{reason}}”.",
+      "decided": {
+        "approved": "Aprovado por {{name}} em {{date}}.",
+        "rejected": "Rejeitado por {{name}} em {{date}}."
+      }
+    },
+    "change": {
+      "title": "A mudança",
+      "sub": "Opcional. Anexe o mínimo de telas possível; o analista só pede mais quando um passo muda o caso.",
+      "screen": "Tela {{n}}",
+      "caption": "Legenda",
+      "addScreen": "Adicionar uma tela",
+      "up": "Subir",
+      "down": "Descer"
+    },
+    "research": {
+      "title": "Pesquisa",
+      "sub": "Opcional. O analista lê seus arquivos e sugere achados; eles esperam por você.",
+      "addFile": "Anexar um arquivo",
+      "fileTitle": "Título",
+      "accepted": "PNG, JPEG, PDF, Markdown, TXT ou CSV, até 5 MB.",
+      "findings": "Achados nos seus arquivos",
+      "noFindings": "Ainda não há achados. Peça ao seu Claude para ler o briefing.",
+      "adopt": "Adotar como evidência",
+      "dismiss": "Descartar"
+    }
+  },
+  "goals": {
+    "title": "Metas",
+    "barTitle": "A régua",
+    "barSub": "O payback contra o qual todo caso é avaliado. Finanças define; um PM pode pedir uma exceção no briefing da funcionalidade.",
+    "none": "Ainda sem régua. Até Finanças definir, cada funcionalidade usa a estimativa do seu PM.",
+    "current": "Payback ≤ {{months}} meses, definida por {{name}} em {{date}}.",
+    "months": "Meses",
+    "set": "Definir a régua",
+    "financeOnly": "Só Finanças muda a régua.",
+    "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa."
   }
 }

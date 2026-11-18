@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt B3 (U5 the brief screen, U6 the change and research)
+- **Current stage:** Construction: B3 built and checked in the browser; its learning-log entries and code summaries are still to write. Next: B4 (U7, U8)
 
 ## Stages and approval gates
 
@@ -49,3 +49,11 @@ Tick a stage only after the user has approved its artifacts.
   the PDF test (LANTERN-47) is run, and its result is pending confirmation.
 - 2026-11-18: PDF test passed: Claude Desktop read the PDF handed over by
   get_attachment as an embedded resource. B2 done. B3 starts.
+- 2026-11-18: B3 built: the feature page opens on the brief (known data,
+  core answers with history, the bar with estimate, exception and Finance's
+  answer, screens, research, findings); Company > Goals sets the bar.
+  Checked in headless Chrome at 1280 and 390px as Ana and Carla; Carla's
+  Approve click made the 18-month exception the bar in force. The demo
+  database now holds test data (bar, exception, test PDF); U8's
+  `npm run demo` rebuilds it. Still to do for B3: learning log (details
+  and summary; useRef) and the U5/U6 code summaries.

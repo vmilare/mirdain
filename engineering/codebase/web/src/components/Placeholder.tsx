@@ -18,7 +18,6 @@ const PENDING: PendingSubtab[] = [
   { route: { page: "company", section: "statements" }, prd: "PRD 02" },
   { route: { page: "company", section: "runway" }, prd: "PRD 02" },
   { route: { page: "company", section: "pro-forma" }, prd: "PRD 02" },
-  { route: { page: "company", section: "goals" }, prd: "PRD 02" },
   { route: { page: "company", section: "import-export" }, prd: "PRD 02" },
   { route: { page: "products", section: "hypothetical" }, prd: "PRD 08" },
   { route: { page: "products", section: "implementation" }, prd: "PRD 08" },

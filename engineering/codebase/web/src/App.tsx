@@ -6,6 +6,7 @@ import { fetchPortfolio, fetchUsers } from "./api.ts";
 import { CompanyPage } from "./components/CompanyPage.tsx";
 import { FeatureScreen } from "./components/FeatureScreen.tsx";
 import { AllFeatures, FeatureImplementation, NewFeaturePage } from "./components/FeaturesPage.tsx";
+import { CompanyGoals } from "./components/CompanyGoals.tsx";
 import { Placeholder } from "./components/Placeholder.tsx";
 import { ProductPage } from "./components/ProductPage.tsx";
 import { ExistingProducts, NewProductPage } from "./components/ProductsPage.tsx";
@@ -141,10 +142,14 @@ function OpenPage(props: OpenPageProps): JSX.Element {
           featureId={route.featureId}
           navigate={props.navigate}
           user={props.user}
+          companyName={props.portfolio.company?.name ?? null}
           onChanged={props.onPortfolioChanged}
         />
       );
     case "company":
+      if (route.section === "goals") {
+        return <CompanyGoals user={props.user} />;
+      }
       if (route.section !== "access") {
         return <Placeholder route={route} />;
       }

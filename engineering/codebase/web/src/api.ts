@@ -6,10 +6,15 @@ import type {
   RecordActualsRequest,
 } from "../../src/api/requests.ts";
 import type { Assumption, AssumptionKey } from "../../src/domain/assumption.ts";
+import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts";
+import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
+import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
 import type { Initiative } from "../../src/domain/initiative.ts";
 import type { Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
+import type { MoveDirection } from "../../src/service/attachment-service.ts";
+import type { ExceptionAnswer } from "../../src/service/bar-service.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
@@ -126,6 +131,82 @@ export function fetchFeature(featureId: string): Promise<Wire<FeatureView>> {
 // R16: one step along the journey, signed by the user.
 export function moveFeature(featureId: string, direction: "next" | "previous"): Promise<Wire<FeatureView>> {
   return call<FeatureView>("POST", `/api/features/${encodeURIComponent(featureId)}/status`, { direction: direction });
+}
+
+// ---- The brief (PRD 03) ----
+
+function featureUrl(featureId: string): string {
+  return `/api/features/${encodeURIComponent(featureId)}`;
+}
+
+export function fetchBrief(featureId: string): Promise<Wire<Brief>> {
+  return call<Brief>("GET", `${featureUrl(featureId)}/brief`, undefined);
+}
+
+export function saveBriefAnswer(featureId: string, question: BriefQuestion, text: string): Promise<Wire<Brief>> {
+  return call<Brief>("PUT", `${featureUrl(featureId)}/brief/${question}`, { text: text });
+}
+
+// R10: the bar.
+export function fetchCompanyBar(): Promise<Wire<CompanyBar | null>> {
+  return call<CompanyBar | null>("GET", "/api/company/bar", undefined);
+}
+
+export function setCompanyBar(paybackMonths: number): Promise<Wire<CompanyBar>> {
+  return call<CompanyBar>("PUT", "/api/company/bar", { paybackMonths: paybackMonths });
+}
+
+export function fetchFeatureBar(featureId: string): Promise<Wire<FeatureBar>> {
+  return call<FeatureBar>("GET", `${featureUrl(featureId)}/bar`, undefined);
+}
+
+export function setBarEstimate(featureId: string, paybackMonths: number): Promise<Wire<FeatureBar>> {
+  return call<FeatureBar>("PUT", `${featureUrl(featureId)}/bar/estimate`, { paybackMonths: paybackMonths });
+}
+
+export function requestBarException(featureId: string, paybackMonths: number, reason: string): Promise<Wire<FeatureBar>> {
+  return call<FeatureBar>("POST", `${featureUrl(featureId)}/bar/exceptions`, { paybackMonths: paybackMonths, reason: reason });
+}
+
+export function answerBarException(featureId: string, exceptionId: number, answer: ExceptionAnswer, note: string): Promise<Wire<FeatureBar>> {
+  return call<FeatureBar>("POST", `${featureUrl(featureId)}/bar/exceptions/${exceptionId}/answer`, { answer: answer, note: note });
+}
+
+// R4: screens and research files.
+export function fetchAttachments(featureId: string): Promise<Wire<Attachment[]>> {
+  return call<Attachment[]>("GET", `${featureUrl(featureId)}/attachments`, undefined);
+}
+
+// The file itself: a plain URL, so an <img> or a link can load it.
+export function attachmentFileUrl(attachmentId: number): string {
+  return `/api/attachments/${attachmentId}/file`;
+}
+
+// The raw bytes go in the body; what they are goes in the query string.
+export async function uploadAttachment(featureId: string, kind: AttachmentKind, file: File, title: string): Promise<Wire<Attachment>> {
+  const query: URLSearchParams = new URLSearchParams({ kind: kind, fileName: file.name, title: title });
+  const response: Response = await fetch(`${featureUrl(featureId)}/attachments?${query.toString()}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream", [USER_HEADER]: savedUserId() },
+    body: file,
+  });
+  const json: unknown = await response.json();
+  if (!response.ok) {
+    throw toApiError(json, response.status);
+  }
+  return json as Wire<Attachment>;
+}
+
+export function retitleAttachment(attachmentId: number, title: string): Promise<Wire<Attachment>> {
+  return call<Attachment>("PATCH", `/api/attachments/${attachmentId}`, { title: title });
+}
+
+export function moveAttachment(attachmentId: number, direction: MoveDirection): Promise<Wire<Attachment[]>> {
+  return call<Attachment[]>("POST", `/api/attachments/${attachmentId}/move`, { direction: direction });
+}
+
+export function hideAttachment(attachmentId: number): Promise<Wire<Attachment>> {
+  return call<Attachment>("POST", `/api/attachments/${attachmentId}/hide`, {});
 }
 
 // ---- Cases ----
