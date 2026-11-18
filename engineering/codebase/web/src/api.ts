@@ -118,6 +118,11 @@ export function fetchFeature(featureId: string): Promise<Wire<FeatureView>> {
   return call<FeatureView>("GET", `/api/features/${encodeURIComponent(featureId)}`, undefined);
 }
 
+// R16: one step along the journey, signed by the user.
+export function moveFeature(featureId: string, direction: "next" | "previous"): Promise<Wire<FeatureView>> {
+  return call<FeatureView>("POST", `/api/features/${encodeURIComponent(featureId)}/status`, { direction: direction });
+}
+
 // ---- Cases ----
 
 function caseUrl(initiativeId: string): string {

@@ -7,7 +7,8 @@ import type {
   IsoDate,
   ScenarioValues,
 } from "../domain/assumption.ts";
-import type { IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
+import type { ImplementationStep, IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
+import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
@@ -51,6 +52,9 @@ export const isoMonthSchema: z.ZodType<IsoMonth> = z.string().regex(/^\d{4}-(0[1
 export const productKindSchema: z.ZodType<ProductKind> = z.enum(["existing", "hypothetical"]);
 
 export const userRoleSchema: z.ZodType<UserRole> = z.enum(["administrator", "member"]);
+
+// Built from the list itself, so the two can never disagree.
+export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);
 
 export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
   "activeUsers",

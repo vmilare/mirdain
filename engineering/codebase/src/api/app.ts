@@ -32,6 +32,7 @@ import {
 } from "../service/inbox-service.ts";
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
+import { moveFeature } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
@@ -40,6 +41,7 @@ import {
   changeAssumptionSchema,
   freezeSchema,
   idParamSchema,
+  moveSchema,
   newFeatureSchema,
   newInitiativeSchema,
   newUserSchema,
@@ -52,6 +54,7 @@ import type {
   AcceptRequest,
   AddEvidenceRequest,
   ChangeAssumptionRequest,
+  MoveRequest,
   FreezeRequest,
   NewInitiativeRequest,
   NewUserRequest,
@@ -220,6 +223,14 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
 
   app.get("/api/features/:id", (request: Request, response: Response): void => {
     response.json(getFeature(database, String(request.params.id)));
+  });
+
+  // R16: move a feature one step along its journey, signed by the user.
+  app.post("/api/features/:id/status", signed, (request: Request, response: SignedResponse): void => {
+    const id: string = String(request.params.id);
+    const body: MoveRequest = moveSchema.parse(request.body);
+    moveFeature(database, id, body.direction, response.locals.user, today());
+    response.json(getFeature(database, id));
   });
 }
 

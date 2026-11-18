@@ -262,7 +262,7 @@ describe("company, products and features (PRD 01, R2 to R4)", (): void => {
     });
     expect(await portfolio.json()).toMatchObject({
       company: null,
-      products: [{ product: { name: "Digital account" }, features: [{ name: "Pix through the chatbot" }] }],
+      products: [{ product: { name: "Digital account" }, features: [{ feature: { name: "Pix through the chatbot" }, status: { step: "idea" } }] }],
     });
   });
 
@@ -284,5 +284,19 @@ describe("company, products and features (PRD 01, R2 to R4)", (): void => {
     const unknownFeature: Response = await send("GET", "/api/features/nope", undefined);
 
     expect([fromNobody.status, noQuestion.status, unknownProduct.status, unknownFeature.status]).toEqual([401, 400, 404, 404]);
+  });
+});
+
+describe("implementation status (PRD 01, R16)", (): void => {
+  it("moves a feature a step, signed, and refuses nobody and the ends", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const moved: Response = await send("POST", "/api/features/pix/status", { direction: "next" });
+    const fromNobody: Response = await sendAs(null, "POST", "/api/features/pix/status", { direction: "next" });
+    await send("POST", "/api/features/pix/status", { direction: "previous" });
+    const beforeIdea: Response = await send("POST", "/api/features/pix/status", { direction: "previous" });
+
+    expect(await moved.json()).toMatchObject({ status: { current: { step: "brief", changedBy: "Ana Souza" }, history: [{ step: "idea" }] } });
+    expect([fromNobody.status, beforeIdea.status]).toEqual([401, 409]);
   });
 });

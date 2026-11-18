@@ -11,6 +11,7 @@ import { addUser, findSignedInUser } from "../src/service/user-service.ts";
 import { openDatabase } from "../src/storage/database.ts";
 import { insertFeature, insertProduct, saveCompany } from "../src/storage/portfolio.ts";
 import { appendMetricInput } from "../src/storage/product-metrics.ts";
+import { appendStatusChange } from "../src/storage/status.ts";
 import { insertUser } from "../src/storage/users.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
@@ -119,6 +120,9 @@ function loadPortfolio(database: DatabaseSync): void {
     createdOn: SET_UP_ON,
     createdBy: DEMO_PM_NAME,
   });
+  // Proposed as an idea, then its brief started a week later (R16).
+  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "idea", changedOn: SET_UP_ON, changedBy: DEMO_PM_NAME });
+  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: REVISED_ON, changedBy: DEMO_PM_NAME });
 }
 
 // The order the figures are entered in each month.

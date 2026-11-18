@@ -3,7 +3,7 @@
 - **PRD:** `definitions/05-prds/01-app-structure.md` (approved 2026-11-18,
   with its revision box of 2026-11-17)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt A4 (U6 implementation status next)
+- **Current stage:** Construction, bolt A5 (U7 product metrics next)
 
 ## Stages and approval gates
 
@@ -23,7 +23,7 @@ Tick a stage only after the user has approved its artifacts.
 | U3 portfolio API, MCP, demo data | [x] | [x] | [x] | [x] |
 | U4 sign-in and shell | [x] | [x] | [x] | [x] |
 | U5 pages | [x] | [x] | [x] | [x] |
-| U6 implementation status | [ ] | [ ] | [ ] | [ ] |
+| U6 implementation status | [x] | [x] | [x] | [x] |
 | U7 product metrics | [ ] | [ ] | [ ] | [ ] |
 
 - [ ] Build and test: `construction/build-and-test.md`
@@ -48,3 +48,5 @@ Tick a stage only after the user has approved its artifacts.
 - 2026-11-18: U4 and U5 done together (the shell and its pages only make
   sense together): 3 new tests, 264 in all; checked in screenshots at two
   widths, both themes, both languages. Bolt A3 done.
+- 2026-11-18: U6 done: 8 new tests, 272 in all. Status for features only;
+  products get it with PRD 08's hypothetical ones. Bolt A4 done.

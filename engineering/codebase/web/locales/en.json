@@ -63,7 +63,14 @@
       "ideation": "Ideation",
       "pitch": "Pitch",
       "approved": "Approved by the CFO"
-    }
+    },
+    "stepSince": "{{step}} since {{date}}",
+    "movedBy": "Moved here by {{name}} on {{date}}",
+    "moveTo": "Move to {{step}}",
+    "backTo": "Back to {{step}}",
+    "earlier_one": "{{count}} earlier step",
+    "earlier_other": "{{count}} earlier steps",
+    "historyLine": "{{step}}: {{name}}, {{date}}"
   },
   "company": {
     "title": "Company",

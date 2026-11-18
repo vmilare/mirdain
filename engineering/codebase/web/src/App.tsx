@@ -116,7 +116,15 @@ function OpenPage(props: OpenPageProps): JSX.Element {
         />
       );
     case "feature":
-      return <FeatureScreen key={route.featureId} featureId={route.featureId} navigate={props.navigate} user={props.user} />;
+      return (
+        <FeatureScreen
+          key={route.featureId}
+          featureId={route.featureId}
+          navigate={props.navigate}
+          user={props.user}
+          onChanged={props.onPortfolioChanged}
+        />
+      );
     case "company":
       return (
         <CompanyPage company={props.portfolio.company} user={props.user} users={props.users} onUsersChanged={props.onUsersChanged} />

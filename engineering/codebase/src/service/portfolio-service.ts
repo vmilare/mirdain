@@ -1,7 +1,16 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { IsoDate } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import type { Company, Feature, FeatureDetails, Product, ProductDetails, User } from "../domain/portfolio.ts";
+import type {
+  Company,
+  Feature,
+  FeatureDetails,
+  ImplementationStatus,
+  Product,
+  ProductDetails,
+  StatusChange,
+  User,
+} from "../domain/portfolio.ts";
 import { inTransaction } from "../storage/database.ts";
 import { readInitiative } from "../storage/initiatives.ts";
 import {
@@ -17,13 +26,20 @@ import {
 import { createInitiative } from "./case-service.ts";
 import { NotFoundError, ValidationError } from "./errors.ts";
 import { readableId } from "./ids.ts";
+import { getFeatureStatus, startFeatureStatus } from "./status-service.ts";
 
 // The company, its products and their features (PRD 01, R2 to R4). Every
 // change is signed by the user who made it.
 
+// A feature and the step it is at now (R16).
+export interface FeatureSummary {
+  feature: Feature;
+  status: StatusChange;
+}
+
 export interface ProductSummary {
   product: Product;
-  features: Feature[];
+  features: FeatureSummary[];
 }
 
 // Everything the sidebar needs in one answer.
@@ -36,6 +52,7 @@ export interface Portfolio {
 export interface FeatureView {
   feature: Feature;
   product: Product;
+  status: ImplementationStatus;
 }
 
 // What a new feature's case starts with: today's Tarumã settings (a 36-month
@@ -58,14 +75,21 @@ export interface NewFeature {
 export function getPortfolio(database: DatabaseSync): Portfolio {
   const products: ProductSummary[] = [];
   for (const product of listProducts(database)) {
-    products.push({ product: product, features: listFeatures(database, product.id) });
+    products.push(summarize(database, product));
   }
   return { company: readCompany(database), products: products };
 }
 
 export function getProduct(database: DatabaseSync, productId: string): ProductSummary {
-  const product: Product = requireProduct(database, productId);
-  return { product: product, features: listFeatures(database, productId) };
+  return summarize(database, requireProduct(database, productId));
+}
+
+function summarize(database: DatabaseSync, product: Product): ProductSummary {
+  const features: FeatureSummary[] = [];
+  for (const feature of listFeatures(database, product.id)) {
+    features.push({ feature: feature, status: getFeatureStatus(database, feature.id).current });
+  }
+  return { product: product, features: features };
 }
 
 // Existing products only: hypothetical ones arrive with PRD 08.
@@ -130,6 +154,7 @@ export function addFeature(
       createdOn: today,
       createdBy: by.name,
     });
+    startFeatureStatus(database, id, by, today);
   });
   return getFeature(database, id);
 }
@@ -139,7 +164,11 @@ export function getFeature(database: DatabaseSync, featureId: string): FeatureVi
   if (feature === null) {
     throw new NotFoundError(`No feature "${featureId}"`);
   }
-  return { feature: feature, product: requireProduct(database, feature.productId) };
+  return {
+    feature: feature,
+    product: requireProduct(database, feature.productId),
+    status: getFeatureStatus(database, featureId),
+  };
 }
 
 function requireProduct(database: DatabaseSync, productId: string): Product {

@@ -145,8 +145,8 @@ function namesOf(portfolio: Portfolio): string[][] {
   const rows: string[][] = [];
   for (const summary of portfolio.products) {
     const row: string[] = [summary.product.name];
-    for (const feature of summary.features) {
-      row.push(feature.name);
+    for (const item of summary.features) {
+      row.push(item.feature.name);
     }
     rows.push(row);
   }

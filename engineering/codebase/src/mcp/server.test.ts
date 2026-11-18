@@ -82,7 +82,7 @@ describe("MCP server", (): void => {
 
     expect(answer).toEqual({
       company: "Not set up yet",
-      products: [{ id: "digital-account", name: "Digital account", kind: "existing", features: [{ id: "pix", name: "Pix", caseId: "pix" }] }],
+      products: [{ id: "digital-account", name: "Digital account", kind: "existing", features: [{ id: "pix", name: "Pix", caseId: "pix", step: "idea" }] }],
     });
   });
 

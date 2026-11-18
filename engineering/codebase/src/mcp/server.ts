@@ -250,6 +250,8 @@ interface PortfolioFeature {
   id: string;
   name: string;
   caseId: string;
+  // Where it is between idea and the CFO's approval (PRD 01, R16).
+  step: string;
 }
 
 interface PortfolioProduct {
@@ -264,8 +266,8 @@ function compactPortfolio(portfolio: Portfolio): unknown {
   const products: PortfolioProduct[] = [];
   for (const summary of portfolio.products) {
     const features: PortfolioFeature[] = [];
-    for (const feature of summary.features) {
-      features.push({ id: feature.id, name: feature.name, caseId: feature.initiativeId });
+    for (const item of summary.features) {
+      features.push({ id: item.feature.id, name: item.feature.name, caseId: item.feature.initiativeId, step: item.status.step });
     }
     products.push({ id: summary.product.id, name: summary.product.name, kind: summary.product.kind, features: features });
   }

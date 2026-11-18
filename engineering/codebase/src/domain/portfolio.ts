@@ -92,3 +92,31 @@ export interface MetricInput {
   enteredOn: IsoDate;
   enteredBy: string;
 }
+
+// ---- Implementation status (PRD 01, R16) ----
+
+// Where an initiative is, from idea to the CFO's approval, in order. This
+// array is the only list of steps: the type below is read from it, so a
+// step added here is a step everywhere, and the order of the array is the
+// order of the journey.
+export const IMPLEMENTATION_STEPS = ["idea", "brief", "lever-map", "ideation", "pitch", "approved"] as const;
+
+// "idea" | "brief" | "lever-map" | "ideation" | "pitch" | "approved"
+export type ImplementationStep = (typeof IMPLEMENTATION_STEPS)[number];
+
+// What has a status. Features now; hypothetical products with PRD 08.
+export type StatusSubject = "feature" | "product";
+
+// One move to a step. Moves are only ever added (core principle 2): the
+// newest is the current step, the older ones are its history.
+export interface StatusChange {
+  step: ImplementationStep;
+  changedOn: IsoDate;
+  changedBy: string;
+}
+
+export interface ImplementationStatus {
+  current: StatusChange;
+  // Earlier moves, oldest first. Doesn't include `current`.
+  history: StatusChange[];
+}

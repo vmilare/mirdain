@@ -1107,3 +1107,87 @@ table.pnl tbody tr:last-child td {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Implementation status (PRD 01, R16): the journey on a feature's page,
+   and a compact meter in lists. The current step is written as well as
+   coloured (appearance rule 4). */
+.journey-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.journey-top {
+  display: grid;
+  gap: 8px;
+}
+
+.journey {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.journey li {
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.journey li.done {
+  color: var(--ink);
+}
+
+.journey li[aria-current="step"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.journey-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.actions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.journey-history {
+  margin-top: 8px;
+  gap: 4px;
+}
+
+.step-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.steps {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+
+.steps i {
+  width: 14px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  display: inline-block;
+}
+
+.steps i.on {
+  background: var(--accent);
+}

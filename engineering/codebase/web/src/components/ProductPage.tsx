@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent, JSX } from "react";
-import type { Feature, Product } from "../../../src/domain/portfolio.ts";
-import type { FeatureView, ProductSummary } from "../../../src/service/portfolio-service.ts";
+import type { Product } from "../../../src/domain/portfolio.ts";
+import type { FeatureSummary, FeatureView, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { addFeature, fetchProduct, renameProduct } from "../api.ts";
 import { formatDate } from "../format.ts";
 import { messageOf, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
+import { StepMeter } from "./Journey.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
 export interface ProductPageProps {
@@ -133,7 +134,7 @@ interface FeatureListProps {
 function FeatureList(props: FeatureListProps): JSX.Element {
   const { t, language }: Text = useText();
   const [adding, setAdding]: State<boolean> = useState<boolean>(false);
-  const features: Wire<Feature[]> = props.summary.features;
+  const features: Wire<FeatureSummary[]> = props.summary.features;
 
   return (
     <section className="stack-tight">
@@ -154,16 +155,19 @@ function FeatureList(props: FeatureListProps): JSX.Element {
       {features.length === 0 && !adding && <p className="muted">{t("product.noFeatures")}</p>}
       <div className="features">
         {features.map(
-          (feature: Wire<Feature>): JSX.Element => (
-            <div key={feature.id} className="feature">
+          (item: Wire<FeatureSummary>): JSX.Element => (
+            <div key={item.feature.id} className="feature">
               <div className="feature-text">
                 <h3>
-                  <RouteLink to={{ page: "feature", featureId: feature.id }} navigate={props.navigate}>
-                    {feature.name}
+                  <RouteLink to={{ page: "feature", featureId: item.feature.id }} navigate={props.navigate}>
+                    {item.feature.name}
                   </RouteLink>
                 </h3>
                 <div className="meta">
-                  <span>{t("product.proposedBy", { name: feature.createdBy, date: formatDate(feature.createdOn, language) })}</span>
+                  <StepMeter status={item.status} />
+                  <span>
+                    {t("product.proposedBy", { name: item.feature.createdBy, date: formatDate(item.feature.createdOn, language) })}
+                  </span>
                 </div>
               </div>
             </div>

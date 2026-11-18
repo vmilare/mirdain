@@ -19,6 +19,7 @@ import type { ActualEntry } from "../model/actuals.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
+import type { Direction } from "../service/status-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
@@ -114,6 +115,12 @@ export const productDetailsSchema: z.ZodType<ProductDetails> = z.object({
   name: requiredTextSchema,
   description: z.string(),
 });
+
+export interface MoveRequest {
+  direction: Direction;
+}
+
+export const moveSchema: z.ZodType<MoveRequest> = z.object({ direction: z.enum(["next", "previous"]) });
 
 export const newFeatureSchema: z.ZodType<NewFeature> = z.object({
   name: requiredTextSchema,

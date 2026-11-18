@@ -84,7 +84,10 @@ describe("demo case", async (): Promise<void> => {
   it("puts the Pix case under Digital account, beside Partner credit", (): void => {
     expect(portfolio.company).toMatchObject({ name: "Tarumã" });
     expect(portfolio.products).toMatchObject([
-      { product: { id: "digital-account" }, features: [{ name: "Pix through the chatbot", initiativeId: DEMO_INITIATIVE.id }] },
+      {
+        product: { id: "digital-account" },
+        features: [{ feature: { name: "Pix through the chatbot", initiativeId: DEMO_INITIATIVE.id }, status: { step: "brief" } }],
+      },
       { product: { id: "partner-credit" }, features: [] },
     ]);
   });

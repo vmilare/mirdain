@@ -149,12 +149,25 @@ const SCHEMA: string = `
     entered_on    TEXT NOT NULL,
     entered_by    TEXT NOT NULL
   );
+
+  -- PRD 01, R16: each move of a feature (or, with PRD 08, a hypothetical
+  -- product) to a step of its journey. Only ever added.
+  CREATE TABLE IF NOT EXISTS status_changes (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    subject_kind  TEXT NOT NULL,
+    subject_id    TEXT NOT NULL,
+    step          TEXT NOT NULL,
+    changed_on    TEXT NOT NULL,
+    changed_by    TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).
 // Version 1 was the prototype, which never set it, so its files read 0.
 // We don't migrate old files: the demo file is rebuilt by `npm run demo`
-// (tech spec 261118-app-structure). Raise this whenever SCHEMA changes.
+// (tech spec 261118-app-structure). A new table needs no new version: on a
+// file at this version, CREATE TABLE IF NOT EXISTS adds it. Raise it when a
+// change can't be applied that way, such as a new or changed column.
 export const SCHEMA_VERSION: number = 2;
 
 // Thrown when a database file doesn't match this version of the code.

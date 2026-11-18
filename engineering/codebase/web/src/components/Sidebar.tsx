@@ -1,8 +1,8 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import { APP_NAME } from "../../../src/config/app.ts";
-import type { Feature, User } from "../../../src/domain/portfolio.ts";
-import type { Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
+import type { User } from "../../../src/domain/portfolio.ts";
+import type { FeatureSummary, Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { LANGUAGES, switchLanguage } from "../i18n.ts";
 import type { Language } from "../i18n.ts";
 import { useText } from "../react-helpers.ts";
@@ -106,15 +106,15 @@ function ProductNav(props: ProductNavProps): JSX.Element {
         {props.summary.product.name}
       </RouteLink>
       {props.summary.features.map(
-        (feature: Wire<Feature>): JSX.Element => (
+        (item: Wire<FeatureSummary>): JSX.Element => (
           <RouteLink
-            key={feature.id}
-            to={{ page: "feature", featureId: feature.id }}
+            key={item.feature.id}
+            to={{ page: "feature", featureId: item.feature.id }}
             navigate={props.navigate}
             className="nav-item nav-feature"
-            current={props.route.page === "feature" && props.route.featureId === feature.id}
+            current={props.route.page === "feature" && props.route.featureId === item.feature.id}
           >
-            {feature.name}
+            {item.feature.name}
           </RouteLink>
         ),
       )}
