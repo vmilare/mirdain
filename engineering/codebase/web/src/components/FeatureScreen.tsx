@@ -46,8 +46,8 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
     <div className="stack">
       <div className="feature-head">
         <p className="crumbs">
-          <RouteLink to={{ page: "products" }} navigate={props.navigate}>
-            {t("nav.products")}
+          <RouteLink to={{ page: "features", section: "all" }} navigate={props.navigate}>
+            {t("nav.features")}
           </RouteLink>
           {" / "}
           <RouteLink to={{ page: "product", productId: view.product.id }} navigate={props.navigate}>

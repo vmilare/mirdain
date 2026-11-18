@@ -52,3 +52,9 @@ Tick a stage only after the user has approved its artifacts.
   products get it with PRD 08's hypothetical ones. Bolt A4 done.
 - 2026-11-18: U7 done: 20 new tests, 292 in all. Bolt A5 done; all seven
   units built the same day (founder: "go on until the last U of PRD 01").
+- 2026-11-18: after review, the founder asked for the 2026-11-17 structure as
+  three tabs with subtabs (decision log). The router now has a route per
+  subtab (`/app/<tab>/<subtab>`, products and features inside their tab);
+  the sidebar is a tree; Features has its own tab (All features, New
+  feature, Implementation board); unbuilt subtabs show a placeholder.
+  Claude's miss: PRD 01's revision box said three areas, and U4 built two.

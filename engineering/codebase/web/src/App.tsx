@@ -5,8 +5,10 @@ import type { Portfolio } from "../../src/service/portfolio-service.ts";
 import { fetchPortfolio, fetchUsers } from "./api.ts";
 import { CompanyPage } from "./components/CompanyPage.tsx";
 import { FeatureScreen } from "./components/FeatureScreen.tsx";
+import { AllFeatures, FeatureImplementation, NewFeaturePage } from "./components/FeaturesPage.tsx";
+import { Placeholder } from "./components/Placeholder.tsx";
 import { ProductPage } from "./components/ProductPage.tsx";
-import { ProductsPage } from "./components/ProductsPage.tsx";
+import { ExistingProducts, NewProductPage } from "./components/ProductsPage.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SignIn } from "./components/SignIn.tsx";
 import { useLoader, useText } from "./react-helpers.ts";
@@ -62,7 +64,6 @@ function Workspace(props: WorkspaceProps): JSX.Element {
   return (
     <div className="shell">
       <Sidebar
-        portfolio={portfolio.data}
         route={navigation.route}
         navigate={navigation.navigate}
         user={props.user}
@@ -100,12 +101,30 @@ interface OpenPageProps {
 }
 
 // The page the address bar names. `key` gives each product and feature its
-// own component, so its state starts fresh when another one opens.
+// own component, so its state starts fresh when another one opens. A subtab
+// a later PRD brings shows its placeholder.
 function OpenPage(props: OpenPageProps): JSX.Element {
   const route: Route = props.route;
   switch (route.page) {
     case "products":
-      return <ProductsPage portfolio={props.portfolio} navigate={props.navigate} onChanged={props.onPortfolioChanged} />;
+      if (route.section === "existing") {
+        return <ExistingProducts portfolio={props.portfolio} navigate={props.navigate} />;
+      }
+      if (route.section === "new") {
+        return <NewProductPage navigate={props.navigate} onChanged={props.onPortfolioChanged} />;
+      }
+      return <Placeholder route={route} />;
+    case "features":
+      if (route.section === "all") {
+        return <AllFeatures portfolio={props.portfolio} navigate={props.navigate} />;
+      }
+      if (route.section === "new") {
+        return <NewFeaturePage portfolio={props.portfolio} navigate={props.navigate} onChanged={props.onPortfolioChanged} />;
+      }
+      if (route.section === "implementation") {
+        return <FeatureImplementation portfolio={props.portfolio} navigate={props.navigate} />;
+      }
+      return <Placeholder route={route} />;
     case "product":
       return (
         <ProductPage
@@ -126,6 +145,9 @@ function OpenPage(props: OpenPageProps): JSX.Element {
         />
       );
     case "company":
+      if (route.section !== "access") {
+        return <Placeholder route={route} />;
+      }
       return (
         <CompanyPage company={props.portfolio.company} user={props.user} users={props.users} onUsersChanged={props.onUsersChanged} />
       );

@@ -3,52 +3,119 @@ import type { State } from "./react-helpers.ts";
 
 // Which page of the product is open, kept in the address bar so that a page
 // can be bookmarked, reloaded and reached with the browser's back and
-// forward buttons (PRD 01, FR7). Four pages don't need a router library:
-// the browser's History API does the work (learning log, 2026-11-18).
+// forward buttons (PRD 01, FR7). The browser's History API does the work
+// (learning log, 2026-11-18).
+//
+// The founder's structure (decision log, 2026-11-17): three tabs, Company,
+// Products and Features, each with its subtabs. A product or a feature
+// opens inside its tab.
 
 // The product lives under this path; the marketing website (PRD 07) has
 // everything else.
 export const PRODUCT_PATH: string = "/app";
 
+export type Tab = "company" | "products" | "features";
+
+export type CompanySection = "statements" | "runway" | "pro-forma" | "goals" | "access" | "import-export";
+export type ProductsSection = "existing" | "hypothetical" | "new" | "implementation";
+export type FeaturesSection = "all" | "hypothetical" | "new" | "implementation" | "goals";
+
+// Each tab's subtabs, in the order the sidebar lists them.
+export const COMPANY_SECTIONS: CompanySection[] = ["statements", "runway", "pro-forma", "goals", "access", "import-export"];
+export const PRODUCTS_SECTIONS: ProductsSection[] = ["existing", "hypothetical", "new", "implementation"];
+export const FEATURES_SECTIONS: FeaturesSection[] = ["all", "hypothetical", "new", "implementation", "goals"];
+
 export type Route =
-  | { page: "products" }
+  | { page: "company"; section: CompanySection }
+  | { page: "products"; section: ProductsSection }
+  // One existing product, opened from Products › Existing.
   | { page: "product"; productId: string }
-  | { page: "feature"; featureId: string }
-  | { page: "company" };
+  | { page: "features"; section: FeaturesSection }
+  // One feature, opened from Features › All features.
+  | { page: "feature"; featureId: string };
 
-export const HOME: Route = { page: "products" };
+// Where each tab opens: its first subtab that works today.
+export const TAB_HOMES: Record<Tab, Route> = {
+  company: { page: "company", section: "access" },
+  products: { page: "products", section: "existing" },
+  features: { page: "features", section: "all" },
+};
 
-// "/app/products/digital-account" → { page: "product", productId: "digital-account" }.
-// Anything it doesn't recognize opens the products list.
+export const HOME: Route = TAB_HOMES.products;
+
+// Which tab a page belongs to, for the sidebar.
+export function tabOf(route: Route): Tab {
+  switch (route.page) {
+    case "company":
+      return "company";
+    case "products":
+    case "product":
+      return "products";
+    case "features":
+    case "feature":
+      return "features";
+  }
+}
+
+function isCompanySection(text: string): text is CompanySection {
+  return COMPANY_SECTIONS.some((section: CompanySection): boolean => section === text);
+}
+
+function isProductsSection(text: string): text is ProductsSection {
+  return PRODUCTS_SECTIONS.some((section: ProductsSection): boolean => section === text);
+}
+
+function isFeaturesSection(text: string): text is FeaturesSection {
+  return FEATURES_SECTIONS.some((section: FeaturesSection): boolean => section === text);
+}
+
+// "/app/products/existing/digital-account" → { page: "product", productId: "digital-account" }.
+// A tab alone opens its main subtab (TAB_HOMES); anything unknown opens HOME.
 export function routeFromPath(path: string): Route {
   if (!path.startsWith(PRODUCT_PATH)) {
     return HOME;
   }
   const parts: string[] = path.slice(PRODUCT_PATH.length).split("/").filter((part: string): boolean => part !== "");
-  const section: string | undefined = parts[0];
-  const id: string | undefined = parts[1];
-  if (section === "company" && parts.length === 1) {
-    return { page: "company" };
+  const tab: string = parts[0] ?? "";
+  const section: string = parts[1] ?? "";
+  const id: string | undefined = parts[2];
+  if (parts.length > 3) {
+    return HOME;
   }
-  if (section === "products" && id !== undefined && parts.length === 2) {
-    return { page: "product", productId: decodeURIComponent(id) };
+  if (tab === "company" && id === undefined) {
+    return { page: "company", section: isCompanySection(section) ? section : "access" };
   }
-  if (section === "features" && id !== undefined && parts.length === 2) {
-    return { page: "feature", featureId: decodeURIComponent(id) };
+  if (tab === "products") {
+    if (section === "existing" && id !== undefined) {
+      return { page: "product", productId: decodeURIComponent(id) };
+    }
+    if (id === undefined) {
+      return { page: "products", section: isProductsSection(section) ? section : "existing" };
+    }
+  }
+  if (tab === "features") {
+    if (section === "all" && id !== undefined) {
+      return { page: "feature", featureId: decodeURIComponent(id) };
+    }
+    if (id === undefined) {
+      return { page: "features", section: isFeaturesSection(section) ? section : "all" };
+    }
   }
   return HOME;
 }
 
 export function pathOf(route: Route): string {
   switch (route.page) {
-    case "products":
-      return `${PRODUCT_PATH}/products`;
-    case "product":
-      return `${PRODUCT_PATH}/products/${encodeURIComponent(route.productId)}`;
-    case "feature":
-      return `${PRODUCT_PATH}/features/${encodeURIComponent(route.featureId)}`;
     case "company":
-      return `${PRODUCT_PATH}/company`;
+      return `${PRODUCT_PATH}/company/${route.section}`;
+    case "products":
+      return `${PRODUCT_PATH}/products/${route.section}`;
+    case "product":
+      return `${PRODUCT_PATH}/products/existing/${encodeURIComponent(route.productId)}`;
+    case "features":
+      return `${PRODUCT_PATH}/features/${route.section}`;
+    case "feature":
+      return `${PRODUCT_PATH}/features/all/${encodeURIComponent(route.featureId)}`;
   }
 }
 

@@ -15,40 +15,22 @@ export interface CompanyPageProps {
   onUsersChanged: () => void;
 }
 
-// The company's financial pieces, specified in PRD 02. Until company setup
-// is built, each has its place here and says what will fill it.
-type SetupSection = "statements" | "runway" | "proForma" | "goals" | "importExport";
-
-const SETUP_SECTIONS: SetupSection[] = ["statements", "runway", "proForma", "goals", "importExport"];
-
-// The company (PRD 01, R6 and R15): who it is, who has access, and the
-// places company setup (PRD 02) will fill.
+// Company › Access (PRD 01, R6 and R15): who the company is, and who has
+// access to it. The other Company subtabs come with company setup (PRD 02).
 export function CompanyPage(props: CompanyPageProps): JSX.Element {
   const { t }: Text = useText();
   return (
     <div className="stack">
       <div className="page-head">
         <div>
-          <h1>{props.company?.name ?? t("company.title")}</h1>
+          <p className="crumbs">{props.company?.name ?? t("company.title")}</p>
+          <h1>{t("nav.section.company.access")}</h1>
           {props.company === null && <p className="muted">{t("company.notSetUp")}</p>}
         </div>
       </div>
       <div className="cols-even">
-        {props.company !== null && <About company={props.company} />}
         <Access user={props.user} users={props.users} onChanged={props.onUsersChanged} />
-        <div className="panel placeholder stack-tight">
-          <div>
-            <h2>{t("company.financials")}</h2>
-            <p className="small muted">{t("company.comesWithSetup")}</p>
-          </div>
-          <ul className="list-plain muted">
-            {SETUP_SECTIONS.map(
-              (section: SetupSection): JSX.Element => (
-                <li key={section}>{t(`company.sections.${section}`)}</li>
-              ),
-            )}
-          </ul>
-        </div>
+        {props.company !== null && <About company={props.company} />}
       </div>
     </div>
   );

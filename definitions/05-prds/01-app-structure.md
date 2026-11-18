@@ -420,3 +420,7 @@ Before that, "not modeled yet".
   model. Margin has no revenue taxes until company setup. Not built, as
   planned: R10 to R14 (KPI map from the profile, cohort chart, filters,
   platforms) and feature goals.
+- 2026-11-18: the shell follows the founder's three tabs with subtabs
+  (decision log, 2026-11-18): Company, Products and Features as a tree in
+  the sidebar; unbuilt subtabs show what they will hold. Features got their
+  own tab, with All features, New feature and an Implementation board.

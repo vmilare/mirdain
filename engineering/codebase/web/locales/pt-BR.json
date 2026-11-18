@@ -19,7 +19,32 @@
   "nav": {
     "workspace": "Espaço de trabalho",
     "company": "Empresa",
-    "products": "Produtos"
+    "products": "Produtos",
+    "features": "Funcionalidades",
+    "soon": "em breve",
+    "section": {
+      "company": {
+        "statements": "Demonstrações financeiras",
+        "runway": "Queima de caixa e runway",
+        "pro-forma": "Pro forma",
+        "goals": "Metas",
+        "access": "Acesso",
+        "import-export": "Importar e exportar"
+      },
+      "products": {
+        "existing": "Existentes",
+        "hypothetical": "Hipotéticos",
+        "new": "Novo produto",
+        "implementation": "Implementação"
+      },
+      "features": {
+        "all": "Todas",
+        "hypothetical": "Hipotéticas",
+        "new": "Nova funcionalidade",
+        "implementation": "Implementação",
+        "goals": "Metas"
+      }
+    }
   },
   "role": {
     "administrator": "Administrador(a)",
@@ -37,7 +62,9 @@
     "featureCount_one": "{{count}} funcionalidade",
     "featureCount_other": "{{count}} funcionalidades",
     "noFeatures": "Nenhuma funcionalidade ainda",
-    "none": "Nenhum produto ainda. Adicione o primeiro."
+    "none": "Nenhum produto ainda. Adicione o primeiro.",
+    "newTitle": "Novo produto",
+    "newSubtitle": "Algo que a empresa vende hoje. Produtos hipotéticos chegam com novos produtos (PRD 08)."
   },
   "product": {
     "rename": "Renomear",
@@ -53,6 +80,37 @@
     "create": "Criar a funcionalidade e seu caso",
     "proposedBy": "Proposta por {{name}} em {{date}}",
     "addedBy": "Adicionado por {{name}} em {{date}}"
+  },
+  "features": {
+    "title": "Todas as funcionalidades",
+    "subtitle": "Cada funcionalidade proposta, por produto, com o ponto em que está na jornada.",
+    "none": "Nenhuma funcionalidade proposta ainda.",
+    "product": "Produto",
+    "pickProduct": "Escolha um produto",
+    "newTitle": "Propor funcionalidade",
+    "newSubtitle": "Ela é criada com seu próprio caso, na etapa de ideia.",
+    "implementationTitle": "Implementação",
+    "implementationSubtitle": "Cada funcionalidade pela etapa em que está, da ideia à aprovação do CFO.",
+    "empty": "—"
+  },
+  "placeholder": {
+    "comesWith": "Chega com {{prd}}.",
+    "openDecision": "Ainda em definição (decisões em aberto, \"Gestão de funcionalidades\").",
+    "company": {
+      "statements": "DRE, balanço e fluxo de caixa, separados por produto, a partir dos últimos 24 meses da empresa.",
+      "runway": "Com que velocidade a empresa consome caixa, e quantos meses ainda tem, projetados.",
+      "pro-forma": "As demonstrações projetadas com a implementação dos produtos e seus cenários.",
+      "goals": "As metas financeiras da empresa, definidas pelo FP&A, contra as quais cada caso é medido.",
+      "import-export": "Trazer os números financeiros da empresa do Excel, e levá-los de volta."
+    },
+    "products": {
+      "hypothetical": "Produtos que ainda não existem. O caso de cada um é a sua própria DRE, a partir de uma base zero.",
+      "implementation": "Onde cada produto hipotético está, da ideia à aprovação do CFO."
+    },
+    "features": {
+      "hypothetical": "Funcionalidades ainda não construídas, além das que já estão nos seus produtos.",
+      "goals": "As metas de cada funcionalidade em métricas de marketing e operação: a barra que ela precisa atingir para gerar valor."
+    }
   },
   "status": {
     "journey": "Jornada",
@@ -128,16 +186,7 @@
     "remove": "Remover",
     "removeAsk": "Remover {{name}}? A pessoa não poderá mais entrar.",
     "cancel": "Cancelar",
-    "you": "você",
-    "financials": "Finanças",
-    "comesWithSetup": "A configuração da empresa (FP&A) traz estas partes das demonstrações passadas da empresa.",
-    "sections": {
-      "statements": "Demonstrações financeiras por produto",
-      "runway": "Queima de caixa e runway",
-      "proForma": "Demonstrações pro forma",
-      "goals": "Metas financeiras",
-      "importExport": "Importar e exportar"
-    }
+    "you": "você"
   },
   "tabs": {
     "assumptions": "Premissas",

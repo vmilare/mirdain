@@ -19,7 +19,32 @@
   "nav": {
     "workspace": "Workspace",
     "company": "Company",
-    "products": "Products"
+    "products": "Products",
+    "features": "Features",
+    "soon": "soon",
+    "section": {
+      "company": {
+        "statements": "Financial statements",
+        "runway": "Cash burn and runway",
+        "pro-forma": "Pro forma",
+        "goals": "Goals",
+        "access": "Access",
+        "import-export": "Import and export"
+      },
+      "products": {
+        "existing": "Existing",
+        "hypothetical": "Hypothetical",
+        "new": "New product",
+        "implementation": "Implementation"
+      },
+      "features": {
+        "all": "All features",
+        "hypothetical": "Hypothetical",
+        "new": "New feature",
+        "implementation": "Implementation",
+        "goals": "Goals"
+      }
+    }
   },
   "role": {
     "administrator": "Administrator",
@@ -37,7 +62,9 @@
     "featureCount_one": "{{count}} feature",
     "featureCount_other": "{{count}} features",
     "noFeatures": "No features yet",
-    "none": "No products yet. Add the first one."
+    "none": "No products yet. Add the first one.",
+    "newTitle": "New product",
+    "newSubtitle": "Something the company sells today. Hypothetical products come with new products (PRD 08)."
   },
   "product": {
     "rename": "Rename",
@@ -53,6 +80,37 @@
     "create": "Create the feature and its case",
     "proposedBy": "Proposed by {{name}} on {{date}}",
     "addedBy": "Added by {{name}} on {{date}}"
+  },
+  "features": {
+    "title": "All features",
+    "subtitle": "Every feature proposed, by product, with where it is on its journey.",
+    "none": "No features proposed yet.",
+    "product": "Product",
+    "pickProduct": "Choose a product",
+    "newTitle": "Propose a feature",
+    "newSubtitle": "It's created with its own case, at the idea step.",
+    "implementationTitle": "Implementation",
+    "implementationSubtitle": "Every feature by the step it's at, from idea to the CFO's approval.",
+    "empty": "—"
+  },
+  "placeholder": {
+    "comesWith": "Comes with {{prd}}.",
+    "openDecision": "Still being defined (open decisions, \"Feature management\").",
+    "company": {
+      "statements": "The income statement, balance sheet and cash flow, split by product, from the company's past 24 months.",
+      "runway": "How fast the company spends cash, and how many months it has left, projected forward.",
+      "pro-forma": "The statements projected forward with the products' implementation and their scenarios.",
+      "goals": "The company's financial goals, set by FP&A, that every case is measured against.",
+      "import-export": "Bring the company's financial figures in from Excel, and take them out again."
+    },
+    "products": {
+      "hypothetical": "Products that don't exist yet. Each one's case is its own P&L, from a zero baseline.",
+      "implementation": "Where each hypothetical product is, from idea to the CFO's approval."
+    },
+    "features": {
+      "hypothetical": "Features that aren't built yet, apart from the ones already in your products.",
+      "goals": "Each feature's goals in marketing and operating metrics: the bar it must reach to bring value."
+    }
   },
   "status": {
     "journey": "Journey",
@@ -128,16 +186,7 @@
     "remove": "Remove",
     "removeAsk": "Remove {{name}}? They won't be able to sign in.",
     "cancel": "Cancel",
-    "you": "you",
-    "financials": "Financials",
-    "comesWithSetup": "Company setup (FP&A) brings these in from the company's past statements.",
-    "sections": {
-      "statements": "Financial statements by product",
-      "runway": "Cash burn and runway",
-      "proForma": "Pro forma statements",
-      "goals": "Financial goals",
-      "importExport": "Import and export"
-    }
+    "you": "you"
   },
   "tabs": {
     "assumptions": "Assumptions",

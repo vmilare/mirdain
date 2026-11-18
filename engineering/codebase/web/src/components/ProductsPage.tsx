@@ -9,45 +9,33 @@ import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { RouteLink } from "./RouteLink.tsx";
 
-export interface ProductsPageProps {
+export interface ExistingProductsProps {
   portfolio: Wire<Portfolio>;
   navigate: (route: Route) => void;
-  onChanged: () => void;
 }
 
-// What the company sells (PRD 01, R3), one card per product. Hypothetical
-// products (PRD 08) will get their own list.
-export function ProductsPage(props: ProductsPageProps): JSX.Element {
+// Products › Existing (PRD 01, R3): what the company sells, one card each.
+export function ExistingProducts(props: ExistingProductsProps): JSX.Element {
   const { t }: Text = useText();
-  const [adding, setAdding]: State<boolean> = useState<boolean>(false);
   const companyName: string | undefined = props.portfolio.company?.name;
   const existing: Wire<ProductSummary[]> = props.portfolio.products.filter(
     (summary: Wire<ProductSummary>): boolean => summary.product.kind === "existing",
   );
 
-  function onAdded(product: Wire<Product>): void {
-    setAdding(false);
-    props.onChanged();
-    props.navigate({ page: "product", productId: product.id });
-  }
-
   return (
     <div className="stack">
       <div className="page-head">
         <div>
-          <h1>{t("products.title")}</h1>
+          <h1>{t("nav.section.products.existing")}</h1>
           <p className="muted">
             {companyName === undefined ? t("products.subtitleNoCompany") : t("products.subtitle", { company: companyName })}
           </p>
         </div>
-        {!adding && (
-          <button type="button" onClick={(): void => setAdding(true)}>
-            {t("products.add")}
-          </button>
-        )}
+        <button type="button" onClick={(): void => props.navigate({ page: "products", section: "new" })}>
+          {t("products.add")}
+        </button>
       </div>
-      {adding && <NewProductForm onAdded={onAdded} onCancel={(): void => setAdding(false)} />}
-      {existing.length === 0 && !adding && <p className="muted">{t("products.none")}</p>}
+      {existing.length === 0 && <p className="muted">{t("products.none")}</p>}
       <div className="products">
         {existing.map(
           (summary: Wire<ProductSummary>): JSX.Element => (
@@ -72,23 +60,27 @@ export function ProductsPage(props: ProductsPageProps): JSX.Element {
   );
 }
 
-interface NewProductFormProps {
-  onAdded: (product: Wire<Product>) => void;
-  onCancel: () => void;
+export interface NewProductPageProps {
+  navigate: (route: Route) => void;
+  onChanged: () => void;
 }
 
-function NewProductForm(props: NewProductFormProps): JSX.Element {
+// Products › New product: a product the company sells today. Hypothetical
+// products get their own form with PRD 08.
+export function NewProductPage(props: NewProductPageProps): JSX.Element {
   const { t }: Text = useText();
   const [name, setName]: State<string> = useState<string>("");
   const [description, setDescription]: State<string> = useState<string>("");
   const [error, setError]: State<string> = useState<string>("");
   const [saving, setSaving]: State<boolean> = useState<boolean>(false);
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+  async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setSaving(true);
     try {
-      props.onAdded(await addProduct({ name: name, description: description }));
+      const product: Wire<Product> = await addProduct({ name: name, description: description });
+      props.onChanged();
+      props.navigate({ page: "product", productId: product.id });
     } catch (caught: unknown) {
       setError(messageOf(caught));
       setSaving(false);
@@ -96,33 +88,33 @@ function NewProductForm(props: NewProductFormProps): JSX.Element {
   }
 
   return (
-    <form className="panel form-panel" onSubmit={(event: FormEvent<HTMLFormElement>): void => void onSubmit(event)}>
-      <label className="field">
-        <span>{t("products.name")}</span>
-        <input
-          id="new-product-name"
-          value={name}
-          required
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => setName(event.target.value)}
-        />
-      </label>
-      <label className="field">
-        <span>{t("products.description")}</span>
-        <input
-          id="new-product-description"
-          value={description}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => setDescription(event.target.value)}
-        />
-      </label>
-      {error !== "" && <p className="error">{error}</p>}
-      <div className="actions">
-        <button className="primary" type="submit" disabled={saving || name.trim() === ""}>
-          {t("products.create")}
-        </button>
-        <button type="button" onClick={props.onCancel}>
-          {t("products.cancel")}
-        </button>
+    <div className="stack">
+      <div className="page-head">
+        <div>
+          <h1>{t("products.newTitle")}</h1>
+          <p className="muted">{t("products.newSubtitle")}</p>
+        </div>
       </div>
-    </form>
+      <form className="panel form-panel" onSubmit={(event: FormEvent<HTMLFormElement>): void => void submit(event)}>
+        <label className="field">
+          <span>{t("products.name")}</span>
+          <input id="new-product-name" value={name} required onChange={(event: ChangeEvent<HTMLInputElement>): void => setName(event.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t("products.description")}</span>
+          <input
+            id="new-product-description"
+            value={description}
+            onChange={(event: ChangeEvent<HTMLInputElement>): void => setDescription(event.target.value)}
+          />
+        </label>
+        {error !== "" && <p className="error">{error}</p>}
+        <div className="actions">
+          <button className="primary" type="submit" disabled={saving || name.trim() === ""}>
+            {t("products.create")}
+          </button>
+        </div>
+      </form>
+    </div>
   );
 }

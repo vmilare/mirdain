@@ -274,16 +274,43 @@ a {
   box-shadow: inset 2px 0 0 var(--accent);
 }
 
-/* A product in the sidebar, and its features one step in. */
-.nav-product {
-  margin-top: 6px;
-  color: var(--ink);
+/* The three tabs (Company, Products, Features), each with its subtabs one
+   step in (decision log, 2026-11-17). */
+.nav-group {
+  display: grid;
+  gap: 1px;
+  margin-bottom: 10px;
 }
 
-.nav-feature {
-  padding-left: 20px;
+.nav-tab {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 6px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-tab:hover {
+  background: var(--surface-2);
+}
+
+.nav-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding-left: 18px;
   font-weight: 400;
   font-size: 13px;
+}
+
+/* A subtab whose content a later PRD brings. Written, not only coloured. */
+.soon {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--faint);
 }
 
 .who-name {
@@ -383,10 +410,39 @@ a {
     align-content: start;
   }
 
-  /* In a bar across the top, a tree of products and features would wrap
-     into a jumble; the Products page lists them anyway. */
-  .nav-product,
-  .nav-feature {
+  /* In a bar across the top: the three tabs in a row, and only the open
+     tab's subtabs under them. */
+  .nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    width: 100%;
+  }
+
+  .nav-group {
+    display: contents;
+  }
+
+  .nav-group .nav-sub {
+    display: none;
+  }
+
+  .nav-group.open .nav-sub {
+    display: flex;
+    order: 1;
+    padding-left: 8px;
+  }
+
+  .nav-group .nav-tab {
+    order: 0;
+  }
+
+  .nav-tab[aria-current="page"] {
+    background: var(--surface-2);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .nav-sub .soon {
     display: none;
   }
 
@@ -1279,4 +1335,58 @@ table.pnl tbody tr:last-child td {
 
 .num {
   font-variant-numeric: tabular-nums;
+}
+
+/* Features › All features: one heading per product. */
+.group-title {
+  margin: 0;
+  font-size: 15px;
+}
+
+/* Features › Implementation: one column per step. */
+.board-scroll {
+  overflow-x: auto;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(150px, 1fr));
+  gap: 10px;
+  min-width: 920px;
+}
+
+.board-column {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  background: var(--side);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+
+.board-column h2 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.board-card {
+  display: grid;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.board-card:hover {
+  border-color: var(--faint);
+}
+
+.board-card-name {
+  font-weight: 600;
+  font-size: 13px;
 }
