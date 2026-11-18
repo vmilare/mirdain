@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { EvidenceType } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import type { UserRole } from "../domain/portfolio.ts";
+import type { ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
   confidenceSchema,
@@ -18,6 +18,7 @@ import {
 import type { ActualEntry } from "../model/actuals.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
+import type { NewFeature } from "../service/portfolio-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
@@ -106,6 +107,18 @@ export interface NewUserRequest {
 export const newUserSchema: z.ZodType<NewUserRequest> = z.object({
   name: requiredTextSchema,
   role: userRoleSchema,
+});
+
+// A new product, or a product's new name and description.
+export const productDetailsSchema: z.ZodType<ProductDetails> = z.object({
+  name: requiredTextSchema,
+  description: z.string(),
+});
+
+export const newFeatureSchema: z.ZodType<NewFeature> = z.object({
+  name: requiredTextSchema,
+  description: z.string(),
+  question: requiredTextSchema,
 });
 
 // "?status=pending" in a URL; anything else means "all".

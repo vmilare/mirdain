@@ -14,11 +14,13 @@ import { createInitiative, getCaseView, runCase } from "../service/case-service.
 import type { AssumptionView, CaseResults, CaseView } from "../service/case-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "../service/errors.ts";
 import { listInbox, proposeSuggestion } from "../service/inbox-service.ts";
+import { getPortfolio } from "../service/portfolio-service.ts";
+import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
 
 // The MCP server (F12): tools the PM's own Claude calls, following our skill
 // (skill/SKILL.md). Three kinds of tools:
-// - read: the case, the template, the inbox;
+// - read: the company's products and features, the case, the template, the inbox;
 // - compute: run_case, whose numbers come from the model (core principle 1);
 // - propose: values, evidence and insights, which land in the inbox.
 // There is deliberately NO tool that accepts a suggestion: only a person in
@@ -54,6 +56,19 @@ const decimalTextField: z.ZodString = z
 
 export function createMcpServer(database: DatabaseSync, today: () => IsoDate): McpServer {
   const server: McpServer = new McpServer({ name: `${APP_NAME} case server`, version: "0.1.0" });
+
+  server.registerTool(
+    "list_portfolio",
+    {
+      title: "List the company's products and features",
+      description:
+        "Lists the company, its products and the features proposed for each, with each feature's case id. Start here to find the case behind the feature the PM is talking about, then use get_case and run_case with that id.",
+      annotations: { readOnlyHint: true },
+    },
+    function listPortfolioTool(): CallToolResult {
+      return respond((): unknown => compactPortfolio(getPortfolio(database)));
+    },
+  );
 
   server.registerTool(
     "list_cases",
@@ -229,6 +244,37 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
   );
 
   return server;
+}
+
+interface PortfolioFeature {
+  id: string;
+  name: string;
+  caseId: string;
+}
+
+interface PortfolioProduct {
+  id: string;
+  name: string;
+  kind: string;
+  features: PortfolioFeature[];
+}
+
+// What Claude needs to find a case: names and ids, no audit fields.
+function compactPortfolio(portfolio: Portfolio): unknown {
+  const products: PortfolioProduct[] = [];
+  for (const summary of portfolio.products) {
+    const features: PortfolioFeature[] = [];
+    for (const feature of summary.features) {
+      features.push({ id: feature.id, name: feature.name, caseId: feature.initiativeId });
+    }
+    products.push({ id: summary.product.id, name: summary.product.name, kind: summary.product.kind, features: features });
+  }
+  return {
+    // `?.` reads `name` only if there is a company; `??` replaces the
+    // undefined it gives otherwise.
+    company: portfolio.company?.name ?? "Not set up yet",
+    products: products,
+  };
 }
 
 interface CaseIdArgs {

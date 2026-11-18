@@ -3,6 +3,7 @@ import type { IsoDate } from "../domain/assumption.ts";
 import type { User, UserRole } from "../domain/portfolio.ts";
 import { insertUser, listCurrentUsers, markUserRemoved, readUser } from "../storage/users.ts";
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "./errors.ts";
+import { readableId } from "./ids.ts";
 
 // Who can sign in, and the rules for changing that (PRD 01, R15): only the
 // administrator adds and removes users, and there is always at least one
@@ -32,7 +33,8 @@ export function addUser(database: DatabaseSync, name: string, role: UserRole, by
       throw new ConflictError(`${cleanName} already has access`);
     }
   }
-  const id: string = freeIdFor(database, cleanName);
+  // A removed user's id stays taken: their past changes still point to it.
+  const id: string = readableId(cleanName, (candidate: string): boolean => readUser(database, candidate) !== null);
   insertUser(database, { id: id, name: cleanName, role: role, addedOn: today, addedBy: by.name });
   return requireUser(database, id);
 }
@@ -72,29 +74,4 @@ function countAdministrators(database: DatabaseSync): number {
     }
   }
   return count;
-}
-
-// "Ana Souza" → "ana-souza"; "Ana Souza" again (after a removal) →
-// "ana-souza-2". Readable ids make the database and the tests easy to read,
-// and they never change once given, even if the user is removed.
-function freeIdFor(database: DatabaseSync, name: string): string {
-  const base: string = slugOf(name);
-  let candidate: string = base;
-  let suffix: number = 2;
-  while (readUser(database, candidate) !== null) {
-    candidate = `${base}-${suffix}`;
-    suffix += 1;
-  }
-  return candidate;
-}
-
-function slugOf(name: string): string {
-  // NFD splits "ã" into "a" plus a combining tilde (U+0303); the combining
-  // marks (U+0300 to U+036F) are then dropped, leaving plain letters.
-  const withoutAccents: string = name.normalize("NFD").replace(/[̀-ͯ]/g, "");
-  const slug: string = withoutAccents
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  return slug === "" ? "user" : slug;
 }

@@ -1,6 +1,6 @@
 ---
 name: initiative-case
-description: Helps a product manager answer "Is this initiative a good idea, and how do I defend it to the CFO?" by working backwards to a business case on the PM's local case server (MCP tools list_cases, get_template, get_case, run_case, propose_*). Use when the PM asks whether a product initiative is worth doing, how to justify it, what its P&L impact would be, or wants help building, challenging or defending a business case.
+description: Helps a product manager answer "Is this initiative a good idea, and how do I defend it to the CFO?" by working backwards to a business case on the PM's local case server (MCP tools list_portfolio, list_cases, get_template, get_case, run_case, propose_*). Use when the PM asks whether a product initiative is worth doing, how to justify it, what its P&L impact would be, or wants help building, challenging or defending a business case.
 ---
 
 # Working backwards to a business case
@@ -34,9 +34,11 @@ past a step that needs their input. Keep each message short.
 
 - Restate the initiative in one sentence: what changes, for which customers,
   in which existing product.
-- Call `list_cases`. If a case for this question exists, use it. If not, agree
-  with the PM on the horizon (months), the launch month and the payback month
-  the CFO expects, then call `start_case`.
+- Call `list_portfolio`. If the PM's feature is listed under its product,
+  use its `caseId`. If not, ask the PM to add the feature on its product in
+  the web app (that creates its case), or, if they'd rather start here, call
+  `list_cases` and then `start_case` after agreeing the horizon (months), the
+  launch month and the payback month the CFO expects.
 
 ### 2. Name the initiative type
 

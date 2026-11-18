@@ -3,7 +3,7 @@ import type { Express, NextFunction, Request, RequestHandler, Response } from "e
 import type { DatabaseSync } from "node:sqlite";
 import { ZodError } from "zod";
 import type { AssumptionKey, Evidence, IsoDate } from "../domain/assumption.ts";
-import type { User } from "../domain/portfolio.ts";
+import type { ProductDetails, User } from "../domain/portfolio.ts";
 import type { SuggestionStatus } from "../domain/suggestion.ts";
 import { actualsTemplate, assumptionsTemplate, exportCaseWorkbook, parseActualsImport, parseAssumptionsImport } from "../io/excel.ts";
 import type { ImportedAssumption, ReportLanguage } from "../io/excel.ts";
@@ -30,6 +30,8 @@ import {
   proposeSuggestion,
   rejectSuggestion,
 } from "../service/inbox-service.ts";
+import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
+import type { NewFeature } from "../service/portfolio-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
@@ -38,8 +40,10 @@ import {
   changeAssumptionSchema,
   freezeSchema,
   idParamSchema,
+  newFeatureSchema,
   newInitiativeSchema,
   newUserSchema,
+  productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
   statusQuerySchema,
@@ -73,6 +77,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
   const signed: SignedInMiddleware = requireSignedIn(database);
 
   addUserRoutes(app, database, signed, today);
+  addPortfolioRoutes(app, database, signed, today);
 
   app.get("/api/initiatives", (request: Request, response: Response): void => {
     response.json(listInitiatives(database));
@@ -184,6 +189,37 @@ function addUserRoutes(app: Express, database: DatabaseSync, signed: SignedInMid
 
   app.delete("/api/users/:id", signed, (request: Request, response: SignedResponse): void => {
     response.json(removeUser(database, String(request.params.id), response.locals.user, today()));
+  });
+}
+
+// The company, its products and their features (PRD 01, R2 to R4).
+function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+  // The sidebar's tree: company, products, and each product's features.
+  app.get("/api/portfolio", (request: Request, response: Response): void => {
+    response.json(getPortfolio(database));
+  });
+
+  app.post("/api/products", signed, (request: Request, response: SignedResponse): void => {
+    const body: ProductDetails = productDetailsSchema.parse(request.body);
+    response.status(201).json(addProduct(database, body, response.locals.user, today()));
+  });
+
+  app.get("/api/products/:id", (request: Request, response: Response): void => {
+    response.json(getProduct(database, String(request.params.id)));
+  });
+
+  app.patch("/api/products/:id", signed, (request: Request, response: SignedResponse): void => {
+    const body: ProductDetails = productDetailsSchema.parse(request.body);
+    response.json(renameProduct(database, String(request.params.id), body));
+  });
+
+  app.post("/api/products/:id/features", signed, (request: Request, response: SignedResponse): void => {
+    const body: NewFeature = newFeatureSchema.parse(request.body);
+    response.status(201).json(addFeature(database, String(request.params.id), body, response.locals.user, today()));
+  });
+
+  app.get("/api/features/:id", (request: Request, response: Response): void => {
+    response.json(getFeature(database, String(request.params.id)));
   });
 }
 

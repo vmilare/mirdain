@@ -8,6 +8,11 @@ import type { AssumptionFlag } from "../src/ledger/confidence.ts";
 import { getCaseView, runCase } from "../src/service/case-service.ts";
 import type { AssumptionView, CaseResults, CaseView } from "../src/service/case-service.ts";
 import { listInbox } from "../src/service/inbox-service.ts";
+import { getPortfolio } from "../src/service/portfolio-service.ts";
+import type { Portfolio } from "../src/service/portfolio-service.ts";
+import { listUsers } from "../src/service/user-service.ts";
+import type { MetricInput, User } from "../src/domain/portfolio.ts";
+import { readCurrentMetricInputs } from "../src/storage/product-metrics.ts";
 import { openDatabase } from "../src/storage/database.ts";
 import { loadDemo } from "./load-demo.ts";
 import { DEMO_INITIATIVE } from "./taruma-case.ts";
@@ -24,6 +29,10 @@ describe("demo case", async (): Promise<void> => {
   const view: CaseView = getCaseView(database, DEMO_INITIATIVE.id);
   const results: CaseResults = runCase(database, DEMO_INITIATIVE.id);
   const pendingCount: number = listInbox(database, DEMO_INITIATIVE.id, "pending").length;
+  const portfolio: Portfolio = getPortfolio(database);
+  const users: User[] = listUsers(database);
+  const accountInputs: MetricInput[] = readCurrentMetricInputs(database, "digital-account");
+  const creditInputs: MetricInput[] = readCurrentMetricInputs(database, "partner-credit");
   database.close();
   rmSync(folder, { recursive: true });
 
@@ -62,5 +71,33 @@ describe("demo case", async (): Promise<void> => {
       (item: AssumptionView): boolean => item.assumption.key === "squadMonthlyCost",
     );
     expect(squad?.assumption.history).toHaveLength(1);
+  });
+
+  it("has Tarumã's three users, with Carla as administrator", (): void => {
+    expect(users.map((user: User): string => `${user.name} (${user.role})`)).toEqual([
+      "Carla Mendes (administrator)",
+      "Ana Souza (member)",
+      "Rafael Costa (member)",
+    ]);
+  });
+
+  it("puts the Pix case under Digital account, beside Partner credit", (): void => {
+    expect(portfolio.company).toMatchObject({ name: "Tarumã" });
+    expect(portfolio.products).toMatchObject([
+      { product: { id: "digital-account" }, features: [{ name: "Pix through the chatbot", initiativeId: DEMO_INITIATIVE.id }] },
+      { product: { id: "partner-credit" }, features: [] },
+    ]);
+  });
+
+  it("has 12 months of the seven figures for each product", (): void => {
+    expect(accountInputs).toHaveLength(84);
+    expect(creditInputs).toHaveLength(84);
+  });
+
+  it("signs the case's changes with the PM's user name", (): void => {
+    const squad: AssumptionView | undefined = view.assumptions.find(
+      (item: AssumptionView): boolean => item.assumption.key === "squadMonthlyCost",
+    );
+    expect(squad?.assumption.current.changedBy).toBe("Ana Souza");
   });
 });

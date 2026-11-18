@@ -243,3 +243,46 @@ describe("access management (PRD 01, R15)", (): void => {
     expect(await response.json()).toMatchObject({ error: expect.stringContaining("only administrator") });
   });
 });
+
+describe("company, products and features (PRD 01, R2 to R4)", (): void => {
+  it("adds a product and a feature with its case, and lists both", async (): Promise<void> => {
+    const product: Response = await send("POST", "/api/products", { name: "Digital account", description: "PF" });
+    const feature: Response = await send("POST", "/api/products/digital-account/features", {
+      name: "Pix through the chatbot",
+      description: "",
+      question: "Is it a good idea?",
+    });
+    const portfolio: Response = await sendAs(null, "GET", "/api/portfolio", undefined);
+    const caseView: Response = await send("GET", "/api/initiatives/pix-through-the-chatbot", undefined);
+
+    expect([product.status, feature.status, caseView.status]).toEqual([201, 201, 200]);
+    expect(await feature.json()).toMatchObject({
+      feature: { id: "pix-through-the-chatbot", createdBy: "Ana Souza" },
+      product: { id: "digital-account" },
+    });
+    expect(await portfolio.json()).toMatchObject({
+      company: null,
+      products: [{ product: { name: "Digital account" }, features: [{ name: "Pix through the chatbot" }] }],
+    });
+  });
+
+  it("renames a product and reads a feature", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const renamed: Response = await send("PATCH", "/api/products/digital-account", { name: "Conta digital", description: "PF" });
+    const feature: Response = await sendAs(null, "GET", "/api/features/pix", undefined);
+
+    expect(await renamed.json()).toMatchObject({ id: "digital-account", name: "Conta digital" });
+    expect(await feature.json()).toMatchObject({ product: { name: "Conta digital" } });
+  });
+
+  it("refuses changes from nobody, a feature without a question, and unknown ids", async (): Promise<void> => {
+    const fromNobody: Response = await sendAs(null, "POST", "/api/products", { name: "X", description: "" });
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    const noQuestion: Response = await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "" });
+    const unknownProduct: Response = await send("GET", "/api/products/nope", undefined);
+    const unknownFeature: Response = await send("GET", "/api/features/nope", undefined);
+
+    expect([fromNobody.status, noQuestion.status, unknownProduct.status, unknownFeature.status]).toEqual([401, 400, 404, 404]);
+  });
+});

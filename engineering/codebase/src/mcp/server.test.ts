@@ -4,14 +4,26 @@ import type { CallToolResult, Tool } from "@modelcontextprotocol/sdk/types.js";
 import type { DatabaseSync } from "node:sqlite";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { Assumption } from "../domain/assumption.ts";
+import type { User } from "../domain/portfolio.ts";
 import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { requireAssumption } from "../service/case-service.ts";
 import { databaseWithCase, TEST_INITIATIVE_ID } from "../service/fixtures.ts";
 import { listInbox } from "../service/inbox-service.ts";
+import { addFeature, addProduct } from "../service/portfolio-service.ts";
 import { createMcpServer } from "./server.ts";
 
 // A real MCP client talks to our server through an in-memory pipe: the same
 // protocol Claude uses, without starting a process.
+
+const TEST_USER: User = {
+  id: "ana-souza",
+  name: "Ana Souza",
+  role: "member",
+  addedOn: "2026-10-20",
+  addedBy: "Carla Mendes",
+  removedOn: null,
+  removedBy: null,
+};
 
 let database: DatabaseSync;
 let client: Client;
@@ -46,6 +58,7 @@ describe("MCP server", (): void => {
     const names: string[] = tools.map((tool: Tool): string => tool.name);
 
     expect(names).toEqual([
+      "list_portfolio",
       "list_cases",
       "start_case",
       "get_template",
@@ -59,6 +72,18 @@ describe("MCP server", (): void => {
     for (const name of names) {
       expect(name).not.toMatch(/accept|reject|decide|approve/);
     }
+  });
+
+  it("lists the company's products and each feature's case id", async (): Promise<void> => {
+    addProduct(database, { name: "Digital account", description: "" }, TEST_USER, "2026-11-02");
+    addFeature(database, "digital-account", { name: "Pix", description: "", question: "Why?" }, TEST_USER, "2026-11-02");
+
+    const answer: unknown = JSON.parse(textOf(await callTool("list_portfolio", {})));
+
+    expect(answer).toEqual({
+      company: "Not set up yet",
+      products: [{ id: "digital-account", name: "Digital account", kind: "existing", features: [{ id: "pix", name: "Pix", caseId: "pix" }] }],
+    });
   });
 
   it("runs the model and returns its numbers as exact text", async (): Promise<void> => {

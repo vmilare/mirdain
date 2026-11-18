@@ -2,19 +2,31 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { ScenarioValues } from "../src/domain/assumption.ts";
+import type { MetricKey, User } from "../src/domain/portfolio.ts";
 import { assumptionsTemplate } from "../src/io/excel.ts";
 import { decimalFromString } from "../src/model/decimal.ts";
 import { addEvidence, changeAssumption, createInitiative, getCaseView } from "../src/service/case-service.ts";
 import { proposeSuggestion } from "../src/service/inbox-service.ts";
+import { addUser, findSignedInUser } from "../src/service/user-service.ts";
 import { openDatabase } from "../src/storage/database.ts";
-import {
-  DEMO_ASSUMPTIONS,
-  DEMO_EARLIER_SQUAD_COST,
-  DEMO_INITIATIVE,
-  DEMO_SUGGESTIONS,
-  PM,
-} from "./taruma-case.ts";
+import { insertFeature, insertProduct, saveCompany } from "../src/storage/portfolio.ts";
+import { appendMetricInput } from "../src/storage/product-metrics.ts";
+import { insertUser } from "../src/storage/users.ts";
+import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
+import {
+  DEMO_ADMINISTRATOR,
+  DEMO_COMPANY,
+  DEMO_MEMBERS,
+  DEMO_PM_NAME,
+  DIGITAL_ACCOUNT,
+  DIGITAL_ACCOUNT_MONTHS,
+  METRICS_ENTERED_ON,
+  PARTNER_CREDIT,
+  PARTNER_CREDIT_MONTHS,
+  PIX_FEATURE_DESCRIPTION,
+} from "./taruma-portfolio.ts";
+import type { DemoMonth, DemoProduct } from "./taruma-portfolio.ts";
 
 // Loads Tarumã's fictional case into a fresh demo database: `npm run demo`.
 // It only ever writes to its own file, which it deletes first, so it can't
@@ -55,7 +67,7 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
         reason: "First estimate, before the security review",
         source: "manual",
       },
-      PM,
+      DEMO_PM_NAME,
       SET_UP_ON,
     );
   }
@@ -73,7 +85,7 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
       reason: item.reason,
       source: "manual",
     },
-    PM,
+    DEMO_PM_NAME,
     changedOn,
   );
   for (const evidence of item.evidence) {
@@ -82,8 +94,57 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
       description: evidence.description,
       reference: evidence.reference,
       addedOn: SET_UP_ON,
-      addedBy: PM,
+      addedBy: DEMO_PM_NAME,
     });
+  }
+}
+
+// The company, its people and its products (PRD 01). Carla sets them up; Ana
+// proposes the Pix feature, whose case is the one loaded below.
+function loadPortfolio(database: DatabaseSync): void {
+  saveCompany(database, DEMO_COMPANY);
+  insertUser(database, DEMO_ADMINISTRATOR);
+  const carla: User = findSignedInUser(database, DEMO_ADMINISTRATOR.id);
+  for (const name of DEMO_MEMBERS) {
+    addUser(database, name, "member", carla, SET_UP_ON);
+  }
+  loadProduct(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_MONTHS, carla.name);
+  loadProduct(database, PARTNER_CREDIT, PARTNER_CREDIT_MONTHS, carla.name);
+  insertFeature(database, {
+    id: "pix-through-the-chatbot",
+    productId: DIGITAL_ACCOUNT.id,
+    initiativeId: DEMO_INITIATIVE.id,
+    name: "Pix through the chatbot",
+    description: PIX_FEATURE_DESCRIPTION,
+    createdOn: SET_UP_ON,
+    createdBy: DEMO_PM_NAME,
+  });
+}
+
+// The order the figures are entered in each month.
+const METRIC_KEYS: MetricKey[] = ["activeUsers", "newUsers", "churnedUsers", "revenue", "costToServe", "acquisitionSpend", "nps"];
+
+function loadProduct(database: DatabaseSync, product: DemoProduct, months: DemoMonth[], by: string): void {
+  insertProduct(database, {
+    id: product.id,
+    name: product.details.name,
+    description: product.details.description,
+    kind: "existing",
+    createdOn: SET_UP_ON,
+    createdBy: by,
+  });
+  for (const month of months) {
+    for (const key of METRIC_KEYS) {
+      appendMetricInput(database, {
+        productId: product.id,
+        month: month.month,
+        key: key,
+        value: decimalFromString(month[key]),
+        source: `Tarumã operating figures (fictional), ${month.month}`,
+        enteredOn: METRICS_ENTERED_ON,
+        enteredBy: by,
+      });
+    }
   }
 }
 
@@ -97,6 +158,7 @@ export async function loadDemo(path: string, baselinePath: string): Promise<void
 
   const database: DatabaseSync = openDatabase(path);
   createInitiative(database, DEMO_INITIATIVE);
+  loadPortfolio(database);
   for (const item of DEMO_ASSUMPTIONS) {
     loadAssumption(database, item);
   }
