@@ -1,22 +1,22 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { DatabaseSync } from "node:sqlite";
-import { z, ZodError } from "zod";
+import { z } from "zod";
 import en from "../../web/locales/en.json" with { type: "json" };
 import { APP_NAME } from "../config/app.ts";
 import type { Assumption, AssumptionKey, Confidence, EvidenceType, IsoDate } from "../domain/assumption.ts";
-import type { InsightCategory, Suggestion, SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
-import { suggestionPayloadSchema } from "../io/schemas.ts";
+import type { InsightCategory, SuggestionStatus } from "../domain/suggestion.ts";
 import { RETENTION_ASSUMPTION_KEYS, RETENTION_TEMPLATE } from "../ledger/retention-template.ts";
-import { ModelInputError } from "../model/checks.ts";
 import { SCENARIO_NAMES } from "../model/scenarios.ts";
 import { createInitiative, getCaseView, runCase } from "../service/case-service.ts";
 import type { AssumptionView, CaseResults, CaseView } from "../service/case-service.ts";
-import { ConflictError, NotFoundError, ValidationError } from "../service/errors.ts";
-import { listInbox, proposeSuggestion } from "../service/inbox-service.ts";
+import { listInbox } from "../service/inbox-service.ts";
 import { getPortfolio } from "../service/portfolio-service.ts";
 import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
+import { registerBriefTools } from "./brief-tools.ts";
+import { PROPOSE_NOTE, propose } from "./proposals.ts";
+import { respond } from "./respond.ts";
 
 // The MCP server (F12): tools the PM's own Claude calls, following our skill
 // (skill/SKILL.md). Three kinds of tools:
@@ -25,11 +25,6 @@ import { listInitiatives } from "../storage/initiatives.ts";
 // - propose: values, evidence and insights, which land in the inbox.
 // There is deliberately NO tool that accepts a suggestion: only a person in
 // the web app can do that (core principle 3). A test checks this.
-
-const PROPOSED_BY: string = "Claude (MCP)";
-
-const PROPOSE_NOTE: string =
-  "This only PROPOSES: it lands in the case's suggestion inbox, and nothing changes until a person accepts it in the web app and becomes its owner.";
 
 const caseIdField: z.ZodString = z.string().describe("The case id, from list_cases");
 const assumptionKeyField: z.ZodType<AssumptionKey> = z.enum(RETENTION_ASSUMPTION_KEYS).describe("Which assumption, from get_template");
@@ -201,7 +196,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
         key: assumptionKeyField,
         type: evidenceTypeField,
         description: z.string().min(1).describe("What it shows, in one sentence"),
-        reference: z.string().min(1).describe("Where to find it: document and page, or link"),
+        reference: z.string().min(1).describe('Where to find it: document and page, or link. For a file attached to the brief, its title and page, e.g. "Survey, p. 14"'),
       },
     },
     function proposeEvidenceTool(args: ProposeEvidenceArgs): CallToolResult {
@@ -242,6 +237,9 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
       );
     },
   );
+
+  // PRD 03: the brief and its files.
+  registerBriefTools(server, database, today);
 
   return server;
 }
@@ -325,14 +323,6 @@ interface ProposeInsightArgs {
   sources: string[];
 }
 
-// The raw proposal goes through the same schema as an API request, so the
-// decimals are checked and become exact Decimals before they're stored.
-function propose(database: DatabaseSync, caseId: string, today: IsoDate, raw: unknown): unknown {
-  const payload: SuggestionPayload = suggestionPayloadSchema.parse(raw);
-  const stored: Suggestion = proposeSuggestion(database, caseId, payload, PROPOSED_BY, today);
-  return { suggestionId: stored.id, status: stored.status, note: "Waiting in the inbox for the PM's decision." };
-}
-
 interface TemplateEntry {
   key: AssumptionKey;
   meaning: string;
@@ -404,37 +394,9 @@ function resultsSummary(database: DatabaseSync, caseId: string): unknown {
   return {
     note: "Computed by the deterministic model from accepted assumptions only. Amounts in BRL. Quote, don't recompute.",
     scenarios: scenarios,
+    // The month the case must pay back by: the feature's bar in force
+    // (PRD 03, R10), or the case's own target.
+    paybackBarMonth: results.targetPaybackMonth,
     breakEvenForBaseScenario: results.breakEven,
   };
-}
-
-// Runs a tool's work and turns the result, or an expected error, into an MCP
-// answer. Decimals become exact text through JSON.stringify (toJSON).
-function respond(work: () => unknown): CallToolResult {
-  try {
-    return { content: [{ type: "text", text: JSON.stringify(work(), null, 2) }] };
-  } catch (error: unknown) {
-    return { isError: true, content: [{ type: "text", text: explain(error) }] };
-  }
-}
-
-function explain(error: unknown): string {
-  if (error instanceof ZodError) {
-    const problems: string[] = [];
-    for (const issue of error.issues) {
-      problems.push(`${issue.path.join(".")}: ${issue.message}`);
-    }
-    return `Invalid input. ${problems.join("; ")}`;
-  }
-  const expected: boolean =
-    error instanceof NotFoundError ||
-    error instanceof ConflictError ||
-    error instanceof ValidationError ||
-    error instanceof ModelInputError;
-  if (expected && error instanceof Error) {
-    return error.message;
-  }
-  // A bug: details go to the server's log (stderr), not to Claude.
-  console.error(error);
-  return "Unexpected error in the case server.";
 }

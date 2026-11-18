@@ -89,13 +89,30 @@ export function rejectSuggestion(
 
 function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: Decision, today: IsoDate): void {
   const payload: SuggestionPayload = suggestion.payload;
-  if (payload.kind === "assumption-values") {
-    applyValues(database, suggestion, payload, decision, today);
-  } else if (payload.kind === "evidence") {
-    applyEvidence(database, suggestion.initiativeId, payload, decision, today);
-  } else {
-    applyInsight(database, suggestion.initiativeId, payload, decision, today);
+  switch (payload.kind) {
+    case "assumption-values":
+      applyValues(database, suggestion, payload, decision, today);
+      return;
+    case "evidence":
+      applyEvidence(database, suggestion.initiativeId, payload, decision, today);
+      return;
+    case "insight":
+      applyInsight(database, suggestion.initiativeId, payload, decision, today);
+      return;
+    case "gap":
+      // Nothing to copy into the case: an accepted gap is read straight
+      // from the accepted suggestions, for the brief's "what's still
+      // missing" list (PRD 03, R7).
+      return;
+    default:
+      return unknownPayload(payload);
   }
+}
+
+// Unreachable while every kind has its case above: `never` makes the checker
+// complain here as soon as a new kind is added and not handled.
+function unknownPayload(payload: never): never {
+  throw new Error(`Unknown suggestion: ${JSON.stringify(payload)}`);
 }
 
 function applyValues(

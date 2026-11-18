@@ -283,8 +283,12 @@
     "kind": {
       "assumption-values": "Valores para uma premissa",
       "evidence": "Evidência para uma premissa",
-      "insight": "Item para o caso"
+      "insight": "Item para o caso",
+      "gap": "Algo que ainda falta"
     },
+    "why": "Por que importa",
+    "how": "Como conseguir",
+    "screenRequest": "Pede mais uma tela: {{step}}. Mudaria: {{assumption}}.",
     "category": {
       "competitor": "Concorrente",
       "risk": "Risco",

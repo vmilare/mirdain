@@ -283,8 +283,12 @@
     "kind": {
       "assumption-values": "Values for an assumption",
       "evidence": "Evidence for an assumption",
-      "insight": "Item for the case"
+      "insight": "Item for the case",
+      "gap": "Something still missing"
     },
+    "why": "Why it matters",
+    "how": "How to get it",
+    "screenRequest": "Asks for one more screen: {{step}}. It would change: {{assumption}}.",
     "category": {
       "competitor": "Competitor",
       "risk": "Risk",

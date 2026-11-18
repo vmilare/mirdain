@@ -347,6 +347,47 @@ describe("the bar (PRD 03, R10)", (): void => {
   });
 });
 
+describe("attachments (PRD 03, R4)", (): void => {
+  const PNG: Uint8Array<ArrayBuffer> = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
+
+  // Uint8Array<ArrayBuffer>, not plain Uint8Array: fetch only sends bytes
+  // that sit on an ordinary ArrayBuffer (not a SharedArrayBuffer).
+  async function upload(userId: string | null, query: string, body: Uint8Array<ArrayBuffer>): Promise<Response> {
+    const headers: Record<string, string> = { "Content-Type": "application/octet-stream" };
+    if (userId !== null) {
+      headers["X-User-Id"] = userId;
+    }
+    return fetch(`${baseUrl}/api/features/pix/attachments?${query}`, { method: "POST", headers: headers, body: body });
+  }
+
+  it("takes a screen, lists it, and gives back the same bytes with their type", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const added: Response = await upload(ANA, "kind=screen&fileName=draft.png&title=O%20assistente%20monta%20o%20Pix", PNG);
+    const screen: { id: number; title: string } = await added.json();
+    const list: Response = await sendAs(null, "GET", "/api/features/pix/attachments", undefined);
+    const file: Response = await fetch(`${baseUrl}/api/attachments/${screen.id}/file`);
+
+    expect(added.status).toBe(201);
+    expect(screen.title).toBe("O assistente monta o Pix");
+    expect(await list.json()).toMatchObject([{ id: screen.id, mediaType: "image/png", addedBy: "Ana Souza" }]);
+    expect(file.headers.get("content-type")).toBe("image/png");
+    expect(Array.from(new Uint8Array(await file.arrayBuffer()))).toEqual(Array.from(PNG));
+  });
+
+  it("refuses nobody, a renamed file, a missing name and a file over 5 MB", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const fromNobody: Response = await upload(null, "kind=screen&fileName=a.png&title=", PNG);
+    const renamed: Response = await upload(ANA, "kind=screen&fileName=a.png&title=", new TextEncoder().encode("PK not an image"));
+    const noName: Response = await upload(ANA, "kind=screen&title=", PNG);
+    const tooBig: Response = await upload(ANA, "kind=screen&fileName=a.png&title=", new Uint8Array(5 * 1024 * 1024 + 1));
+
+    expect([fromNobody.status, renamed.status, noName.status, tooBig.status]).toEqual([401, 400, 400, 413]);
+    expect(await tooBig.json()).toMatchObject({ error: "The file is larger than 5 MB" });
+  });
+});
+
 describe("product metrics (PRD 01, R5)", (): void => {
   it("answers with no month for a product without figures, and 404 for an unknown one", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });

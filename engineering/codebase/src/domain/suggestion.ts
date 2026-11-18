@@ -39,7 +39,24 @@ export interface InsightProposal {
   sources: string[];
 }
 
-export type SuggestionPayload = AssumptionValuesProposal | EvidenceProposal | InsightProposal;
+// PRD 03, R7 and R9: something the case still lacks, why it matters and how
+// to get it. A screen request is a gap the analyst can only close by seeing
+// one more screen: it names the step it can't see and the assumption that
+// step would change.
+export interface ScreenRequest {
+  step: string;
+  assumption: AssumptionKey;
+}
+
+export interface GapProposal {
+  kind: "gap";
+  title: string;
+  why: string;
+  how: string;
+  screenRequest: ScreenRequest | null;
+}
+
+export type SuggestionPayload = AssumptionValuesProposal | EvidenceProposal | InsightProposal | GapProposal;
 
 export type SuggestionStatus = "pending" | "accepted" | "rejected";
 

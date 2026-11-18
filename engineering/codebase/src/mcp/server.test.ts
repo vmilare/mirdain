@@ -68,6 +68,9 @@ describe("MCP server", (): void => {
       "propose_assumption_values",
       "propose_evidence",
       "propose_insight",
+      "get_brief",
+      "get_attachment",
+      "propose_gap",
     ]);
     for (const name of names) {
       expect(name).not.toMatch(/accept|reject|decide|approve/);

@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt B2 (U3 attachments, U4 Claude reads the brief)
+- **Current stage:** Construction, bolt B2 built; the PDF test result is pending the founder's confirmation. Next: B3 (U5, U6)
 
 ## Stages and approval gates
 
@@ -19,8 +19,8 @@ Tick a stage only after the user has approved its artifacts.
 |---|---|---|---|---|
 | U1 brief storage | [x] | [x] | [x] | [x] |
 | U2 the bar | [x] | [x] | [x] | [x] |
-| U3 attachments | [ ] | [ ] | [ ] | [ ] |
-| U4 Claude reads the brief | [ ] | [ ] | [ ] | [ ] |
+| U3 attachments | [x] | [x] | [x] | [x] |
+| U4 Claude reads the brief | [x] | [x] | [x] | [x] |
 | U5 the brief screen | [ ] | [ ] | [ ] | [ ] |
 | U6 the change and research | [ ] | [ ] | [ ] | [ ] |
 | U7 what's still missing | [ ] | [ ] | [ ] | [ ] |
@@ -44,3 +44,6 @@ Tick a stage only after the user has approved its artifacts.
 - 2026-11-18: B1 done: U1 (8 new tests) and U2 (16 new tests), 319 in all;
   typecheck clean. Design notes folded into each code summary. A feature's
   case is now judged against its bar in force.
+- 2026-11-18: B2 built: U3 (15 new tests) and U4 (8 new tests), 342 in all;
+  typecheck clean. The founder connected Claude Desktop to the MCP server;
+  the PDF test (LANTERN-47) is run, and its result is pending confirmation.

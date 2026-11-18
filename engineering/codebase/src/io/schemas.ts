@@ -14,6 +14,7 @@ import type { BriefQuestion } from "../domain/brief.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
+  GapProposal,
   InsightCategory,
   InsightProposal,
   SuggestionPayload,
@@ -136,10 +137,19 @@ const insightProposalSchema: z.ZodType<InsightProposal> = z.object({
   sources: z.array(z.string()),
 });
 
+const gapProposalSchema: z.ZodType<GapProposal> = z.object({
+  kind: z.literal("gap"),
+  title: requiredTextSchema,
+  why: requiredTextSchema,
+  how: requiredTextSchema,
+  screenRequest: z.object({ step: requiredTextSchema, assumption: assumptionKeySchema }).nullable(),
+});
+
 export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   assumptionValuesProposalSchema,
   evidenceProposalSchema,
   insightProposalSchema,
+  gapProposalSchema,
 ]);
 
 export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(

@@ -202,6 +202,25 @@ const SCHEMA: string = `
     decided_by     TEXT,
     note           TEXT NOT NULL
   );
+
+  -- PRD 03, R4: screens and research files. The file itself is a BLOB, so the
+  -- API and the MCP server share it through this one file. Hiding fills
+  -- hidden_on and hidden_by; the row and the bytes stay.
+  CREATE TABLE IF NOT EXISTS attachments (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id    TEXT NOT NULL REFERENCES features(id),
+    kind          TEXT NOT NULL,
+    file_name     TEXT NOT NULL,
+    media_type    TEXT NOT NULL,
+    size_bytes    INTEGER NOT NULL,
+    data          BLOB NOT NULL,
+    title         TEXT NOT NULL,
+    position      INTEGER NOT NULL,
+    added_on      TEXT NOT NULL,
+    added_by      TEXT NOT NULL,
+    hidden_on     TEXT,
+    hidden_by     TEXT
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

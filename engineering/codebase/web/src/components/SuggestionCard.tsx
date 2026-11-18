@@ -103,6 +103,28 @@ function PayloadDetails(props: PayloadDetailsProps): JSX.Element {
     );
   }
 
+  if (payload.kind === "gap") {
+    return (
+      <div>
+        <h3>{payload.title}</h3>
+        <p className="small">
+          <strong>{t("inbox.why")}:</strong> {payload.why}
+        </p>
+        <p className="small">
+          <strong>{t("inbox.how")}:</strong> {payload.how}
+        </p>
+        {payload.screenRequest !== null && (
+          <p className="muted small">
+            {t("inbox.screenRequest", {
+              step: payload.screenRequest.step,
+              assumption: t(`assumption.label.${payload.screenRequest.assumption}`),
+            })}
+          </p>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div>
       <span className="chip">{t(`inbox.category.${payload.category}`)}</span>

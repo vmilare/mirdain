@@ -35,6 +35,15 @@ import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renamePro
 import type { NewFeature } from "../service/portfolio-service.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
 import { answerBarException, getCompanyBar, getFeatureBar, requestBarException, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
+import {
+  addAttachment,
+  getAttachmentFile,
+  getAttachments,
+  hideAttachment,
+  moveAttachment,
+  retitleAttachment,
+} from "../service/attachment-service.ts";
+import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts";
 import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
 import { moveFeature } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
@@ -48,6 +57,7 @@ import {
   changeAssumptionSchema,
   freezeSchema,
   idParamSchema,
+  moveAttachmentSchema,
   moveSchema,
   newFeatureSchema,
   newInitiativeSchema,
@@ -55,7 +65,9 @@ import {
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
+  retitleSchema,
   saveAnswerSchema,
+  uploadQuerySchema,
   statusQuerySchema,
 } from "./requests.ts";
 import type {
@@ -65,7 +77,9 @@ import type {
   BarExceptionRequest,
   BarMonthsRequest,
   ChangeAssumptionRequest,
+  MoveAttachmentRequest,
   MoveRequest,
+  RetitleRequest,
   SaveAnswerRequest,
   FreezeRequest,
   NewInitiativeRequest,
@@ -95,6 +109,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
   addPortfolioRoutes(app, database, signed, today);
   addBriefRoutes(app, database, signed, today);
   addBarRoutes(app, database, signed, today);
+  addAttachmentRoutes(app, database, signed, today);
 
   app.get("/api/initiatives", (request: Request, response: Response): void => {
     response.json(listInitiatives(database));
@@ -304,6 +319,55 @@ function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMidd
   });
 }
 
+// PRD 03, R4: screens and research files. Any signed-in user adds, captions,
+// reorders and hides; anyone reads.
+function addAttachmentRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+  const rawFile: RequestHandler = express.raw({ type: "application/octet-stream", limit: "5mb" });
+
+  app.post("/api/features/:id/attachments", signed, rawFile, (request: Request, response: SignedResponse): void => {
+    const upload: NewUpload = uploadQuerySchema.parse(request.query);
+    const id: string = String(request.params.id);
+    const data: Uint8Array = uploadedBytes(request);
+    response.status(201).json(addAttachment(database, id, upload, data, response.locals.user, today()));
+  });
+
+  app.get("/api/features/:id/attachments", (request: Request, response: Response): void => {
+    response.json(getAttachments(database, String(request.params.id)));
+  });
+
+  // The file itself, shown in the browser (`inline`) rather than downloaded.
+  // filename* carries a name with accents, percent-encoded as UTF-8.
+  app.get("/api/attachments/:id/file", (request: Request, response: Response): void => {
+    const file: AttachmentFile = getAttachmentFile(database, idParamSchema.parse(request.params.id));
+    const charset: string = file.attachment.mediaType.startsWith("text/") ? "; charset=utf-8" : "";
+    response.setHeader("Content-Type", file.attachment.mediaType + charset);
+    response.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(file.attachment.fileName)}`);
+    response.send(Buffer.from(file.data));
+  });
+
+  app.patch("/api/attachments/:id", signed, (request: Request, response: SignedResponse): void => {
+    const body: RetitleRequest = retitleSchema.parse(request.body);
+    response.json(retitleAttachment(database, idParamSchema.parse(request.params.id), body.title));
+  });
+
+  app.post("/api/attachments/:id/move", signed, (request: Request, response: SignedResponse): void => {
+    const body: MoveAttachmentRequest = moveAttachmentSchema.parse(request.body);
+    response.json(moveAttachment(database, idParamSchema.parse(request.params.id), body.direction));
+  });
+
+  app.post("/api/attachments/:id/hide", signed, (request: Request, response: SignedResponse): void => {
+    response.json(hideAttachment(database, idParamSchema.parse(request.params.id), response.locals.user, today()));
+  });
+}
+
+function uploadedBytes(request: Request): Uint8Array {
+  const body: unknown = request.body;
+  if (!Buffer.isBuffer(body) || body.length === 0) {
+    throw new ValidationError("Send the file as the request body (application/octet-stream)");
+  }
+  return body;
+}
+
 const XLSX_TYPE: string = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 // F16: export, downloadable templates and uploads. Uploads arrive as the
@@ -403,12 +467,18 @@ function statusFor(error: unknown): number {
   if (error instanceof SyntaxError) {
     return 400;
   }
+  if (isTooLarge(error)) {
+    return 413;
+  }
   return 500;
 }
 
 function messageFor(error: unknown): string {
   if (error instanceof ZodError) {
     return "The request doesn't have the expected shape";
+  }
+  if (isTooLarge(error)) {
+    return "The file is larger than 5 MB";
   }
   if (statusFor(error) === 500) {
     // Details of a bug stay in the server log, not in the response.
@@ -429,4 +499,11 @@ function issuesFor(error: unknown): FieldIssue[] {
     issues.push({ path: issue.path.join("."), message: issue.message });
   }
   return issues;
+}
+
+// express.raw() refuses a body past its limit before any route runs, with
+// an error whose `type` is "entity.too.large". It isn't one of our classes,
+// so we recognise it by that field.
+function isTooLarge(error: unknown): boolean {
+  return typeof error === "object" && error !== null && "type" in error && error.type === "entity.too.large";
 }
