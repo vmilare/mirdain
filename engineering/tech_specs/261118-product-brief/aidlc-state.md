@@ -2,24 +2,23 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Inception drafted (requirements, stories, units, bolt
-  plan), waiting for the founder's approval
+- **Current stage:** Construction, bolt B2 (U3 attachments, U4 Claude reads the brief)
 
 ## Stages and approval gates
 
 Tick a stage only after the user has approved its artifacts.
 
 ### Inception
-- [ ] Requirements: `inception/requirements.md`
-- [ ] User stories: `inception/stories.md`
-- [ ] Units of work: `inception/unit-of-work.md`
-- [ ] Bolt plan: `inception/bolt-plan.md`
+- [x] Requirements: `inception/requirements.md`
+- [x] User stories: `inception/stories.md`
+- [x] Units of work: `inception/unit-of-work.md`
+- [x] Bolt plan: `inception/bolt-plan.md`
 
 ### Construction (repeat per unit)
 | Unit | Functional design | Code-generation plan | Unit tests | Code summary |
 |---|---|---|---|---|
-| U1 brief storage | [ ] | [ ] | [ ] | [ ] |
-| U2 the bar | [ ] | [ ] | [ ] | [ ] |
+| U1 brief storage | [x] | [x] | [x] | [x] |
+| U2 the bar | [x] | [x] | [x] | [x] |
 | U3 attachments | [ ] | [ ] | [ ] | [ ] |
 | U4 Claude reads the brief | [ ] | [ ] | [ ] | [ ] |
 | U5 the brief screen | [ ] | [ ] | [ ] | [ ] |
@@ -40,3 +39,8 @@ Tick a stage only after the user has approved its artifacts.
   exceptions, with the roles simplified to PM and Finance across the app
   (built, tested and committed first: 1135503); images, PDF and text; the
   status stays manual. Stories, eight units and four bolts drafted.
+- 2026-11-18: inception approved by the founder. Tracker step "Spec for
+  PRD 03" ticked. B1 starts.
+- 2026-11-18: B1 done: U1 (8 new tests) and U2 (16 new tests), 319 in all;
+  typecheck clean. Design notes folded into each code summary. A feature's
+  case is now judged against its bar in force.

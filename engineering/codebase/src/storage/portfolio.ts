@@ -164,6 +164,16 @@ export function readFeature(database: DatabaseSync, id: string): Feature | null 
   return toFeature(featureRowSchema.parse(row));
 }
 
+// The feature that owns a case, or null for a case with no feature (one
+// started from Claude with start_case).
+export function readFeatureByInitiative(database: DatabaseSync, initiativeId: string): Feature | null {
+  const row: unknown = database.prepare("SELECT * FROM features WHERE initiative_id = ?").get(initiativeId);
+  if (row === undefined) {
+    return null;
+  }
+  return toFeature(featureRowSchema.parse(row));
+}
+
 // One product's features, oldest first.
 export function listFeatures(database: DatabaseSync, productId: string): Feature[] {
   const rows: unknown[] = database

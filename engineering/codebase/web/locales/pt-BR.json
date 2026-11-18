@@ -199,7 +199,7 @@
     "question": "A pergunta",
     "missing_one": "Falta preencher {{count}} premissa para a DRE rodar.",
     "missing_other": "Faltam preencher {{count}} premissas para a DRE rodar.",
-    "settings": "Horizonte de {{horizon}} meses · lançamento no mês {{launch}} · payback esperado até o mês {{target}}"
+    "settings": "Horizonte de {{horizon}} meses · lançamento no mês {{launch}}"
   },
   "assumption": {
     "label": {

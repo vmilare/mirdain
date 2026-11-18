@@ -60,7 +60,6 @@ export function CaseScreen(props: CaseScreenProps): JSX.Element {
           {t("case.settings", {
             horizon: view.initiative.horizonMonths,
             launch: view.initiative.launchMonth,
-            target: view.initiative.targetPaybackMonth,
           })}
         </p>
         {view.missing.length > 0 && <p className="warning">{t("case.missing", { count: view.missing.length })}</p>}

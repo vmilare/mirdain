@@ -199,7 +199,7 @@
     "question": "The question",
     "missing_one": "{{count}} assumption still to fill in before the P&L can run.",
     "missing_other": "{{count}} assumptions still to fill in before the P&L can run.",
-    "settings": "{{horizon}}-month horizon · launch in month {{launch}} · target payback by month {{target}}"
+    "settings": "{{horizon}}-month horizon · launch in month {{launch}}"
   },
   "assumption": {
     "label": {

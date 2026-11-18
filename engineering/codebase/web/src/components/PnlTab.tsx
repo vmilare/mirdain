@@ -67,7 +67,7 @@ export function PnlTab(props: PnlTabProps): JSX.Element {
             ? t("pnl.noPayback", { months: props.view.initiative.horizonMonths })
             : t("pnl.payback", { month: paybackMonth })}
         </p>
-        <p>{breakEvenText(results.data.breakEven, props.view, t, language)}</p>
+        <p>{breakEvenText(results.data, props.view, t, language)}</p>
       </div>
 
       <div className="table-scroll">

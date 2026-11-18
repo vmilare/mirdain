@@ -7,7 +7,8 @@ import type { ProductDetails, User } from "../domain/portfolio.ts";
 import type { SuggestionStatus } from "../domain/suggestion.ts";
 import { actualsTemplate, assumptionsTemplate, exportCaseWorkbook, parseActualsImport, parseAssumptionsImport } from "../io/excel.ts";
 import type { ImportedAssumption, ReportLanguage } from "../io/excel.ts";
-import { assumptionKeySchema } from "../io/schemas.ts";
+import { assumptionKeySchema, briefQuestionSchema } from "../io/schemas.ts";
+import type { BriefQuestion } from "../domain/brief.ts";
 import type { ActualEntry } from "../model/actuals.ts";
 import { ModelInputError } from "../model/checks.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
@@ -33,12 +34,17 @@ import {
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
+import { answerBarException, getCompanyBar, getFeatureBar, requestBarException, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
+import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
 import { moveFeature } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
   acceptSchema,
   addEvidenceSchema,
+  barAnswerSchema,
+  barExceptionSchema,
+  barMonthsSchema,
   changeAssumptionSchema,
   freezeSchema,
   idParamSchema,
@@ -49,13 +55,18 @@ import {
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
+  saveAnswerSchema,
   statusQuerySchema,
 } from "./requests.ts";
 import type {
   AcceptRequest,
   AddEvidenceRequest,
+  BarAnswerRequest,
+  BarExceptionRequest,
+  BarMonthsRequest,
   ChangeAssumptionRequest,
   MoveRequest,
+  SaveAnswerRequest,
   FreezeRequest,
   NewInitiativeRequest,
   NewUserRequest,
@@ -82,6 +93,8 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
 
   addUserRoutes(app, database, signed, today);
   addPortfolioRoutes(app, database, signed, today);
+  addBriefRoutes(app, database, signed, today);
+  addBarRoutes(app, database, signed, today);
 
   app.get("/api/initiatives", (request: Request, response: Response): void => {
     response.json(listInitiatives(database));
@@ -237,6 +250,57 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
     const body: MoveRequest = moveSchema.parse(request.body);
     moveFeature(database, id, body.direction, response.locals.user, today());
     response.json(getFeature(database, id));
+  });
+}
+
+// PRD 03: a feature's brief, one answer at a time, each save signed.
+function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+  app.get("/api/features/:id/brief", (request: Request, response: Response): void => {
+    response.json(getBrief(database, String(request.params.id)));
+  });
+
+  app.put("/api/features/:id/brief/:question", signed, (request: Request, response: SignedResponse): void => {
+    const question: BriefQuestion = briefQuestionSchema.parse(request.params.question);
+    const body: SaveAnswerRequest = saveAnswerSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    response.json(saveBriefAnswer(database, id, question, body.text, response.locals.user, today()));
+  });
+}
+
+// PRD 03, R10: Finance sets the company's bar and answers exceptions; a PM
+// sets an estimate (before Finance has a bar) or asks for an exception.
+// Who may do what is checked by the service (403 otherwise).
+function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+  app.get("/api/company/bar", (request: Request, response: Response): void => {
+    response.json(getCompanyBar(database));
+  });
+
+  app.put("/api/company/bar", signed, (request: Request, response: SignedResponse): void => {
+    const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
+    response.json(setCompanyBar(database, body.paybackMonths, response.locals.user, today()));
+  });
+
+  app.get("/api/features/:id/bar", (request: Request, response: Response): void => {
+    response.json(getFeatureBar(database, String(request.params.id)));
+  });
+
+  app.put("/api/features/:id/bar/estimate", signed, (request: Request, response: SignedResponse): void => {
+    const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    response.json(setBarEstimate(database, id, body.paybackMonths, response.locals.user, today()));
+  });
+
+  app.post("/api/features/:id/bar/exceptions", signed, (request: Request, response: SignedResponse): void => {
+    const body: BarExceptionRequest = barExceptionSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    response.status(201).json(requestBarException(database, id, body.paybackMonths, body.reason, response.locals.user, today()));
+  });
+
+  app.post("/api/features/:id/bar/exceptions/:exceptionId/answer", signed, (request: Request, response: SignedResponse): void => {
+    const body: BarAnswerRequest = barAnswerSchema.parse(request.body);
+    const exceptionId: number = idParamSchema.parse(request.params.exceptionId);
+    const id: string = String(request.params.id);
+    response.json(answerBarException(database, id, exceptionId, body.answer, body.note, response.locals.user, today()));
   });
 }
 

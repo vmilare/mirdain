@@ -45,7 +45,7 @@ export function DefendTab(props: DefendTabProps): JSX.Element {
       </div>
 
       <h2>{t("defend.breakEvenTitle")}</h2>
-      <p className="summary big">{breakEvenText(results.data.breakEven, props.view, t, language)}</p>
+      <p className="summary big">{breakEvenText(results.data, props.view, t, language)}</p>
 
       <h2>{t("defend.compare")}</h2>
       <ScenarioTable results={results.data} horizon={props.view.initiative.horizonMonths} />

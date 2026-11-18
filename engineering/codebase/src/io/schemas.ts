@@ -9,6 +9,8 @@ import type {
 } from "../domain/assumption.ts";
 import type { ImplementationStep, IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
 import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
+import { BRIEF_QUESTIONS } from "../domain/brief.ts";
+import type { BriefQuestion } from "../domain/brief.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
@@ -55,6 +57,8 @@ export const userRoleSchema: z.ZodType<UserRole> = z.enum(["pm", "finance"]);
 
 // Built from the list itself, so the two can never disagree.
 export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);
+
+export const briefQuestionSchema: z.ZodType<BriefQuestion> = z.enum(BRIEF_QUESTIONS);
 
 export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
   "activeUsers",

@@ -53,6 +53,12 @@ export type FeatureDetails = Pick<Feature, "name" | "description">;
 // who manages access, sets the bar and approves exceptions to it.
 export type UserRole = "pm" | "finance";
 
+// A user the code has checked is Finance (user-service.ts, requireFinance).
+// A function that takes a FinanceUser can't be called without that check.
+export interface FinanceUser extends User {
+  role: "finance";
+}
+
 export interface User {
   id: string;
   name: string;

@@ -160,6 +160,48 @@ const SCHEMA: string = `
     changed_on    TEXT NOT NULL,
     changed_by    TEXT NOT NULL
   );
+
+  -- PRD 03: each saved version of a brief's answer. Only ever added; the
+  -- newest per question is current.
+  CREATE TABLE IF NOT EXISTS brief_answers (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id    TEXT NOT NULL REFERENCES features(id),
+    question      TEXT NOT NULL,
+    text          TEXT NOT NULL,
+    changed_on    TEXT NOT NULL,
+    changed_by    TEXT NOT NULL
+  );
+
+  -- PRD 03, R10: the bar. Finance's company bar and a PM's estimate are only
+  -- ever added (the newest is current). An exception's decision columns are
+  -- filled once, when Finance decides, and never changed after.
+  CREATE TABLE IF NOT EXISTS company_bar (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
+    set_on         TEXT NOT NULL,
+    set_by         TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS bar_estimates (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id     TEXT NOT NULL REFERENCES features(id),
+    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
+    changed_on     TEXT NOT NULL,
+    changed_by     TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS bar_exceptions (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id     TEXT NOT NULL REFERENCES features(id),
+    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
+    reason         TEXT NOT NULL,
+    requested_on   TEXT NOT NULL,
+    requested_by   TEXT NOT NULL,
+    status         TEXT NOT NULL,
+    decided_on     TEXT,
+    decided_by     TEXT,
+    note           TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

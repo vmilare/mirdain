@@ -22,6 +22,7 @@ import type { YearSummary } from "../model/summary.ts";
 import type { ScenarioName, ScenarioResults } from "../model/scenarios.ts";
 import { appendEvidence, appendRevision, readAssumption, readAssumptions } from "../storage/assumptions.ts";
 import { insertInitiative, readInitiative } from "../storage/initiatives.ts";
+import { paybackTargetForCase } from "./bar-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
 // Reading, changing and running a case. The API and the MCP server both call
@@ -49,7 +50,10 @@ export interface ScenarioOutcome {
 
 export interface CaseResults {
   scenarios: Record<ScenarioName, ScenarioOutcome>;
-  // For the base scenario, against the initiative's target payback month.
+  // The month the case must pay back by: a feature's bar in force (PRD 03,
+  // R10), or the case's own target when it has no feature.
+  targetPaybackMonth: number;
+  // For the base scenario, against targetPaybackMonth.
   breakEven: BreakEvenResult;
 }
 
@@ -108,11 +112,9 @@ export function runCase(database: DatabaseSync, initiativeId: string): CaseResul
     base: outcomeOf(results.base),
     optimistic: outcomeOf(results.optimistic),
   };
-  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(
-    buildCaseInputs(initiative, assumptions, "base"),
-    initiative.targetPaybackMonth,
-  );
-  return { scenarios: scenarios, breakEven: breakEven };
+  const target: number = paybackTargetForCase(database, initiative);
+  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(buildCaseInputs(initiative, assumptions, "base"), target);
+  return { scenarios: scenarios, targetPaybackMonth: target, breakEven: breakEven };
 }
 
 function outcomeOf(rows: PnlMonth[]): ScenarioOutcome {

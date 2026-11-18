@@ -301,6 +301,52 @@ describe("implementation status (PRD 01, R16)", (): void => {
   });
 });
 
+describe("the brief (PRD 03)", (): void => {
+  it("saves an answer signed by the user, keeps the old one, and refuses nobody and unknown questions", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    await send("PUT", "/api/features/pix/brief/need", { text: "Six taps" });
+    const saved: Response = await sendAs(CARLA, "PUT", "/api/features/pix/brief/need", { text: "Six taps through menus" });
+    const read: Response = await sendAs(null, "GET", "/api/features/pix/brief", undefined);
+    const fromNobody: Response = await sendAs(null, "PUT", "/api/features/pix/brief/need", { text: "x" });
+    const unknownQuestion: Response = await send("PUT", "/api/features/pix/brief/budget", { text: "x" });
+    const noText: Response = await send("PUT", "/api/features/pix/brief/need", {});
+    const unknownFeature: Response = await send("GET", "/api/features/nope/brief", undefined);
+
+    expect(saved.status).toBe(200);
+    expect(await read.json()).toMatchObject({
+      featureId: "pix",
+      answers: {
+        need: { current: { text: "Six taps through menus", changedBy: "Carla Mendes" }, history: [{ text: "Six taps", changedBy: "Ana Souza" }] },
+        ask: { current: null, history: [] },
+      },
+    });
+    expect([fromNobody.status, unknownQuestion.status, noText.status, unknownFeature.status]).toEqual([401, 400, 400, 404]);
+  });
+});
+
+describe("the bar (PRD 03, R10)", (): void => {
+  it("runs from Finance's bar through a PM's request to Finance's approval, and the case follows", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const fromAna: Response = await send("PUT", "/api/company/bar", { paybackMonths: 12 });
+    const fromCarla: Response = await sendAs(CARLA, "PUT", "/api/company/bar", { paybackMonths: 12 });
+    const asked: Response = await send("POST", "/api/features/pix/bar/exceptions", { paybackMonths: 18, reason: "Slow payoff" });
+    const askedBar: { waiting: { id: number } } = await asked.json();
+    const path: string = `/api/features/pix/bar/exceptions/${askedBar.waiting.id}/answer`;
+    const anaApproves: Response = await send("POST", path, { answer: "approve", note: "" });
+    const carlaApproves: Response = await sendAs(CARLA, "POST", path, { answer: "approve", note: "OK" });
+    const read: Response = await sendAs(null, "GET", "/api/features/pix/bar", undefined);
+
+    expect([fromAna.status, fromCarla.status, asked.status, anaApproves.status, carlaApproves.status]).toEqual([403, 200, 201, 403, 200]);
+    expect(await read.json()).toMatchObject({
+      inForce: { paybackMonths: 18, source: "exception", setBy: "Carla Mendes" },
+      company: { paybackMonths: 12, setBy: "Carla Mendes" },
+      waiting: null,
+    });
+  });
+});
+
 describe("product metrics (PRD 01, R5)", (): void => {
   it("answers with no month for a product without figures, and 404 for an unknown one", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });

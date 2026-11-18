@@ -20,6 +20,7 @@ import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import type { Direction } from "../service/status-service.ts";
+import type { ExceptionAnswer } from "../service/bar-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
@@ -121,6 +122,39 @@ export interface MoveRequest {
 }
 
 export const moveSchema: z.ZodType<MoveRequest> = z.object({ direction: z.enum(["next", "previous"]) });
+
+// PRD 03: one answer of a brief. Empty text clears it; the length limit is
+// checked by the service, which knows it.
+export interface SaveAnswerRequest {
+  text: string;
+}
+
+export const saveAnswerSchema: z.ZodType<SaveAnswerRequest> = z.object({ text: z.string() });
+
+// PRD 03, R10: the company's bar or a PM's estimate. The service checks the
+// range, so the message can name it.
+export interface BarMonthsRequest {
+  paybackMonths: number;
+}
+
+export const barMonthsSchema: z.ZodType<BarMonthsRequest> = z.object({ paybackMonths: z.number() });
+
+export interface BarExceptionRequest {
+  paybackMonths: number;
+  reason: string;
+}
+
+export const barExceptionSchema: z.ZodType<BarExceptionRequest> = z.object({ paybackMonths: z.number(), reason: z.string() });
+
+export interface BarAnswerRequest {
+  answer: ExceptionAnswer;
+  note: string;
+}
+
+export const barAnswerSchema: z.ZodType<BarAnswerRequest> = z.object({
+  answer: z.enum(["approve", "reject"]),
+  note: z.string(),
+});
 
 export const newFeatureSchema: z.ZodType<NewFeature> = z.object({
   name: requiredTextSchema,

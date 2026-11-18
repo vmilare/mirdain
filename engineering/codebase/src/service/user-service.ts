@@ -1,6 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { IsoDate } from "../domain/assumption.ts";
-import type { User, UserRole } from "../domain/portfolio.ts";
+import type { FinanceUser, User, UserRole } from "../domain/portfolio.ts";
 import { insertUser, listCurrentUsers, markUserRemoved, readUser } from "../storage/users.ts";
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "./errors.ts";
 import { readableId } from "./ids.ts";
@@ -54,7 +54,11 @@ export function removeUser(database: DatabaseSync, userId: string, by: User, tod
 
 // Exported because Finance also owns the company's bar and approves
 // exceptions to it (PRD 03, R10). `action` says what was refused.
-export function requireFinance(user: User, action: string): void {
+//
+// An assertion function: `asserts user is FinanceUser` tells the checker
+// that if this returns at all (it throws otherwise), `user` is a
+// FinanceUser from here on, in the caller's code too.
+export function requireFinance(user: User, action: string): asserts user is FinanceUser {
   if (user.role !== "finance") {
     throw new ForbiddenError(action);
   }
