@@ -57,11 +57,11 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   journey (app structure, company setup, product brief, lever map, value
   ideation, product pitch), plus a marketing website (07) and new products
   (08). Scope, build order and cut order:
-  `definitions/02-workplan/demo-plan.md`; the day-by-day plan is
-  `workplan.md`, mirrored by the build tracker
+  `definitions/02-workplan/demo-plan.md`. Since 2026-11-18 the plan is an
+  ordered list of steps with no dates, only the demo's: the build tracker
   (`demo-build-tracker.html`, published at
-  https://claude.ai/artifact/Bz1r7TkgNJZDGeQZ56HWgC). Track is not in the
-  demo. Customer interviews start in parallel.
+  https://claude.ai/artifact/Bz1r7TkgNJZDGeQZ56HWgC). `workplan.md` keeps
+  the earlier dated plan. Track is not in the demo. Customer interviews start in parallel.
 - **Deadline:** a live demo by 2026-12-10. The demo runs locally on the
   founder's laptop. Hosting comes after it.
 - **Customer (working hypothesis):** the user is the PM, the champion is the

@@ -3,8 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: a build logbook. Summary strip, then the schedule chart, then
-   weeks as day-by-day checklists; a sticky "today" column on wide screens. */
+/* Layout: a build logbook without dates. Summary strip, the loop every PRD
+   goes through, then stages as ordered checklists; a sticky "up next"
+   column on wide screens. */
 :root {
   --bg: #f7f7f5;
   --surface: #ffffff;
@@ -19,7 +20,6 @@
   --warn-soft: #fff1c9;
   --late: #b42318;
   --late-soft: #fde3e1;
-  --rest: #e9e8e2;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 }
@@ -28,14 +28,14 @@
     --bg: #161615; --surface: #20201e; --sunken: #1a1a19; --fg: #ecebe6;
     --muted: #a3a29b; --line: #34332f; --accent: #43b79a; --accent-soft: #183a31;
     --accent-fg: #0d1f1a; --warn: #f3d48a; --warn-soft: #3a2f12; --late: #f08a80;
-    --late-soft: #45201d; --rest: #262624; color-scheme: dark;
+    --late-soft: #45201d; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #161615; --surface: #20201e; --sunken: #1a1a19; --fg: #ecebe6;
   --muted: #a3a29b; --line: #34332f; --accent: #43b79a; --accent-soft: #183a31;
   --accent-fg: #0d1f1a; --warn: #f3d48a; --warn-soft: #3a2f12; --late: #f08a80;
-  --late-soft: #45201d; --rest: #262624; color-scheme: dark;
+  --late-soft: #45201d; color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -65,6 +65,7 @@ p { margin: 0; }
 /* Header */
 header { display: grid; gap: 16px; }
 .head-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.head-text { display: grid; gap: 6px; max-width: 62ch; }
 .stats { display: flex; flex-wrap: wrap; gap: 10px; }
 .stat {
   background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
@@ -78,73 +79,75 @@ header { display: grid; gap: 16px; }
   background: var(--warn-soft); color: var(--warn);
 }
 
+/* The loop */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; counter-reset: loop; }
+@media (max-width: 860px) { .loop { grid-template-columns: minmax(0, 1fr); } }
+.loop li {
+  counter-increment: loop; background: var(--sunken); border-radius: 8px;
+  padding: 10px 12px; display: grid; gap: 4px; align-content: start; font-size: 0.88rem;
+}
+.loop li::before { content: counter(loop); font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+.loop b { font-weight: 600; }
+.loop .muted { font-size: 0.8rem; }
+.daily { font-size: 0.85rem; color: var(--muted); }
+
 /* Main grid */
 .main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
 @media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } .side { order: -1; } }
 .side { display: grid; gap: 16px; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
 @media (max-width: 920px) { .side { position: static; } }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
 
-/* Schedule chart */
-.chart-scroll { overflow-x: auto; }
-.chart { display: grid; gap: 4px; min-width: 760px; }
-.crow { display: grid; grid-template-columns: 150px repeat(38, minmax(14px, 1fr)); align-items: center; gap: 0; }
-.crow .lbl { font-size: 0.8rem; padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cell { height: 18px; border-left: 1px solid var(--bg); }
-.cell.rest { background: var(--rest); }
-.cell.review { background: var(--accent-soft); }
-.cell.build { background: var(--accent); }
-.cell.incep { background: var(--accent); opacity: .55; }
-.cell.today { outline: 2px solid var(--late); outline-offset: -2px; }
-.cell.demo { background: var(--late); }
-.dhead { font-family: var(--font-mono); font-size: 0.62rem; color: var(--muted); text-align: center; height: auto; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.78rem; color: var(--muted); }
-.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 5px; }
-
-/* Pieces */
-.pieces { display: grid; gap: 10px; }
-.piece { display: grid; gap: 4px; }
-.piece-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+/* Stage list in the side panel */
+.stage-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.stage-item { display: grid; gap: 4px; }
+.stage-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+.stage-top a { color: inherit; text-decoration: none; }
+.stage-top a:hover { text-decoration: underline; }
 .chip {
   font-family: var(--font-mono); font-size: 0.68rem; padding: 1px 7px; border-radius: 99px;
   white-space: nowrap; border: 1px solid var(--line); color: var(--muted);
 }
 .chip.done { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
-.chip.late { background: var(--late-soft); color: var(--late); border-color: transparent; }
 .chip.now { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
 
-/* Weeks */
-.weeks { display: grid; gap: 18px; min-width: 0; }
-details.week { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
-details.week > summary {
+/* Stages */
+.stages { display: grid; gap: 18px; min-width: 0; }
+.stages-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+}
+.btn:hover { border-color: var(--muted); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; scroll-margin-top: 16px; }
+details.stage.is-now { border-color: var(--warn); }
+details.stage > summary {
   list-style: none; cursor: pointer; padding: 14px 16px; display: grid;
   grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
 }
-details.week > summary::-webkit-details-marker { display: none; }
-details.week > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
-.wk-meta { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; }
-.wk-meta .bar { flex: 1; max-width: 220px; }
-.wk-body { padding: 0 16px 16px; display: grid; gap: 14px; }
-.day { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
-.day.is-today .dlabel b { color: var(--late); }
-.dlabel { display: grid; align-content: start; gap: 2px; }
-.dlabel b { font-family: var(--font-mono); font-size: 0.82rem; font-weight: 500; }
-@media (max-width: 520px) { .day { grid-template-columns: minmax(0, 1fr); gap: 6px; } }
-.tasks { display: grid; gap: 6px; list-style: none; margin: 0; padding: 0; }
-.task { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; }
-.task input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
-.task input:disabled { cursor: default; }
-.task label { cursor: pointer; display: grid; gap: 2px; }
-.task.done .ttext { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+details.stage > summary::-webkit-details-marker { display: none; }
+details.stage > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+.st-meta { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; }
+.st-meta .bar { flex: 1; max-width: 220px; }
+.st-body { padding: 0 16px 16px; display: grid; gap: 14px; }
+
+.steps { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); gap: 6px; align-items: start; }
+.step input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.step input:disabled { cursor: default; }
+.step .num { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.step label { cursor: pointer; display: grid; gap: 2px; }
+.step.done .ttext { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
 .ttext { overflow-wrap: anywhere; }
 .tmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; color: var(--muted); }
 .tag { font-family: var(--font-mono); font-size: 0.68rem; padding: 0 6px; border-radius: 4px; background: var(--sunken); color: var(--fg); }
-.tag.gate { background: var(--accent-soft); color: var(--accent); }
+.tag.key { background: var(--accent-soft); color: var(--accent); }
 .checkpoint { background: var(--sunken); border-radius: 8px; padding: 12px; display: grid; gap: 6px; font-size: 0.88rem; }
 .checkpoint .cut { color: var(--muted); }
-.rest-band { background: var(--rest); border-radius: 10px; padding: 12px 16px; color: var(--muted); font-size: 0.9rem; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.today-list .task { font-size: 0.9rem; }
+.next-list .step { font-size: 0.9rem; }
 .empty { color: var(--muted); font-size: 0.9rem; }
+.section-note { color: var(--muted); font-size: 0.88rem; }
 
 @media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
 </style>
@@ -152,250 +155,246 @@ details.week > summary:focus-visible { outline: 2px solid var(--accent); outline
 <div class="wrap">
   <header>
     <div class="head-row">
-      <div style="display:grid;gap:6px">
-        <p class="eyebrow">Build plan · from 2026-11-03 to the demo</p>
+      <div class="head-text">
+        <p class="eyebrow">Build plan · steps in order, no dates</p>
         <h1>Mírdain Demo Build</h1>
-        <p class="muted">Eight PRDs and the engine, each specced then built, to the live demo on Thursday 10 December 2026. Re-planned 2026-11-17 for the new structure.</p>
+        <p class="muted">Every step from the first PRD to the live demo, in the order they're done. Work the next open step; the only fixed date is the demo on Thursday 10 December 2026. Restructured 2026-11-18.</p>
       </div>
       <div class="stats">
+        <div class="stat"><span class="eyebrow">Steps done</span><b id="st-done">–</b></div>
+        <div class="stat"><span class="eyebrow">Steps left</span><b id="st-left">–</b></div>
         <div class="stat"><span class="eyebrow">Demo in</span><b id="st-days">–</b></div>
-        <div class="stat"><span class="eyebrow">Tasks done</span><b id="st-done">–</b></div>
-        <div class="stat"><span class="eyebrow">Overdue</span><b id="st-late">–</b></div>
       </div>
     </div>
     <div class="bar" aria-hidden="true"><span id="st-bar" style="width:0%"></span></div>
     <p class="notice" id="notice" hidden></p>
   </header>
 
-  <section class="panel" aria-labelledby="sched-h">
-    <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline">
-      <h2 id="sched-h">When each piece is built</h2>
-      <div class="legend">
-        <span><i style="background:var(--accent-soft)"></i>Review and mock</span>
-        <span><i style="background:var(--accent);opacity:.55"></i>Spec</span>
-        <span><i style="background:var(--accent)"></i>Build</span>
-        <span><i style="background:var(--rest)"></i>No work</span>
-        <span><i style="background:transparent;outline:2px solid var(--late);outline-offset:-2px"></i>Today</span>
-      </div>
+  <section class="panel" aria-labelledby="loop-h">
+    <div>
+      <p class="eyebrow">The loop</p>
+      <h2 id="loop-h">What every PRD goes through</h2>
     </div>
-    <div class="chart-scroll"><div class="chart" id="chart"></div></div>
+    <ol class="loop">
+      <li><b>Review</b><span class="muted">Read the PRD with its mock, answer its open questions, approve it.</span></li>
+      <li><b>Spec</b><span class="muted">Technical requirements, units of work and a bolt plan in <span class="mono">tech_specs/</span>, approved before any code.</span></li>
+      <li><b>Build</b><span class="muted">Code and tests in small steps, one new concept per step in the day's learning log.</span></li>
+      <li><b>Done when</b><span class="muted">Check the PRD's "done when" in the running app. Tick it only when it's true.</span></li>
+      <li><b>Checkpoint</b><span class="muted">Click through, fix what broke, review the next PRDs, and cut if the demo is at risk.</span></li>
+    </ol>
+    <p class="daily"><b>Every working day:</b> commit with a clear message, and add one row to the hours log.</p>
   </section>
 
   <div class="main">
-    <div class="weeks" id="weeks"></div>
+    <div class="stages">
+      <div class="stages-head">
+        <h2>Stages</h2>
+        <button class="btn" id="toggle-all" type="button">Open all stages</button>
+      </div>
+      <div id="stages" class="stages"></div>
+    </div>
     <aside class="side">
-      <section class="panel" aria-labelledby="today-h">
+      <section class="panel" aria-labelledby="next-h">
         <div>
-          <p class="eyebrow" id="today-date">Today</p>
-          <h2 id="today-h">What to do now</h2>
+          <p class="eyebrow" id="next-stage">Up next</p>
+          <h2 id="next-h">What to do now</h2>
         </div>
-        <div id="today" class="today-list"></div>
+        <div id="next" class="next-list"></div>
       </section>
-      <section class="panel" aria-labelledby="pieces-h">
-        <h2 id="pieces-h">Pieces</h2>
-        <div class="pieces" id="pieces"></div>
+      <section class="panel" aria-labelledby="stages-h">
+        <h2 id="stages-h">Progress by stage</h2>
+        <ol class="stage-list" id="stage-list"></ol>
       </section>
     </aside>
   </div>
 </div>
 
 <script>
-// ---- The plan (mirrors definitions/02-workplan/workplan.md) ----
-const PIECES = [
-  { id: "eng", name: "Engine", sub: "tech spec, 261105-engine", review: [], incep: ["2026-11-05"], build: ["2026-11-12", "2026-11-14"], doneBy: "2026-11-14" },
-  { id: "p01", name: "PRD 01 · App structure", sub: "261105-app-structure, revised 11-17", review: ["2026-11-17", "2026-11-17"], incep: ["2026-11-19"], build: ["2026-11-17", "2026-11-20"], doneBy: "2026-11-20" },
-  { id: "p07", name: "PRD 07 · Marketing website", sub: "one page for the Haas evaluator", review: ["2026-11-17", "2026-11-17"], incep: [], build: ["2026-11-18", "2026-11-18"], doneBy: "2026-11-18" },
-  { id: "p03", name: "PRD 03 · Product brief", sub: "261121-product-brief", review: ["2026-11-04", "2026-11-05"], incep: ["2026-11-21"], build: ["2026-11-21", "2026-11-21"], doneBy: "2026-11-21" },
-  { id: "p04", name: "PRD 04 · Lever map", sub: "261123-lever-map", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-23"], build: ["2026-11-23", "2026-11-24"], doneBy: "2026-11-24" },
-  { id: "p08", name: "PRD 08 · New products", sub: "261124-new-products", review: ["2026-11-24", "2026-11-24"], incep: ["2026-11-24"], build: ["2026-11-24", "2026-11-25"], doneBy: "2026-11-25" },
-  { id: "p05", name: "PRD 05 · Value ideation", sub: "261126-value-ideation", review: ["2026-11-14", "2026-11-14"], incep: ["2026-11-26"], build: ["2026-11-26", "2026-11-27"], doneBy: "2026-11-28" },
-  { id: "p02", name: "PRD 02 · Company setup and financials", sub: "261130-company-setup, revised 11-17", review: ["2026-11-28", "2026-11-28"], incep: ["2026-11-30"], build: ["2026-11-30", "2026-12-02"], doneBy: "2026-12-02" },
-  { id: "p06", name: "PRD 06 · Product pitch", sub: "261203-product-pitch", review: ["2026-11-28", "2026-11-28"], incep: ["2026-12-03"], build: ["2026-12-03", "2026-12-03"], doneBy: "2026-12-03" },
-  { id: "demo", name: "Demo", sub: "data, script, rehearsals", review: [], incep: [], build: ["2026-12-04", "2026-12-09"], doneBy: "2026-12-10" },
-];
+// ---- The plan: stages in order, each an ordered list of steps ----
+// Step ids are the keys of the saved ticks; ids from the dated plan are kept
+// so earlier ticks still count.
+// s(id, kind, piece, text, output?)
+function s(id, kind, piece, text, out) { return { id, kind, piece, text, out: out || "" }; }
+
+const KIND_LABEL = { plan: "Plan", decide: "Decision", review: "Review", spec: "Spec", build: "Build", gate: "Done when", demo: "Demo" };
+const KEY_KINDS = ["gate"];
 const PIECE_SHORT = { eng: "Engine", p01: "PRD 01", p02: "PRD 02", p03: "PRD 03", p04: "PRD 04", p05: "PRD 05", p06: "PRD 06", p07: "PRD 07", p08: "PRD 08", demo: "Demo", plan: "Plan" };
-const NO_WORK = ["2026-11-06", "2026-11-11"];
 
-// t(id, piece, text, output?, gate?)
-function t(id, piece, text, out, gate) { return { id, piece, text, out: out || "", gate: !!gate }; }
-
-const WEEKS = [
-  { n: 1, title: "Agree what we build", range: "Tue 11-03 → Thu 11-05",
-    doneWhen: "PRD 01 and PRD 03 approved with their mock, PRD 04's open question answered, technical decisions logged, two specs approved.",
-    days: [
-      { date: "2026-11-03", tasks: [ t("w1-tue-plan", "plan", "Write the vision, the six PRDs, the demo plan, the workplan and the hours log", "Commits 4819898 → d4a9df2") ] },
-      { date: "2026-11-04", tasks: [
-        t("w1-wed-r01", "p01", "Review PRD 01 (app structure) and answer its open questions", "PRD revised"),
-        t("w1-wed-r03", "p03", "Review PRD 03 (product brief) and answer its open questions", "PRD revised"),
-        t("w1-wed-q04", "p04", "Answer PRD 04's open question 1: is the lever map about the levers of the business, with the feature attached in value ideation?", "Answer in PRD 04"),
-        t("w1-wed-mock", "p01", "Clickable mock of the PRD 01 and PRD 03 screens: log in, My Products, My Company, My Settings, the brief", "Mock link"),
-      ] },
-      { date: "2026-11-05", tasks: [
-        t("w1-thu-approve", "p01", "Iterate on the mock; approve PRD 01 and PRD 03", "2 PRDs approved"),
-        t("w1-thu-chart", "plan", "Decision: chart approach", "Entry in decisions.md"),
-        t("w1-thu-font", "plan", "Decision: offline font and design tokens", "Entry in decisions.md"),
-        t("w1-thu-login", "p01", "Decision: how login works locally", "Entry in decisions.md"),
-        t("w1-thu-engine", "eng", "Decision: how the engine adapts to a company. Compare two or three options on today's Tarumã case (for example, formulas described as data, or configurable templates) and pick one", "Entry in decisions.md"),
-        t("w1-thu-inc-eng", "eng", "Spec for the engine (261105-engine): technical requirements, units of work and a bolt plan, approved before code starts", "Spec approved", true),
-        t("w1-thu-inc-01", "p01", "Spec for PRD 01 (261105-app-structure)", "Spec approved", true),
-      ] },
+const STAGES = [
+  { key: "agree", title: "Agree what we build",
+    doneWhen: "PRD 01 and PRD 03 approved with their mock, PRD 04's open question answered, technical decisions logged.",
+    steps: [
+      s("w1-tue-plan", "plan", "plan", "Write the vision, the six PRDs, the demo plan, the workplan and the hours log", "Commits 4819898 → d4a9df2"),
+      s("w1-wed-r01", "review", "p01", "Review PRD 01 (app structure) and answer its open questions", "PRD revised"),
+      s("w1-wed-r03", "review", "p03", "Review PRD 03 (product brief) and answer its open questions", "PRD revised"),
+      s("w1-wed-q04", "decide", "p04", "Answer PRD 04's open question 1: the lever map shows the levers of the business; the feature attaches in value ideation", "Answer in PRD 04"),
+      s("w1-wed-mock", "review", "p01", "Clickable mock of the PRD 01 and PRD 03 screens", "Mock link"),
+      s("w1-thu-approve", "review", "p01", "Iterate on the mock; approve PRD 01 and PRD 03", "2 PRDs approved"),
+      s("w1-thu-chart", "decide", "plan", "Decision: chart approach", "Entry in decisions.md"),
+      s("w1-thu-font", "decide", "plan", "Decision: offline font and design tokens", "Entry in decisions.md"),
+      s("w1-thu-login", "decide", "p01", "Decision: how login works locally", "Entry in decisions.md"),
+      s("w1-thu-engine", "decide", "eng", "Decision: how the engine adapts to a company (a driver tree described as data)", "Entry in decisions.md"),
+    ] },
+  { key: "engine", title: "The engine",
+    doneWhen: "The engine reproduces today's numbers exactly, and the app and MCP server run on it.",
+    steps: [
+      s("w1-thu-inc-eng", "spec", "eng", "Spec for the engine (261112-engine)", "Spec approved"),
+      s("w2-thu-eng1", "build", "eng", "The driver tree types and the evaluator with its operations", "First version with unit tests"),
+      s("w2-fri-eng2", "build", "eng", "Today's retention model as the standard tree: base payback month 16, break-even 0.638 points, R$ 18,625,318 at month 36", "Golden master passes"),
+      s("w2-fri-switch", "build", "eng", "Switch the API and the MCP server to the new engine", "Same numbers in the app"),
+      s("w2-sat-bt", "gate", "eng", "Engine done: payback, break-even, lever ranking and valuation on any tree", "U1–U6, 200 tests"),
+    ] },
+  { key: "look", title: "Look and website",
+    doneWhen: "The app has the approved mock's look, and the website opens the product.",
+    steps: [
+      s("w3-tue-look", "build", "p01", "The look from the approved mock in the app: sidebar, white and ruby, Inter and Jost bundled, light and dark, negatives in parentheses", "Commit 0ecb85f"),
+      s("w3-tue-scope", "plan", "plan", "The founder's new structure in the docs: decision log, PRD 01 and 02 revisions, PRDs 07 and 08, demo plan, workplan and this tracker", "Commit 4d847e5"),
+      s("w3-wed-web", "gate", "p07", "PRD 07 done: the marketing website at /, Contact and Access the product, English and Portuguese, phone width", "Commit 52288f2"),
+    ] },
+  { key: "p01", title: "PRD 01 · App structure",
+    doneWhen: "Carla (administrator) adds a user; Ana opens Tarumã's digital account, sees its metrics and adds the Pix feature.",
+    steps: [
+      s("s-01-approve", "review", "p01", "Approve PRD 01's revision: Company, Products and Features; access management (R15); implementation status (R16)", "PRD approved"),
+      s("w1-thu-inc-01", "spec", "p01", "Spec for PRD 01 (app structure)", "Spec approved"),
+      s("w3-mon-shape", "build", "p01", "Company → products → features, and users with an administrator, in storage; demo loader updated", "New data shape"),
+      s("w3-tue-login", "build", "p01", "Access management: the administrator adds and removes users (R15); every change signed by the chosen user", "Access works"),
+      s("w3-tue-shell", "build", "p01", "Company, Products and Features in the sidebar; product metrics (new and churned users, NPS, revenue per user, LTV, CAC); implementation status (R16)", "Shell matches the structure"),
+      s("w3-tue-bt", "gate", "p01", "PRD 01 done: structure, access and implementation status work", "PRD 01 done"),
+    ] },
+  { key: "p03", title: "PRD 03 · Product brief",
+    doneWhen: "Ana fills the Pix feature's brief, and Claude reads it through the MCP server.",
+    steps: [
+      s("w3-wed-inc", "spec", "p03", "Spec for PRD 03 (product brief)", "Spec approved"),
+      s("w3-wed-brief", "build", "p03", "The brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it", "Brief works"),
+      s("w3-wed-bt", "gate", "p03", "PRD 03 done: the brief works end to end", "PRD 03 done"),
     ],
-    checkpoint: { id: "cp-1105", date: "2026-11-05", cut: "If PRD 01, PRD 03, the engine approach and both specs aren't approved: week 2 starts by finishing them; the engine build moves to Sat 11-14 and Mon 11-16." } },
-  { rest: true },
-  { n: 2, title: "The engine", range: "Thu 11-12 → Sat 11-14",
-    doneWhen: "The engine reproduces today's numbers exactly, and today's demo still runs on it.",
-    days: [
-      { date: "2026-11-12", tasks: [ t("w2-thu-eng1", "eng", "Engine, first step: build the approach chosen on 11-05 (for example, the structure that describes P&L lines, parameters and formulas, and the calculation that reads it)", "First version with unit tests") ] },
-      { date: "2026-11-13", tasks: [
-        t("w2-fri-eng2", "eng", "Engine, second step: today's retention model as the standard case. Must reproduce: base payback month 16, break-even 0.638 points, R$ 18,625,318 at month 36", "All model tests pass"),
-        t("w2-fri-switch", "eng", "Switch the API and the MCP server to the new engine", "Same numbers in the app"),
-      ] },
-      { date: "2026-11-14", tasks: [
-        t("w2-sat-bt", "eng", "Fixes from the week; the engine is done", "Engine done", true),
-        t("w2-sat-rehearse", "demo", "Rehearse today's demo once, on the new engine", "Notes on what broke"),
-        t("w2-sat-r04", "p04", "Review PRD 04 (lever map), with the mock of its screens", "PRD approved"),
-        t("w2-sat-r05", "p05", "Review PRD 05 (value ideation), with the mock of its screens", "PRD approved"),
-      ] },
+    checkpoint: { id: "cp-1121", text: "Click-through: the website opens the product; Carla adds a user; Ana opens Tarumã's digital account, sees its metrics, adds the Pix feature and fills the brief",
+      cut: "If it fails: features stay listed inside each product, NPS shows as missing, and PRD 08 keeps its brief and pitch only." } },
+  { key: "p04", title: "PRD 04 · Lever map",
+    doneWhen: "The Pix feature's lever map shows the levers ranked by their effect on the result, with the ones it touches highlighted.",
+    steps: [
+      s("w2-sat-r04", "review", "p04", "Review PRD 04 (lever map), with the mock of its screens", "PRD approved"),
+      s("w3-thu-inc", "spec", "p04", "Spec for PRD 04 (lever map)", "Spec approved"),
+      s("w3-thu-levers", "build", "p04", "Domain lever library for payment accounts; the ranking by effect on the result (the engine ranks levers since U5)", "Levers ranked"),
+      s("w3-fri-map", "build", "p04", "The lever map screen", "Map on screen"),
+      s("w3-sat-bt", "gate", "p04", "PRD 04 done: feature-lever links proposed by Claude", "PRD 04 done"),
+    ] },
+  { key: "p08", title: "PRD 08 · New products",
+    doneWhen: "A hypothetical product exists with its own case, from a zero baseline.",
+    steps: [
+      s("w4-tue-08inc", "spec", "p08", "Review PRD 08 (new products) and write its spec", "Spec approved"),
+      s("w4-tue-08tree", "build", "p08", "The new-product standard tree: zero baseline, the product's own P&L, unit-tested (R2)", "Tree tests pass"),
+      s("w4-wed-08ui", "build", "p08", "Create a new product; the hypothetical products list with implementation status (R1, R3)", "A product created"),
+      s("w4-wed-08bt", "gate", "p08", "PRD 08 done", "PRD 08 done"),
+    ] },
+  { key: "p05", title: "PRD 05 · Value ideation",
+    doneWhen: "On the standard case, end to end: brief → lever map → Claude's cards land → drag a lever and keep a value.",
+    steps: [
+      s("w2-sat-r05", "review", "p05", "Review PRD 05 (value ideation), with the mock of its screens", "PRD approved"),
+      s("w4-mon-inc", "spec", "p05", "Spec for PRD 05 (value ideation)", "Spec approved"),
+      s("w4-mon-cards", "build", "p05", "New kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox", "Cards land in the panel"),
+      s("w4-tue-whatif", "build", "p05", "Live what-if while a lever is dragged; \"keep this value\" with a reason; computed / found / suggested styles", "Dragging moves the numbers"),
+      s("w4-wed-skill", "build", "p05", "The Claude skill rewritten around the new journey; a full run with a real Claude", "Skill v2"),
+      s("w4-wed-bt", "gate", "p05", "PRD 05 musts done", "PRD 05 musts done"),
     ],
-    checkpoint: { id: "cp-1114", date: "2026-11-14", cut: "If the engine doesn't reproduce today's numbers: stop and fix it before anything else. Every later screen depends on it." } },
-  { n: 3, title: "Look, website and structure", range: "Tue 11-17 → Sat 11-21",
-    doneWhen: "The website opens the product; Carla (administrator) adds a user; Ana opens Tarumã's digital account, sees its metrics, adds the Pix feature and fills the brief.",
-    days: [
-      { date: "2026-11-17", tasks: [
-        t("w3-tue-look", "p01", "The look from the approved mock in the app: sidebar, white and ruby, Inter and Jost bundled, light and dark, negatives in parentheses", "Commit 0ecb85f"),
-        t("w3-tue-scope", "plan", "The founder's new structure in the docs: decision log, PRD 01 and 02 revisions, PRDs 07 and 08, demo plan, workplan and this tracker", "Docs updated"),
-      ] },
-      { date: "2026-11-18", tasks: [
-        t("w3-wed-web", "p07", "The marketing website: one page for the Haas evaluator (vision, screenshots, what it does, who it's for); Contact and Access the product", "PRD 07 done", true),
-      ] },
-      { date: "2026-11-19", tasks: [
-        t("w3-mon-shape", "p01", "PRD 01: company → products → features, and users with an administrator, in storage; demo loader updated", "New data shape"),
-        t("w3-tue-login", "p01", "Access management: the administrator adds and removes users (R15); every change signed by the chosen user", "Access works"),
-      ] },
-      { date: "2026-11-20", tasks: [
-        t("w3-tue-shell", "p01", "PRD 01: Company, Products and Features in the sidebar; product metrics (new and churned users, NPS, revenue per user, LTV, CAC); implementation status (R16)", "Shell matches the structure"),
-        t("w3-tue-bt", "p01", "PRD 01 done: structure, access and implementation status work", "PRD 01 done", true),
-      ] },
-      { date: "2026-11-21", tasks: [
-        t("w3-wed-inc", "p03", "Spec for PRD 03 (261121-product-brief), morning", "Spec approved", true),
-        t("w3-wed-brief", "p03", "The brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it", "Brief works"),
-        t("w3-wed-bt", "p03", "PRD 03 done: the brief works end to end", "PRD 03 done", true),
-      ] },
-    ],
-    checkpoint: { id: "cp-1121", date: "2026-11-21", cut: "If PRD 07, 01 and 03 aren't done: features stay listed inside each product and NPS shows as missing; the brief moves to Mon 11-23 and PRD 08 keeps its brief and pitch only." } },
-  { n: 4, title: "Levers, new products and ideation", range: "Mon 11-23 → Sat 11-28",
-    doneWhen: "On the standard case, end to end: brief → lever map → Claude's cards land → drag and keep a value. A hypothetical product exists with its own case.",
-    days: [
-      { date: "2026-11-23", tasks: [
-        t("w3-thu-inc", "p04", "Spec for PRD 04 (261123-lever-map), morning", "Spec approved", true),
-        t("w3-thu-levers", "p04", "Domain lever library for payment accounts; the ranking by effect on the result (the engine ranks levers since U5)", "Levers ranked"),
-        t("w3-fri-map", "p04", "The lever map screen", "Map on screen"),
-      ] },
-      { date: "2026-11-24", tasks: [
-        t("w3-sat-bt", "p04", "PRD 04 done: feature-lever links proposed by Claude", "PRD 04 done", true),
-        t("w4-tue-08inc", "p08", "Review PRD 08 (new products) and its spec (261124-new-products)", "Spec approved", true),
-        t("w4-tue-08tree", "p08", "The new-product standard tree: zero baseline, the product's own P&L, unit-tested (R2)", "Tree tests pass"),
-      ] },
-      { date: "2026-11-25", tasks: [
-        t("w4-wed-08ui", "p08", "Create a new product; the hypothetical products list with implementation status (R1, R3)", "A product created"),
-        t("w4-wed-08bt", "p08", "PRD 08 done", "PRD 08 done", true),
-      ] },
-      { date: "2026-11-26", tasks: [
-        t("w4-mon-inc", "p05", "Spec for PRD 05 (261126-value-ideation), morning", "Spec approved", true),
-        t("w4-mon-cards", "p05", "New kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox", "Cards land in the panel"),
-      ] },
-      { date: "2026-11-27", tasks: [
-        t("w4-tue-whatif", "p05", "Live what-if while a lever is dragged; \"keep this value\" with a reason; computed / found / suggested styles", "Dragging moves the numbers"),
-        t("w4-wed-skill", "p05", "The Claude skill rewritten around the new journey; a full run with a real Claude", "Skill v2"),
-        t("w4-wed-bt", "p05", "PRD 05 musts done", "PRD 05 musts done", true),
-      ] },
-      { date: "2026-11-28", tasks: [
-        t("w4-sat-fix", "plan", "Fixes from the week"),
-        t("w3-sat-wb", "p02", "Tarumã's fictional past 24 months by script: three statements and operating figures (with NPS), split by product, one month planted that doesn't tie", ".xlsx in the demo data"),
-        t("w3-sat-r02", "p02", "Review PRD 02's revision (statements by product, cash burn and runway, pro forma, goal management, export)", "PRD approved"),
-        t("w4-sat-r06", "p06", "Review PRD 06 (product pitch), with the mock of the case page and the Excel sheet", "PRD approved"),
-      ] },
-    ],
-    checkpoint: { id: "cp-1128", date: "2026-11-28", cut: "If value ideation doesn't work end to end or no new product has a case: PRD 02 drops pro forma and export (R12, R14) and shows the whole company only; PRD 06 keeps case page, Excel sheet and stamp." } },
-  { n: 5, title: "Company financials, the pitch and the demo", range: "Mon 11-30 → Sat 12-05",
+    checkpoint: { id: "cp-1128", text: "Click-through: brief → lever map → Claude's cards land → drag and keep a value; a hypothetical product has its own case",
+      cut: "If it fails: PRD 02 drops pro forma and export (R12, R14) and shows the whole company only; PRD 06 keeps the case page, the Excel sheet and the stamp." } },
+  { key: "p02", title: "PRD 02 · Company setup and financials",
+    doneWhen: "Tarumã's profile is signed after the replay of its past months; the three statements, split by product, and the runway are on screen.",
+    steps: [
+      s("w3-sat-r02", "review", "p02", "Review PRD 02's revision (statements by product, cash burn and runway, pro forma, goal management, export)", "PRD approved"),
+      s("w3-sat-wb", "build", "p02", "Tarumã's fictional past 24 months by script: three statements and operating figures (with NPS), split by product, one month planted that doesn't tie", ".xlsx in the demo data"),
+      s("w4-thu-inc", "spec", "p02", "Spec for PRD 02 (company setup)", "Spec approved"),
+      s("w4-thu-reg", "build", "p02", "Registration, goals and goal management with history (R1, R2, R13)", "Tarumã registered"),
+      s("w4-thu-read", "build", "p02", "Read the past statements, and the MCP tool that gives them to Claude", "Statements readable by Claude"),
+      s("w4-fri-profile", "build", "p02", "The proposed profile, each item with its cell; the replay of past months; sign-off", "Profile signed"),
+      s("w5-tue-fin", "build", "p02", "The three statements split by product (R10); cash burn and runway (R11)", "Statements and runway on screen"),
+      s("w5-wed-pf", "build", "p02", "Pro forma with the cases' scenarios (R12, should); export (R14, should)", "Pro forma"),
+      s("w5-mon-bt", "gate", "p02", "PRD 02 done: statements, runway and the signed profile", "PRD 02 done"),
+    ] },
+  { key: "p06", title: "PRD 06 · Product pitch",
+    doneWhen: "The Pix case exists as a case page, an Excel sheet and a stamped version the CFO approves.",
+    steps: [
+      s("w4-sat-r06", "review", "p06", "Review PRD 06 (product pitch), with the mock of the case page and the Excel sheet", "PRD approved"),
+      s("w5-tue-inc", "spec", "p06", "Spec for PRD 06 (product pitch)", "Spec approved"),
+      s("w5-tue-page", "build", "p06", "The case page, printable to PDF; the Excel sheet in the company's lines; the version stamp and the CFO's approval (feeds PRD 01 R16)", "Case page, sheet, approval"),
+      s("w5-wed-bt", "gate", "p06", "PRD 06 done", "PRD 06 done"),
+    ] },
+  { key: "ready", title: "Demo ready",
     doneWhen: "One full run of demo script v2, from the website to the CFO's approval.",
-    days: [
-      { date: "2026-11-30", tasks: [
-        t("w4-thu-inc", "p02", "Spec for PRD 02 (261130-company-setup), morning", "Spec approved", true),
-        t("w4-thu-reg", "p02", "Registration, goals and goal management with history (R1, R2, R13)", "Tarumã registered"),
-        t("w4-thu-read", "p02", "Read the past statements and the MCP tool that gives them to Claude", "Statements readable by Claude"),
-      ] },
-      { date: "2026-12-01", tasks: [
-        t("w4-fri-profile", "p02", "The proposed profile, each item with its cell; the replay of past months; sign-off", "Profile signed"),
-        t("w5-tue-fin", "p02", "The three statements split by product (R10); cash burn and runway (R11)", "Statements and runway on screen"),
-      ] },
-      { date: "2026-12-02", tasks: [
-        t("w5-wed-pf", "p02", "Pro forma with the cases' scenarios (R12, should); export (R14, should)", "Pro forma"),
-        t("w5-mon-bt", "p02", "PRD 02 done: statements, runway and the signed profile", "PRD 02 done", true),
-      ] },
-      { date: "2026-12-03", tasks: [
-        t("w5-tue-inc", "p06", "Spec for PRD 06 (261203-product-pitch), morning", "Spec approved", true),
-        t("w5-tue-page", "p06", "The case page, printable to PDF; the Excel sheet in the company's lines; the version stamp and the CFO's approval (feeds PRD 01 R16)", "Case page, sheet, approval"),
-        t("w5-wed-bt", "p06", "PRD 06 done", "PRD 06 done", true),
-      ] },
-      { date: "2026-12-04", tasks: [
-        t("w5-thu-data", "demo", "Demo data v2: users with an administrator, the statements, the brief, a chatbot screen image, a new product, pre-seeded analyst cards with sources, a pre-proposed profile as fallback", "npm run demo loads it all"),
-        t("w5-thu-script", "demo", "Demo script v2, from the website to the CFO's approval, with a fallback for every live moment", "demo-script.md v2"),
-        t("w5-fri-shots", "p07", "Website screenshots retaken from the finished app", "Screenshots current"),
-      ] },
-      { date: "2026-12-05", tasks: [ t("w5-fri-reh1", "demo", "Rehearsal 1, in English, with a real Claude connected through MCP", "Notes on what broke") ] },
+    steps: [
+      s("w5-thu-data", "demo", "demo", "Demo data v2: users with an administrator, the statements, the brief, a chatbot screen image, a new product, pre-seeded analyst cards with sources, a pre-proposed profile as fallback", "npm run demo loads it all"),
+      s("w5-thu-script", "demo", "demo", "Demo script v2, from the website to the CFO's approval, with a fallback for every live moment", "demo-script.md v2"),
+      s("w5-fri-shots", "build", "p07", "Website screenshots retaken from the finished app", "Screenshots current"),
+      s("w5-fri-reh1", "demo", "demo", "Rehearsal 1, in English, with a real Claude connected through MCP", "Notes on what broke"),
     ],
-    checkpoint: { id: "cp-1205", date: "2026-12-05", cut: "If the rehearsal wasn't clean: cut every remaining should and could that failed in it." } },
-  { n: 6, title: "Buffer and demo", range: "Mon 12-07 → Thu 12-10",
-    doneWhen: "The demo runs live.",
-    days: [
-      { date: "2026-12-07", tasks: [ t("w5-sat-reh2", "demo", "Rehearsal 2, in Portuguese; fixes only", "Notes") ] },
-      { date: "2026-12-08", tasks: [ t("b-tue-fix", "demo", "Fixes only, no new features") ] },
-      { date: "2026-12-09", tasks: [ t("b-wed-final", "demo", "Final rehearsal") ] },
-      { date: "2026-12-10", tasks: [
-        t("b-thu-reset", "demo", "Reset the demo data in the morning"),
-        t("b-thu-demo", "demo", "The demo", "", true),
-      ] },
+    checkpoint: { id: "cp-1205", text: "Rehearsal 1 ran cleanly from the website to the CFO's approval",
+      cut: "If it didn't: cut every remaining should and could that failed in it." } },
+  { key: "demo", title: "Rehearse and present",
+    doneWhen: "The demo runs live on Thursday 10 December.",
+    steps: [
+      s("w5-sat-reh2", "demo", "demo", "Rehearsal 2, in Portuguese; fixes only", "Notes"),
+      s("b-tue-fix", "demo", "demo", "Fixes only, no new features"),
+      s("b-wed-final", "demo", "demo", "Final rehearsal"),
+      s("b-thu-reset", "demo", "demo", "Reset the demo data on the morning of the demo"),
+      s("b-thu-demo", "gate", "demo", "The live demo", "Thu 10 December"),
     ] },
 ];
 
-const UNSCHEDULED = [
-  t("u-feat", "p01", "Feature management: each feature's goals in marketing and operating metrics (the founder's draft is open)"),
-  t("u-06", "p06", "PRD 06: the dashboard (should) and the tech section (R7)"),
-  t("u-05", "p05", "PRD 05: case progress (R11), risks with owners (R10)"),
-  t("u-01", "p01", "PRD 01: the unit-economics cards of 11-04 beside the new metrics"),
-  t("u-03", "p03", "PRD 03: the \"what's missing\" list and its ranking (R7, R8)"),
-  t("u-04", "p04", "PRD 04: market levers, adding and hiding levers (R5, R6)"),
-  t("u-02", "p02", "PRD 02: profile updates (R8)"),
+// Side lists: not part of the ordered path.
+const ALONGSIDE = [
+  s("s-a-trademark", "decide", "plan", "Trademark search for Mírdain (INPI and the Tolkien Estate's marks), before any public use of the website"),
+  s("s-a-reach", "decide", "p07", "Decide how the Haas evaluator reaches the website and the product: a local run, a recording or an unlisted link"),
+  s("s-a-interviews", "plan", "plan", "Customer interviews with PMs, Heads of Product and CFOs, in parallel with the build"),
+];
+const EXTRAS = [
+  s("u-feat", "build", "p01", "Feature management: each feature's goals in marketing and operating metrics (the founder's draft is open)"),
+  s("u-06", "build", "p06", "PRD 06: the dashboard (should) and the tech section (R7)"),
+  s("u-05", "build", "p05", "PRD 05: case progress (R11), risks with owners (R10)"),
+  s("u-01", "build", "p01", "PRD 01: the unit-economics cards of 11-04 beside the new metrics"),
+  s("u-03", "build", "p03", "PRD 03: the \"what's missing\" list and its ranking (R7, R8)"),
+  s("u-04", "build", "p04", "PRD 04: market levers, adding and hiding levers (R5, R6)"),
+  s("u-02", "build", "p02", "PRD 02: profile updates (R8)"),
+];
+const AFTER = [
+  s("s-after-host", "plan", "plan", "Host the product (until the demo it runs on the founder's laptop)"),
+  s("s-after-track", "build", "plan", "Track: compare the frozen case with actuals (product goal 4, out of the demo)"),
+  s("s-after-pass", "build", "p01", "Passwords for sign-in"),
 ];
 
-// ---- Dates ----
-function parseDay(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+// ---- Derived lists ----
+// The ordered path: every stage's steps, then its checkpoint, numbered 1..N.
+function buildPath() {
+  const path = [];
+  let n = 0;
+  for (const st of STAGES) {
+    for (const step of st.steps) { n += 1; path.push({ ...step, n, stage: st.key }); }
+    if (st.checkpoint) { n += 1; path.push({ id: st.checkpoint.id, kind: "check", piece: "plan", text: st.checkpoint.text, out: "", n, stage: st.key }); }
+  }
+  return path;
+}
+const PATH = buildPath();
+KIND_LABEL.check = "Checkpoint";
+KEY_KINDS.push("check");
+
+// ---- Dates (only the demo countdown and the day a tick was made) ----
 function key(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-function label(s) { const d = parseDay(s); return DOW[d.getDay()] + " " + s.slice(5); }
-const now = new Date();
-const TODAY = key(now);
-function inRange(s, range) { return range.length > 0 && s >= range[0] && s <= (range[1] || range[0]); }
-function isRest(s) { return (s >= NO_WORK[0] && s <= NO_WORK[1]) || parseDay(s).getDay() === 0; }
+const TODAY = key(new Date());
+const DEMO_DAY = new Date(2026, 11, 10);
 
 // ---- State ----
-let progress = {};          // task id -> { done, at }
+let progress = {};          // step id -> { done, at }
 let canWrite = false;
 let db = null;
-const writing = new Set();  // one write at a time per task
+const writing = new Set();  // one write at a time per step
+let openState = {};         // stage key -> open, remembered across renders
 
-function allTasks() {
-  const list = [];
-  for (const w of WEEKS) {
-    if (w.rest) continue;
-    for (const d of w.days) for (const tk of d.tasks) list.push({ ...tk, date: d.date });
-    if (w.checkpoint) list.push({ id: w.checkpoint.id, piece: "plan", text: "Checkpoint: week " + w.n, date: w.checkpoint.date, gate: true });
-  }
-  return list;
-}
-const TASKS = allTasks();
 function isDone(id) { return !!(progress[id] && progress[id].done); }
+function stepsOf(stageKey) { return PATH.filter((p) => p.stage === stageKey); }
+function currentStageKey() {
+  const next = PATH.find((p) => !isDone(p.id));
+  return next ? next.stage : null;
+}
 
 // ---- Rendering ----
 function el(tag, attrs, ...kids) {
@@ -407,166 +406,146 @@ function el(tag, attrs, ...kids) {
   return n;
 }
 
-function taskRow(tk) {
-  const done = isDone(tk.id);
-  const li = el("li", { class: "task" + (done ? " done" : "") });
-  const box = el("input", { type: "checkbox", id: "cb-" + tk.id });
+function stepRow(step, where) {
+  const done = isDone(step.id);
+  const li = el("li", { class: "step" + (done ? " done" : "") });
+  const boxId = "cb-" + where + "-" + step.id;
+  const box = el("input", { type: "checkbox", id: boxId });
   box.checked = done;
   box.disabled = !canWrite;
-  box.addEventListener("change", () => toggle(tk.id, box.checked));
-  const lab = el("label", { for: "cb-" + tk.id });
-  lab.append(el("span", { class: "ttext", text: tk.text }));
+  box.addEventListener("change", () => toggle(step.id, box.checked));
+  const num = el("span", { class: "num", text: step.n ? String(step.n).padStart(2, "0") : "·" });
+  const lab = el("label", { for: boxId });
+  lab.append(el("span", { class: "ttext", text: step.text }));
   const meta = el("span", { class: "tmeta" });
-  meta.append(el("span", { class: "tag" + (tk.gate ? " gate" : ""), text: PIECE_SHORT[tk.piece] + (tk.gate ? " · gate" : "") }));
-  if (tk.out) meta.append(el("span", { text: "→ " + tk.out }));
-  if (tk.showDate) meta.append(el("span", { class: "mono", text: label(tk.date) }));
+  meta.append(el("span", { class: "tag" + (KEY_KINDS.includes(step.kind) ? " key" : ""), text: KIND_LABEL[step.kind] }));
+  meta.append(el("span", { text: PIECE_SHORT[step.piece] }));
+  if (step.out) meta.append(el("span", { text: "→ " + step.out }));
   lab.append(meta);
-  li.append(box, lab);
+  li.append(box, num, lab);
   return li;
 }
 
-function renderChart() {
-  const chart = document.getElementById("chart");
-  chart.replaceChildren();
-  const days = [];
-  for (let d = parseDay("2026-11-03"); key(d) <= "2026-12-10"; d.setDate(d.getDate() + 1)) days.push(key(d));
-  const head = el("div", { class: "crow" }, el("span", { class: "lbl" }));
-  for (const s of days) {
-    const d = parseDay(s);
-    head.append(el("span", { class: "dhead", text: d.getDay() === 1 || s === days[0] ? s.slice(5) : String(d.getDate()) }));
-  }
-  chart.append(head);
-  for (const p of PIECES) {
-    const row = el("div", { class: "crow" }, el("span", { class: "lbl", text: p.name, title: p.name + " · " + p.sub }));
-    for (const s of days) {
-      let c = "cell";
-      if (isRest(s)) c += " rest";
-      if (inRange(s, p.review)) c += " review";
-      if (p.incep.includes(s)) c += " incep";
-      if (inRange(s, p.build)) c += " build";
-      if (p.id === "demo" && s === "2026-12-10") c += " demo";
-      if (s === TODAY) c += " today";
-      row.append(el("span", { class: c, title: label(s) }));
-    }
-    chart.append(row);
-  }
-}
-
-function pieceStatus(p) {
-  const mine = TASKS.filter((tk) => tk.piece === p.id);
-  const done = mine.filter((tk) => isDone(tk.id)).length;
-  let state = "", text = "due " + label(p.doneBy);
-  if (mine.length && done === mine.length) { state = "done"; text = "done"; }
-  else if (TODAY > p.doneBy) { state = "late"; text = "late · was " + label(p.doneBy); }
-  else if (inRange(TODAY, p.build) || p.incep.includes(TODAY) || inRange(TODAY, p.review)) { state = "now"; text = "in progress · " + label(p.doneBy); }
-  return { done, total: mine.length, state, text };
-}
-
-function renderPieces() {
-  const box = document.getElementById("pieces");
-  box.replaceChildren();
-  for (const p of PIECES) {
-    const s = pieceStatus(p);
-    const pct = s.total ? Math.round((100 * s.done) / s.total) : 0;
-    const top = el("div", { class: "piece-top" }, el("span", { text: p.name }), el("span", { class: "chip " + s.state, text: s.text }));
-    const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + pct + "%" }));
-    box.append(el("div", { class: "piece" }, top, bar, el("span", { class: "mono muted", text: p.sub + " · " + s.done + "/" + s.total })));
-  }
-}
-
-function renderToday() {
-  const box = document.getElementById("today");
-  box.replaceChildren();
-  document.getElementById("today-date").textContent = "Today · " + label(TODAY);
-  const late = TASKS.filter((tk) => tk.date < TODAY && !isDone(tk.id) && !tk.id.startsWith("cp-"));
-  let todays = TASKS.filter((tk) => tk.date === TODAY);
-  let heading = "Today's tasks";
-  if (!todays.length) {
-    const next = TASKS.find((tk) => tk.date > TODAY);
-    if (next) {
-      todays = TASKS.filter((tk) => tk.date === next.date);
-      heading = (isRest(TODAY) ? "No work today. " : "") + "Next working day: " + label(next.date);
-    }
-  }
-  box.append(el("h3", { text: heading }));
-  const ul = el("ul", { class: "tasks" });
-  for (const tk of todays) ul.append(taskRow(tk));
-  box.append(todays.length ? ul : el("p", { class: "empty", text: "Nothing scheduled." }));
-  if (late.length) {
-    box.append(el("h3", { text: "Overdue (" + late.length + ")" }));
-    const ul2 = el("ul", { class: "tasks" });
-    for (const tk of late) ul2.append(taskRow({ ...tk, showDate: true }));
-    box.append(ul2);
-  }
-}
-
-function renderWeeks() {
-  const box = document.getElementById("weeks");
-  const openState = {};
-  for (const d of box.querySelectorAll("details")) openState[d.dataset.week] = d.open;
-  box.replaceChildren();
-  for (const w of WEEKS) {
-    if (w.rest) {
-      box.append(el("div", { class: "rest-band" }, el("span", { text: "No work days" }), el("span", { class: "mono", text: "Fri 11-06 → Wed 11-11" })));
-      continue;
-    }
-    const ids = TASKS.filter((tk) => w.days.some((d) => d.date === tk.date) || (w.checkpoint && tk.id === w.checkpoint.id));
-    const done = ids.filter((tk) => isDone(tk.id)).length;
-    const first = w.days[0].date, last = w.days[w.days.length - 1].date;
-    const det = el("details", { class: "week", "data-week": String(w.n) });
-    det.open = openState[w.n] !== undefined ? openState[w.n] : (TODAY <= last && (TODAY >= first || w.n === nextWeek()));
-    const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + (ids.length ? Math.round(100 * done / ids.length) : 0) + "%" }));
-    det.append(el("summary", {},
-      el("div", {}, el("p", { class: "eyebrow", text: (w.n <= 5 ? "Week " + w.n : "Final days") + " · " + w.range }), el("h2", { text: w.title })),
-      el("span", { class: "mono muted", text: done + "/" + ids.length }),
-      el("div", { class: "wk-meta" }, bar)));
-    const body = el("div", { class: "wk-body" });
-    body.append(el("p", { class: "muted" }, el("b", { text: "Done when: " }), w.doneWhen));
-    for (const d of w.days) {
-      const ul = el("ul", { class: "tasks" });
-      for (const tk of d.tasks) ul.append(taskRow({ ...tk, date: d.date }));
-      body.append(el("div", { class: "day" + (d.date === TODAY ? " is-today" : "") },
-        el("div", { class: "dlabel" }, el("b", { text: label(d.date) }), d.date === TODAY ? el("span", { class: "chip now", text: "today" }) : null),
-        ul));
-    }
-    if (w.checkpoint) {
-      const cp = el("div", { class: "checkpoint" });
-      const ul = el("ul", { class: "tasks" });
-      ul.append(taskRow({ id: w.checkpoint.id, piece: "plan", text: "Checkpoint passed: the week's \"done when\" is true", date: w.checkpoint.date, gate: true }));
-      cp.append(el("span", { class: "eyebrow", text: "Checkpoint · " + label(w.checkpoint.date) }), ul, el("p", { class: "cut", text: w.checkpoint.cut }));
-      body.append(cp);
-    }
-    det.append(body);
-    box.append(det);
-  }
-  const un = el("details", { class: "week", "data-week": "u" });
-  un.open = !!openState.u;
-  un.append(el("summary", {}, el("div", {}, el("p", { class: "eyebrow", text: "Not scheduled" }), el("h2", { text: "Only if a checkpoint frees time" })), el("span", { class: "mono muted", text: UNSCHEDULED.filter((tk) => isDone(tk.id)).length + "/" + UNSCHEDULED.length })));
-  const ub = el("div", { class: "wk-body" });
-  const ul = el("ul", { class: "tasks" });
-  for (const tk of UNSCHEDULED) ul.append(taskRow(tk));
-  ub.append(el("p", { class: "muted", text: "Picked up in this order, never at the expense of a must." }), ul);
-  un.append(ub);
-  box.append(un);
-}
-
-function nextWeek() {
-  for (const w of WEEKS) if (!w.rest && w.days[w.days.length - 1].date >= TODAY) return w.n;
-  return 6;
+function stageStatus(st, current) {
+  const mine = stepsOf(st.key);
+  const done = mine.filter((p) => isDone(p.id)).length;
+  if (done === mine.length) return { done, total: mine.length, state: "done", text: "done" };
+  if (st.key === current) return { done, total: mine.length, state: "now", text: "now" };
+  return { done, total: mine.length, state: "", text: "later" };
 }
 
 function renderStats() {
-  const scheduled = TASKS;
-  const done = scheduled.filter((tk) => isDone(tk.id)).length;
-  const late = scheduled.filter((tk) => tk.date < TODAY && !isDone(tk.id) && !tk.id.startsWith("cp-")).length;
-  const days = Math.round((parseDay("2026-12-10") - parseDay(TODAY)) / 86400000);
+  const done = PATH.filter((p) => isDone(p.id)).length;
+  const days = Math.round((DEMO_DAY - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  document.getElementById("st-done").textContent = done + " / " + PATH.length;
+  document.getElementById("st-left").textContent = String(PATH.length - done);
   document.getElementById("st-days").textContent = days > 0 ? days + " days" : days === 0 ? "Today" : "Done";
-  document.getElementById("st-done").textContent = done + " / " + scheduled.length;
-  document.getElementById("st-late").textContent = String(late);
-  document.getElementById("st-bar").style.width = Math.round((100 * done) / scheduled.length) + "%";
+  document.getElementById("st-bar").style.width = Math.round((100 * done) / PATH.length) + "%";
 }
 
-function renderAll() { renderStats(); renderChart(); renderPieces(); renderToday(); renderWeeks(); }
+function renderNext() {
+  const box = document.getElementById("next");
+  box.replaceChildren();
+  const open = PATH.filter((p) => !isDone(p.id));
+  const current = currentStageKey();
+  const stage = STAGES.find((st) => st.key === current);
+  document.getElementById("next-stage").textContent = stage ? "Up next · " + stage.title : "Up next";
+  if (!open.length) { box.append(el("p", { class: "empty", text: "Every step is done." })); return; }
+  const ul = el("ul", { class: "steps" });
+  for (const p of open.slice(0, 3)) ul.append(stepRow(p, "next"));
+  box.append(ul);
+  if (stage) box.append(el("p", { class: "section-note" }, el("b", { text: "Stage done when: " }), stage.doneWhen));
+}
+
+function renderStageList() {
+  const box = document.getElementById("stage-list");
+  box.replaceChildren();
+  const current = currentStageKey();
+  for (const st of STAGES) {
+    const s2 = stageStatus(st, current);
+    const pct = s2.total ? Math.round((100 * s2.done) / s2.total) : 0;
+    const link = el("a", { href: "#stage-" + st.key, text: st.title });
+    link.addEventListener("click", (ev) => { ev.preventDefault(); openStage(st.key); });
+    const top = el("div", { class: "stage-top" }, link, el("span", { class: "chip " + s2.state, text: s2.text + " · " + s2.done + "/" + s2.total }));
+    const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + pct + "%" }));
+    box.append(el("li", { class: "stage-item" }, top, bar));
+  }
+}
+
+function openStage(stageKey) {
+  openState[stageKey] = true;
+  renderStages();
+  const target = document.getElementById("stage-" + stageKey);
+  if (target) target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function stageBlock(st, index, current) {
+  const s2 = stageStatus(st, current);
+  const det = el("details", { class: "stage" + (s2.state === "now" ? " is-now" : ""), id: "stage-" + st.key, "data-stage": st.key });
+  det.open = openState[st.key] !== undefined ? openState[st.key] : s2.state === "now";
+  det.addEventListener("toggle", () => { openState[st.key] = det.open; updateToggleLabel(); });
+  const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + (s2.total ? Math.round(100 * s2.done / s2.total) : 0) + "%" }));
+  det.append(el("summary", {},
+    el("div", {}, el("p", { class: "eyebrow", text: "Stage " + (index + 1) + " of " + STAGES.length + (s2.state === "now" ? " · now" : s2.state === "done" ? " · done" : "") }), el("h2", { text: st.title })),
+    el("span", { class: "mono muted", text: s2.done + "/" + s2.total }),
+    el("div", { class: "st-meta" }, bar)));
+  const body = el("div", { class: "st-body" });
+  body.append(el("p", { class: "muted" }, el("b", { text: "Done when: " }), st.doneWhen));
+  const ul = el("ul", { class: "steps" });
+  for (const p of stepsOf(st.key)) if (p.kind !== "check") ul.append(stepRow(p, "stage"));
+  body.append(ul);
+  if (st.checkpoint) {
+    const cpStep = PATH.find((p) => p.id === st.checkpoint.id);
+    const cp = el("div", { class: "checkpoint" });
+    const cul = el("ul", { class: "steps" });
+    cul.append(stepRow(cpStep, "stage"));
+    cp.append(el("span", { class: "eyebrow", text: "Checkpoint" }), cul, el("p", { class: "cut", text: st.checkpoint.cut }));
+    body.append(cp);
+  }
+  det.append(body);
+  return det;
+}
+
+function sideBlock(id, eyebrow, title, note, list) {
+  const det = el("details", { class: "stage", id: "stage-" + id, "data-stage": id });
+  det.open = !!openState[id];
+  det.addEventListener("toggle", () => { openState[id] = det.open; updateToggleLabel(); });
+  const done = list.filter((p) => isDone(p.id)).length;
+  det.append(el("summary", {}, el("div", {}, el("p", { class: "eyebrow", text: eyebrow }), el("h2", { text: title })), el("span", { class: "mono muted", text: done + "/" + list.length })));
+  const body = el("div", { class: "st-body" });
+  const ul = el("ul", { class: "steps" });
+  for (const p of list) ul.append(stepRow(p, id));
+  body.append(el("p", { class: "section-note", text: note }), ul);
+  det.append(body);
+  return det;
+}
+
+function renderStages() {
+  const box = document.getElementById("stages");
+  box.replaceChildren();
+  const current = currentStageKey();
+  STAGES.forEach((st, i) => box.append(stageBlock(st, i, current)));
+  box.append(sideBlock("alongside", "Any time", "Alongside the build", "Not on the path: do these when a step is waiting on something.", ALONGSIDE));
+  box.append(sideBlock("extras", "Only if a checkpoint frees time", "Extras", "Picked up in this order, never at the expense of a must.", EXTRAS));
+  box.append(sideBlock("after", "After the demo", "Later", "From the decision log; not planned yet.", AFTER));
+  updateToggleLabel();
+}
+
+function allStageKeys() { return STAGES.map((st) => st.key).concat(["alongside", "extras", "after"]); }
+function allOpen() {
+  for (const d of document.querySelectorAll("details.stage")) if (!d.open) return false;
+  return true;
+}
+function updateToggleLabel() {
+  document.getElementById("toggle-all").textContent = allOpen() ? "Close all stages" : "Open all stages";
+}
+document.getElementById("toggle-all").addEventListener("click", () => {
+  const open = !allOpen();
+  for (const k of allStageKeys()) openState[k] = open;
+  renderStages();
+});
+
+function renderAll() { renderStats(); renderNext(); renderStageList(); renderStages(); }
 
 function notice(text) {
   const n = document.getElementById("notice");
@@ -599,9 +578,9 @@ notice("Loading saved progress…");
 
 (async () => {
   const claude = window.claude;
-  if (!claude || typeof claude.use !== "function") { notice("Saved progress isn't available outside Claude. Open this page from claude.ai to tick tasks."); return; }
+  if (!claude || typeof claude.use !== "function") { notice("Saved progress isn't available outside Claude. Open this page from claude.ai to tick steps."); return; }
   const [store, user] = await Promise.all([claude.use("db"), claude.use("user")]);
-  if (!store) { notice("Saved progress isn't available in this view. Sign in to claude.ai to tick tasks."); return; }
+  if (!store) { notice("Saved progress isn't available in this view. Sign in to claude.ai to tick steps."); return; }
   db = store;
   canWrite = true;
   if (user && typeof user.can === "function") {
@@ -613,7 +592,7 @@ notice("Loading saved progress…");
     const next = {};
     for (const d of snap.docs) next[d.id] = d.data();
     progress = next;
-    if (!snap.metadata.fromCache) { clearTimeout(timer); notice(canWrite ? "" : "You can view this plan; only its owner ticks tasks."); }
+    if (!snap.metadata.fromCache) { clearTimeout(timer); notice(canWrite ? "" : "You can view this plan; only its owner ticks steps."); }
     renderAll();
   }, () => {
     clearTimeout(timer);
