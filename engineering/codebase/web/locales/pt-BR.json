@@ -1,15 +1,95 @@
 {
   "app": {
     "language": "Idioma",
-    "yourName": "Seu nome",
-    "yourNamePlaceholder": "ex.: Ana",
     "loading": "Carregando…",
     "error": "Algo deu errado: {{message}}",
-    "noInitiatives": "Nenhum caso ainda. Carregue a demo com: npm run demo",
-    "needName": "Digite seu nome na barra lateral primeiro: toda mudança é assinada.",
+    "needName": "Entre primeiro: cada mudança é assinada com o seu nome.",
     "case": "Caso",
-    "cases": "Casos",
-    "theme": "Tema"
+    "theme": "Tema",
+    "signOut": "Sair",
+    "you": "Você"
+  },
+  "signIn": {
+    "title": "Entrar no {{app}}",
+    "pick": "Quem é você?",
+    "button": "Entrar",
+    "note": "Ainda não há senhas: escolha seu nome. Cada mudança que você fizer é assinada com ele.",
+    "noUsers": "Nenhum usuário ainda. Carregue a demo com: npm run demo"
+  },
+  "nav": {
+    "workspace": "Espaço de trabalho",
+    "company": "Empresa",
+    "products": "Produtos"
+  },
+  "role": {
+    "administrator": "Administrador(a)",
+    "member": "Membro"
+  },
+  "products": {
+    "title": "Produtos",
+    "subtitle": "O que a {{company}} vende hoje. Proponha uma funcionalidade no produto a que ela pertence.",
+    "subtitleNoCompany": "O que a empresa vende hoje. Proponha uma funcionalidade no produto a que ela pertence.",
+    "add": "Adicionar produto",
+    "name": "Nome",
+    "description": "Descrição",
+    "create": "Adicionar produto",
+    "cancel": "Cancelar",
+    "featureCount_one": "{{count}} funcionalidade",
+    "featureCount_other": "{{count}} funcionalidades",
+    "noFeatures": "Nenhuma funcionalidade ainda",
+    "none": "Nenhum produto ainda. Adicione o primeiro."
+  },
+  "product": {
+    "rename": "Renomear",
+    "save": "Salvar",
+    "features": "Funcionalidades",
+    "featuresSub": "Propostas para este produto. Cada uma tem seu próprio caso.",
+    "noFeatures": "Nenhuma funcionalidade proposta para este produto ainda.",
+    "addFeature": "Propor funcionalidade",
+    "featureName": "Funcionalidade",
+    "featureDescription": "O que muda para o cliente",
+    "question": "A pergunta que o caso responde",
+    "defaultQuestion": "{{name}} é uma boa ideia, e como eu a defendo?",
+    "create": "Criar a funcionalidade e seu caso",
+    "proposedBy": "Proposta por {{name}} em {{date}}",
+    "addedBy": "Adicionado por {{name}} em {{date}}"
+  },
+  "status": {
+    "journey": "Jornada",
+    "step": {
+      "idea": "Ideia",
+      "brief": "Briefing",
+      "lever-map": "Mapa de alavancas",
+      "ideation": "Ideação",
+      "pitch": "Pitch",
+      "approved": "Aprovado pelo CFO"
+    }
+  },
+  "company": {
+    "title": "Empresa",
+    "about": "Sobre",
+    "name": "Nome",
+    "legalType": "Tipo",
+    "notSetUp": "A empresa ainda não foi configurada.",
+    "users": "Quem tem acesso",
+    "usersSub": "Só o administrador adiciona e remove usuários. As mudanças antigas de um usuário removido continuam com o nome dele.",
+    "addUser": "Adicionar usuário",
+    "userName": "Nome",
+    "userRole": "Papel",
+    "add": "Adicionar",
+    "remove": "Remover",
+    "removeAsk": "Remover {{name}}? A pessoa não poderá mais entrar.",
+    "cancel": "Cancelar",
+    "you": "você",
+    "financials": "Finanças",
+    "comesWithSetup": "A configuração da empresa (FP&A) traz estas partes das demonstrações passadas da empresa.",
+    "sections": {
+      "statements": "Demonstrações financeiras por produto",
+      "runway": "Queima de caixa e runway",
+      "proForma": "Demonstrações pro forma",
+      "goals": "Metas financeiras",
+      "importExport": "Importar e exportar"
+    }
   },
   "tabs": {
     "assumptions": "Premissas",

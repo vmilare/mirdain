@@ -1,15 +1,95 @@
 {
   "app": {
     "language": "Language",
-    "yourName": "Your name",
-    "yourNamePlaceholder": "e.g. Ana",
     "loading": "Loading…",
     "error": "Something went wrong: {{message}}",
-    "noInitiatives": "No cases yet. Load the demo with: npm run demo",
-    "needName": "Type your name in the sidebar first: every change is signed.",
+    "needName": "Sign in first: every change is signed with your name.",
     "case": "Case",
-    "cases": "Cases",
-    "theme": "Theme"
+    "theme": "Theme",
+    "signOut": "Sign out",
+    "you": "You"
+  },
+  "signIn": {
+    "title": "Sign in to {{app}}",
+    "pick": "Who are you?",
+    "button": "Sign in",
+    "note": "There are no passwords yet: pick your name. Every change you make is signed with it.",
+    "noUsers": "No users yet. Load the demo with: npm run demo"
+  },
+  "nav": {
+    "workspace": "Workspace",
+    "company": "Company",
+    "products": "Products"
+  },
+  "role": {
+    "administrator": "Administrator",
+    "member": "Member"
+  },
+  "products": {
+    "title": "Products",
+    "subtitle": "What {{company}} sells today. Propose a feature on the product it belongs to.",
+    "subtitleNoCompany": "What the company sells today. Propose a feature on the product it belongs to.",
+    "add": "Add a product",
+    "name": "Name",
+    "description": "Description",
+    "create": "Add product",
+    "cancel": "Cancel",
+    "featureCount_one": "{{count}} feature",
+    "featureCount_other": "{{count}} features",
+    "noFeatures": "No features yet",
+    "none": "No products yet. Add the first one."
+  },
+  "product": {
+    "rename": "Rename",
+    "save": "Save",
+    "features": "Features",
+    "featuresSub": "Proposed for this product. Each one has its own case.",
+    "noFeatures": "No features proposed for this product yet.",
+    "addFeature": "Propose a feature",
+    "featureName": "Feature",
+    "featureDescription": "What changes for the customer",
+    "question": "The question its case answers",
+    "defaultQuestion": "Is {{name}} a good idea, and how do I defend it?",
+    "create": "Create the feature and its case",
+    "proposedBy": "Proposed by {{name}} on {{date}}",
+    "addedBy": "Added by {{name}} on {{date}}"
+  },
+  "status": {
+    "journey": "Journey",
+    "step": {
+      "idea": "Idea",
+      "brief": "Brief",
+      "lever-map": "Lever map",
+      "ideation": "Ideation",
+      "pitch": "Pitch",
+      "approved": "Approved by the CFO"
+    }
+  },
+  "company": {
+    "title": "Company",
+    "about": "About",
+    "name": "Name",
+    "legalType": "Legal type",
+    "notSetUp": "The company isn't set up yet.",
+    "users": "Who has access",
+    "usersSub": "Only the administrator adds and removes users. A removed user's past changes keep their name.",
+    "addUser": "Add a user",
+    "userName": "Name",
+    "userRole": "Role",
+    "add": "Add",
+    "remove": "Remove",
+    "removeAsk": "Remove {{name}}? They won't be able to sign in.",
+    "cancel": "Cancel",
+    "you": "you",
+    "financials": "Financials",
+    "comesWithSetup": "Company setup (FP&A) brings these in from the company's past statements.",
+    "sections": {
+      "statements": "Financial statements by product",
+      "runway": "Cash burn and runway",
+      "proForma": "Pro forma statements",
+      "goals": "Financial goals",
+      "importExport": "Import and export"
+    }
   },
   "tabs": {
     "assumptions": "Assumptions",

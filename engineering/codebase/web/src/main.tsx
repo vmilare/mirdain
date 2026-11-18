@@ -5,7 +5,8 @@ import type { Root } from "react-dom/client";
 import { APP_NAME } from "../../src/config/app.ts";
 import { App } from "./App.tsx";
 import { savedLanguage, setUpTranslations } from "./i18n.ts";
-import { PRODUCT_PATH, Site } from "./site/Site.tsx";
+import { PRODUCT_PATH } from "./router.ts";
+import { Site } from "./site/Site.tsx";
 import { applyTheme, savedTheme } from "./theme.ts";
 // Fonts are bundled with the app (not loaded from Google), so the demo looks
 // the same offline. Inter for text and numbers; Jost Medium for the brand.

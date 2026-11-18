@@ -3,6 +3,7 @@ import { APP_NAME, CONTACT_EMAIL, FOUNDER_NAME } from "../../../src/config/app.t
 import { LANGUAGES, switchLanguage } from "../i18n.ts";
 import type { Language } from "../i18n.ts";
 import { useText } from "../react-helpers.ts";
+import { PRODUCT_PATH } from "../router.ts";
 import type { Text } from "../react-helpers.ts";
 import { Audience, Features, HowItWorks, Principles, Problem, Screens } from "./SiteSections.tsx";
 import "./site.css";
@@ -10,8 +11,6 @@ import "./site.css";
 // The marketing website (PRD 07): one page that explains the product to the
 // Haas evaluator, then leads to the founder or into the product. It lives
 // at "/"; the product lives at PRODUCT_PATH (main.tsx picks between them).
-
-export const PRODUCT_PATH: string = "/app";
 
 // A mailto: link opens the visitor's email app with the address filled in.
 // encodeURIComponent makes the subject safe inside a URL ("Mírdain" has an í).

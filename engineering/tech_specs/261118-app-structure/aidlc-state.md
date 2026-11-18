@@ -3,7 +3,7 @@
 - **PRD:** `definitions/05-prds/01-app-structure.md` (approved 2026-11-18,
   with its revision box of 2026-11-17)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt A3 (U4 sign-in and shell next)
+- **Current stage:** Construction, bolt A4 (U6 implementation status next)
 
 ## Stages and approval gates
 
@@ -21,8 +21,8 @@ Tick a stage only after the user has approved its artifacts.
 | U1 portfolio storage | [x] | [x] | [x] | [x] |
 | U2 signed requests | [x] | [x] | [x] | [x] |
 | U3 portfolio API, MCP, demo data | [x] | [x] | [x] | [x] |
-| U4 sign-in and shell | [ ] | [ ] | [ ] | [ ] |
-| U5 pages | [ ] | [ ] | [ ] | [ ] |
+| U4 sign-in and shell | [x] | [x] | [x] | [x] |
+| U5 pages | [x] | [x] | [x] | [x] |
 | U6 implementation status | [ ] | [ ] | [ ] | [ ] |
 | U7 product metrics | [ ] | [ ] | [ ] | [ ] |
 
@@ -45,3 +45,6 @@ Tick a stage only after the user has approved its artifacts.
   but not save. See the U2 code summary.
 - 2026-11-18: U3 done: 18 new tests, 261 in all. Bolt A2 done. Design notes
   folded into the code summary, as in the engine spec's later units.
+- 2026-11-18: U4 and U5 done together (the shell and its pages only make
+  sense together): 3 new tests, 264 in all; checked in screenshots at two
+  widths, both themes, both languages. Bolt A3 done.

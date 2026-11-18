@@ -249,6 +249,8 @@ a {
 }
 
 .nav-item {
+  display: block;
+  text-decoration: none;
   text-align: left;
   border: 0;
   background: transparent;
@@ -270,6 +272,26 @@ a {
   background: var(--surface-2);
   color: var(--ink);
   box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* A product in the sidebar, and its features one step in. */
+.nav-product {
+  margin-top: 6px;
+  color: var(--ink);
+}
+
+.nav-feature {
+  padding-left: 20px;
+  font-weight: 400;
+  font-size: 13px;
+}
+
+.who-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .side-foot {
@@ -356,6 +378,16 @@ a {
 @media (max-width: 860px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    /* Without this, the two rows stretch to fill the screen's height and
+       leave an empty band under the bar. */
+    align-content: start;
+  }
+
+  /* In a bar across the top, a tree of products and features would wrap
+     into a jumble; the Products page lists them anyway. */
+  .nav-product,
+  .nav-feature {
+    display: none;
   }
 
   .side {
@@ -417,6 +449,19 @@ button.primary {
 button.primary:hover {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+}
+
+/* A quiet button: text only, for secondary actions in lists. */
+button.ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+}
+
+button.ghost:hover {
+  color: var(--ink);
+  background: var(--surface-2);
 }
 
 button:disabled {
@@ -793,5 +838,272 @@ table.pnl tbody tr:last-child td {
 
   .card-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- PRD 01: sign-in, company, products, features ----------
+   After the approved mock (definitions/02-workplan/mock). */
+
+.stack {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+/* These blocks space their children with grid gaps, so the page-wide
+   heading and paragraph margins would only add uneven space. */
+.page-head :is(h1, h2, p),
+.section-head :is(h2, p),
+.panel :is(h2, h3, p),
+.product :is(h2, p),
+.feature-text :is(h3, p),
+.feature-head p,
+.login :is(h1, p) {
+  margin: 0;
+}
+
+.stack-tight {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.stack-none {
+  display: grid;
+  min-width: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  min-width: 0;
+}
+
+.panel.placeholder {
+  border-style: dashed;
+  background: transparent;
+}
+
+.form-panel {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+}
+
+.form-row-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+
+.grow {
+  flex: 1 1 180px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.page-head > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.crumbs {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.crumbs a {
+  color: var(--muted);
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cols-even {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  font-size: 14px;
+  margin: 0;
+}
+
+.dl dt {
+  color: var(--muted);
+}
+
+.dl dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.list-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.user-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.user-row .who {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Sign-in: one card in the middle of the page. */
+.login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: var(--side);
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+}
+
+.login form {
+  width: min(380px, 100%);
+  display: grid;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+
+.login .brand {
+  padding: 0;
+}
+
+.people {
+  display: grid;
+  gap: 6px;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  width: 100%;
+  padding: 8px 10px;
+  font-size: 14px;
+}
+
+.person[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.person .role {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  margin-left: auto;
+}
+
+/* Products: one card per product. */
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.product {
+  text-decoration: none;
+  color: inherit;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.product:hover {
+  border-color: var(--faint);
+  box-shadow: 0 1px 2px rgb(29 26 27 / 0.06);
+}
+
+.product h2 {
+  margin: 0;
+}
+
+/* A product's features, one row each. */
+.features {
+  display: grid;
+  gap: 10px;
+}
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+}
+
+.feature-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.feature h3 {
+  margin: 0;
+}
+
+.feature .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.feature-head {
+  display: grid;
+  gap: 4px;
+}
+
+@media (max-width: 600px) {
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

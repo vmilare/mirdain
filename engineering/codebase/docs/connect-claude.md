@@ -59,4 +59,5 @@ and uses the built-in SQLite). Check with `node --version`.
 Ask Claude: *"Is Pix through our chatbot a good idea, and how do I defend it
 to the CFO?"* Claude should find the `taruma-pix-chatbot` case, read it, run
 the model and propose challenges into the inbox. Open
-<http://localhost:5173/app>, go to the Inbox tab and accept or reject them.
+<http://localhost:5173/app>, sign in, open Products → Digital account →
+Pix through the chatbot, go to the Inbox tab and accept or reject them.

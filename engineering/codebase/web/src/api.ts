@@ -7,9 +7,11 @@ import type {
 } from "../../src/api/requests.ts";
 import type { Assumption, AssumptionKey } from "../../src/domain/assumption.ts";
 import type { Initiative } from "../../src/domain/initiative.ts";
+import type { Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
+import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
 import type { StoredFrozenVersion } from "../../src/storage/versions.ts";
 import { savedUserId } from "./session.ts";
 import type { Wire } from "./wire.ts";
@@ -71,6 +73,52 @@ function toFieldIssues(value: unknown): FieldIssue[] {
   }
   return issues;
 }
+
+// ---- Users (PRD 01, R15) ----
+
+export function fetchUsers(): Promise<Wire<User[]>> {
+  return call<User[]>("GET", "/api/users", undefined);
+}
+
+export function addUser(name: string, role: UserRole): Promise<Wire<User>> {
+  return call<User>("POST", "/api/users", { name: name, role: role });
+}
+
+export function removeUser(userId: string): Promise<Wire<User>> {
+  return call<User>("DELETE", `/api/users/${encodeURIComponent(userId)}`, undefined);
+}
+
+// ---- Company, products and features (PRD 01, R2 to R4) ----
+
+export function fetchPortfolio(): Promise<Wire<Portfolio>> {
+  return call<Portfolio>("GET", "/api/portfolio", undefined);
+}
+
+function productUrl(productId: string): string {
+  return `/api/products/${encodeURIComponent(productId)}`;
+}
+
+export function fetchProduct(productId: string): Promise<Wire<ProductSummary>> {
+  return call<ProductSummary>("GET", productUrl(productId), undefined);
+}
+
+export function addProduct(details: ProductDetails): Promise<Wire<Product>> {
+  return call<Product>("POST", "/api/products", details);
+}
+
+export function renameProduct(productId: string, details: ProductDetails): Promise<Wire<Product>> {
+  return call<Product>("PATCH", productUrl(productId), details);
+}
+
+export function addFeature(productId: string, feature: NewFeature): Promise<Wire<FeatureView>> {
+  return call<FeatureView>("POST", `${productUrl(productId)}/features`, feature);
+}
+
+export function fetchFeature(featureId: string): Promise<Wire<FeatureView>> {
+  return call<FeatureView>("GET", `/api/features/${encodeURIComponent(featureId)}`, undefined);
+}
+
+// ---- Cases ----
 
 function caseUrl(initiativeId: string): string {
   return `/api/initiatives/${encodeURIComponent(initiativeId)}`;

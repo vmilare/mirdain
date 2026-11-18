@@ -1,32 +1,37 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import { APP_NAME } from "../../../src/config/app.ts";
-import type { Initiative } from "../../../src/domain/initiative.ts";
+import type { Feature, User } from "../../../src/domain/portfolio.ts";
+import type { Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { LANGUAGES, switchLanguage } from "../i18n.ts";
 import type { Language } from "../i18n.ts";
 import { useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
+import type { Route } from "../router.ts";
 import { applyTheme, savedTheme, saveTheme, THEMES } from "../theme.ts";
 import type { Theme } from "../theme.ts";
 import type { Wire } from "../wire.ts";
+import { Avatar } from "./Avatar.tsx";
+import { RouteLink } from "./RouteLink.tsx";
 
 export interface SidebarProps {
-  initiatives: Wire<Initiative[]>;
-  openId: string;
-  onOpen: (initiativeId: string) => void;
-  userName: string;
-  onUserNameChange: (name: string) => void;
+  portfolio: Wire<Portfolio> | null;
+  route: Route;
+  navigate: (route: Route) => void;
+  user: Wire<User>;
+  onSignOut: () => void;
 }
 
-// The left column, after the approved mock: the brand, the cases, and at the
-// bottom who is working plus their language and theme. Below 860px wide,
-// styles.css turns it into a bar across the top.
+// The left column, after the approved mock and the founder's structure
+// (PRD 01, R2): the brand; Company; Products with each product's features
+// under it; and at the bottom who is signed in, their language and theme.
+// Below 860px wide, styles.css turns it into a bar across the top.
 export function Sidebar(props: SidebarProps): JSX.Element {
   return (
     <aside className="side">
       <Brand />
-      <CaseNav initiatives={props.initiatives} openId={props.openId} onOpen={props.onOpen} />
-      <Preferences userName={props.userName} onUserNameChange={props.onUserNameChange} />
+      <WorkspaceNav portfolio={props.portfolio} route={props.route} navigate={props.navigate} />
+      <Preferences user={props.user} onSignOut={props.onSignOut} />
     </aside>
   );
 }
@@ -43,38 +48,83 @@ function Brand(): JSX.Element {
   );
 }
 
-interface CaseNavProps {
-  initiatives: Wire<Initiative[]>;
-  openId: string;
-  onOpen: (initiativeId: string) => void;
+interface WorkspaceNavProps {
+  portfolio: Wire<Portfolio> | null;
+  route: Route;
+  navigate: (route: Route) => void;
 }
 
-function CaseNav(props: CaseNavProps): JSX.Element {
+function WorkspaceNav(props: WorkspaceNavProps): JSX.Element {
   const { t }: Text = useText();
+  const products: Wire<ProductSummary[]> = props.portfolio?.products ?? [];
   return (
-    <nav className="nav" aria-label={t("app.cases")}>
-      <span className="nav-title">{t("app.cases")}</span>
-      {props.initiatives.map(
-        (initiative: Wire<Initiative>): JSX.Element => (
-          <button
-            key={initiative.id}
-            type="button"
-            className="nav-item"
-            // aria-current tells screen readers (and our CSS) which case is open.
-            aria-current={initiative.id === props.openId ? "page" : undefined}
-            onClick={(): void => props.onOpen(initiative.id)}
-          >
-            {initiative.name}
-          </button>
+    <nav className="nav" aria-label={t("nav.workspace")}>
+      <span className="nav-title">{t("nav.workspace")}</span>
+      <RouteLink
+        to={{ page: "company" }}
+        navigate={props.navigate}
+        className="nav-item"
+        current={props.route.page === "company"}
+      >
+        {t("nav.company")}
+      </RouteLink>
+      <RouteLink
+        to={{ page: "products" }}
+        navigate={props.navigate}
+        className="nav-item"
+        current={props.route.page === "products"}
+      >
+        {t("nav.products")}
+      </RouteLink>
+      {products.map(
+        (summary: Wire<ProductSummary>): JSX.Element => (
+          <ProductNav key={summary.product.id} summary={summary} route={props.route} navigate={props.navigate} />
         ),
       )}
     </nav>
   );
 }
 
+interface ProductNavProps {
+  summary: Wire<ProductSummary>;
+  route: Route;
+  navigate: (route: Route) => void;
+}
+
+// One product, and its features indented under it.
+function ProductNav(props: ProductNavProps): JSX.Element {
+  const productId: string = props.summary.product.id;
+  const isOpen: boolean = props.route.page === "product" && props.route.productId === productId;
+  return (
+    <>
+      <RouteLink
+        to={{ page: "product", productId: productId }}
+        navigate={props.navigate}
+        className="nav-item nav-product"
+        current={isOpen}
+      >
+        {props.summary.product.name}
+      </RouteLink>
+      {props.summary.features.map(
+        (feature: Wire<Feature>): JSX.Element => (
+          <RouteLink
+            key={feature.id}
+            to={{ page: "feature", featureId: feature.id }}
+            navigate={props.navigate}
+            className="nav-item nav-feature"
+            current={props.route.page === "feature" && props.route.featureId === feature.id}
+          >
+            {feature.name}
+          </RouteLink>
+        ),
+      )}
+    </>
+  );
+}
+
 interface PreferencesProps {
-  userName: string;
-  onUserNameChange: (name: string) => void;
+  user: Wire<User>;
+  onSignOut: () => void;
 }
 
 function Preferences(props: PreferencesProps): JSX.Element {
@@ -93,19 +143,16 @@ function Preferences(props: PreferencesProps): JSX.Element {
 
   return (
     <div className="side-foot">
-      <label className="field">
-        <span>{t("app.yourName")}</span>
+      <div className="field">
+        <span>{t("app.you")}</span>
         <span className="who">
-          <span className="avatar" aria-hidden="true">
-            {initialsOf(props.userName)}
-          </span>
-          <input
-            value={props.userName}
-            placeholder={t("app.yourNamePlaceholder")}
-            onChange={(event: ChangeEvent<HTMLInputElement>): void => props.onUserNameChange(event.target.value)}
-          />
+          <Avatar name={props.user.name} />
+          <span className="who-name">{props.user.name}</span>
+          <button type="button" className="ghost" onClick={props.onSignOut}>
+            {t("app.signOut")}
+          </button>
         </span>
-      </label>
+      </div>
       <label className="field">
         <span>{t("app.language")}</span>
         <select value={language} onChange={changeLanguage}>
@@ -132,14 +179,4 @@ function Preferences(props: PreferencesProps): JSX.Element {
       </div>
     </div>
   );
-}
-
-// "Ana Souza" → "AS"; "ana" → "A"; "" → "?".
-function initialsOf(name: string): string {
-  const words: string[] = name.trim().split(/\s+/);
-  let initials: string = "";
-  for (const word of words.slice(0, 2)) {
-    initials += word.charAt(0).toUpperCase();
-  }
-  return initials === "" ? "?" : initials;
 }
