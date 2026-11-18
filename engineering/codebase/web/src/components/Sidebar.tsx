@@ -1,9 +1,8 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
-import i18next from "i18next";
 import { APP_NAME } from "../../../src/config/app.ts";
 import type { Initiative } from "../../../src/domain/initiative.ts";
-import { LANGUAGES, saveLanguage } from "../i18n.ts";
+import { LANGUAGES, switchLanguage } from "../i18n.ts";
 import type { Language } from "../i18n.ts";
 import { useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
@@ -83,9 +82,7 @@ function Preferences(props: PreferencesProps): JSX.Element {
   const [theme, setTheme]: State<Theme> = useState<Theme>(savedTheme());
 
   function changeLanguage(event: ChangeEvent<HTMLSelectElement>): void {
-    const next: Language = event.target.value === "pt-BR" ? "pt-BR" : "en";
-    saveLanguage(next);
-    void i18next.changeLanguage(next);
+    switchLanguage(event.target.value === "pt-BR" ? "pt-BR" : "en");
   }
 
   function changeTheme(next: Theme): void {

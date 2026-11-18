@@ -7,8 +7,9 @@ to say, what to click. Everything shown is fictional (core principle 6).
 
 1. From `engineering/`: `npm run demo`: fresh demo database and `engineering/data/taruma-baseline.xlsx`.
 2. Terminal 1: `npm run api:demo`. Terminal 2: `npm run web`.
-3. Open <http://localhost:5173>, type **Ana Souza (PM)** as your name, set
-   the language the audience prefers.
+3. Open <http://localhost:5173> (the marketing website) and click "Access
+   the product", or go straight to <http://localhost:5173/app>. Type
+   **Ana Souza (PM)** as your name, set the language the audience prefers.
 4. In Claude (Desktop or Code), check the MCP server `cases` points to
    `engineering/data/demo.sqlite` and the `initiative-case` skill is installed
    (`engineering/codebase/docs/connect-claude.md`). Ask "list my cases" once to warm it up.

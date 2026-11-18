@@ -34,6 +34,13 @@ export function saveLanguage(language: Language): void {
   }
 }
 
+// Used by the app's sidebar and the website's header: remember the choice,
+// then re-render every translated text.
+export function switchLanguage(language: Language): void {
+  saveLanguage(language);
+  void i18next.changeLanguage(language);
+}
+
 export function setUpTranslations(language: Language): void {
   void i18next.use(initReactI18next).init({
     resources: {

@@ -202,5 +202,160 @@
     "import": "Importar do Excel",
     "imported_one": "{{count}} linha importada.",
     "imported_other": "{{count}} linhas importadas."
+  },
+  "site": {
+    "nav": {
+      "contact": "Contato",
+      "access": "Acessar o produto",
+      "language": "Idioma"
+    },
+    "hero": {
+      "eyebrow": "Para times de produto de scale-ups brasileiras",
+      "title": "Transforme uma ideia de produto em um caso de DRE que o CFO consegue auditar.",
+      "lead": "O {{app}} ajuda o gerente de produto a responder \"Isso é uma boa ideia, e como eu defendo?\". Todo número vem de um modelo financeiro testado, toda premissa tem fonte e dono, e a IA sugere, mas nunca decide.",
+      "note": "Demonstrado com a Tarumã, uma instituição de pagamento brasileira fictícia. Todos os números são inventados.",
+      "shotAlt": "A tela Defender do {{app}}: o que precisa ser verdade, e três cenários lado a lado"
+    },
+    "problem": {
+      "title": "Boas ideias morrem na sala do CFO",
+      "lead": "Um PM propõe uma funcionalidade. O CFO pergunta de onde vêm os números. Hoje há três respostas fracas.",
+      "spreadsheet": {
+        "title": "Uma planilha que ninguém audita",
+        "body": "Fórmulas copiadas do último caso, números digitados à mão e nenhum registro de quem mudou o quê, nem por quê."
+      },
+      "chatbot": {
+        "title": "Um chatbot que inventa números",
+        "body": "Rápido e fluente, mas seus números não têm fonte e mudam a cada pergunta."
+      },
+      "afterwards": {
+        "title": "Ninguém confere depois",
+        "body": "Depois de aprovado, o caso nunca é comparado com o que aconteceu, e o próximo não sai melhor."
+      }
+    },
+    "how": {
+      "title": "Como funciona",
+      "lead": "Uma jornada, dos números da própria empresa até um caso que o CFO pode desmontar.",
+      "setup": {
+        "title": "Configuração da empresa",
+        "body": "O Financeiro envia 24 meses de demonstrações. O motor as reproduz, e o Financeiro aprova o perfil quando os números batem."
+      },
+      "brief": {
+        "title": "Briefing",
+        "body": "O PM responde poucas perguntas: cliente, necessidade, proposta de valor, o pedido e a régua. Respostas aproximadas valem."
+      },
+      "map": {
+        "title": "Mapa de alavancas",
+        "body": "As alavancas de valor do produto, ordenadas pelo quanto movem o resultado, com as que a funcionalidade toca em destaque."
+      },
+      "iterate": {
+        "title": "Iterar",
+        "body": "Um analista de IA traz análogos, faixas, riscos e perguntas do CFO. O PM adota, adapta ou descarta cada um, vendo antes o efeito nos números."
+      },
+      "defend": {
+        "title": "Defender",
+        "body": "Uma história em três formatos, página do caso, apresentação e Excel, começando pelo que precisa ser verdade para se pagar."
+      }
+    },
+    "screens": {
+      "title": "O produto hoje",
+      "lead": "Telas do protótipo em funcionamento, com o caso fictício da Tarumã: Pix pelo chatbot com IA do app.",
+      "assumptions": {
+        "tab": "Premissas",
+        "caption": "Cada premissa com valor, faixa, dono, fonte e confiança, e a evidência por trás dela."
+      },
+      "inbox": {
+        "tab": "Caixa da IA",
+        "caption": "As sugestões do Claude esperam numa caixa de entrada. Nada entra no modelo até uma pessoa aceitar e se tornar dona."
+      },
+      "pnl": {
+        "tab": "DRE",
+        "caption": "A DRE incremental mês a mês, em três cenários, com o mês de payback e o ponto de equilíbrio."
+      },
+      "defend": {
+        "tab": "Defender",
+        "caption": "O que precisa ser verdade, os três cenários lado a lado, e onde o CFO vai pressionar."
+      }
+    },
+    "features": {
+      "title": "O que ele faz",
+      "lead": "Funcionando hoje no protótipo, ou em construção para a demo de dezembro de 2026.",
+      "live": "Funciona hoje",
+      "next": "Em construção",
+      "trace": {
+        "title": "Premissas rastreáveis",
+        "body": "Valor, unidade, fonte, dono, confiança e data para cada entrada. Mudanças entram num histórico e nunca sobrescrevem."
+      },
+      "ai": {
+        "title": "Um analista no seu próprio Claude",
+        "body": "Por uma skill do Claude e o servidor MCP do {{app}}, o Claude pesquisa e propõe; o resultado espera uma pessoa decidir."
+      },
+      "scenarios": {
+        "title": "Cenários, payback e ponto de equilíbrio",
+        "body": "Casos pessimista, base e otimista de um único motor testado, com o ponto de equilíbrio da premissa mais arriscada."
+      },
+      "excel": {
+        "title": "Excel de ida e volta",
+        "body": "Importe dados de base e realizados por um modelo de planilha; exporte o caso inteiro para o FP&A auditar."
+      },
+      "company": {
+        "title": "Finanças da empresa",
+        "body": "As três demonstrações financeiras por produto, queima de caixa e runway, e demonstrações pro forma com os cenários de cada iniciativa."
+      },
+      "products": {
+        "title": "Produtos e funcionalidades",
+        "body": "Produtos atuais e novos com suas métricas (usuários novos e perdidos, NPS, receita por usuário, LTV, CAC), e funcionalidades com metas, da ideia à aprovação financeira."
+      }
+    },
+    "audience": {
+      "title": "Para quem é",
+      "lead": "Times de produto de scale-ups brasileiras, começando por fintechs: grandes o bastante para ter um CFO que faz perguntas difíceis, jovens o bastante para decidir rápido.",
+      "pm": {
+        "role": "Gerente de produto",
+        "tag": "quem usa",
+        "job": "Monta o caso e o defende, sem precisar virar modelador financeiro."
+      },
+      "head": {
+        "role": "Head de Produto",
+        "tag": "quem patrocina",
+        "job": "Compara as iniciativas do time do mesmo jeito e leva casos mais fortes à mesa."
+      },
+      "fpa": {
+        "role": "FP&A",
+        "tag": "quem confere",
+        "job": "Ensina à ferramenta, uma vez, como a empresa conta, e rastreia qualquer número até a fonte."
+      },
+      "cfo": {
+        "role": "CFO",
+        "tag": "quem aprova",
+        "job": "Recebe um caso para desmontar, não uma apresentação para confiar. Não precisa fazer login."
+      }
+    },
+    "principles": {
+      "title": "Por que dá para confiar nos números",
+      "numbers": {
+        "title": "Só o modelo produz números",
+        "body": "Um motor determinístico e testado: as mesmas entradas sempre dão as mesmas saídas, e não há IA na conta."
+      },
+      "traced": {
+        "title": "Toda premissa é rastreável",
+        "body": "Cada uma tem dono e fonte, e a evidência sugere quanta confiança ter nela."
+      },
+      "humans": {
+        "title": "A IA sugere, as pessoas decidem",
+        "body": "Nada que uma IA propõe entra num caso até uma pessoa aceitar."
+      },
+      "actuals": {
+        "title": "Orçado versus realizado",
+        "body": "Um caso aprovado é congelado, para comparar o que aconteceu com o que foi prometido."
+      }
+    },
+    "closing": {
+      "title": "Veja funcionando, ou fale com o fundador",
+      "lead": "A demo ao vivo é em 10 de dezembro de 2026. Perguntas, feedback e conversas sobre o produto são bem-vindos."
+    },
+    "footer": {
+      "made": "Um projeto de {{name}}, UC Berkeley.",
+      "fictional": "A Tarumã e todos os seus números são fictícios."
+    }
   }
 }

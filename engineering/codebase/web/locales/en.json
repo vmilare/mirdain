@@ -202,5 +202,160 @@
     "import": "Import from Excel",
     "imported_one": "{{count}} row imported.",
     "imported_other": "{{count}} rows imported."
+  },
+  "site": {
+    "nav": {
+      "contact": "Contact",
+      "access": "Access the product",
+      "language": "Language"
+    },
+    "hero": {
+      "eyebrow": "For product teams at Brazilian scale-ups",
+      "title": "Turn a product idea into a P&L case your CFO can audit.",
+      "lead": "{{app}} helps a product manager answer \"Is this a good idea, and how do I defend it?\" Every number comes from a tested financial model, every assumption has a source and an owner, and AI suggests but never decides.",
+      "note": "Shown with Tarumã, a fictional Brazilian payment institution. All figures are made up.",
+      "shotAlt": "{{app}}'s Defend screen: what has to be true, and three scenarios side by side"
+    },
+    "problem": {
+      "title": "Good ideas die in the CFO's office",
+      "lead": "A PM proposes a feature. The CFO asks where the numbers come from. Today there are three weak answers.",
+      "spreadsheet": {
+        "title": "A spreadsheet nobody can audit",
+        "body": "Formulas copied from the last case, hard-coded numbers, and no record of who changed what, or why."
+      },
+      "chatbot": {
+        "title": "A chatbot that makes up numbers",
+        "body": "Fast and fluent, but its figures can't be traced to a source, and they change every time you ask."
+      },
+      "afterwards": {
+        "title": "Nobody checks afterwards",
+        "body": "Once approved, the case is never compared with what happened, so the next one is no better."
+      }
+    },
+    "how": {
+      "title": "How it works",
+      "lead": "One journey, from the company's own numbers to a case the CFO can take apart.",
+      "setup": {
+        "title": "Company setup",
+        "body": "Finance uploads 24 months of statements. The engine replays them, and Finance signs the profile once it matches."
+      },
+      "brief": {
+        "title": "Brief",
+        "body": "The PM answers a few short questions: customer, need, value proposition, the ask and the bar. Rough answers are fine."
+      },
+      "map": {
+        "title": "Lever map",
+        "body": "The product's value levers, ranked by how much they move the result, with the ones the feature touches highlighted."
+      },
+      "iterate": {
+        "title": "Iterate",
+        "body": "An AI analyst brings analogues, ranges, risks and CFO questions. The PM adopts, adapts or dismisses each one, seeing its effect on the numbers first."
+      },
+      "defend": {
+        "title": "Defend",
+        "body": "One story in three formats, a case page, a deck and an Excel file, leading with what has to be true for it to pay back."
+      }
+    },
+    "screens": {
+      "title": "The product today",
+      "lead": "Screens from the working prototype, running Tarumã's fictional case: Pix through its in-app AI chatbot.",
+      "assumptions": {
+        "tab": "Assumptions",
+        "caption": "Every assumption with its value, range, owner, source and confidence, and the evidence behind it."
+      },
+      "inbox": {
+        "tab": "AI inbox",
+        "caption": "Claude's suggestions wait in an inbox. Nothing reaches the model until a person accepts it and becomes its owner."
+      },
+      "pnl": {
+        "tab": "P&L",
+        "caption": "The incremental P&L month by month, in three scenarios, with the payback month and the break-even point."
+      },
+      "defend": {
+        "tab": "Defend",
+        "caption": "What has to be true, the three scenarios side by side, and where the CFO will push."
+      }
+    },
+    "features": {
+      "title": "What it does",
+      "lead": "Working in the prototype today, or in build for the December 2026 demo.",
+      "live": "Working today",
+      "next": "In build",
+      "trace": {
+        "title": "Traceable assumptions",
+        "body": "Value, unit, source, owner, confidence and date for every input. Changes are added to a history, never overwritten."
+      },
+      "ai": {
+        "title": "An analyst in your own Claude",
+        "body": "Through a Claude skill and the {{app}} MCP server, Claude researches and proposes; its output waits for a person to decide."
+      },
+      "scenarios": {
+        "title": "Scenarios, payback and break-even",
+        "body": "Pessimistic, base and optimistic cases from one tested engine, with the break-even value of the riskiest assumption."
+      },
+      "excel": {
+        "title": "Excel in and out",
+        "body": "Import baseline figures and actuals from a template; export the whole case for FP&A to audit."
+      },
+      "company": {
+        "title": "Company financials",
+        "body": "The three financial statements by product, cash burn and runway, and pro forma statements with each initiative's scenarios."
+      },
+      "products": {
+        "title": "Products and features",
+        "body": "Existing and new products with their metrics (new and churned users, NPS, revenue per user, lifetime value, CAC), and features with goals, from idea to financial approval."
+      }
+    },
+    "audience": {
+      "title": "Who it's for",
+      "lead": "Product teams at Brazilian scale-ups, starting with fintechs: big enough to have a CFO who asks hard questions, young enough to decide fast.",
+      "pm": {
+        "role": "Product manager",
+        "tag": "the user",
+        "job": "Builds the case and defends it, without becoming a financial modeler."
+      },
+      "head": {
+        "role": "Head of Product",
+        "tag": "the champion",
+        "job": "Compares the team's initiatives the same way and brings stronger cases to the table."
+      },
+      "fpa": {
+        "role": "FP&A",
+        "tag": "the checker",
+        "job": "Teaches the tool how the company counts, once, and traces any number back to its source."
+      },
+      "cfo": {
+        "role": "CFO",
+        "tag": "the approver",
+        "job": "Gets a case to take apart, not a deck to trust. Doesn't need to log in."
+      }
+    },
+    "principles": {
+      "title": "Why the numbers can be trusted",
+      "numbers": {
+        "title": "Only the model produces numbers",
+        "body": "A deterministic, unit-tested engine: the same inputs always give the same outputs, and there is no AI in the math."
+      },
+      "traced": {
+        "title": "Every assumption can be traced",
+        "body": "Each one has an owner and a source, and its evidence suggests how confident to be."
+      },
+      "humans": {
+        "title": "AI suggests, people decide",
+        "body": "Nothing an AI proposes enters a case until a person accepts it."
+      },
+      "actuals": {
+        "title": "Projected versus actual",
+        "body": "An approved case is frozen, so what happened can be compared with what was promised."
+      }
+    },
+    "closing": {
+      "title": "See it working, or talk to the founder",
+      "lead": "The live demo is on 10 December 2026. Questions, feedback and conversations about the product are welcome."
+    },
+    "footer": {
+      "made": "A project by {{name}}, UC Berkeley.",
+      "fictional": "Tarumã and all its figures are fictional."
+    }
   }
 }
