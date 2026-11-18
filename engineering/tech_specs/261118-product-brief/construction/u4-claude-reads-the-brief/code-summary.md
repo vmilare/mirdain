@@ -17,7 +17,7 @@
 
 ## The PDF test (tech spec FR11)
 
-- **2026-11-18:** the founder connected Claude Desktop to the server (`cases`, Node 26.8.1, `demo.sqlite`) and asked for attachment 1, a two-page test PDF with the word LANTERN-47 on page 2 only. **Result: pending the founder's confirmation of Claude's answer.**
+- **2026-11-18:** the founder connected Claude Desktop to the server (`cases`, Node 26.8.1, `demo.sqlite`) and asked for attachment 1, a two-page test PDF with the word LANTERN-47 on page 2 only. **Result: passed.** Claude Desktop read the PDF and answered as expected (the founder's confirmation). PDFs are fully supported: the brief doesn't need a "can't read" note, and no PDF library is needed.
 
 ## Traceability
 

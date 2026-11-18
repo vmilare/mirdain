@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt B2 built; the PDF test result is pending the founder's confirmation. Next: B3 (U5, U6)
+- **Current stage:** Construction, bolt B3 (U5 the brief screen, U6 the change and research)
 
 ## Stages and approval gates
 
@@ -47,3 +47,5 @@ Tick a stage only after the user has approved its artifacts.
 - 2026-11-18: B2 built: U3 (15 new tests) and U4 (8 new tests), 342 in all;
   typecheck clean. The founder connected Claude Desktop to the MCP server;
   the PDF test (LANTERN-47) is run, and its result is pending confirmation.
+- 2026-11-18: PDF test passed: Claude Desktop read the PDF handed over by
+  get_attachment as an embedded resource. B2 done. B3 starts.

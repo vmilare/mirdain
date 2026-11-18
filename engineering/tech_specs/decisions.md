@@ -17,6 +17,25 @@ Format for each entry:
 
 ---
 
+### 2026-11-18: A brief's files live in SQLite and reach Claude as MCP content
+- **Context:** PRD 03 lets the PM attach screens and research, and the PM's
+  Claude must read them. The PRD named "can MCP hand Claude a PDF?" as its
+  main risk.
+- **Options:** files in a folder beside the database, or BLOBs inside it;
+  for PDFs, our own text extraction (a new library such as `pdfjs-dist`) or
+  the file itself as an MCP embedded resource.
+- **Decision:** files are BLOBs in the `attachments` table, type checked
+  from their first bytes, 5 MB at most. `get_attachment` returns an image
+  as MCP image content, text as text, and a PDF as an embedded resource
+  (`blob`, base64). No PDF library.
+- **Why:** one file to copy, back up and rebuild, already shared by the API
+  and the MCP server. A real test passed on 2026-11-18: Claude Desktop read
+  a two-page PDF from `get_attachment`, including a word printed only on
+  page 2 and a table.
+- **Consequences:** the database grows with each file (fine for a demo).
+  Another MCP client may not read embedded PDFs; if one matters, add text
+  extraction then.
+
 ### 2026-11-17: The web app takes the approved mock's look
 - **Context:** PRD 01, R9 says the look matches the approved mock (white and
   ruby, after Attio). The app still had the prototype's green-on-grey look
