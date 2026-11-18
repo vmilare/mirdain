@@ -1,6 +1,6 @@
 # PRD 01: App structure
 
-- **Status:** approved (2026-11-18, with the revision box; first approved 2026-11-12)
+- **Status:** built (2026-11-18; approved the same day with the revision box)
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** frame for all moments (0-5)
@@ -414,3 +414,9 @@ Before that, "not modeled yet".
 - 2026-11-18: approved by the founder, with the revision box as the source
   where it disagrees with the sections below. Tech spec:
   `engineering/tech_specs/261118-app-structure/`.
+- 2026-11-18: built, units U1 to U7 (`engineering/tech_specs/261118-app-structure/`):
+  company, products and features; users with an administrator (R15);
+  implementation status (R16); the six product metrics computed by the
+  model. Margin has no revenue taxes until company setup. Not built, as
+  planned: R10 to R14 (KPI map from the profile, cohort chart, filters,
+  platforms) and feature goals.

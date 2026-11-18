@@ -52,7 +52,10 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   The financial model became an engine on 2026-11-12: a driver tree
   described as data, with today's case as its standard tree
   (`engineering/tech_specs/261112-engine/`).
-  The app has the approved mock's look (2026-11-17). Next: eight PRDs for
+  The app has the approved mock's look (2026-11-17). Built so far: the
+  marketing website (PRD 07, 2026-11-17) and the app structure (PRD 01,
+  2026-11-18: company, products, features, users with an administrator,
+  implementation status, product metrics). Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
   ideation, product pitch), plus a marketing website (07) and new products

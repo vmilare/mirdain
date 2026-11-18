@@ -4,7 +4,7 @@ AI-DLC stage 3.6. Run once after all units, 2026-11-18. From `engineering/`.
 
 | Check | Command | Result |
 |---|---|---|
-| Unit and API tests | `npm test` | 292 pass, 30 files (226 before U1 counted the engine's) |
+| Unit and API tests | `npm test` | 292 pass in 30 files (202 before PRD 01) |
 | Types | `npm run typecheck` | Clean |
 | Web build | `npm run web:build` | Builds |
 | Demo data | `npm run demo` | Tarumã, 3 users, 2 products with 12 months each, Pix at "brief" |
