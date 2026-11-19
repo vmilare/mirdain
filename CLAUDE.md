@@ -55,7 +55,10 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   The app has the approved mock's look (2026-11-17). Built so far: the
   marketing website (PRD 07, 2026-11-17) and the app structure (PRD 01,
   2026-11-18: company, products, features, users with PM, Head of Product and Finance roles,
-  implementation status, product metrics). Next: the rest of the eight PRDs for
+  implementation status, product metrics) and the product brief (PRD 03,
+  2026-11-18: core answers with history, the company's bar with the PM's
+  justification when a case misses it, screens and research read by Claude,
+  and "what's still missing", whose closed gaps record the analysis). Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
   ideation, product pitch), plus a marketing website (07) and new products

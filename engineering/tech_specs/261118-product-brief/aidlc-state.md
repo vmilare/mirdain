@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Built (2026-11-18). Waiting for the founder's click-through of PRD 03's "done when"
+- **Current stage:** Done (2026-11-18). PRD 03 built and checked by the founder
 
 ## Stages and approval gates
 
@@ -71,3 +71,6 @@ Tick a stage only after the user has approved its artifacts.
   revision, its evidence and the closing, in one transaction) or "Close with
   a note". Closings record the analysis (finding, source, before → after)
   for the pitch (PRD 06, R10). Schema version 5. 355 tests.
+- 2026-11-18: the founder ran PRD 03's click-through and closed it. Demo
+  data made consistent with the case (digital account at 4.0M actives,
+  98.5% retention, R$ 22.40 revenue per user). Tracker: "PRD 03 done" ticked.
