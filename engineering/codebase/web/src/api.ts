@@ -10,6 +10,7 @@ import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts"
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
 import type { Initiative } from "../../src/domain/initiative.ts";
+import type { MissingList } from "../../src/domain/missing.ts";
 import type { Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
@@ -170,6 +171,19 @@ export function requestBarException(featureId: string, paybackMonths: number, re
 
 export function answerBarException(featureId: string, exceptionId: number, answer: ExceptionAnswer, note: string): Promise<Wire<FeatureBar>> {
   return call<FeatureBar>("POST", `${featureUrl(featureId)}/bar/exceptions/${exceptionId}/answer`, { answer: answer, note: note });
+}
+
+// R7, R9: what's still missing.
+export function fetchMissing(featureId: string): Promise<Wire<MissingList>> {
+  return call<MissingList>("GET", `${featureUrl(featureId)}/missing`, undefined);
+}
+
+export function markGapDone(featureId: string, suggestionId: number): Promise<Wire<MissingList>> {
+  return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/done`, {});
+}
+
+export function answerNotDesigned(featureId: string, suggestionId: number): Promise<Wire<MissingList>> {
+  return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/not-designed`, {});
 }
 
 // R4: screens and research files.

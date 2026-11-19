@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt B4 (U7 what's still missing, U8 demo data and fallback)
+- **Current stage:** Built (2026-11-18). Waiting for the founder's click-through of PRD 03's "done when"
 
 ## Stages and approval gates
 
@@ -23,10 +23,10 @@ Tick a stage only after the user has approved its artifacts.
 | U4 Claude reads the brief | [x] | [x] | [x] | [x] |
 | U5 the brief screen | [x] | [x] | [x] | [x] |
 | U6 the change and research | [x] | [x] | [x] | [x] |
-| U7 what's still missing | [ ] | [ ] | [ ] | [ ] |
-| U8 demo data and fallback | [ ] | [ ] | [ ] | [ ] |
+| U7 what's still missing | [x] | [x] | [x] | [x] |
+| U8 demo data and fallback | [x] | [x] | [x] | [x] |
 
-- [ ] Build and test: `construction/build-and-test.md`
+- [x] Build and test: `construction/build-and-test.md`
 
 ## Log
 
@@ -58,3 +58,6 @@ Tick a stage only after the user has approved its artifacts.
   `npm run demo` rebuilds it. Still to do for B3: learning log (details
   and summary; useRef) and the U5/U6 code summaries.
 - 2026-11-18: B3 done: learning log (details/summary, useRef) and U5/U6 code summaries written. B4 starts.
+- 2026-11-18: B4 done: U7 (9 new tests) and U8 (4 new tests), 355 in all.
+  The fallback story checked in the running app. Tracker: "The brief"
+  ticked; "PRD 03 done" waits for the founder's click-through.

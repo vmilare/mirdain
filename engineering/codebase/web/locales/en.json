@@ -621,6 +621,29 @@
       "noFindings": "No findings yet. Ask your Claude to read the brief.",
       "adopt": "Adopt as evidence",
       "dismiss": "Dismiss"
+    },
+    "missing": {
+      "title": "What's still missing",
+      "sub": "In a fixed order until the lever map ranks them.",
+      "empty": "Nothing missing that we know of. The analyst may still propose gaps.",
+      "proposed": "Proposed by {{who}}",
+      "accept": "Add to the list",
+      "dismiss": "Dismiss",
+      "notDesigned": "Not designed yet",
+      "markDone": "Mark as done",
+      "attachScreen": "Attach the screen",
+      "how": "How to get it",
+      "checkTitle": "Answer: {{topic}}",
+      "checkWhy": {
+        "answer": "Part of the core: the case needs it.",
+        "bar": "Nobody has set the bar yet: the case uses its default."
+      },
+      "closed": {
+        "done": "Done, {{name}}, {{date}}.",
+        "screen-attached": "Screen attached, {{name}}, {{date}}.",
+        "not-designed": "Not designed yet, said {{name}} on {{date}}."
+      },
+      "assumedStep": "Step assumed: “{{step}}”. Not designed yet (said {{name}} on {{date}}); labelled as an assumption."
     }
   },
   "goals": {

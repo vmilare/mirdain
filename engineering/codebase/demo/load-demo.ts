@@ -13,6 +13,8 @@ import { insertFeature, insertProduct, saveCompany } from "../src/storage/portfo
 import { appendMetricInput } from "../src/storage/product-metrics.ts";
 import { appendStatusChange } from "../src/storage/status.ts";
 import { insertUser } from "../src/storage/users.ts";
+import { setCompanyBar } from "../src/service/bar-service.ts";
+import { DEMO_COMPANY_BAR_MONTHS, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
 import {
@@ -125,6 +127,22 @@ function loadPortfolio(database: DatabaseSync): void {
   appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: REVISED_ON, changedBy: DEMO_PM_NAME });
 }
 
+// PRD 03: Carla's bar. The brief itself starts empty, for Ana to fill live;
+// the fallback adds what Claude would have proposed from it.
+function loadBrief(database: DatabaseSync, options: DemoOptions): void {
+  const carla: User = findSignedInUser(database, DEMO_FINANCE_USER.id);
+  setCompanyBar(database, DEMO_COMPANY_BAR_MONTHS, carla, SET_UP_ON);
+  if (!options.fallback) {
+    return;
+  }
+  for (const finding of FALLBACK_FINDINGS) {
+    proposeSuggestion(database, DEMO_INITIATIVE.id, finding, "Claude (MCP)", PROPOSED_ON);
+  }
+  for (const gap of FALLBACK_GAPS) {
+    proposeSuggestion(database, DEMO_INITIATIVE.id, gap, "Claude (MCP)", PROPOSED_ON);
+  }
+}
+
 // The order the figures are entered in each month.
 const METRIC_KEYS: MetricKey[] = ["activeUsers", "newUsers", "churnedUsers", "revenue", "costToServe", "acquisitionSpend", "nps"];
 
@@ -152,7 +170,14 @@ function loadProduct(database: DatabaseSync, product: DemoProduct, months: DemoM
   }
 }
 
-export async function loadDemo(path: string, baselinePath: string): Promise<void> {
+// What `npm run demo` can add on top of the case.
+export interface DemoOptions {
+  // Pre-load the analyst's findings and gaps as proposals, for a demo where
+  // Claude can't run live (PRD 03, section 9).
+  fallback: boolean;
+}
+
+export async function loadDemo(path: string, baselinePath: string, options: DemoOptions): Promise<void> {
   if (existsSync(path)) {
     rmSync(path);
   }
@@ -169,14 +194,24 @@ export async function loadDemo(path: string, baselinePath: string): Promise<void
   for (const payload of DEMO_SUGGESTIONS) {
     proposeSuggestion(database, DEMO_INITIATIVE.id, payload, "Claude (MCP)", PROPOSED_ON);
   }
+  loadBrief(database, options);
   writeFileSync(baselinePath, await assumptionsTemplate(getCaseView(database, DEMO_INITIATIVE.id), "en"));
   database.close();
 }
 
 // Runs only when this file is started directly (`node demo/load-demo.ts`),
 // not when a test imports it.
+//
+// process.argv is the command line as a list of words: [path to node, path
+// to this file, then whatever came after]. npm passes on what follows `--`,
+// so `npm run demo -- --fallback` puts "--fallback" in that list.
 if (import.meta.main) {
-  await loadDemo(DEMO_DATABASE_PATH, DEMO_BASELINE_PATH);
+  const fallback: boolean = process.argv.includes("--fallback");
+  await loadDemo(DEMO_DATABASE_PATH, DEMO_BASELINE_PATH, { fallback: fallback });
   console.log(`Demo case loaded into ${DEMO_DATABASE_PATH}; baseline written to ${DEMO_BASELINE_PATH}.`);
+  if (fallback) {
+    console.log("Fallback: the analyst's findings and gaps wait in the inbox, as if Claude had read the brief.");
+  }
+  console.log("Screens to attach: engineering/codebase/demo/screens/. Research: engineering/codebase/demo/research/.");
   console.log("Start it with: npm run api:demo and npm run web. Script: engineering/codebase/docs/demo-script.md");
 }

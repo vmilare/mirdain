@@ -35,6 +35,10 @@ function visibleOfKind(attachments: Wire<Attachment>[], kind: AttachmentKind): W
 
 export interface ChangeSectionProps {
   featureId: string;
+  // The brief's refresh counter: any change anywhere reloads every section,
+  // so a screen attached from "what's still missing" shows here too.
+  round: number;
+  onChanged: () => void;
   description: Wire<AnswerWithHistory>;
   onDescriptionSaved: () => void;
 }
@@ -43,7 +47,7 @@ export function ChangeSection(props: ChangeSectionProps): JSX.Element {
   const { t }: Text = useText();
   const loaded: Loaded<Wire<Attachment[]>> = useLoader(
     (): Promise<Wire<Attachment[]>> => fetchAttachments(props.featureId),
-    `screens:${props.featureId}`,
+    `screens:${props.featureId}:${props.round}`,
   );
   const screens: Wire<Attachment>[] = visibleOfKind(loaded.data ?? [], "screen");
   const described: boolean = (props.description.current?.text ?? "") !== "";
@@ -59,11 +63,11 @@ export function ChangeSection(props: ChangeSectionProps): JSX.Element {
       <ol className="screens">
         {screens.map(
           (screen: Wire<Attachment>, index: number): JSX.Element => (
-            <ScreenItem key={screen.id} screen={screen} number={index + 1} last={index === screens.length - 1} onChanged={loaded.reload} />
+            <ScreenItem key={screen.id} screen={screen} number={index + 1} last={index === screens.length - 1} onChanged={props.onChanged} />
           ),
         )}
       </ol>
-      <FileUploader featureId={props.featureId} kind="screen" label={t("brief.change.addScreen")} onUploaded={loaded.reload} />
+      <FileUploader featureId={props.featureId} kind="screen" label={t("brief.change.addScreen")} onUploaded={props.onChanged} />
       <AnswerField featureId={props.featureId} question="change" answer={props.description} onSaved={props.onDescriptionSaved} />
     </section>
   );
@@ -123,6 +127,8 @@ function ScreenItem(props: ScreenItemProps): JSX.Element {
 
 export interface ResearchSectionProps {
   featureId: string;
+  round: number;
+  onChanged: () => void;
   initiativeId: string;
   user: Wire<User>;
 }
@@ -131,7 +137,7 @@ export function ResearchSection(props: ResearchSectionProps): JSX.Element {
   const { t }: Text = useText();
   const loaded: Loaded<Wire<Attachment[]>> = useLoader(
     (): Promise<Wire<Attachment[]>> => fetchAttachments(props.featureId),
-    `research:${props.featureId}`,
+    `research:${props.featureId}:${props.round}`,
   );
   const files: Wire<Attachment>[] = visibleOfKind(loaded.data ?? [], "research");
 
@@ -146,11 +152,11 @@ export function ResearchSection(props: ResearchSectionProps): JSX.Element {
       <ul className="list-plain stack-tight">
         {files.map(
           (file: Wire<Attachment>): JSX.Element => (
-            <ResearchItem key={file.id} file={file} onChanged={loaded.reload} />
+            <ResearchItem key={file.id} file={file} onChanged={props.onChanged} />
           ),
         )}
       </ul>
-      <FileUploader featureId={props.featureId} kind="research" label={t("brief.research.addFile")} onUploaded={loaded.reload} />
+      <FileUploader featureId={props.featureId} kind="research" label={t("brief.research.addFile")} onUploaded={props.onChanged} />
       <p className="small muted">{t("brief.research.accepted")}</p>
       <Findings initiativeId={props.initiativeId} user={props.user} />
     </section>
@@ -326,7 +332,7 @@ interface FileUploaderProps {
 // ref is how React lets our code reach the real element on the page:
 // useRef gives a box whose `.current` React fills with the <input> once it
 // exists, so the button's click can call the input's own click().
-function FileUploader(props: FileUploaderProps): JSX.Element {
+export function FileUploader(props: FileUploaderProps): JSX.Element {
   const { t }: Text = useText();
   const input: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
   const [busy, setBusy]: State<boolean> = useState<boolean>(false);

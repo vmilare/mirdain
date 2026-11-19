@@ -12,6 +12,8 @@ import { getAttachmentFile, getAttachments } from "../service/attachment-service
 import type { AttachmentFile } from "../service/attachment-service.ts";
 import { getFeatureBar } from "../service/bar-service.ts";
 import { getBrief } from "../service/brief-service.ts";
+import { getMissing } from "../service/missing-service.ts";
+import type { AssumedStep, MissingItem, MissingList } from "../domain/missing.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
 import { getFeature } from "../service/portfolio-service.ts";
 import type { FeatureView } from "../service/portfolio-service.ts";
@@ -160,7 +162,30 @@ function compactBrief(database: DatabaseSync, featureId: string): unknown {
     },
     productMetrics: getProductMetrics(database, view.product.id),
     attachments: compactAttachments(getAttachments(database, featureId)),
+    stillMissing: compactMissing(getMissing(database, featureId)),
   };
+}
+
+// What's still open, so Claude doesn't propose a gap the PM already has,
+// and the steps the PM said aren't designed yet, which Claude must assume.
+function compactMissing(missing: MissingList): unknown {
+  const open: string[] = [];
+  for (const item of missing.items) {
+    const label: string | null = openLabel(item);
+    if (label !== null) {
+      open.push(label);
+    }
+  }
+  const assumed: string[] = missing.assumedSteps.map((step: AssumedStep): string => step.step);
+  return { open: open, stepsNotDesignedYet: assumed };
+}
+
+// null for a gap that's already closed.
+function openLabel(item: MissingItem): string | null {
+  if (item.kind === "check") {
+    return item.topic === "bar" ? "The bar: nobody has set it" : `Unanswered: ${labelOf(item.topic)}`;
+  }
+  return item.closure === null ? `Gap: ${item.gap.title}` : null;
 }
 
 interface CompactAnswer {

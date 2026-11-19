@@ -1,15 +1,17 @@
+import { useState } from "react";
 import type { JSX } from "react";
 import type { Brief, BriefQuestion } from "../../../src/domain/brief.ts";
 import type { User } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { fetchBrief } from "../api.ts";
 import { useLoader, useText } from "../react-helpers.ts";
-import type { Loaded, Text } from "../react-helpers.ts";
+import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { AnswerField } from "./AnswerField.tsx";
 import { BarPanel } from "./BarPanel.tsx";
 import { ChangeSection, ResearchSection } from "./BriefFiles.tsx";
 import { MetricsSection } from "./MetricsSection.tsx";
+import { MissingSection } from "./MissingSection.tsx";
 
 // A feature's brief (PRD 03), the first step of its journey: what's already
 // known (read-only), the core answers, the bar, and the optional change and
@@ -28,7 +30,14 @@ export interface BriefScreenProps {
 export function BriefScreen(props: BriefScreenProps): JSX.Element {
   const { t }: Text = useText();
   const featureId: string = props.view.feature.id;
-  const loaded: Loaded<Wire<Brief>> = useLoader((): Promise<Wire<Brief>> => fetchBrief(featureId), `brief:${featureId}`);
+  // One counter for the whole brief: each section's data reloads when it
+  // changes, so a change in one section shows in every other.
+  const [round, setRound]: State<number> = useState<number>(0);
+  const loaded: Loaded<Wire<Brief>> = useLoader((): Promise<Wire<Brief>> => fetchBrief(featureId), `brief:${featureId}:${round}`);
+
+  function changed(): void {
+    setRound((previous: number): number => previous + 1);
+  }
 
   if (loaded.error !== null) {
     return <p className="error">{t("app.error", { message: loaded.error })}</p>;
@@ -53,14 +62,15 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
               featureId={featureId}
               question={question}
               answer={brief.answers[question]}
-              onSaved={loaded.reload}
+              onSaved={changed}
             />
           ),
         )}
-        <BarPanel featureId={featureId} user={props.user} />
+        <BarPanel featureId={featureId} user={props.user} round={round} onChanged={changed} />
       </section>
-      <ChangeSection featureId={featureId} description={brief.answers.change} onDescriptionSaved={loaded.reload} />
-      <ResearchSection featureId={featureId} initiativeId={props.view.feature.initiativeId} user={props.user} />
+      <ChangeSection featureId={featureId} description={brief.answers.change} round={round} onChanged={changed} onDescriptionSaved={changed} />
+      <ResearchSection featureId={featureId} initiativeId={props.view.feature.initiativeId} user={props.user} round={round} onChanged={changed} />
+      <MissingSection featureId={featureId} initiativeId={props.view.feature.initiativeId} user={props.user} round={round} onChanged={changed} />
     </div>
   );
 }

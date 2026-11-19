@@ -19,13 +19,16 @@ import { describeError } from "./AssumptionForm.tsx";
 export interface BarPanelProps {
   featureId: string;
   user: Wire<User>;
+  // The brief's refresh counter (BriefScreen.tsx).
+  round: number;
+  onChanged: () => void;
 }
 
 export function BarPanel(props: BarPanelProps): JSX.Element {
   const { t }: Text = useText();
   const loaded: Loaded<Wire<FeatureBar>> = useLoader(
     (): Promise<Wire<FeatureBar>> => fetchFeatureBar(props.featureId),
-    `bar:${props.featureId}`,
+    `bar:${props.featureId}:${props.round}`,
   );
   if (loaded.error !== null) {
     return <p className="error">{t("app.error", { message: loaded.error })}</p>;
@@ -42,10 +45,10 @@ export function BarPanel(props: BarPanelProps): JSX.Element {
       </span>
       <BarStatement bar={bar} />
       <p className="small muted">{t("brief.bar.countsFrom")}</p>
-      {bar.company === null && <EstimateForm featureId={props.featureId} onSaved={loaded.reload} />}
-      {bar.company !== null && bar.waiting === null && <ExceptionForm featureId={props.featureId} onSent={loaded.reload} />}
+      {bar.company === null && <EstimateForm featureId={props.featureId} onSaved={props.onChanged} />}
+      {bar.company !== null && bar.waiting === null && <ExceptionForm featureId={props.featureId} onSent={props.onChanged} />}
       {bar.waiting !== null && (
-        <WaitingRequest featureId={props.featureId} request={bar.waiting} bar={bar} user={props.user} onAnswered={loaded.reload} />
+        <WaitingRequest featureId={props.featureId} request={bar.waiting} bar={bar} user={props.user} onAnswered={props.onChanged} />
       )}
       <PastRequests requests={bar.exceptions} />
     </div>

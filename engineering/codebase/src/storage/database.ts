@@ -221,6 +221,16 @@ const SCHEMA: string = `
     hidden_on     TEXT,
     hidden_by     TEXT
   );
+
+  -- PRD 03, R7: why an accepted gap left "what's still missing". One row per
+  -- gap at most, never changed.
+  CREATE TABLE IF NOT EXISTS gap_closures (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    suggestion_id INTEGER NOT NULL UNIQUE REFERENCES suggestions(id),
+    reason        TEXT NOT NULL,
+    closed_on     TEXT NOT NULL,
+    closed_by     TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

@@ -63,6 +63,10 @@ describe("get_brief", (): void => {
       },
       bar: { paybackMonths: 12, source: "company", setBy: "Carla Mendes" },
       attachments: [{ id: screen.id, kind: "screen", title: "The assistant drafts the Pix", mediaType: "image/png" }],
+      stillMissing: {
+        open: ["Unanswered: targetCustomer", "Unanswered: valueProposition", "Unanswered: theAsk"],
+        stepsNotDesignedYet: [],
+      },
     });
   });
 });

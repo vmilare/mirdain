@@ -17,6 +17,7 @@ import {
 import { inTransaction } from "../storage/database.ts";
 import { readFeature } from "../storage/portfolio.ts";
 import { NotFoundError, ValidationError } from "./errors.ts";
+import { closeScreenRequests } from "./missing-service.ts";
 
 // The brief's screens and research files (PRD 03, R4, tech spec FR8 to
 // FR10): add, list, read, caption, reorder and hide. Any signed-in user.
@@ -62,6 +63,10 @@ export function addAttachment(
     },
     data,
   );
+  // A new screen answers the analyst's open requests for one (PRD 03, R9).
+  if (upload.kind === "screen") {
+    closeScreenRequests(database, featureId, by, today);
+  }
   return requireAttachment(database, id);
 }
 

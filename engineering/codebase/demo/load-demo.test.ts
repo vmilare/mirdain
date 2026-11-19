@@ -14,6 +14,11 @@ import { listUsers } from "../src/service/user-service.ts";
 import type { MetricInput, User } from "../src/domain/portfolio.ts";
 import { readCurrentMetricInputs } from "../src/storage/product-metrics.ts";
 import { openDatabase } from "../src/storage/database.ts";
+import { getFeatureBar } from "../src/service/bar-service.ts";
+import { getMissing } from "../src/service/missing-service.ts";
+import type { FeatureBar } from "../src/domain/bar.ts";
+import type { MissingList } from "../src/domain/missing.ts";
+import type { Suggestion } from "../src/domain/suggestion.ts";
 import { loadDemo } from "./load-demo.ts";
 import { DEMO_INITIATIVE } from "./taruma-case.ts";
 
@@ -23,7 +28,7 @@ describe("demo case", async (): Promise<void> => {
   const folder: string = mkdtempSync(join(tmpdir(), "case-lab-demo-"));
   const path: string = join(folder, "demo.sqlite");
   const baselinePath: string = join(folder, "baseline.xlsx");
-  await loadDemo(path, baselinePath);
+  await loadDemo(path, baselinePath, { fallback: false });
   const baselineRows: number = (await parseAssumptionsImport(readFileSync(baselinePath))).length;
   const database: DatabaseSync = openDatabase(path);
   const view: CaseView = getCaseView(database, DEMO_INITIATIVE.id);
@@ -33,6 +38,8 @@ describe("demo case", async (): Promise<void> => {
   const users: User[] = listUsers(database);
   const accountInputs: MetricInput[] = readCurrentMetricInputs(database, "digital-account");
   const creditInputs: MetricInput[] = readCurrentMetricInputs(database, "partner-credit");
+  const bar: FeatureBar = getFeatureBar(database, "pix-through-the-chatbot");
+  const missing: MissingList = getMissing(database, "pix-through-the-chatbot");
   database.close();
   rmSync(folder, { recursive: true });
 
@@ -102,5 +109,55 @@ describe("demo case", async (): Promise<void> => {
       (item: AssumptionView): boolean => item.assumption.key === "squadMonthlyCost",
     );
     expect(squad?.assumption.current.changedBy).toBe("Ana Souza");
+  });
+
+  it("judges the Pix case against Carla's 12-month bar, which its base case misses (PRD 03)", (): void => {
+    expect(bar.inForce).toMatchObject({ paybackMonths: 12, source: "company", setBy: "Carla Mendes" });
+    expect(results.targetPaybackMonth).toBe(12);
+    expect(results.scenarios.base.paybackMonth).toBeGreaterThan(12);
+  });
+
+  it("starts the Pix brief empty, for Ana to fill live", (): void => {
+    expect(missing.items).toEqual([
+      { kind: "check", topic: "customer" },
+      { kind: "check", topic: "need" },
+      { kind: "check", topic: "value" },
+      { kind: "check", topic: "ask" },
+    ]);
+  });
+});
+
+describe("demo case with the fallback (PRD 03, section 9)", async (): Promise<void> => {
+  const folder: string = mkdtempSync(join(tmpdir(), "case-lab-demo-fallback-"));
+  const path: string = join(folder, "demo.sqlite");
+  await loadDemo(path, join(folder, "baseline.xlsx"), { fallback: true });
+  const database: DatabaseSync = openDatabase(path);
+  const pending: Suggestion[] = listInbox(database, DEMO_INITIATIVE.id, "pending");
+  database.close();
+  rmSync(folder, { recursive: true });
+
+  function titlesOfGaps(): string[] {
+    const titles: string[] = [];
+    for (const suggestion of pending) {
+      if (suggestion.payload.kind === "gap") {
+        titles.push(suggestion.payload.title);
+      }
+    }
+    return titles;
+  }
+
+  it("waits with the four gaps of the mock, retention evidence first", (): void => {
+    expect(titlesOfGaps()).toEqual(["Retention evidence", "The confirmation screen", "Fraud and error loss rate", "AI cost per conversation"]);
+  });
+
+  it("waits with the survey's findings, citing its pages", (): void => {
+    const references: string[] = [];
+    for (const suggestion of pending) {
+      if (suggestion.payload.kind === "evidence" && suggestion.payload.reference.startsWith("Survey")) {
+        references.push(suggestion.payload.reference);
+      }
+    }
+    expect(references).toHaveLength(3);
+    expect(references[0]).toContain("p. 14");
   });
 });

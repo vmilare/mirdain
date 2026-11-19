@@ -621,6 +621,29 @@
       "noFindings": "Ainda não há achados. Peça ao seu Claude para ler o briefing.",
       "adopt": "Adotar como evidência",
       "dismiss": "Descartar"
+    },
+    "missing": {
+      "title": "O que ainda falta",
+      "sub": "Em ordem fixa até o mapa de alavancas ordená-los.",
+      "empty": "Nada faltando que saibamos. O analista ainda pode sugerir lacunas.",
+      "proposed": "Sugerido por {{who}}",
+      "accept": "Adicionar à lista",
+      "dismiss": "Descartar",
+      "notDesigned": "Ainda não desenhada",
+      "markDone": "Marcar como feito",
+      "attachScreen": "Anexar a tela",
+      "how": "Como conseguir",
+      "checkTitle": "Responder: {{topic}}",
+      "checkWhy": {
+        "answer": "Faz parte do essencial: o caso precisa disso.",
+        "bar": "Ninguém definiu a régua ainda: o caso usa o padrão."
+      },
+      "closed": {
+        "done": "Feito, {{name}}, {{date}}.",
+        "screen-attached": "Tela anexada, {{name}}, {{date}}.",
+        "not-designed": "Ainda não desenhada, disse {{name}} em {{date}}."
+      },
+      "assumedStep": "Passo suposto: “{{step}}”. Ainda não desenhado (disse {{name}} em {{date}}); marcado como suposição."
     }
   },
   "goals": {
