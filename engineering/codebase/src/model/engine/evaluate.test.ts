@@ -95,6 +95,31 @@ describe("evaluateTree: each operation", (): void => {
     expect(texts(result, "c")).toEqual(["900", "810", "729"]);
   });
 
+  it("stock: keeps a share of itself each month and gains the inflow", (): void => {
+    // 1000 × 0.9 + 50 = 950; 950 × 0.9 + 50 = 905; 905 × 0.9 + 50 = 864.5
+    const result: TreeResult = run(
+      [input("start"), input("rate"), input("in"), node("s", { kind: "stock", startValue: "start", rate: "rate", inflow: "in" })],
+      values([["start", "1000"], ["rate", "0.9"], ["in", "50"]]),
+      3,
+    );
+    expect(texts(result, "s")).toEqual(["950", "905", "864.5"]);
+  });
+
+  it("stock with no inflow is the same as compound", (): void => {
+    const result: TreeResult = run(
+      [
+        input("start"),
+        input("rate"),
+        input("none"),
+        node("s", { kind: "stock", startValue: "start", rate: "rate", inflow: "none" }),
+        node("c", { kind: "compound", startValue: "start", rate: "rate" }),
+      ],
+      values([["start", "1000"], ["rate", "0.9"], ["none", "0"]]),
+      4,
+    );
+    expect(texts(result, "s")).toEqual(texts(result, "c"));
+  });
+
   it("switch-at: before until the month, after from it on", (): void => {
     const result: TreeResult = run(
       [input("m"), input("x"), input("y"), node("s", { kind: "switch-at", month: "m", before: "x", after: "y" })],

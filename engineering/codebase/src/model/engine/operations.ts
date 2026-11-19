@@ -1,21 +1,7 @@
 import { ModelInputError } from "../checks.ts";
 import { decimalFromInteger, decimalFromString, ONE, ZERO } from "../decimal.ts";
 import type { Decimal } from "../decimal.ts";
-import type {
-  CompoundOperation,
-  ConstantOperation,
-  CumulativeOperation,
-  DifferenceOperation,
-  InMonthOperation,
-  NodeId,
-  PresentValueOperation,
-  ProductOperation,
-  QuotientOperation,
-  SumOperation,
-  SwitchAtOperation,
-  TrailingTwelveOperation,
-  TrendOperation,
-} from "./tree.ts";
+import type { CompoundOperation, ConstantOperation, CumulativeOperation, DifferenceOperation, InMonthOperation, NodeId, PresentValueOperation, ProductOperation, QuotientOperation, StockOperation, SumOperation, SwitchAtOperation, TrailingTwelveOperation, TrendOperation } from "./tree.ts";
 
 // The twelve operations, one small function each. Every function returns a
 // series: one value per month, index 0 for month 1. They read the series of
@@ -89,6 +75,20 @@ export function computeCompound(operation: CompoundOperation, read: ReadSeries, 
   const values: Decimal[] = [];
   for (let index: number = 0; index < months; index++) {
     stock = stock.times(at(rate, index));
+    values.push(stock);
+  }
+  return values;
+}
+
+// Last month's stock × this month's rate + this month's inflow. The order
+// matters for the last digits (rounded arithmetic): multiply, then add.
+export function computeStock(operation: StockOperation, read: ReadSeries, months: number): Decimal[] {
+  const rate: Decimal[] = read(operation.rate);
+  const inflow: Decimal[] = read(operation.inflow);
+  let stock: Decimal = at(read(operation.startValue), 0);
+  const values: Decimal[] = [];
+  for (let index: number = 0; index < months; index++) {
+    stock = stock.times(at(rate, index)).plus(at(inflow, index));
     values.push(stock);
   }
   return values;

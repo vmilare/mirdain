@@ -69,6 +69,17 @@ export interface CompoundOperation {
   rate: NodeId;
 }
 
+// A stock that keeps a share of itself each month and gains an inflow:
+// last month's value × this month's rate + this month's inflow, starting
+// from startValue. A product's customers: those who stay, plus new ones
+// (PRD 04).
+export interface StockOperation {
+  kind: "stock";
+  startValue: NodeId;
+  rate: NodeId;
+  inflow: NodeId;
+}
+
 // `before` until `month`, `after` from `month` on.
 export interface SwitchAtOperation {
   kind: "switch-at";
@@ -111,6 +122,7 @@ export type Operation =
   | QuotientOperation
   | TrendOperation
   | CompoundOperation
+  | StockOperation
   | SwitchAtOperation
   | InMonthOperation
   | CumulativeOperation
@@ -154,6 +166,8 @@ export function dependenciesOf(operation: Operation): NodeId[] {
       return [operation.start, operation.slopePerMonth];
     case "compound":
       return [operation.startValue, operation.rate];
+    case "stock":
+      return [operation.startValue, operation.rate, operation.inflow];
     case "switch-at":
       return [operation.month, operation.before, operation.after];
     case "in-month":

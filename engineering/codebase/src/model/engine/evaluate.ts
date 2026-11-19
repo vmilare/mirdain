@@ -4,6 +4,7 @@ import type { Decimal } from "../decimal.ts";
 import type { CheckedTree } from "./check-tree.ts";
 import {
   computeCompound,
+  computeStock,
   computeConstant,
   computeCumulative,
   computeDifference,
@@ -100,6 +101,8 @@ function computeNode(node: TreeNode, inputs: InputValues, read: ReadSeries, mont
       return computeTrend(operation, read, months);
     case "compound":
       return computeCompound(operation, read, months);
+    case "stock":
+      return computeStock(operation, read, months);
     case "switch-at":
       return computeSwitchAt(operation, read, months);
     case "in-month":

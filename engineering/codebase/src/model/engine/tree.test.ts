@@ -17,6 +17,7 @@ const CASES: DependencyCase[] = [
   { operation: { kind: "quotient", dividend: "a", divisor: "b" }, expected: ["a", "b"] },
   { operation: { kind: "trend", start: "a", slopePerMonth: "b" }, expected: ["a", "b"] },
   { operation: { kind: "compound", startValue: "a", rate: "b" }, expected: ["a", "b"] },
+  { operation: { kind: "stock", startValue: "a", rate: "b", inflow: "c" }, expected: ["a", "b", "c"] },
   { operation: { kind: "switch-at", month: "m", before: "a", after: "b" }, expected: ["m", "a", "b"] },
   { operation: { kind: "in-month", month: "m", value: "a" }, expected: ["m", "a"] },
   { operation: { kind: "cumulative", of: "a" }, expected: ["a"] },
