@@ -1,12 +1,12 @@
 # PRD 04: Lever map
 
-- **Status:** draft
+- **Status:** approved (2026-11-18), with the founder's answers to section 10
 - **Feature:** F23, F15 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N4 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 2 map
 - **Demo plan:** stage 4 in `../02-workplan/demo-plan.md`
-- **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-12
+- **Mock:** none; the screen is built directly in the app's approved look and reviewed there (founder, 2026-11-18)
+- **Last updated:** 2026-11-18
 
 ---
 
@@ -68,8 +68,16 @@ scale-up.
   domain (how businesses like yours make money), the market (found on the
   web, with source and date), and your company's own model (from setup).
 - **How is the ranking calculated?** Each lever is moved from the low to the
-  high end of its plausible range, and the change in the product's result is
-  measured by the model. The bigger the change, the higher the lever.
+  high end of its plausible range, and the change in the product's result
+  (its contribution margin over the next 36 months) is measured by the
+  model. The bigger the change, the higher the lever.
+- **Where do the ranges come from?** First, the analyst looks for a
+  benchmark (a study, a competitor's published figures, a regulator's
+  data) and proposes it with its source and date; you judge whether it
+  applies and accept or reject it. If there's none, the range is the
+  lever's low and high over your product's last 12 months. If that history
+  is too flat to say anything, the range is ±10%, labelled "default range,
+  no source", at low confidence.
 - **Can I add or remove a lever?** You can add one, or hide one with a
   reason. Hidden levers stay visible in the history.
 - **Can I change a lever's value?** Yes, with a reason; the old value stays
@@ -101,9 +109,10 @@ scale-up.
 - **What's hardest to build, and does it fit the deadline?** The engine
   has to model the product's baseline as driver formulas (levers), with a
   feature as a change on top of it. Today's model only computes the
-  feature's incremental P&L. This is the main input to the engine decision
-  on Thu 11-05. Without a signed profile, the levers use the standard
-  template's baseline for the product, and the screen says so.
+  feature's incremental P&L. The engine (2026-11-12) is a driver tree
+  described as data, so the product's baseline is a second standard tree
+  with its own tests. Without a signed profile, the levers use the
+  product's figures entered in PRD 01, and the screen says so.
 - **What are we choosing not to do?** A full company-wide driver tree;
   levers for sectors other than payment accounts.
 - **What would make us cut it?** It isn't cut; if late, it ships with the
@@ -141,8 +150,9 @@ features. Then the map becomes a side panel of value ideation, not a step.
 |---|---|---|---|
 | R1 | The map lists value levers, each labeled by source: domain, market or company | must | Tarumã's map shows levers from all three sources, each with its label |
 | R2 | Each lever shows today's value, unit, plausible range, source, owner and confidence | must | Clicking any lever shows all six |
-| R3 | Levers are ranked by how much the product's result changes across each lever's range | must | The order matches the model's computation, and the change is shown next to each lever |
-| R4 | The levers the feature moves are highlighted, each with the reason; links are suggested until accepted | must | The Pix feature highlights retention and AI cost, with reasons, after the PM accepts them |
+| R2b | The range comes, in this order: an accepted benchmark the analyst found (with source and date, suggested until the PM accepts it); else the lever's low and high over the product's last 12 months; else ±10% labelled "default range, no source", at low confidence. The range's origin is shown | must | Tarumã's retention shows a benchmark range once the PM accepts one; before that, its 12-month range (98.50%–98.83%) with that source |
+| R3 | Levers are ranked by how much the product's contribution margin over the next 36 months changes across each lever's range | must | The order matches the model's computation, and the change (in R$) is shown next to each lever |
+| R4 | The levers the feature moves are highlighted, each with the reason; links are suggested until accepted | must | The Pix feature highlights retention and cost to serve, with reasons, after the PM accepts them |
 | R5 | Market levers come with their source and date | should | Every market lever shows a link and a date |
 | R6 | The PM can add a lever, or hide one with a reason | could | A hidden lever leaves a history entry |
 | R7 | Without a signed company profile, the levers use the standard template's baseline for the product, and the screen says so | must | A case with no setup shows the notice and still ranks |
@@ -184,9 +194,10 @@ features. Then the map becomes a side panel of value ideation, not a step.
 
 ## 10. Open questions
 
-- "The product's result" that ranks the levers: annual contribution
-  margin, predicted LTV, or the goal set in company setup?
-- What makes a range "plausible" when there is no benchmark?
+- None left. Answered 2026-11-18 by the founder: the product's result is
+  its contribution margin over the next 36 months (the case's horizon);
+  ranges come from a benchmark the analyst finds and the PM accepts, else
+  the last 12 months of the product, else ±10% labelled unsourced (R2b).
 
 ## Change log
 
@@ -199,3 +210,8 @@ features. Then the map becomes a side panel of value ideation, not a step.
 - 2026-11-12: the company's main goal (PRD 02 R2) selects the branch of
   the driver tree whose levers are highlighted; ranges come from sourced
   studies (decision log, 2026-11-12). Ranking metric still open.
+- 2026-11-18: approved by the founder. Ranked by the 36-month contribution
+  margin (R3); ranges: benchmark found by the analyst and accepted by the
+  PM, else 12-month history, else ±10% unsourced (R2b); R4's example fixed
+  to retention and cost to serve (AI cost is a feature assumption, R8); no
+  separate mock.
