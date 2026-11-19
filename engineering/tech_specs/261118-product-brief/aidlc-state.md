@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/03-product-brief.md` (approved 2026-11-12)
 - **Started:** 2026-11-18
-- **Current stage:** Construction: B3 built and checked in the browser; its learning-log entries and code summaries are still to write. Next: B4 (U7, U8)
+- **Current stage:** Construction, bolt B4 (U7 what's still missing, U8 demo data and fallback)
 
 ## Stages and approval gates
 
@@ -21,8 +21,8 @@ Tick a stage only after the user has approved its artifacts.
 | U2 the bar | [x] | [x] | [x] | [x] |
 | U3 attachments | [x] | [x] | [x] | [x] |
 | U4 Claude reads the brief | [x] | [x] | [x] | [x] |
-| U5 the brief screen | [ ] | [ ] | [ ] | [ ] |
-| U6 the change and research | [ ] | [ ] | [ ] | [ ] |
+| U5 the brief screen | [x] | [x] | [x] | [x] |
+| U6 the change and research | [x] | [x] | [x] | [x] |
 | U7 what's still missing | [ ] | [ ] | [ ] | [ ] |
 | U8 demo data and fallback | [ ] | [ ] | [ ] | [ ] |
 
@@ -57,3 +57,4 @@ Tick a stage only after the user has approved its artifacts.
   database now holds test data (bar, exception, test PDF); U8's
   `npm run demo` rebuilds it. Still to do for B3: learning log (details
   and summary; useRef) and the U5/U6 code summaries.
+- 2026-11-18: B3 done: learning log (details/summary, useRef) and U5/U6 code summaries written. B4 starts.
