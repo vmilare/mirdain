@@ -15,6 +15,7 @@ import { appendStatusChange } from "../src/storage/status.ts";
 import { insertUser } from "../src/storage/users.ts";
 import { setCompanyBar } from "../src/service/bar-service.ts";
 import { DEMO_COMPANY_BAR_MONTHS, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
+import { FALLBACK_LEVER_LINKS, FALLBACK_LEVER_RANGES } from "./taruma-levers.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
 import {
@@ -146,6 +147,13 @@ function loadBrief(database: DatabaseSync, options: DemoOptions): void {
   }
   for (const gap of FALLBACK_GAPS) {
     proposeSuggestion(database, DEMO_INITIATIVE.id, gap, "Claude (MCP)", PROPOSED_ON);
+  }
+  // PRD 04: benchmark ranges and the levers the Pix feature moves.
+  for (const range of FALLBACK_LEVER_RANGES) {
+    proposeSuggestion(database, DEMO_INITIATIVE.id, range, "Claude (MCP)", PROPOSED_ON);
+  }
+  for (const link of FALLBACK_LEVER_LINKS) {
+    proposeSuggestion(database, DEMO_INITIATIVE.id, link, "Claude (MCP)", PROPOSED_ON);
   }
 }
 

@@ -656,7 +656,8 @@
       "sourceLine": "Source: {{source}}",
       "appliedLine": "Changed in the case: {{assumption}}, base {{before}} → {{after}}."
     },
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "tabLevers": "Lever map"
   },
   "goals": {
     "title": "Goals",
@@ -682,5 +683,40 @@
       "customerAcquisitionCost": "Customer acquisition cost (CAC)",
       "revenueTaxRate": "Tax on revenue"
     }
+  },
+  "levers": {
+    "title": "Where {{product}}'s value comes from",
+    "subtitle": "Each lever moved across its plausible range, the others held at today's value: the change in the product's contribution over the next {{months}} months (today {{today}}). Computed by the model.",
+    "cantRun": "The map can't run yet: some levers have no value.",
+    "noProfile": "Values come from the product's figures entered in the app. Company setup will replace them with a signed profile.",
+    "missing": "No value yet for: {{levers}}.",
+    "listTitle": "The levers, ranked",
+    "listSub": "Open a lever for its source, owner and confidence. A range with no source is a guess: ask the analyst for a benchmark before trusting the order.",
+    "label": {
+      "company": "Company",
+      "domain": "Domain",
+      "market": "Market"
+    },
+    "origin": {
+      "benchmark": "Benchmark",
+      "history": "12-month history",
+      "default": "No source (±10%)"
+    },
+    "detail": {
+      "source": "Source",
+      "owner": "Owner",
+      "confidence": "Confidence",
+      "asOf": "As of",
+      "standard": "Standard template",
+      "range": "Range from",
+      "noSource": "No source: ±10% of today's value",
+      "acceptedBy": "accepted by {{name}} on {{date}}",
+      "ends": "Contribution at each end"
+    },
+    "moves": "This feature moves it: {{why}}",
+    "proposalsTitle": "The analyst proposes",
+    "proposalsSub": "Benchmark ranges and the levers this feature moves. Nothing changes on the map until you accept.",
+    "accept": "Accept",
+    "reject": "Reject"
   }
 }

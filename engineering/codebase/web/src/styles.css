@@ -1533,3 +1533,114 @@ table.pnl tbody tr:last-child td {
   border-left: 2px solid var(--line);
   text-decoration: none;
 }
+
+/* ---- The lever map (PRD 04) ---- */
+
+/* Bars in the data colour; ruby stays on controls, never on numbers. A CSS
+   rule beats the fill attribute Recharts writes. */
+.lever-chart .recharts-bar-rectangle path {
+  fill: var(--data);
+}
+
+.lever-chart .recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+
+.lever-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.lever {
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+}
+
+/* A lever the feature moves: a bar on the left and its reason below. */
+.lever.linked {
+  border-left: 3px solid var(--data);
+  padding-left: 8px;
+}
+
+.lever summary {
+  display: grid;
+  grid-template-columns: 24px minmax(160px, 1.6fr) auto minmax(80px, 0.7fr) minmax(170px, 1.4fr) minmax(90px, 0.6fr);
+  gap: 8px;
+  align-items: center;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lever summary::-webkit-details-marker {
+  display: none;
+}
+
+.lever-rank {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lever-name {
+  font-weight: 500;
+}
+
+.lever-change {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.lever-today {
+  font-variant-numeric: tabular-nums;
+}
+
+.lever .dl {
+  margin: 8px 0 4px 32px;
+}
+
+.lever-link {
+  margin: 4px 0 0 32px;
+}
+
+/* A range with no source: written out, and marked in the warning colour so
+   it isn't trusted by mistake. */
+.warn-chip {
+  background: var(--warn-soft);
+  color: var(--warn);
+  border-color: transparent;
+}
+
+/* On a phone each lever reads in three lines: name and label; today's
+   value and the change; the range. */
+@media (max-width: 720px) {
+  .lever summary {
+    grid-template-columns: 24px 1fr auto;
+    grid-template-areas:
+      "rank name label"
+      "rank today change"
+      "rank range range";
+    row-gap: 2px;
+  }
+  .lever-rank {
+    grid-area: rank;
+  }
+  .lever-name {
+    grid-area: name;
+  }
+  .lever summary > .chip {
+    grid-area: label;
+  }
+  .lever-today {
+    grid-area: today;
+  }
+  .lever-change {
+    grid-area: change;
+  }
+  .lever-range {
+    grid-area: range;
+  }
+}

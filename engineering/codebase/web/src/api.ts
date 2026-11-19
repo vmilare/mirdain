@@ -17,6 +17,7 @@ import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
 import type { AppliedFinding } from "../../src/service/missing-service.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
+import type { LeverMap } from "../../src/service/lever-map-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
 import type { StoredFrozenVersion } from "../../src/storage/versions.ts";
@@ -163,6 +164,11 @@ export function fetchFeatureBar(featureId: string): Promise<Wire<FeatureBar>> {
 
 export function setBarEstimate(featureId: string, paybackMonths: number): Promise<Wire<FeatureBar>> {
   return call<FeatureBar>("PUT", `${featureUrl(featureId)}/bar/estimate`, { paybackMonths: paybackMonths });
+}
+
+// PRD 04: the feature's lever map, ranked by the model.
+export function fetchLeverMap(featureId: string): Promise<Wire<LeverMap>> {
+  return call<LeverMap>("GET", `${featureUrl(featureId)}/levers`, undefined);
 }
 
 // R7, R9: what's still missing.

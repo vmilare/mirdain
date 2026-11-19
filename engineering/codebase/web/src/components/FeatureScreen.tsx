@@ -9,6 +9,7 @@ import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { BriefScreen } from "./BriefScreen.tsx";
 import { CaseScreen } from "./CaseScreen.tsx";
+import { LeverMapScreen } from "./LeverMap.tsx";
 import { Journey } from "./Journey.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
@@ -24,7 +25,7 @@ export interface FeatureScreenProps {
 
 // The brief (PRD 03) is the first thing a feature needs, so it opens there;
 // the case's tabs are one click away.
-type FeatureTab = "brief" | "case";
+type FeatureTab = "brief" | "levers" | "case";
 
 // One feature (PRD 01, R4 and R16): where it sits (product), what it is,
 // where it is on its journey, and below it today's case screen, unchanged.
@@ -71,11 +72,15 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
         <button type="button" aria-pressed={tab === "brief"} onClick={(): void => setTab("brief")}>
           {t("brief.tabBrief")}
         </button>
+        <button type="button" aria-pressed={tab === "levers"} onClick={(): void => setTab("levers")}>
+          {t("brief.tabLevers")}
+        </button>
         <button type="button" aria-pressed={tab === "case"} onClick={(): void => setTab("case")}>
           {t("brief.tabCase")}
         </button>
       </span>
       {tab === "brief" && <BriefScreen view={view} companyName={props.companyName} user={props.user} />}
+      {tab === "levers" && <LeverMapScreen featureId={view.feature.id} initiativeId={view.feature.initiativeId} user={props.user} />}
       {tab === "case" && <CaseScreen initiativeId={view.feature.initiativeId} userName={props.user.name} />}
     </div>
   );

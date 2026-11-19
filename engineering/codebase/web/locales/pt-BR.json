@@ -656,7 +656,8 @@
       "sourceLine": "Fonte: {{source}}",
       "appliedLine": "Mudou no caso: {{assumption}}, base {{before}} → {{after}}."
     },
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "tabLevers": "Mapa de alavancas"
   },
   "goals": {
     "title": "Metas",
@@ -682,5 +683,40 @@
       "customerAcquisitionCost": "Custo de aquisição de cliente (CAC)",
       "revenueTaxRate": "Imposto sobre a receita"
     }
+  },
+  "levers": {
+    "title": "De onde vem o valor de {{product}}",
+    "subtitle": "Cada alavanca movida pela sua faixa plausível, as outras no valor de hoje: a mudança na contribuição do produto nos próximos {{months}} meses (hoje {{today}}). Calculado pelo modelo.",
+    "cantRun": "O mapa ainda não pode rodar: algumas alavancas não têm valor.",
+    "noProfile": "Os valores vêm dos números do produto informados no app. A configuração da empresa vai trocá-los por um perfil assinado.",
+    "missing": "Ainda sem valor: {{levers}}.",
+    "listTitle": "As alavancas, em ordem",
+    "listSub": "Abra uma alavanca para ver fonte, responsável e confiança. Uma faixa sem fonte é um palpite: peça ao analista um benchmark antes de confiar na ordem.",
+    "label": {
+      "company": "Empresa",
+      "domain": "Setor",
+      "market": "Mercado"
+    },
+    "origin": {
+      "benchmark": "Benchmark",
+      "history": "Histórico de 12 meses",
+      "default": "Sem fonte (±10%)"
+    },
+    "detail": {
+      "source": "Fonte",
+      "owner": "Responsável",
+      "confidence": "Confiança",
+      "asOf": "Em",
+      "standard": "Modelo padrão",
+      "range": "Faixa vem de",
+      "noSource": "Sem fonte: ±10% do valor de hoje",
+      "acceptedBy": "aceita por {{name}} em {{date}}",
+      "ends": "Contribuição em cada ponta"
+    },
+    "moves": "Esta funcionalidade a move: {{why}}",
+    "proposalsTitle": "O analista sugere",
+    "proposalsSub": "Faixas de benchmark e as alavancas que esta funcionalidade move. Nada muda no mapa até você aceitar.",
+    "accept": "Aceitar",
+    "reject": "Rejeitar"
   }
 }

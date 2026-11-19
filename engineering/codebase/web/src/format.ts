@@ -47,6 +47,13 @@ export function formatMoney(text: string, language: Language, fractionDigits: nu
 }
 
 // "0.985" → "98.5%". Small rates like a 0.05% loss rate need more digits.
+// Large amounts in short form: "R$2.2B", "R$107.1M" ("R$ 2,2 bi" in
+// Portuguese). For rankings and charts, where the size matters more than
+// the last real; the exact value stays one click away.
+export function formatMoneyCompact(text: string, language: Language): string {
+  return format(text, language, { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
+}
+
 export function formatPercent(text: string, language: Language): string {
   return format(text, language, { style: "percent", maximumFractionDigits: 3 });
 }

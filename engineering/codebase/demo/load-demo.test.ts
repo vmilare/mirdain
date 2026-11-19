@@ -153,6 +153,12 @@ describe("demo case with the fallback (PRD 03, section 9)", async (): Promise<vo
     expect(titlesOfGaps()).toEqual(["Retention evidence", "The confirmation screen", "Fraud and error loss rate", "AI cost per conversation"]);
   });
 
+  it("waits with the lever map's benchmark ranges and the Pix links (PRD 04)", (): void => {
+    const kinds: string[] = pending.map((item: Suggestion): string => item.payload.kind);
+    expect(kinds.filter((kind: string): boolean => kind === "lever-range")).toHaveLength(4);
+    expect(kinds.filter((kind: string): boolean => kind === "lever-link")).toHaveLength(2);
+  });
+
   it("waits with the survey's findings, citing its pages", (): void => {
     const references: string[] = [];
     for (const suggestion of pending) {
