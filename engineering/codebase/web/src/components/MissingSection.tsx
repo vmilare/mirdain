@@ -3,13 +3,14 @@ import type { JSX } from "react";
 import type { AssumedStep, CheckItem, GapItem, MissingItem, MissingList } from "../../../src/domain/missing.ts";
 import type { User } from "../../../src/domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../../../src/domain/suggestion.ts";
-import { acceptSuggestion, answerNotDesigned, fetchMissing, fetchSuggestions, markGapDone, rejectSuggestion } from "../api.ts";
+import { acceptSuggestion, answerNotDesigned, fetchMissing, fetchSuggestions, rejectSuggestion } from "../api.ts";
 import { formatDate } from "../format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./AssumptionForm.tsx";
 import { FileUploader } from "./BriefFiles.tsx";
+import { Analysis, ApplyForm, NoteForm } from "./GapClosing.tsx";
 
 // What's still missing (PRD 03, R7, R9): the analyst's proposed gaps, waiting
 // for the PM, then the list itself: the app's own checks first, then the
@@ -54,7 +55,14 @@ export function MissingSection(props: MissingSectionProps): JSX.Element {
         <ol className="missing-list">
           {missing.data.items.map(
             (item: Wire<MissingItem>, index: number): JSX.Element => (
-              <MissingRow key={index} featureId={props.featureId} item={item} onChanged={props.onChanged} />
+              <MissingRow
+                key={index}
+                featureId={props.featureId}
+                initiativeId={props.initiativeId}
+                userName={props.user.name}
+                item={item}
+                onChanged={props.onChanged}
+              />
             ),
           )}
         </ol>
@@ -120,6 +128,8 @@ function ProposedGap(props: ProposedGapProps): JSX.Element | null {
 
 interface MissingRowProps {
   featureId: string;
+  initiativeId: string;
+  userName: string;
   item: Wire<MissingItem>;
   onChanged: () => void;
 }
@@ -128,7 +138,9 @@ function MissingRow(props: MissingRowProps): JSX.Element {
   if (props.item.kind === "check") {
     return <CheckRow item={props.item} />;
   }
-  return <GapRow featureId={props.featureId} item={props.item} onChanged={props.onChanged} />;
+  return (
+    <GapRow featureId={props.featureId} initiativeId={props.initiativeId} userName={props.userName} item={props.item} onChanged={props.onChanged} />
+  );
 }
 
 interface CheckRowProps {
@@ -158,20 +170,29 @@ function whyKey(topic: Wire<CheckItem>["topic"]): "bar" | "justification" | "ans
 
 interface GapRowProps {
   featureId: string;
+  initiativeId: string;
+  userName: string;
   item: Wire<GapItem>;
   onChanged: () => void;
 }
 
-// An accepted gap. Open: how to close it. Closed: struck through, with why.
+// What the PM is doing with an open gap: nothing yet, applying what they
+// found to the case, or closing it with a note.
+type Closing = "none" | "apply" | "note";
+
+// An accepted gap. Open: the ways to close it. Closed: struck through, with
+// its analysis (what was found, the source, the change to the case).
 function GapRow(props: GapRowProps): JSX.Element {
-  const { t, language }: Text = useText();
+  const { t }: Text = useText();
   const canEdit: boolean = useCanEdit();
+  const [closing, setClosing]: State<Closing> = useState<Closing>("none");
   const [error, setError]: State<string> = useState<string>("");
+  const gap: Wire<GapProposal> = props.item.gap;
   const closure: Wire<GapItem>["closure"] = props.item.closure;
 
-  async function act(work: () => Promise<unknown>): Promise<void> {
+  async function notDesigned(): Promise<void> {
     try {
-      await work();
+      await answerNotDesigned(props.featureId, props.item.suggestionId);
       setError("");
       props.onChanged();
     } catch (caught: unknown) {
@@ -179,28 +200,48 @@ function GapRow(props: GapRowProps): JSX.Element {
     }
   }
 
+  function done(): void {
+    setClosing("none");
+    props.onChanged();
+  }
+
   return (
     <li className={closure === null ? "" : "done"}>
-      <GapText gap={props.item.gap} />
-      {closure !== null && (
-        <span className="small muted">
-          {t(`brief.missing.closed.${closure.reason}`, { name: closure.closedBy, date: formatDate(closure.closedOn, language) })}
-        </span>
-      )}
-      {closure === null && (
+      <GapText gap={gap} />
+      {closure !== null && <Analysis closure={closure} />}
+      {closure === null && closing === "none" && (
         <div className="actions" hidden={!canEdit}>
-          {props.item.gap.screenRequest !== null && (
+          {gap.assumption !== null && (
+            <button className="primary" type="button" onClick={(): void => setClosing("apply")}>
+              {t("brief.missing.apply")}
+            </button>
+          )}
+          {gap.screenRequest !== null && (
             <>
               <FileUploader featureId={props.featureId} kind="screen" label={t("brief.missing.attachScreen")} onUploaded={props.onChanged} />
-              <button type="button" onClick={(): void => void act((): Promise<unknown> => answerNotDesigned(props.featureId, props.item.suggestionId))}>
+              <button type="button" onClick={(): void => void notDesigned()}>
                 {t("brief.missing.notDesigned")}
               </button>
             </>
           )}
-          <button type="button" onClick={(): void => void act((): Promise<unknown> => markGapDone(props.featureId, props.item.suggestionId))}>
-            {t("brief.missing.markDone")}
+          <button type="button" onClick={(): void => setClosing("note")}>
+            {t("brief.missing.note")}
           </button>
         </div>
+      )}
+      {closure === null && closing === "apply" && gap.assumption !== null && (
+        <ApplyForm
+          featureId={props.featureId}
+          initiativeId={props.initiativeId}
+          suggestionId={props.item.suggestionId}
+          assumptionKey={gap.assumption}
+          userName={props.userName}
+          onDone={done}
+          onCancel={(): void => setClosing("none")}
+        />
+      )}
+      {closure === null && closing === "note" && (
+        <NoteForm featureId={props.featureId} suggestionId={props.item.suggestionId} onDone={done} onCancel={(): void => setClosing("none")} />
       )}
       {error !== "" && <p className="error small">{error}</p>}
     </li>
@@ -211,24 +252,19 @@ interface GapTextProps {
   gap: Wire<GapProposal>;
 }
 
-// Title, why it matters, how to get it, and for a screen request the step
-// and the assumption it would change.
+// Title, why it matters, the assumption it would change and, for a screen
+// request, the step it can't see. No "how to get it": that's the PM's call.
 function GapText(props: GapTextProps): JSX.Element {
   const { t }: Text = useText();
   return (
     <>
       <strong>{props.gap.title}</strong>
       <span className="small">{props.gap.why}</span>
-      <span className="small muted">
-        {t("brief.missing.how")}: {props.gap.how}
-      </span>
+      {props.gap.assumption !== null && (
+        <span className="small muted">{t("inbox.wouldChange", { assumption: t(`assumption.label.${props.gap.assumption}`) })}</span>
+      )}
       {props.gap.screenRequest !== null && (
-        <span className="small muted">
-          {t("inbox.screenRequest", {
-            step: props.gap.screenRequest.step,
-            assumption: t(`assumption.label.${props.gap.screenRequest.assumption}`),
-          })}
-        </span>
+        <span className="small muted">{t("brief.missing.screenStep", { step: props.gap.screenRequest.step })}</span>
       )}
     </>
   );

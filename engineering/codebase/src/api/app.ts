@@ -45,13 +45,15 @@ import {
 } from "../service/attachment-service.ts";
 import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts";
 import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
-import { answerNotDesigned, getMissing, markGapDone } from "../service/missing-service.ts";
+import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
+import type { AppliedFinding } from "../service/missing-service.ts";
 import { moveFeature } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
   acceptSchema,
   addEvidenceSchema,
+  applyGapSchema,
   barMonthsSchema,
   changeAssumptionSchema,
   freezeSchema,
@@ -61,6 +63,7 @@ import {
   newFeatureSchema,
   newInitiativeSchema,
   newUserSchema,
+  noteGapSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -76,6 +79,7 @@ import type {
   ChangeAssumptionRequest,
   MoveAttachmentRequest,
   MoveRequest,
+  NoteGapRequest,
   RetitleRequest,
   SaveAnswerRequest,
   FreezeRequest,
@@ -283,9 +287,19 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     response.json(getMissing(database, String(request.params.id)));
   });
 
-  app.post("/api/features/:id/gaps/:suggestionId/done", signed, (request: Request, response: SignedResponse): void => {
+  // Apply what was found to the case: a new revision of the gap's
+  // assumption, its evidence, and the gap closed with that analysis.
+  app.post("/api/features/:id/gaps/:suggestionId/apply", signed, (request: Request, response: SignedResponse): void => {
     const suggestionId: number = idParamSchema.parse(request.params.suggestionId);
-    response.json(markGapDone(database, String(request.params.id), suggestionId, response.locals.user, today()));
+    const found: AppliedFinding = applyGapSchema.parse(request.body);
+    response.json(applyGapToCase(database, String(request.params.id), suggestionId, found, response.locals.user, today()));
+  });
+
+  app.post("/api/features/:id/gaps/:suggestionId/note", signed, (request: Request, response: SignedResponse): void => {
+    const suggestionId: number = idParamSchema.parse(request.params.suggestionId);
+    const body: NoteGapRequest = noteGapSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    response.json(closeGapWithNote(database, id, suggestionId, body.finding, body.source, response.locals.user, today()));
   });
 
   app.post("/api/features/:id/gaps/:suggestionId/not-designed", signed, (request: Request, response: SignedResponse): void => {

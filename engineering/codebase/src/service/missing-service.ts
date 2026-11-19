@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { IsoDate } from "../domain/assumption.ts";
+import type { Assumption, AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "../domain/assumption.ts";
 import type { BarInForce } from "../domain/bar.ts";
 import { BRIEF_QUESTIONS, QUESTION_PARTS } from "../domain/brief.ts";
 import type { Brief } from "../domain/brief.ts";
@@ -7,13 +7,14 @@ import type { AssumedStep, GapClosure, GapItem, MissingItem, MissingList } from 
 import type { Feature, User } from "../domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../domain/suggestion.ts";
 import { insertGapClosure, readGapClosures } from "../storage/gap-closures.ts";
+import { inTransaction } from "../storage/database.ts";
 import { readFeature } from "../storage/portfolio.ts";
 import { readSuggestion } from "../storage/suggestions.ts";
 import { getFeatureBar } from "./bar-service.ts";
 import { getBrief } from "./brief-service.ts";
-import { runCase } from "./case-service.ts";
-import type { CaseResults } from "./case-service.ts";
-import { ConflictError, NotFoundError } from "./errors.ts";
+import { addEvidence, changeAssumption, requireAssumption, runCase } from "./case-service.ts";
+import type { AssumptionChange, CaseResults } from "./case-service.ts";
+import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { acceptSuggestion, listInbox } from "./inbox-service.ts";
 
 // What's still missing from a feature's brief (PRD 03, R7, R9; tech spec
@@ -43,10 +44,78 @@ export function getMissing(database: DatabaseSync, featureId: string): MissingLi
   return { items: items, assumedSteps: assumed };
 }
 
-// The PM found what was missing: the gap stays, struck through.
-export function markGapDone(database: DatabaseSync, featureId: string, suggestionId: number, by: User, today: IsoDate): MissingList {
+// What the PM found, ready to change the case: the assumption's new
+// values, how sure they are, who answers for them, what was found and where
+// it came from.
+export interface AppliedFinding {
+  values: ScenarioValues;
+  confidence: Confidence;
+  owner: string;
+  finding: string;
+  evidenceType: EvidenceType;
+  source: string;
+}
+
+// "Apply to the case" (decision log, 2026-11-18): what the PM found becomes
+// a new revision of the gap's assumption, with the finding as its evidence,
+// and the gap closes with that analysis on record. All three writes or none.
+// The model reruns on its own: results are always computed, never stored.
+export function applyGapToCase(
+  database: DatabaseSync,
+  featureId: string,
+  suggestionId: number,
+  found: AppliedFinding,
+  by: User,
+  today: IsoDate,
+): MissingList {
+  const gap: GapProposal = requireOpenGap(database, featureId, suggestionId);
+  if (gap.assumption === null) {
+    throw new ConflictError("This gap isn't about a number. Close it with a note instead.");
+  }
+  const finding: string = requireText(found.finding, "Say what you found");
+  const source: string = requireText(found.source, "Say where it came from");
+  const initiativeId: string = requireFeature(database, featureId).initiativeId;
+  const before: Assumption = requireAssumption(database, initiativeId, gap.assumption);
+  const key: AssumptionKey = gap.assumption;
+  inTransaction(database, (): void => {
+    const change: AssumptionChange = {
+      customer: before.customer,
+      need: before.need,
+      values: found.values,
+      confidence: found.confidence,
+      owner: found.owner,
+      reason: `Gap analysis: ${gap.title}. ${finding}`,
+      source: "manual",
+    };
+    changeAssumption(database, initiativeId, key, change, by.name, today);
+    addEvidence(database, initiativeId, key, { type: found.evidenceType, description: finding, reference: source, addedOn: today, addedBy: by.name });
+    insertGapClosure(database, suggestionId, {
+      reason: "applied",
+      finding: finding,
+      source: source,
+      applied: { key: key, before: before.current.values, after: found.values },
+      closedOn: today,
+      closedBy: by.name,
+    });
+  });
+  return getMissing(database, featureId);
+}
+
+// "Close with a note": what was found, in words, when it isn't a number (a
+// definition agreed, a pilot planned). The note is required: nothing closes
+// without a reason. The source may be empty.
+export function closeGapWithNote(
+  database: DatabaseSync,
+  featureId: string,
+  suggestionId: number,
+  finding: string,
+  source: string,
+  by: User,
+  today: IsoDate,
+): MissingList {
   requireOpenGap(database, featureId, suggestionId);
-  insertGapClosure(database, suggestionId, { reason: "done", closedOn: today, closedBy: by.name });
+  const note: string = requireText(finding, "Say what you found, or why the gap is closed");
+  insertGapClosure(database, suggestionId, { reason: "noted", finding: note, source: source.trim(), applied: null, closedOn: today, closedBy: by.name });
   return getMissing(database, featureId);
 }
 
@@ -63,17 +132,20 @@ export function answerNotDesigned(database: DatabaseSync, featureId: string, sug
     acceptSuggestion(database, suggestionId, { owner: by.name, decidedBy: by.name }, today);
   }
   requireOpenGap(database, featureId, suggestionId);
-  insertGapClosure(database, suggestionId, { reason: "not-designed", closedOn: today, closedBy: by.name });
+  const finding: string = `Not designed yet: the analyst assumes "${suggestion.payload.screenRequest.step}".`;
+  insertGapClosure(database, suggestionId, { reason: "not-designed", finding: finding, source: "", applied: null, closedOn: today, closedBy: by.name });
   return getMissing(database, featureId);
 }
 
 // A new screen answers every open request for one (R9). Called when a
-// screen is attached.
-export function closeScreenRequests(database: DatabaseSync, featureId: string, by: User, today: IsoDate): void {
+// screen is attached; `screen` names it ("Screen 2: Confirm with
+// biometrics").
+export function closeScreenRequests(database: DatabaseSync, featureId: string, screen: string, by: User, today: IsoDate): void {
   const feature: Feature = requireFeature(database, featureId);
   for (const gap of acceptedGaps(database, feature.initiativeId)) {
     if (gap.closure === null && gap.gap.screenRequest !== null) {
-      insertGapClosure(database, gap.suggestionId, { reason: "screen-attached", closedOn: today, closedBy: by.name });
+      const finding: string = `Screen attached: ${screen}.`;
+      insertGapClosure(database, gap.suggestionId, { reason: "screen-attached", finding: finding, source: "", applied: null, closedOn: today, closedBy: by.name });
     }
   }
 }
@@ -143,6 +215,14 @@ function byAcceptance(first: GapItem, second: GapItem): number {
     return first.acceptedOn < second.acceptedOn ? -1 : 1;
   }
   return first.suggestionId - second.suggestionId;
+}
+
+function requireText(text: string, message: string): string {
+  const clean: string = text.trim();
+  if (clean === "") {
+    throw new ValidationError(message);
+  }
+  return clean;
 }
 
 function requireOpenGap(database: DatabaseSync, featureId: string, suggestionId: number): GapProposal {

@@ -66,3 +66,8 @@ Tick a stage only after the user has approved its artifacts.
   signed-in middleware and hidden controls via a React context). No
   exceptions or approvals: a missed bar asks for the PM's justification.
   Schema version 4. 350 tests.
+- 2026-11-18: founder's revision of R7: gaps name their assumption and no
+  longer say who to ask; "Mark as done" became "Apply to the case" (a
+  revision, its evidence and the closing, in one transaction) or "Close with
+  a note". Closings record the analysis (finding, source, before → after)
+  for the pitch (PRD 06, R10). Schema version 5. 355 tests.

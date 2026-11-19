@@ -1,4 +1,4 @@
-import type { IsoDate } from "./assumption.ts";
+import type { AssumptionKey, IsoDate, ScenarioValues } from "./assumption.ts";
 import type { BriefQuestion } from "./brief.ts";
 import type { GapProposal } from "./suggestion.ts";
 
@@ -8,24 +8,47 @@ import type { GapProposal } from "./suggestion.ts";
 // saved): first the app's own checks on the brief, then the gaps the PM
 // accepted from the analyst, in the order they were accepted. Ranking by
 // effect on the result waits for PRD 04's lever ranking (R8).
+//
+// Closing a gap records an analysis: what the PM found, where it came from,
+// and what it changed in the case (decision log, 2026-11-18). The pitch
+// (PRD 06) cites these analyses as the sources behind its numbers.
 
-// Why a gap left the list. Kept, never undone (core principle 2).
-export type ClosedReason = "done" | "screen-attached" | "not-designed";
+// How a gap was closed. Kept, never undone (core principle 2).
+// - applied: what was found changed an assumption of the case;
+// - noted: what was found, in words, without a number;
+// - screen-attached: the screen the analyst asked for was attached;
+// - not-designed: the step isn't designed yet, so it's assumed.
+export type ClosedReason = "applied" | "noted" | "screen-attached" | "not-designed";
+
+// The change to the case an applied analysis made: the assumption's values
+// before and after.
+export interface AppliedChange {
+  key: AssumptionKey;
+  before: ScenarioValues;
+  after: ScenarioValues;
+}
 
 export interface GapClosure {
   reason: ClosedReason;
+  // What the PM found, in their words.
+  finding: string;
+  // Where it came from: a document, a quote, a dashboard, a person. May be
+  // empty for a screen attached or a step not designed.
+  source: string;
+  applied: AppliedChange | null;
   closedOn: IsoDate;
   closedBy: string;
 }
 
-// The app's own check: an empty core answer, or no bar beyond the case's
-// default.
+// The app's own check: an empty core answer, no bar beyond the case's
+// default, or a missed bar with no justification.
 export interface CheckItem {
   kind: "check";
   topic: BriefQuestion | "bar";
 }
 
-// A gap the PM accepted. Closed ones stay, struck through.
+// A gap the PM accepted. Closed ones stay, struck through, with their
+// analysis.
 export interface GapItem {
   kind: "gap";
   suggestionId: number;

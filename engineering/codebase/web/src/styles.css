@@ -1499,7 +1499,8 @@ table.pnl tbody tr:last-child td {
   place-items: center;
 }
 
-.missing-list li.done {
+.missing-list li.done > strong,
+.missing-list li.done > span {
   opacity: 0.55;
 }
 
@@ -1521,4 +1522,14 @@ table.pnl tbody tr:last-child td {
   border-radius: 8px;
   background: var(--surface-2);
   color: var(--muted);
+}
+
+/* A closed gap's analysis: what was found, the source, the change to the
+   case. Not struck through: it's the record, and the pitch cites it. */
+.analysis {
+  display: grid;
+  gap: 2px;
+  padding: 6px 10px;
+  border-left: 2px solid var(--line);
+  text-decoration: none;
 }

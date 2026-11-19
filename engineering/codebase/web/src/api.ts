@@ -15,6 +15,7 @@ import type { Product, ProductDetails, User, UserRole } from "../../src/domain/p
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
+import type { AppliedFinding } from "../../src/service/missing-service.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
@@ -169,8 +170,15 @@ export function fetchMissing(featureId: string): Promise<Wire<MissingList>> {
   return call<MissingList>("GET", `${featureUrl(featureId)}/missing`, undefined);
 }
 
-export function markGapDone(featureId: string, suggestionId: number): Promise<Wire<MissingList>> {
-  return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/done`, {});
+// "Apply to the case": the gap's assumption gets the new values, the
+// finding becomes its evidence, and the gap closes with that analysis.
+export function applyGapToCase(featureId: string, suggestionId: number, found: Wire<AppliedFinding>): Promise<Wire<MissingList>> {
+  return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/apply`, found);
+}
+
+// "Close with a note": what was found, in words.
+export function closeGapWithNote(featureId: string, suggestionId: number, finding: string, source: string): Promise<Wire<MissingList>> {
+  return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/note`, { finding: finding, source: source });
 }
 
 export function answerNotDesigned(featureId: string, suggestionId: number): Promise<Wire<MissingList>> {

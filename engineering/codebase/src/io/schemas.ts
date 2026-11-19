@@ -141,7 +141,7 @@ const gapProposalSchema: z.ZodType<GapProposal> = z.object({
   kind: z.literal("gap"),
   title: requiredTextSchema,
   why: requiredTextSchema,
-  how: requiredTextSchema,
+  assumption: assumptionKeySchema.nullable(),
   screenRequest: z.object({ step: requiredTextSchema, assumption: assumptionKeySchema }).nullable(),
 });
 

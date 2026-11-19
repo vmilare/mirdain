@@ -39,10 +39,12 @@ export interface InsightProposal {
   sources: string[];
 }
 
-// PRD 03, R7 and R9: something the case still lacks, why it matters and how
-// to get it. A screen request is a gap the analyst can only close by seeing
-// one more screen: it names the step it can't see and the assumption that
-// step would change.
+// PRD 03, R7 and R9: something the case still lacks, why it matters, and
+// the assumption it would change (null when it isn't about a number). It
+// doesn't say how or from whom to get it: the analyst can't know who holds
+// the information in the company; finding it is the PM's job (decision log,
+// 2026-11-18). A screen request is a gap the analyst can only close by
+// seeing one more screen: it names the step it can't see.
 export interface ScreenRequest {
   step: string;
   assumption: AssumptionKey;
@@ -52,7 +54,7 @@ export interface GapProposal {
   kind: "gap";
   title: string;
   why: string;
-  how: string;
+  assumption: AssumptionKey | null;
   screenRequest: ScreenRequest | null;
 }
 

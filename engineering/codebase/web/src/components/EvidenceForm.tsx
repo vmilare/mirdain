@@ -15,7 +15,7 @@ export interface EvidenceFormProps {
 }
 
 // From weakest to strongest, as in F7.
-const EVIDENCE_TYPES: EvidenceType[] = [
+export const EVIDENCE_TYPES: EvidenceType[] = [
   "guess",
   "benchmark",
   "expert",

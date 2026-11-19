@@ -164,6 +164,7 @@ rest moves into questions the analyst asks later.
 | R5 | Attachments are read and what they contain is proposed as evidence, waiting for the PM | must | The demo survey produces proposed findings with page references |
 | R6 | Brief answers keep their history | must | Editing an answer shows the old one with user and date |
 | R7 | A "what's missing" list: each gap, why it matters, and the suggested way to fill it | should | The Tarumã brief shows at least three gaps, the top one being the retention evidence |
+| R7b | **Revised 2026-11-18.** A gap says what's missing, why it matters and the assumption it would change, never who to ask or where to look: that's the PM's job. Closing a gap records the analysis: "apply to the case" makes a new revision of the assumption with the finding as its evidence (the model reruns), "close with a note" records what was found in words; nothing closes without saying what was found. The pitch cites these analyses (PRD 06, R10) | must | Applying a quote to the security one-off cost changes the case, attaches the evidence and shows "before → after" on the closed gap |
 | R8 | The gaps are ranked by how much they'd change the result | could | The order matches the lever ranking of PRD 04 |
 | R9 | The analyst judges whether the screens attached make the feature clear enough for the case, keeping the number of screens to a minimum. It asks for another screen only when a step it can't see would change an assumption, names that step and the assumption, and asks for one screen at a time. The PM can answer "not designed yet", and the step is then assumed and labeled. The request is a gap in the "what's missing" list (R7) | should | With one screen of the Tarumã chatbot drafting a Pix, the analyst asks for exactly one more: the confirmation step, tied to adoption. With both attached, it asks for none |
 
@@ -233,3 +234,4 @@ rest moves into questions the analyst asks later.
 - 2026-11-18: R10 revised (decision log): no exception requests to Finance;
   the PM justifies a missed bar. Finance only reads; the Head of Product
   enters the bar.
+- 2026-11-18: R7b: gaps don't say who to ask; closing one records the analysis and can apply it to the case (decision log).

@@ -115,9 +115,9 @@ function PayloadDetails(props: PayloadDetailsProps): JSX.Element {
         <p className="small">
           <strong>{t("inbox.why")}:</strong> {payload.why}
         </p>
-        <p className="small">
-          <strong>{t("inbox.how")}:</strong> {payload.how}
-        </p>
+        {payload.assumption !== null && (
+          <p className="muted small">{t("inbox.wouldChange", { assumption: t(`assumption.label.${payload.assumption}`) })}</p>
+        )}
         {payload.screenRequest !== null && (
           <p className="muted small">
             {t("inbox.screenRequest", {

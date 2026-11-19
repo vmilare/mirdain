@@ -107,7 +107,7 @@ describe("propose_gap", (): void => {
       featureId: "pix",
       title: "Retention evidence",
       why: "Internal data is observational; it decides the payback.",
-      how: "Plan a pilot with a control group.",
+      assumption: "retentionGainAmongFeatureUsers",
     });
     const inbox: Suggestion[] = listInbox(database, "pix", "pending");
     expect(inbox).toHaveLength(1);
@@ -115,7 +115,7 @@ describe("propose_gap", (): void => {
       kind: "gap",
       title: "Retention evidence",
       why: "Internal data is observational; it decides the payback.",
-      how: "Plan a pilot with a control group.",
+      assumption: "retentionGainAmongFeatureUsers",
       screenRequest: null,
     });
   });
@@ -125,9 +125,8 @@ describe("propose_gap", (): void => {
       featureId: "pix",
       title: "The confirmation screen",
       why: "It decides how many customers drop off before the Pix is sent.",
-      how: "Attach one screen.",
       screenStep: "Confirming the Pix",
-      screenAssumption: "chatbotPixAdoption",
+      assumption: "chatbotPixAdoption",
     });
     const gap: Suggestion | undefined = listInbox(database, "pix", "pending")[0];
     expect(gap?.payload).toMatchObject({ screenRequest: { step: "Confirming the Pix", assumption: "chatbotPixAdoption" } });
@@ -137,9 +136,9 @@ describe("propose_gap", (): void => {
     expect(accepted.status).toBe("accepted");
   });
 
-  it("refuses half a screen request, and an unknown feature", async (): Promise<void> => {
-    const half: CallToolResult = await callTool("propose_gap", { featureId: "pix", title: "t", why: "w", how: "h", screenStep: "Confirming" });
-    const unknown: CallToolResult = await callTool("propose_gap", { featureId: "nope", title: "t", why: "w", how: "h" });
+  it("refuses a screen request without its assumption, and an unknown feature", async (): Promise<void> => {
+    const half: CallToolResult = await callTool("propose_gap", { featureId: "pix", title: "t", why: "w", screenStep: "Confirming" });
+    const unknown: CallToolResult = await callTool("propose_gap", { featureId: "nope", title: "t", why: "w" });
     expect(half.isError).toBe(true);
     expect(unknown.isError).toBe(true);
     expect(listInbox(database, "pix", null)).toEqual([]);

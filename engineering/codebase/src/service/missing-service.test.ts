@@ -12,7 +12,11 @@ import { setCompanyBar } from "./bar-service.ts";
 import { saveBriefAnswer } from "./brief-service.ts";
 import { ConflictError, NotFoundError } from "./errors.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
-import { answerNotDesigned, getMissing, markGapDone } from "./missing-service.ts";
+import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "./missing-service.ts";
+import type { AppliedFinding } from "./missing-service.ts";
+import { requireAssumption, runCase } from "./case-service.ts";
+import type { Assumption } from "../domain/assumption.ts";
+import { decimalFromString } from "../model/decimal.ts";
 import { addFeature, addProduct } from "./portfolio-service.ts";
 
 const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
@@ -24,14 +28,14 @@ const RETENTION: GapProposal = {
   kind: "gap",
   title: "Retention evidence",
   why: "Internal data is observational; it decides the payback.",
-  how: "Plan a pilot with a control group.",
+  assumption: "retentionGainAmongFeatureUsers",
   screenRequest: null,
 };
 const CONFIRMATION: GapProposal = {
   kind: "gap",
   title: "The confirmation screen",
   why: "It decides how many customers drop off before sending.",
-  how: "Attach one screen.",
+  assumption: "chatbotPixAdoption",
   screenRequest: { step: "Confirming the Pix", assumption: "chatbotPixAdoption" },
 };
 
@@ -50,6 +54,22 @@ function completeBrief(database: DatabaseSync): void {
   setCompanyBar(database, 12, RAFAEL, TODAY);
 }
 
+// A full case that can run (base payback in month 16), owned by a feature.
+function databaseWithRunnableCase(): DatabaseSync {
+  const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
+  addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
+  insertFeature(database, {
+    id: "pix",
+    productId: "digital-account",
+    initiativeId: TEST_INITIATIVE_ID,
+    name: "Pix",
+    description: "",
+    createdOn: "2026-10-20",
+    createdBy: "Ana Souza",
+  });
+  completeBrief(database);
+  return database;
+}
 function propose(database: DatabaseSync, gap: GapProposal): number {
   return proposeSuggestion(database, "pix", gap, "Claude (MCP)", TODAY).id;
 }
@@ -101,23 +121,26 @@ describe("gaps", (): void => {
     expect(titles(getMissing(database, "pix").items)).toEqual(["gap:Retention evidence", "gap:The confirmation screen"]);
   });
 
-  it("stay on the list, closed, once marked done", (): void => {
+  it("stay on the list, closed with the PM's note as its analysis", (): void => {
     const database: DatabaseSync = databaseWithPix();
     completeBrief(database);
     const id: number = propose(database, RETENTION);
     accept(database, id, TODAY);
-    const list: MissingList = markGapDone(database, "pix", id, ANA, "2026-11-20");
+    const list: MissingList = closeGapWithNote(database, "pix", id, " Pilot with a holdout planned for Q1. ", "", ANA, "2026-11-20");
 
-    expect(list.items[0]).toMatchObject({ kind: "gap", closure: { reason: "done", closedOn: "2026-11-20", closedBy: "Ana Souza" } });
-    expect((): MissingList => markGapDone(database, "pix", id, ANA, "2026-11-21")).toThrow(ConflictError);
+    expect(list.items[0]).toMatchObject({
+      kind: "gap",
+      closure: { reason: "noted", finding: "Pilot with a holdout planned for Q1.", source: "", applied: null, closedOn: "2026-11-20", closedBy: "Ana Souza" },
+    });
+    expect((): MissingList => closeGapWithNote(database, "pix", id, "Again", "", ANA, "2026-11-21")).toThrow(ConflictError);
   });
 
   it("can't be closed before they're accepted, or on another feature", (): void => {
     const database: DatabaseSync = databaseWithPix();
     const id: number = propose(database, RETENTION);
-    expect((): MissingList => markGapDone(database, "pix", id, ANA, TODAY)).toThrow(ConflictError);
+    expect((): MissingList => closeGapWithNote(database, "pix", id, "Note", "", ANA, TODAY)).toThrow(ConflictError);
     addFeature(database, "digital-account", { name: "Cashback", description: "", question: "Why?" }, ANA, TODAY);
-    expect((): MissingList => markGapDone(database, "cashback", id, ANA, TODAY)).toThrow(NotFoundError);
+    expect((): MissingList => closeGapWithNote(database, "cashback", id, "Note", "", ANA, TODAY)).toThrow(NotFoundError);
   });
 });
 
@@ -152,22 +175,7 @@ describe("a request for one more screen (R9)", (): void => {
 });
 
 describe("a case that misses the bar (decision log, 2026-11-18)", (): void => {
-  // A full case that can run (base payback in month 16), owned by a feature.
-  function databaseWithRunnableCase(): DatabaseSync {
-    const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
-    addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
-    insertFeature(database, {
-      id: "pix",
-      productId: "digital-account",
-      initiativeId: TEST_INITIATIVE_ID,
-      name: "Pix",
-      description: "",
-      createdOn: "2026-10-20",
-      createdBy: "Ana Souza",
-    });
-    completeBrief(database);
-    return database;
-  }
+
 
   it("asks for the PM's justification until it's written", (): void => {
     const database: DatabaseSync = databaseWithRunnableCase();
@@ -181,5 +189,68 @@ describe("a case that misses the bar (decision log, 2026-11-18)", (): void => {
     const database: DatabaseSync = databaseWithRunnableCase();
     setCompanyBar(database, 24, RAFAEL, "2026-11-19");
     expect(getMissing(database, "pix").items).toEqual([]);
+  });
+});
+
+describe("closing a gap records the analysis (decision log, 2026-11-18)", (): void => {
+  const QUOTE: GapProposal = {
+    kind: "gap",
+    title: "Quote for the security and compliance one-off cost",
+    why: "The R$ 300,000 has no evidence and lands inside the payback window.",
+    assumption: "oneOffSecurityCost",
+    screenRequest: null,
+  };
+  const FOUND: AppliedFinding = {
+    values: { pessimistic: decimalFromString("320000"), base: decimalFromString("280000"), optimistic: decimalFromString("260000") },
+    confidence: "medium",
+    owner: "Ana Souza",
+    finding: " The vendor quotes R$ 280,000 for security testing and the compliance review. ",
+    evidenceType: "expert",
+    source: "Vendor quote, 2026-11-20",
+  };
+
+  it("applies what was found to the case: a new revision, its evidence, and the change on record", (): void => {
+    const database: DatabaseSync = databaseWithRunnableCase();
+    const id: number = proposeSuggestion(database, TEST_INITIATIVE_ID, QUOTE, "Claude (MCP)", TODAY).id;
+    accept(database, id, TODAY);
+    const before: Assumption = requireAssumption(database, TEST_INITIATIVE_ID, "oneOffSecurityCost");
+
+    const list: MissingList = applyGapToCase(database, "pix", id, FOUND, ANA, "2026-11-20");
+    const after: Assumption = requireAssumption(database, TEST_INITIATIVE_ID, "oneOffSecurityCost");
+
+    expect(after.current.values.base.toString()).toBe("280000");
+    expect(after.current.reason).toContain("Gap analysis: Quote for the security and compliance one-off cost.");
+    expect(after.history).toHaveLength(before.history.length + 1);
+    expect(after.evidence[after.evidence.length - 1]).toMatchObject({
+      type: "expert",
+      description: "The vendor quotes R$ 280,000 for security testing and the compliance review.",
+      reference: "Vendor quote, 2026-11-20",
+      addedBy: "Ana Souza",
+    });
+    const closed: MissingItem | undefined = list.items.find((item: MissingItem): boolean => item.kind === "gap");
+    expect(closed).toMatchObject({ closure: { reason: "applied", source: "Vendor quote, 2026-11-20", applied: { key: "oneOffSecurityCost" } } });
+    if (closed?.kind === "gap" && closed.closure?.applied) {
+      expect(closed.closure.applied.before.base.toString()).toBe("300000");
+      expect(closed.closure.applied.after.base.toString()).toBe("280000");
+    }
+    // The model reran on its own: a smaller one-off cost pays back no later.
+    expect(runCase(database, TEST_INITIATIVE_ID).scenarios.base.paybackMonth).toBeLessThanOrEqual(16);
+  });
+
+  it("needs what was found and its source, and changes nothing without them", (): void => {
+    const database: DatabaseSync = databaseWithRunnableCase();
+    const id: number = proposeSuggestion(database, TEST_INITIATIVE_ID, QUOTE, "Claude (MCP)", TODAY).id;
+    accept(database, id, TODAY);
+    expect((): MissingList => applyGapToCase(database, "pix", id, { ...FOUND, source: " " }, ANA, TODAY)).toThrow("Say where it came from");
+    expect((): MissingList => applyGapToCase(database, "pix", id, { ...FOUND, finding: "" }, ANA, TODAY)).toThrow("Say what you found");
+    expect(requireAssumption(database, TEST_INITIATIVE_ID, "oneOffSecurityCost").current.values.base.toString()).toBe("300000");
+  });
+
+  it("can't apply a gap that isn't about a number; a note is required to close one", (): void => {
+    const database: DatabaseSync = databaseWithRunnableCase();
+    const id: number = proposeSuggestion(database, TEST_INITIATIVE_ID, { ...QUOTE, assumption: null }, "Claude (MCP)", TODAY).id;
+    accept(database, id, TODAY);
+    expect((): MissingList => applyGapToCase(database, "pix", id, FOUND, ANA, TODAY)).toThrow(ConflictError);
+    expect((): MissingList => closeGapWithNote(database, "pix", id, "  ", "", ANA, TODAY)).toThrow("Say what you found");
   });
 });

@@ -38,33 +38,35 @@ export const FALLBACK_FINDINGS: EvidenceProposal[] = [
 ];
 
 // The four gaps of the approved mock, the confirmation screen among them.
+// Each names the assumption it would change; none says who to ask (that's
+// the PM's job, decision log 2026-11-18).
 export const FALLBACK_GAPS: GapProposal[] = [
   {
     kind: "gap",
     title: "Retention evidence",
-    why: "Internal data is observational: engaged customers both use the chatbot and stay. It decides the payback.",
-    how: "Plan a pilot with a control group.",
+    why: "Internal data is observational: engaged customers both use the chatbot and stay. The retention gain decides the payback.",
+    assumption: "retentionGainAmongFeatureUsers",
     screenRequest: null,
   },
   {
     kind: "gap",
     title: "The confirmation screen",
     why: "It decides how many customers drop off before the Pix is sent, which sets adoption.",
-    how: "Attach one screen of the confirmation step.",
+    assumption: "chatbotPixAdoption",
     screenRequest: { step: "Confirming the Pix", assumption: "chatbotPixAdoption" },
   },
   {
     kind: "gap",
     title: "Fraud and error loss rate",
-    why: "There is no history for Pix started by a chatbot.",
-    how: "Ask Risk for a benchmark from comparable payment flows.",
+    why: "There is no history for Pix started by a chatbot, and the loss rate is a cost on every Pix sent.",
+    assumption: "fraudAndErrorLossRate",
     screenRequest: null,
   },
   {
     kind: "gap",
     title: "AI cost per conversation",
-    why: "A new cost line on the chatbot platform.",
-    how: "Vendor price list times the tokens of a typical Pix conversation.",
+    why: "A new cost line on the chatbot platform, with no price agreed yet.",
+    assumption: "aiCostPerConversation",
     screenRequest: null,
   },
 ];

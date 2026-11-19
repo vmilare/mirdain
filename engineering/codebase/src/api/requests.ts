@@ -21,6 +21,7 @@ import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import type { Direction } from "../service/status-service.ts";
 import type { MoveDirection, NewUpload } from "../service/attachment-service.ts";
+import type { AppliedFinding } from "../service/missing-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
@@ -138,6 +139,25 @@ export interface BarMonthsRequest {
 }
 
 export const barMonthsSchema: z.ZodType<BarMonthsRequest> = z.object({ paybackMonths: z.number() });
+
+// PRD 03, R7: closing a gap. "Apply" changes the gap's assumption with what
+// was found; "note" closes it in words. The service checks the texts aren't
+// empty, so its message can say which.
+export const applyGapSchema: z.ZodType<AppliedFinding> = z.object({
+  values: scenarioValuesSchema,
+  confidence: confidenceSchema,
+  owner: requiredTextSchema,
+  finding: z.string(),
+  evidenceType: evidenceTypeSchema,
+  source: z.string(),
+});
+
+export interface NoteGapRequest {
+  finding: string;
+  source: string;
+}
+
+export const noteGapSchema: z.ZodType<NoteGapRequest> = z.object({ finding: z.string(), source: z.string() });
 
 // PRD 03, R4: an upload's raw body is the file, so what it is travels in
 // the query string: ?kind=screen&fileName=draft.png&title=...

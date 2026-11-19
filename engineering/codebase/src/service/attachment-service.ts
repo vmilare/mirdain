@@ -64,10 +64,12 @@ export function addAttachment(
     data,
   );
   // A new screen answers the analyst's open requests for one (PRD 03, R9).
+  const attachment: Attachment = requireAttachment(database, id);
   if (upload.kind === "screen") {
-    closeScreenRequests(database, featureId, by, today);
+    const label: string = attachment.title === "" ? attachment.fileName : attachment.title;
+    closeScreenRequests(database, featureId, `screen ${attachment.position}, "${label}"`, by, today);
   }
-  return requireAttachment(database, id);
+  return attachment;
 }
 
 // Hidden ones included: the screen shows them apart, struck through.

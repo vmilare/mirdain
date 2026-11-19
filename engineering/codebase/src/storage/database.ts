@@ -211,10 +211,16 @@ const SCHEMA: string = `
 
   -- PRD 03, R7: why an accepted gap left "what's still missing". One row per
   -- gap at most, never changed.
+  -- The closing is an analysis: what was found (finding), where it came
+  -- from (source) and, when it changed the case, the assumption's values
+  -- before and after (applied, as JSON; '' otherwise).
   CREATE TABLE IF NOT EXISTS gap_closures (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     suggestion_id INTEGER NOT NULL UNIQUE REFERENCES suggestions(id),
     reason        TEXT NOT NULL,
+    finding       TEXT NOT NULL,
+    source        TEXT NOT NULL,
+    applied       TEXT NOT NULL,
     closed_on     TEXT NOT NULL,
     closed_by     TEXT NOT NULL
   );
@@ -231,7 +237,9 @@ const SCHEMA: string = `
 // Version 4 (2026-11-18): a Head of Product manages access and Finance only
 // reads, so a file with no Head of Product must be rebuilt; exceptions to
 // the bar are gone.
-export const SCHEMA_VERSION: number = 4;
+// Version 5 (2026-11-18): a closed gap records its analysis (finding,
+// source, the change applied), and gaps name their assumption.
+export const SCHEMA_VERSION: number = 5;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

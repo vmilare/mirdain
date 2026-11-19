@@ -289,7 +289,6 @@
       "gap": "Something still missing"
     },
     "why": "Why it matters",
-    "how": "How to get it",
     "screenRequest": "Asks for one more screen: {{step}}. It would change: {{assumption}}.",
     "category": {
       "competitor": "Competitor",
@@ -297,7 +296,8 @@
       "cfo-question": "CFO question",
       "initiative-type": "Initiative type",
       "challenge": "Challenge"
-    }
+    },
+    "wouldChange": "Would change: {{assumption}}."
   },
   "pnl": {
     "scenario": "Scenario",
@@ -619,9 +619,7 @@
       "accept": "Add to the list",
       "dismiss": "Dismiss",
       "notDesigned": "Not designed yet",
-      "markDone": "Mark as done",
       "attachScreen": "Attach the screen",
-      "how": "How to get it",
       "checkTitle": "Answer: {{topic}}",
       "checkWhy": {
         "answer": "Part of the core: the case needs it.",
@@ -629,12 +627,29 @@
         "justification": "The case misses the bar: say why it's still worth doing."
       },
       "closed": {
-        "done": "Done, {{name}}, {{date}}.",
-        "screen-attached": "Screen attached, {{name}}, {{date}}.",
+        "applied": "Applied to the case by {{name}} on {{date}}.",
+        "noted": "Closed with a note by {{name}} on {{date}}.",
+        "screen-attached": "Screen attached by {{name}} on {{date}}.",
         "not-designed": "Not designed yet, said {{name}} on {{date}}."
       },
-      "assumedStep": "Step assumed: “{{step}}”. Not designed yet (said {{name}} on {{date}}); labelled as an assumption."
-    }
+      "assumedStep": "Step assumed: “{{step}}”. Not designed yet (said {{name}} on {{date}}); labelled as an assumption.",
+      "apply": "Apply to the case",
+      "note": "Close with a note",
+      "screenStep": "Can't see this step: {{step}}.",
+      "noValueYet": "This assumption has no value in the case yet. Fill it in on the Case tab first.",
+      "applyTo": "{{assumption}}: today {{today}} (base). Enter what you found:",
+      "inModelUnits": "In the model's units: 0.015 for 1.5%, 280000 for R$ 280,000.",
+      "evidenceType": "Kind of evidence",
+      "applySave": "Apply to the case",
+      "noteSave": "Close the gap",
+      "finding": "What you found",
+      "findingPlaceholder": "e.g. The vendor quotes R$ 280,000 for security testing and the compliance review.",
+      "source": "Source",
+      "sourcePlaceholder": "Where it came from: a document, a quote, a dashboard, a person.",
+      "sourceLine": "Source: {{source}}",
+      "appliedLine": "Changed in the case: {{assumption}}, base {{before}} → {{after}}."
+    },
+    "cancel": "Cancel"
   },
   "goals": {
     "title": "Goals",

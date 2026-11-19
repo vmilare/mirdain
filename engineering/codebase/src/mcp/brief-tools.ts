@@ -40,9 +40,8 @@ interface ProposeGapArgs {
   featureId: string;
   title: string;
   why: string;
-  how: string;
+  assumption?: AssumptionKey | undefined;
   screenStep?: string | undefined;
-  screenAssumption?: AssumptionKey | undefined;
 }
 
 export function registerBriefTools(server: McpServer, database: DatabaseSync, today: () => IsoDate): void {
@@ -82,14 +81,13 @@ export function registerBriefTools(server: McpServer, database: DatabaseSync, to
     "propose_gap",
     {
       title: "Propose something the case still lacks",
-      description: `Proposes one gap for the brief's "what's still missing" list: what's missing, why it matters to the case, and how the PM can get it. Propose the gaps that would change the result most first. To ask for one more screen, also give screenStep (the step you can't see) and screenAssumption (the assumption it would change); ask only when that step would change an assumption, one screen at a time. ${PROPOSE_NOTE}`,
+      description: `Proposes one gap for the brief's "what's still missing" list: what's missing, why it matters to the case, and the assumption it would change (from get_template; leave it out when the gap isn't about a number). Don't say who to ask or where to look: you can't know who holds the information in the company, and finding it is the PM's job. Propose the gaps that would change the result most first. To ask for one more screen, also give screenStep (the step you can't see) together with the assumption it would change; ask only when that step would change an assumption, one screen at a time. ${PROPOSE_NOTE}`,
       inputSchema: {
         featureId: featureIdField,
         title: z.string().min(1).describe('What\'s missing, in a few words, e.g. "Retention evidence"'),
-        why: z.string().min(1).describe("Why it matters to the case, in one sentence"),
-        how: z.string().min(1).describe("How the PM can get it, in one sentence"),
+        why: z.string().min(1).describe("Why it matters to the case, in one sentence: which number it moves and how much it's in doubt"),
+        assumption: z.enum(RETENTION_ASSUMPTION_KEYS).optional().describe("The assumption it would change, from get_template"),
         screenStep: z.string().min(1).optional().describe("Only for a screen request: the step you can't see"),
-        screenAssumption: z.enum(RETENTION_ASSUMPTION_KEYS).optional().describe("Only for a screen request: the assumption that step would change, from get_template"),
       },
     },
     function proposeGapTool(args: ProposeGapArgs): CallToolResult {
@@ -99,7 +97,7 @@ export function registerBriefTools(server: McpServer, database: DatabaseSync, to
           kind: "gap",
           title: args.title,
           why: args.why,
-          how: args.how,
+          assumption: args.assumption ?? null,
           screenRequest: screenRequestOf(args),
         });
       });
@@ -107,14 +105,14 @@ export function registerBriefTools(server: McpServer, database: DatabaseSync, to
   );
 }
 
-// Both parts or neither: a screen request names the step and the assumption.
+// A screen request names the step and the assumption it would change. A
+// step without an assumption is passed on as it is; the schema in propose()
+// refuses it with a message naming the missing field.
 function screenRequestOf(args: ProposeGapArgs): unknown {
-  if (args.screenStep === undefined && args.screenAssumption === undefined) {
+  if (args.screenStep === undefined) {
     return null;
   }
-  // A half request is passed on as it is; the schema in propose() refuses
-  // it with a message naming the missing field.
-  return { step: args.screenStep, assumption: args.screenAssumption };
+  return { step: args.screenStep, assumption: args.assumption };
 }
 
 // A file as MCP content, after a line saying what it is.
@@ -176,7 +174,19 @@ function compactMissing(missing: MissingList): unknown {
     }
   }
   const assumed: string[] = missing.assumedSteps.map((step: AssumedStep): string => step.step);
-  return { open: open, stepsNotDesignedYet: assumed };
+  return { open: open, stepsNotDesignedYet: assumed, analysesDone: analysesOf(missing) };
+}
+
+// The gaps the PM closed, with what they found and where: build on them,
+// don't ask again.
+function analysesOf(missing: MissingList): unknown[] {
+  const done: unknown[] = [];
+  for (const item of missing.items) {
+    if (item.kind === "gap" && item.closure !== null) {
+      done.push({ gap: item.gap.title, found: item.closure.finding, source: item.closure.source, changed: item.closure.applied?.key ?? null });
+    }
+  }
+  return done;
 }
 
 // null for a gap that's already closed.

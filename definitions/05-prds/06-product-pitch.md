@@ -141,6 +141,7 @@ open decision on formulas.
 | R7 | A section for the tech team: cost levers and technical risks with owners | should | The page lists team, timeline, infrastructure and AI cost with owners |
 | R8 | Freeze the version that goes to approval; the frozen version can't be edited, and the live draft continues beside it | should | Freezing stamps "Frozen: Approved by the CFO" on every output, and editing the draft doesn't change them |
 | R9 | The feature's effect on the company's value, two ways side by side: NPV of incremental free cash flow (DCF, Finance's discount rate) and incremental revenue × an EV/Sales multiple with its source, date and range; per scenario | should | Tarumã's page shows both values for the three scenarios, and the multiple links to its source |
+| R10 | **The analysis behind the numbers** (added 2026-11-18): every gap the PM closed in the brief (PRD 03, R7), with what was found, its source, who and when, and for an applied one the assumption it changed (before → after). Every assumption it changed cites it as its source. The bar and, when the case misses it, the PM's justification sit beside the result | must | The Pix pitch lists the closed gaps; the fraud and error loss rate cites "Risk team benchmark" and shows 0.05% → 0.25%; the missed bar shows Ana's justification |
 
 ## 7. Where each thing on the screen comes from
 
@@ -189,6 +190,8 @@ open decision on formulas.
   values only? (open decision "Excel with formulas?")
 
 ## Change log
+
+- 2026-11-18: R10 added: the analyses the PM recorded while closing gaps are the pitch's sources, and a missed bar shows the PM's justification (decision log).
 
 - 2026-11-03: first draft, from the founder's journey diagram.
 - 2026-11-03: freeze (R8) raised from could to should; it is the demo's

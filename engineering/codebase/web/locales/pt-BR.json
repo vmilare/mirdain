@@ -289,7 +289,6 @@
       "gap": "Algo que ainda falta"
     },
     "why": "Por que importa",
-    "how": "Como conseguir",
     "screenRequest": "Pede mais uma tela: {{step}}. Mudaria: {{assumption}}.",
     "category": {
       "competitor": "Concorrente",
@@ -297,7 +296,8 @@
       "cfo-question": "Pergunta do CFO",
       "initiative-type": "Tipo de iniciativa",
       "challenge": "Desafio"
-    }
+    },
+    "wouldChange": "Mudaria: {{assumption}}."
   },
   "pnl": {
     "scenario": "Cenário",
@@ -619,9 +619,7 @@
       "accept": "Adicionar à lista",
       "dismiss": "Descartar",
       "notDesigned": "Ainda não desenhada",
-      "markDone": "Marcar como feito",
       "attachScreen": "Anexar a tela",
-      "how": "Como conseguir",
       "checkTitle": "Responder: {{topic}}",
       "checkWhy": {
         "answer": "Faz parte do essencial: o caso precisa disso.",
@@ -629,12 +627,29 @@
         "justification": "O caso não atinge a régua: diga por que ainda vale a pena."
       },
       "closed": {
-        "done": "Feito, {{name}}, {{date}}.",
-        "screen-attached": "Tela anexada, {{name}}, {{date}}.",
+        "applied": "Aplicado ao caso por {{name}} em {{date}}.",
+        "noted": "Fechada com uma nota por {{name}} em {{date}}.",
+        "screen-attached": "Tela anexada por {{name}} em {{date}}.",
         "not-designed": "Ainda não desenhada, disse {{name}} em {{date}}."
       },
-      "assumedStep": "Passo suposto: “{{step}}”. Ainda não desenhado (disse {{name}} em {{date}}); marcado como suposição."
-    }
+      "assumedStep": "Passo suposto: “{{step}}”. Ainda não desenhado (disse {{name}} em {{date}}); marcado como suposição.",
+      "apply": "Aplicar ao caso",
+      "note": "Fechar com uma nota",
+      "screenStep": "Não vê este passo: {{step}}.",
+      "noValueYet": "Esta premissa ainda não tem valor no caso. Preencha-a primeiro na aba Caso.",
+      "applyTo": "{{assumption}}: hoje {{today}} (base). Informe o que você encontrou:",
+      "inModelUnits": "Nas unidades do modelo: 0.015 para 1,5%, 280000 para R$ 280.000.",
+      "evidenceType": "Tipo de evidência",
+      "applySave": "Aplicar ao caso",
+      "noteSave": "Fechar a lacuna",
+      "finding": "O que você encontrou",
+      "findingPlaceholder": "Ex.: o fornecedor cota R$ 280.000 para os testes de segurança e a revisão de compliance.",
+      "source": "Fonte",
+      "sourcePlaceholder": "De onde veio: um documento, uma cotação, um painel, uma pessoa.",
+      "sourceLine": "Fonte: {{source}}",
+      "appliedLine": "Mudou no caso: {{assumption}}, base {{before}} → {{after}}."
+    },
+    "cancel": "Cancelar"
   },
   "goals": {
     "title": "Metas",
