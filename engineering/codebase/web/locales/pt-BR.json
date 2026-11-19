@@ -165,7 +165,11 @@
       "margin": "Margem por usuário (receita − custo de servir)",
       "retention": "Retenção mensal",
       "discountRate": "Taxa de desconto mensal (padrão)",
-      "horizonMonths": "Horizonte (padrão)"
+      "horizonMonths": "Horizonte (padrão)",
+      "averageBalance": "Saldo médio por usuário",
+      "yieldKept": "Rendimento mensal retido sobre saldos",
+      "cardSpend": "Gasto no cartão por usuário",
+      "interchangeRate": "Taxa de intercâmbio"
     },
     "computed": "Calculado pelo modelo",
     "missingValue": "Faltando",

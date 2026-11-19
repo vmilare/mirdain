@@ -99,8 +99,10 @@ describe("demo case", async (): Promise<void> => {
     ]);
   });
 
-  it("has 12 months of the seven figures for each product", (): void => {
-    expect(accountInputs).toHaveLength(84);
+  it("has 12 months of the seven figures for each product, and the revenue drivers for the digital account", (): void => {
+    // 12 × 7 figures, plus 12 × 4 revenue drivers for the payment account
+    // (PRD 04); partner credit is another business, without them.
+    expect(accountInputs).toHaveLength(84 + 48);
     expect(creditInputs).toHaveLength(84);
   });
 

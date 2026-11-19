@@ -8,6 +8,7 @@ import type { Company, NewUser, ProductDetails } from "../src/domain/portfolio.t
 // product tell one story: 4,000,000 active customers, 98.5% monthly
 // retention, and R$ 22.40 of revenue per active user (R$ 14.00 kept on a
 // R$ 2,000 balance plus R$ 8.40 of interchange on R$ 1,200 of card spend).
+// Every month's revenue is built from those drivers (DIGITAL_ACCOUNT_DRIVERS).
 // Retention slides about 0.03 points a month over the year, the erosion the
 // case assumes if nothing is done. Cost to serve ends at R$ 4.80 per user,
 // CAC at R$ 53.
@@ -69,18 +70,46 @@ export interface DemoMonth {
 export const METRICS_ENTERED_ON: string = "2026-11-05";
 
 export const DIGITAL_ACCOUNT_MONTHS: DemoMonth[] = [
-  { month: "2025-11", activeUsers: "3492714", newUsers: "92000", churnedUsers: "40259", revenue: "75577188.30", costToServe: "17680901.85", acquisitionSpend: "4968000.00", nps: "44" },
-  { month: "2025-12", activeUsers: "3538801", newUsers: "88000", churnedUsers: "41913", revenue: "76819301.38", costToServe: "17842469.31", acquisitionSpend: "4747600.00", nps: "44" },
-  { month: "2026-01", activeUsers: "3590274", newUsers: "95000", churnedUsers: "43527", revenue: "78063371.25", costToServe: "18000914.38", acquisitionSpend: "5120500.00", nps: "45" },
-  { month: "2026-02", activeUsers: "3639037", newUsers: "94000", churnedUsers: "45237", revenue: "79341688.22", costToServe: "18163643.89", acquisitionSpend: "5061900.00", nps: "45" },
-  { month: "2026-03", activeUsers: "3689093", newUsers: "97000", churnedUsers: "46944", revenue: "80609430.00", costToServe: "18320325.00", acquisitionSpend: "5218600.00", nps: "46" },
-  { month: "2026-04", activeUsers: "3736397", newUsers: "96000", churnedUsers: "48696", revenue: "81866027.25", costToServe: "18470906.38", acquisitionSpend: "5160000.00", nps: "46" },
-  { month: "2026-05", activeUsers: "3783956", newUsers: "98000", churnedUsers: "50441", revenue: "83099900.65", costToServe: "18612873.68", acquisitionSpend: "5262600.00", nps: "46" },
-  { month: "2026-06", activeUsers: "3828737", newUsers: "97000", churnedUsers: "52219", revenue: "84310574.98", costToServe: "18746256.51", acquisitionSpend: "5204050.00", nps: "47" },
-  { month: "2026-07", activeUsers: "3873752", newUsers: "99000", churnedUsers: "53985", revenue: "85497627.90", costToServe: "18871098.05", acquisitionSpend: "5306400.00", nps: "47" },
-  { month: "2026-08", activeUsers: "3917970", newUsers: "100000", churnedUsers: "55782", revenue: "86682907.25", costToServe: "18992322.38", acquisitionSpend: "5355000.00", nps: "48" },
-  { month: "2026-09", activeUsers: "3958376", newUsers: "98000", churnedUsers: "57594", revenue: "87821257.90", costToServe: "19100139.05", acquisitionSpend: "5243000.00", nps: "47" },
+  { month: "2025-11", activeUsers: "3492714", newUsers: "92000", churnedUsers: "40259", revenue: "74847417.74", costToServe: "17680901.85", acquisitionSpend: "4968000.00", nps: "44" },
+  { month: "2025-12", activeUsers: "3538801", newUsers: "88000", churnedUsers: "41913", revenue: "76098571.09", costToServe: "17842469.31", acquisitionSpend: "4747600.00", nps: "44" },
+  { month: "2026-01", activeUsers: "3590274", newUsers: "95000", churnedUsers: "43527", revenue: "77352246.02", costToServe: "18000914.38", acquisitionSpend: "5120500.00", nps: "45" },
+  { month: "2026-02", activeUsers: "3639037", newUsers: "94000", churnedUsers: "45237", revenue: "78640445.06", costToServe: "18163643.89", acquisitionSpend: "5061900.00", nps: "45" },
+  { month: "2026-03", activeUsers: "3689093", newUsers: "97000", churnedUsers: "46944", revenue: "79918753.75", costToServe: "18320325.00", acquisitionSpend: "5218600.00", nps: "46" },
+  { month: "2026-04", activeUsers: "3736397", newUsers: "96000", churnedUsers: "48696", revenue: "81186594.92", costToServe: "18470906.38", acquisitionSpend: "5160000.00", nps: "46" },
+  { month: "2026-05", activeUsers: "3783956", newUsers: "98000", churnedUsers: "50441", revenue: "82803786.75", costToServe: "18612873.68", acquisitionSpend: "5262600.00", nps: "46" },
+  { month: "2026-06", activeUsers: "3828737", newUsers: "97000", churnedUsers: "52219", revenue: "84032711.68", costToServe: "18746256.51", acquisitionSpend: "5204050.00", nps: "47" },
+  { month: "2026-07", activeUsers: "3873752", newUsers: "99000", churnedUsers: "53985", revenue: "85238631.71", costToServe: "18871098.05", acquisitionSpend: "5306400.00", nps: "47" },
+  { month: "2026-08", activeUsers: "3917970", newUsers: "100000", churnedUsers: "55782", revenue: "86830949.97", costToServe: "18992322.38", acquisitionSpend: "5355000.00", nps: "48" },
+  { month: "2026-09", activeUsers: "3958376", newUsers: "98000", churnedUsers: "57594", revenue: "87994537.51", costToServe: "19100139.05", acquisitionSpend: "5243000.00", nps: "47" },
   { month: "2026-10", activeUsers: "4000000", newUsers: "101000", churnedUsers: "59376", revenue: "89133811.20", costToServe: "19100102.40", acquisitionSpend: "5353000.00", nps: "48" },
+];
+
+// The drivers of the digital account's revenue (PRD 04), per active user and
+// month. Revenue above is exactly average users × (balance × yield kept +
+// card spend × interchange), month by month. Balances and card spend grow a
+// little; the yield kept moves with the Selic rate; interchange is capped by
+// regulation, so it doesn't move.
+export interface DemoDriverMonth {
+  month: string;
+  averageBalance: string;
+  yieldKept: string;
+  cardSpend: string;
+  interchangeRate: string;
+}
+
+export const DIGITAL_ACCOUNT_DRIVERS: DemoDriverMonth[] = [
+  { month: "2025-11", averageBalance: "1945", yieldKept: "0.0069", cardSpend: "1167", interchangeRate: "0.007" },
+  { month: "2025-12", averageBalance: "1950", yieldKept: "0.0069", cardSpend: "1170", interchangeRate: "0.007" },
+  { month: "2026-01", averageBalance: "1955", yieldKept: "0.0069", cardSpend: "1173", interchangeRate: "0.007" },
+  { month: "2026-02", averageBalance: "1960", yieldKept: "0.0069", cardSpend: "1176", interchangeRate: "0.007" },
+  { month: "2026-03", averageBalance: "1965", yieldKept: "0.0069", cardSpend: "1179", interchangeRate: "0.007" },
+  { month: "2026-04", averageBalance: "1970", yieldKept: "0.0069", cardSpend: "1182", interchangeRate: "0.007" },
+  { month: "2026-05", averageBalance: "1975", yieldKept: "0.00695", cardSpend: "1185", interchangeRate: "0.007" },
+  { month: "2026-06", averageBalance: "1980", yieldKept: "0.00695", cardSpend: "1188", interchangeRate: "0.007" },
+  { month: "2026-07", averageBalance: "1985", yieldKept: "0.00695", cardSpend: "1191", interchangeRate: "0.007" },
+  { month: "2026-08", averageBalance: "1990", yieldKept: "0.0070", cardSpend: "1194", interchangeRate: "0.007" },
+  { month: "2026-09", averageBalance: "1995", yieldKept: "0.0070", cardSpend: "1197", interchangeRate: "0.007" },
+  { month: "2026-10", averageBalance: "2000", yieldKept: "0.0070", cardSpend: "1200", interchangeRate: "0.007" },
 ];
 
 export const PARTNER_CREDIT_MONTHS: DemoMonth[] = [

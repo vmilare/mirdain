@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { ScenarioValues } from "../src/domain/assumption.ts";
-import type { MetricKey, User } from "../src/domain/portfolio.ts";
+import type { User } from "../src/domain/portfolio.ts";
 import { assumptionsTemplate } from "../src/io/excel.ts";
 import { decimalFromString } from "../src/model/decimal.ts";
 import { addEvidence, changeAssumption, createInitiative, getCaseView } from "../src/service/case-service.ts";
@@ -24,13 +24,14 @@ import {
   DEMO_PM_USERS,
   DEMO_PM_NAME,
   DIGITAL_ACCOUNT,
+  DIGITAL_ACCOUNT_DRIVERS,
   DIGITAL_ACCOUNT_MONTHS,
   METRICS_ENTERED_ON,
   PARTNER_CREDIT,
   PARTNER_CREDIT_MONTHS,
   PIX_FEATURE_DESCRIPTION,
 } from "./taruma-portfolio.ts";
-import type { DemoMonth, DemoProduct } from "./taruma-portfolio.ts";
+import type { DemoDriverMonth, DemoMonth, DemoProduct } from "./taruma-portfolio.ts";
 
 // Loads Tarumã's fictional case into a fresh demo database: `npm run demo`.
 // It only ever writes to its own file, which it deletes first, so it can't
@@ -115,6 +116,7 @@ function loadPortfolio(database: DatabaseSync): void {
     addUser(database, name, "pm", rafael, SET_UP_ON);
   }
   loadProduct(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_MONTHS, rafael.name);
+  loadDrivers(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_DRIVERS, rafael.name);
   loadProduct(database, PARTNER_CREDIT, PARTNER_CREDIT_MONTHS, rafael.name);
   insertFeature(database, {
     id: "pix-through-the-chatbot",
@@ -147,8 +149,27 @@ function loadBrief(database: DatabaseSync, options: DemoOptions): void {
   }
 }
 
+// PRD 04: what drives the digital account's revenue, month by month.
+const DRIVER_KEYS: (keyof Omit<DemoDriverMonth, "month">)[] = ["averageBalance", "yieldKept", "cardSpend", "interchangeRate"];
+
+function loadDrivers(database: DatabaseSync, product: DemoProduct, months: DemoDriverMonth[], by: string): void {
+  for (const month of months) {
+    for (const key of DRIVER_KEYS) {
+      appendMetricInput(database, {
+        productId: product.id,
+        month: month.month,
+        key: key,
+        value: decimalFromString(month[key]),
+        source: `Tarumã operating figures (fictional), ${month.month}`,
+        enteredOn: METRICS_ENTERED_ON,
+        enteredBy: by,
+      });
+    }
+  }
+}
+
 // The order the figures are entered in each month.
-const METRIC_KEYS: MetricKey[] = ["activeUsers", "newUsers", "churnedUsers", "revenue", "costToServe", "acquisitionSpend", "nps"];
+const METRIC_KEYS: (keyof Omit<DemoMonth, "month">)[] = ["activeUsers", "newUsers", "churnedUsers", "revenue", "costToServe", "acquisitionSpend", "nps"];
 
 function loadProduct(database: DatabaseSync, product: DemoProduct, months: DemoMonth[], by: string): void {
   insertProduct(database, {

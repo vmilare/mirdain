@@ -88,7 +88,14 @@ export type MetricKey =
   | "revenue"
   | "costToServe"
   | "acquisitionSpend"
-  | "nps";
+  | "nps"
+  // The drivers of a payment account's revenue (PRD 04): per active user and
+  // month, the average balance and card spend; the share of the balance's
+  // yield the company keeps, and the interchange rate on card spend.
+  | "averageBalance"
+  | "yieldKept"
+  | "cardSpend"
+  | "interchangeRate";
 
 // One figure for one product and month. A new value for the same month and
 // key is a new row; the newest is current (core principle 2).

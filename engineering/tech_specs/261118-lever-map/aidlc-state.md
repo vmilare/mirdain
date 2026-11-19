@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/04-lever-map.md` (approved 2026-11-18)
 - **Started:** 2026-11-18
-- **Current stage:** Construction, bolt B1 (U1 the product tree, U2 figures and levers)
+- **Current stage:** Construction, bolt B2 (U3 the ranking, U4 the analyst's ranges and links)
 
 ## Stages and approval gates
 
@@ -17,8 +17,8 @@ Tick a stage only after the user has approved its artifacts.
 ### Construction (repeat per unit)
 | Unit | Functional design | Code-generation plan | Unit tests | Code summary |
 |---|---|---|---|---|
-| U1 the product tree | [ ] | [ ] | [ ] | [ ] |
-| U2 product figures and levers | [ ] | [ ] | [ ] | [ ] |
+| U1 the product tree | [x] | [x] | [x] | [x] |
+| U2 product figures and levers | [x] | [x] | [x] | [x] |
 | U3 the ranking and its API | [ ] | [ ] | [ ] | [ ] |
 | U4 the analyst's ranges and links | [ ] | [ ] | [ ] | [ ] |
 | U5 the map screen | [ ] | [ ] | [ ] | [ ] |
@@ -33,3 +33,4 @@ Tick a stage only after the user has approved its artifacts.
   Inception drafted in one sitting, with one product question: where the
   map lives.
 - 2026-11-18: inception approved by the founder; the map lives on the feature page (Brief / Lever map / Case). Tracker: "Spec for PRD 04" ticked. B1 starts.
+- 2026-11-18: B1 done: U1 (8 new tests) and U2 (8 new tests), 371 in all. "Flat history" revised to "never moved".

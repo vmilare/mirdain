@@ -19,8 +19,12 @@ const CARLA: User = {
   removedBy: null,
 };
 
+// The figures the product page's cards use; the revenue drivers (PRD 04)
+// aren't needed here.
+type CardFigure = Exclude<MetricKey, "averageBalance" | "yieldKept" | "cardSpend" | "interchangeRate">;
+
 // Digital account, September and October 2026 (the demo's figures).
-const SEPTEMBER: Record<MetricKey, string> = {
+const SEPTEMBER: Record<CardFigure, string> = {
   activeUsers: "1495275",
   newUsers: "61000",
   churnedUsers: "36776",
@@ -29,7 +33,7 @@ const SEPTEMBER: Record<MetricKey, string> = {
   acquisitionSpend: "3294000",
   nps: "47",
 };
-const OCTOBER: Record<MetricKey, string> = {
+const OCTOBER: Record<CardFigure, string> = {
   activeUsers: "1521893",
   newUsers: "64000",
   churnedUsers: "37382",

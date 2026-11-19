@@ -165,7 +165,11 @@
       "margin": "Margin per user (revenue − cost to serve)",
       "retention": "Monthly retention",
       "discountRate": "Monthly discount rate (standard)",
-      "horizonMonths": "Horizon (standard)"
+      "horizonMonths": "Horizon (standard)",
+      "averageBalance": "Average balance per user",
+      "yieldKept": "Monthly yield kept on balances",
+      "cardSpend": "Card spend per user",
+      "interchangeRate": "Interchange rate"
     },
     "computed": "Computed by the model",
     "missingValue": "Missing",

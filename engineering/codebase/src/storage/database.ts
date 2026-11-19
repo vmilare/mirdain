@@ -224,6 +224,19 @@ const SCHEMA: string = `
     closed_on     TEXT NOT NULL,
     closed_by     TEXT NOT NULL
   );
+
+  -- PRD 04: benchmark ranges the PM accepted for a product's levers. Only
+  -- ever added; the newest per lever is current.
+  CREATE TABLE IF NOT EXISTS lever_ranges (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id    TEXT NOT NULL REFERENCES products(id),
+    lever         TEXT NOT NULL,
+    low           TEXT NOT NULL,
+    high          TEXT NOT NULL,
+    source        TEXT NOT NULL,
+    accepted_on   TEXT NOT NULL,
+    accepted_by   TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

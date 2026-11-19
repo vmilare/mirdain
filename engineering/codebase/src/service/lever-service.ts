@@ -1,0 +1,290 @@
+import type { DatabaseSync } from "node:sqlite";
+import { isLeverId, LEVERS } from "../domain/levers.ts";
+import type { AcceptedRange, Lever, LeverId, LeverRange } from "../domain/levers.ts";
+import type { IsoMonth, MetricInput, MetricKey } from "../domain/portfolio.ts";
+import { decimalFromString, ONE, ZERO } from "../model/decimal.ts";
+import type { Decimal } from "../model/decimal.ts";
+import { readCurrentLeverRanges } from "../storage/lever-ranges.ts";
+import { readProduct } from "../storage/portfolio.ts";
+import { readCurrentMetricInputs } from "../storage/product-metrics.ts";
+import { NotFoundError } from "./errors.ts";
+
+// A product's value levers (PRD 04, R1, R2, R2b, R7): today's value with
+// its source and owner, and the range the map moves it across. Everything
+// is derived from the product's stored figures and the ranges the PM
+// accepted; nothing about the levers is saved.
+
+// Until company setup (PRD 02) signs a profile, the tax on revenue comes
+// from the standard template: PIS/COFINS and ISS on a payment institution's
+// revenue (R7).
+const STANDARD_TAX_RATE: Decimal = decimalFromString("0.1125");
+
+// When the history never moved (interchange, capped by regulation), it says
+// nothing about what's plausible, so the default ±10% takes over (PRD 04,
+// R2b). Any movement counts: 0.3 points of retention look small and are
+// worth millions, so "small" can't be judged by size.
+const DEFAULT_SPREAD: Decimal = decimalFromString("0.1");
+const TWO: Decimal = decimalFromString("2");
+
+export interface ProductLevers {
+  productId: string;
+  // The customers at the start: a fact the product tree needs, not a lever.
+  startingUsers: Decimal | null;
+  startingUsersAsOf: IsoMonth | null;
+  levers: Lever[];
+  // Levers the product's figures can't give a value for yet.
+  missing: LeverId[];
+  // False until company setup signs a profile (PRD 02): values come from the
+  // figures entered in the app (R7).
+  profileSigned: boolean;
+}
+
+// One month's value of a lever, with the figure it was read or computed from
+// (for its source and owner).
+interface Point {
+  month: IsoMonth;
+  value: Decimal;
+  from: MetricInput;
+}
+
+type Month = Map<MetricKey, MetricInput>;
+
+export function getProductLevers(database: DatabaseSync, productId: string): ProductLevers {
+  if (readProduct(database, productId) === null) {
+    throw new NotFoundError(`No product "${productId}"`);
+  }
+  const months: [IsoMonth, Month][] = byMonth(readCurrentMetricInputs(database, productId));
+  const accepted: Map<LeverId, AcceptedRange> = readCurrentLeverRanges(database, productId);
+  const levers: Lever[] = [];
+  const missing: LeverId[] = [];
+  for (const id of leverIds()) {
+    const lever: Lever | null = buildLever(id, seriesOf(id, months), accepted.get(id) ?? null);
+    if (lever === null) {
+      missing.push(id);
+    } else {
+      levers.push(lever);
+    }
+  }
+  const latest: [IsoMonth, Month] | undefined = months[months.length - 1];
+  const starting: MetricInput | undefined = latest?.[1].get("activeUsers");
+  return {
+    productId: productId,
+    startingUsers: starting?.value ?? null,
+    startingUsersAsOf: starting?.month ?? null,
+    levers: levers,
+    missing: missing,
+    profileSigned: false,
+  };
+}
+
+// ---- Each lever's monthly values ----
+
+function seriesOf(id: LeverId, months: [IsoMonth, Month][]): Point[] {
+  switch (id) {
+    case "monthlyRetention":
+      return retentionSeries(months);
+    case "retentionTrendPerMonth":
+      return trendSeries(retentionSeries(months));
+    case "newUsersPerMonth":
+      return figureSeries(months, "newUsers");
+    case "averageBalancePerUser":
+      return figureSeries(months, "averageBalance");
+    case "monthlyYieldKeptOnBalances":
+      return figureSeries(months, "yieldKept");
+    case "cardSpendPerUser":
+      return figureSeries(months, "cardSpend");
+    case "interchangeRate":
+      return figureSeries(months, "interchangeRate");
+    case "costToServePerUser":
+      return costToServeSeries(months);
+    case "customerAcquisitionCost":
+      return cacSeries(months);
+    case "revenueTaxRate":
+      // No figure: the standard template's (buildLever).
+      return [];
+  }
+}
+
+function figureSeries(months: [IsoMonth, Month][], key: MetricKey): Point[] {
+  const points: Point[] = [];
+  for (const [month, figures] of months) {
+    const figure: MetricInput | undefined = figures.get(key);
+    if (figure !== undefined) {
+      points.push({ month: month, value: figure.value, from: figure });
+    }
+  }
+  return points;
+}
+
+// 1 − churned ÷ active at the month's start (last month's end). The first
+// month has no start, so it has no retention.
+function retentionSeries(months: [IsoMonth, Month][]): Point[] {
+  const points: Point[] = [];
+  for (let index: number = 1; index < months.length; index++) {
+    const start: MetricInput | undefined = months[index - 1]?.[1].get("activeUsers");
+    const entry: [IsoMonth, Month] | undefined = months[index];
+    const churned: MetricInput | undefined = entry?.[1].get("churnedUsers");
+    if (entry !== undefined && start !== undefined && churned !== undefined && start.value.greaterThan(ZERO)) {
+      points.push({ month: entry[0], value: ONE.minus(churned.value.dividedBy(start.value)), from: churned });
+    }
+  }
+  return points;
+}
+
+// The change in retention from one month to the next. Today's value is the
+// average change over the whole history (its slope).
+function trendSeries(retention: Point[]): Point[] {
+  const points: Point[] = [];
+  for (let index: number = 1; index < retention.length; index++) {
+    const before: Point | undefined = retention[index - 1];
+    const now: Point | undefined = retention[index];
+    if (before !== undefined && now !== undefined) {
+      points.push({ month: now.month, value: now.value.minus(before.value), from: now.from });
+    }
+  }
+  const first: Point | undefined = retention[0];
+  const last: Point | undefined = retention[retention.length - 1];
+  const lastChange: Point | undefined = points[points.length - 1];
+  if (first === undefined || last === undefined || lastChange === undefined || retention.length < 2) {
+    return points;
+  }
+  // Replace the last point's value with the slope, so "today" is the
+  // history's average erosion, not one month's noise.
+  const slope: Decimal = last.value.minus(first.value).dividedBy(retention.length - 1);
+  points[points.length - 1] = { month: lastChange.month, value: slope, from: lastChange.from };
+  return points;
+}
+
+// Cost to serve ÷ average active users in the month.
+function costToServeSeries(months: [IsoMonth, Month][]): Point[] {
+  const points: Point[] = [];
+  for (let index: number = 1; index < months.length; index++) {
+    const start: MetricInput | undefined = months[index - 1]?.[1].get("activeUsers");
+    const entry: [IsoMonth, Month] | undefined = months[index];
+    const end: MetricInput | undefined = entry?.[1].get("activeUsers");
+    const cost: MetricInput | undefined = entry?.[1].get("costToServe");
+    if (entry !== undefined && start !== undefined && end !== undefined && cost !== undefined) {
+      const average: Decimal = start.value.plus(end.value).dividedBy(TWO);
+      if (average.greaterThan(ZERO)) {
+        points.push({ month: entry[0], value: cost.value.dividedBy(average), from: cost });
+      }
+    }
+  }
+  return points;
+}
+
+// Acquisition spend ÷ new users.
+function cacSeries(months: [IsoMonth, Month][]): Point[] {
+  const points: Point[] = [];
+  for (const [month, figures] of months) {
+    const spend: MetricInput | undefined = figures.get("acquisitionSpend");
+    const added: MetricInput | undefined = figures.get("newUsers");
+    if (spend !== undefined && added !== undefined && added.value.greaterThan(ZERO)) {
+      points.push({ month: month, value: spend.value.dividedBy(added.value), from: spend });
+    }
+  }
+  return points;
+}
+
+// ---- From a series to a lever ----
+
+function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null): Lever | null {
+  const fraction: boolean = LEVERS[id].unit === "fraction";
+  if (id === "revenueTaxRate") {
+    return {
+      id: id,
+      label: LEVERS[id].label,
+      unit: LEVERS[id].unit,
+      value: STANDARD_TAX_RATE,
+      source: "Standard template: PIS/COFINS and ISS on revenue, until company setup",
+      owner: "Standard template",
+      confidence: "medium",
+      asOf: null,
+      range: rangeFor(STANDARD_TAX_RATE, [], accepted, fraction),
+    };
+  }
+  const today: Point | undefined = series[series.length - 1];
+  if (today === undefined) {
+    return null;
+  }
+  return {
+    id: id,
+    label: LEVERS[id].label,
+    unit: LEVERS[id].unit,
+    value: today.value,
+    source: today.from.source,
+    owner: today.from.enteredBy,
+    // Figures the company recorded: what happened, not a guess.
+    confidence: "high",
+    asOf: today.month,
+    range: rangeFor(today.value, series, accepted, fraction),
+  };
+}
+
+// R2b, in order: an accepted benchmark; else the history's low and high,
+// when it moved; else ±10%, unsourced, kept between 0 and 1 for a fraction
+// (a retention can't pass 100%).
+export function rangeFor(today: Decimal, series: Point[], accepted: AcceptedRange | null, fraction: boolean): LeverRange {
+  if (accepted !== null) {
+    return {
+      low: accepted.low,
+      high: accepted.high,
+      origin: "benchmark",
+      source: accepted.source,
+      confidence: "medium",
+      acceptedBy: accepted.acceptedBy,
+      acceptedOn: accepted.acceptedOn,
+    };
+  }
+  const first: Point | undefined = series[0];
+  const last: Point | undefined = series[series.length - 1];
+  if (first !== undefined && last !== undefined && series.length >= 2) {
+    let low: Decimal = first.value;
+    let high: Decimal = first.value;
+    for (const point of series) {
+      low = point.value.lessThan(low) ? point.value : low;
+      high = point.value.greaterThan(high) ? point.value : high;
+    }
+    if (high.greaterThan(low)) {
+      // "Tarumã operating figures (fictional), 2026-10" becomes "..., 2025-12
+      // to 2026-10": the same source, for the months the range spans.
+      const name: string = last.from.source.replace(/, \d{4}-\d{2}$/, "");
+      const source: string = `${name}, ${first.month} to ${last.month}`;
+      return { low: low, high: high, origin: "history", source: source, confidence: "high", acceptedBy: null, acceptedOn: null };
+    }
+  }
+  const spread: Decimal = today.abs().times(DEFAULT_SPREAD);
+  let low: Decimal = today.minus(spread);
+  let high: Decimal = today.plus(spread);
+  if (fraction) {
+    low = low.lessThan(ZERO) ? ZERO : low;
+    high = high.greaterThan(ONE) ? ONE : high;
+  }
+  return { low: low, high: high, origin: "default", source: "", confidence: "low", acceptedBy: null, acceptedOn: null };
+}
+
+// ---- Helpers ----
+
+// The library's lever ids, in its order.
+function leverIds(): LeverId[] {
+  const ids: LeverId[] = [];
+  for (const key of Object.keys(LEVERS)) {
+    if (isLeverId(key)) {
+      ids.push(key);
+    }
+  }
+  return ids;
+}
+
+// The product's figures by month, oldest first.
+function byMonth(inputs: MetricInput[]): [IsoMonth, Month][] {
+  const grouped: Map<IsoMonth, Month> = new Map<IsoMonth, Month>();
+  for (const input of inputs) {
+    const month: Month = grouped.get(input.month) ?? new Map<MetricKey, MetricInput>();
+    month.set(input.key, input);
+    grouped.set(input.month, month);
+  }
+  const months: [IsoMonth, Month][] = Array.from(grouped.entries());
+  months.sort((a: [IsoMonth, Month], b: [IsoMonth, Month]): number => a[0].localeCompare(b[0]));
+  return months;
+}

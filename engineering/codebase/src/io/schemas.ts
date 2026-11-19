@@ -69,6 +69,10 @@ export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
   "costToServe",
   "acquisitionSpend",
   "nps",
+  "averageBalance",
+  "yieldKept",
+  "cardSpend",
+  "interchangeRate",
 ]);
 
 export const confidenceSchema: z.ZodType<Confidence> = z.enum(["low", "medium", "high"]);
