@@ -1,17 +1,13 @@
 import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
-import { isLeverId } from "../domain/levers.ts";
 import type { AcceptedRange, LeverId } from "../domain/levers.ts";
-import { decimalTextSchema, isoDateSchema } from "../io/schemas.ts";
+import { decimalTextSchema, isoDateSchema, leverIdSchema } from "../io/schemas.ts";
 import type { Decimal } from "../model/decimal.ts";
 
 // Benchmark ranges the PM accepted for a product's levers (PRD 04, R2b).
 // Only ever added; the newest per lever is current (core principle 2).
 
-export const leverIdSchema: z.ZodType<LeverId> = z.custom<LeverId>(
-  (value: unknown): boolean => typeof value === "string" && isLeverId(value),
-  "Unknown lever",
-);
+
 
 interface RangeRow {
   lever: LeverId;

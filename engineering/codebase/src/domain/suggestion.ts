@@ -1,3 +1,5 @@
+import type { LeverId } from "./levers.ts";
+import type { Decimal } from "../model/decimal.ts";
 import type { AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "./assumption.ts";
 
 // F21: everything the AI proposes lands here first. Nothing reaches the case
@@ -58,7 +60,37 @@ export interface GapProposal {
   screenRequest: ScreenRequest | null;
 }
 
-export type SuggestionPayload = AssumptionValuesProposal | EvidenceProposal | InsightProposal | GapProposal;
+// PRD 04, R2b and R5: a range for one of the product's levers, found in a
+// study or published data. The PM judges whether it applies; accepted, it
+// becomes the lever's range on the map.
+export interface LeverRangeProposal {
+  kind: "lever-range";
+  lever: LeverId;
+  low: Decimal;
+  high: Decimal;
+  // The study or data, e.g. "Central Bank, digital accounts report".
+  source: string;
+  // When the data is from, as the source states it.
+  date: string;
+  // Why it applies to this product.
+  why: string;
+}
+
+// PRD 04, R4: a lever the feature moves, and why. Accepted, it's
+// highlighted on the feature's map.
+export interface LeverLinkProposal {
+  kind: "lever-link";
+  lever: LeverId;
+  why: string;
+}
+
+export type SuggestionPayload =
+  | AssumptionValuesProposal
+  | EvidenceProposal
+  | InsightProposal
+  | GapProposal
+  | LeverRangeProposal
+  | LeverLinkProposal;
 
 export type SuggestionStatus = "pending" | "accepted" | "rejected";
 

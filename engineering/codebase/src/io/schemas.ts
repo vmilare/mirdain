@@ -10,12 +10,16 @@ import type {
 import type { ImplementationStep, IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
 import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
+import { isLeverId } from "../domain/levers.ts";
+import type { LeverId } from "../domain/levers.ts";
 import type { BriefQuestion } from "../domain/brief.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
   GapProposal,
   InsightCategory,
+  LeverLinkProposal,
+  LeverRangeProposal,
   InsightProposal,
   SuggestionPayload,
   SuggestionStatus,
@@ -60,6 +64,11 @@ export const userRoleSchema: z.ZodType<UserRole> = z.enum(["pm", "head-of-produc
 export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);
 
 export const briefQuestionSchema: z.ZodType<BriefQuestion> = z.enum(BRIEF_QUESTIONS);
+
+export const leverIdSchema: z.ZodType<LeverId> = z.custom<LeverId>(
+  (value: unknown): boolean => typeof value === "string" && isLeverId(value),
+  "Unknown lever",
+);
 
 export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
   "activeUsers",
@@ -149,11 +158,29 @@ const gapProposalSchema: z.ZodType<GapProposal> = z.object({
   screenRequest: z.object({ step: requiredTextSchema, assumption: assumptionKeySchema }).nullable(),
 });
 
+const leverRangeProposalSchema: z.ZodType<LeverRangeProposal, unknown> = z.object({
+  kind: z.literal("lever-range"),
+  lever: leverIdSchema,
+  low: decimalTextSchema,
+  high: decimalTextSchema,
+  source: requiredTextSchema,
+  date: requiredTextSchema,
+  why: requiredTextSchema,
+});
+
+const leverLinkProposalSchema: z.ZodType<LeverLinkProposal> = z.object({
+  kind: z.literal("lever-link"),
+  lever: leverIdSchema,
+  why: requiredTextSchema,
+});
+
 export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   assumptionValuesProposalSchema,
   evidenceProposalSchema,
   insightProposalSchema,
   gapProposalSchema,
+  leverRangeProposalSchema,
+  leverLinkProposalSchema,
 ]);
 
 export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(

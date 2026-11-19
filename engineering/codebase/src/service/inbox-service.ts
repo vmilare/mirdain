@@ -4,6 +4,7 @@ import type {
   AssumptionValuesProposal,
   EvidenceProposal,
   InsightProposal,
+  LeverRangeProposal,
   Suggestion,
   SuggestionPayload,
   SuggestionStatus,
@@ -11,6 +12,10 @@ import type {
 import type { Insight } from "../domain/suggestion.ts";
 import { appendEvidence, appendRevision, readAssumption } from "../storage/assumptions.ts";
 import { inTransaction } from "../storage/database.ts";
+import { appendLeverLink } from "../storage/lever-links.ts";
+import { appendLeverRange } from "../storage/lever-ranges.ts";
+import { readFeatureByInitiative } from "../storage/portfolio.ts";
+import type { Feature } from "../domain/portfolio.ts";
 import { decideSuggestion, insertInsight, insertSuggestion, listInsights, listSuggestions, readSuggestion } from "../storage/suggestions.ts";
 import { checkScenarioOrder, requireInitiative } from "./case-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
@@ -37,6 +42,12 @@ export function proposeSuggestion(
   requireInitiative(database, initiativeId);
   if (payload.kind === "assumption-values") {
     checkScenarioOrder(payload.key, payload.values);
+  }
+  if (payload.kind === "lever-range" && payload.low.greaterThan(payload.high)) {
+    throw new ValidationError("A range's low end can't be above its high end");
+  }
+  if (payload.kind === "lever-range" || payload.kind === "lever-link") {
+    requireFeatureOfCase(database, initiativeId);
   }
   const id: number = insertSuggestion(database, initiativeId, payload, proposedBy, today);
   return requireSuggestion(database, id);
@@ -99,6 +110,17 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
     case "insight":
       applyInsight(database, suggestion.initiativeId, payload, decision, today);
       return;
+    case "lever-range":
+      applyLeverRange(database, suggestion, payload, decision, today);
+      return;
+    case "lever-link":
+      appendLeverLink(database, requireFeatureOfCase(database, suggestion.initiativeId).id, {
+        lever: payload.lever,
+        why: payload.why,
+        acceptedOn: today,
+        acceptedBy: decision.decidedBy,
+      });
+      return;
     case "gap":
       // Nothing to copy into the case: an accepted gap is read straight
       // from the accepted suggestions, for the brief's "what's still
@@ -107,6 +129,30 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
     default:
       return unknownPayload(payload);
   }
+}
+
+// PRD 04: an accepted benchmark becomes the range of the product's lever,
+// with its source and date, signed by whoever accepted it.
+function applyLeverRange(database: DatabaseSync, suggestion: Suggestion, payload: LeverRangeProposal, decision: Decision, today: IsoDate): void {
+  const feature: Feature = requireFeatureOfCase(database, suggestion.initiativeId);
+  appendLeverRange(database, feature.productId, {
+    lever: payload.lever,
+    low: payload.low,
+    high: payload.high,
+    source: `${payload.source} (${payload.date})`,
+    acceptedOn: today,
+    acceptedBy: decision.decidedBy,
+  });
+}
+
+// Levers belong to a product, and a case to a feature: a lever proposal
+// only makes sense on a feature's case.
+function requireFeatureOfCase(database: DatabaseSync, initiativeId: string): Feature {
+  const feature: Feature | null = readFeatureByInitiative(database, initiativeId);
+  if (feature === null) {
+    throw new ConflictError("This case has no feature, so it has no product levers");
+  }
+  return feature;
 }
 
 // Unreachable while every kind has its case above: `never` makes the checker

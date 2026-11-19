@@ -290,7 +290,9 @@
       "assumption-values": "Values for an assumption",
       "evidence": "Evidence for an assumption",
       "insight": "Item for the case",
-      "gap": "Something still missing"
+      "gap": "Something still missing",
+      "lever-range": "A range for a lever",
+      "lever-link": "A lever the feature moves"
     },
     "why": "Why it matters",
     "screenRequest": "Asks for one more screen: {{step}}. It would change: {{assumption}}.",
@@ -301,7 +303,8 @@
       "initiative-type": "Initiative type",
       "challenge": "Challenge"
     },
-    "wouldChange": "Would change: {{assumption}}."
+    "wouldChange": "Would change: {{assumption}}.",
+    "movesLever": "The feature moves: {{lever}}"
   },
   "pnl": {
     "scenario": "Scenario",
@@ -665,5 +668,19 @@
     "set": "Set the bar",
     "financeOnly": "Only the Head of Product changes the bar.",
     "countsFrom": "Months count from a case's month 1, when spending starts."
+  },
+  "lever": {
+    "name": {
+      "monthlyRetention": "Monthly retention",
+      "retentionTrendPerMonth": "Retention trend (per month)",
+      "newUsersPerMonth": "New users per month",
+      "averageBalancePerUser": "Average balance per user",
+      "monthlyYieldKeptOnBalances": "Yield kept on balances (monthly)",
+      "cardSpendPerUser": "Card spend per user (monthly)",
+      "interchangeRate": "Interchange rate",
+      "costToServePerUser": "Cost to serve per user (monthly)",
+      "customerAcquisitionCost": "Customer acquisition cost (CAC)",
+      "revenueTaxRate": "Tax on revenue"
+    }
   }
 }

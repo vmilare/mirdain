@@ -4,6 +4,7 @@ import type { Unit } from "../../../src/domain/assumption.ts";
 import type { Suggestion, SuggestionPayload } from "../../../src/domain/suggestion.ts";
 import { RETENTION_TEMPLATE } from "../../../src/ledger/retention-template.ts";
 import { acceptSuggestion, rejectSuggestion } from "../api.ts";
+import { formatLever } from "../lever-format.ts";
 import { formatDate, formatValue } from "../format.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
@@ -104,6 +105,30 @@ function PayloadDetails(props: PayloadDetailsProps): JSX.Element {
           <strong>{t(`evidenceType.${payload.type}`)}:</strong> {payload.description}
         </p>
         <p className="muted small">{payload.reference}</p>
+      </div>
+    );
+  }
+
+  if (payload.kind === "lever-range") {
+    return (
+      <div>
+        <h3>{t(`lever.name.${payload.lever}`)}</h3>
+        <p className="value">
+          {formatLever(payload.low, payload.lever, language)} – {formatLever(payload.high, payload.lever, language)}
+        </p>
+        <p className="small">{payload.why}</p>
+        <p className="muted small">
+          {t("inbox.sources")}: {payload.source} ({payload.date})
+        </p>
+      </div>
+    );
+  }
+
+  if (payload.kind === "lever-link") {
+    return (
+      <div>
+        <h3>{t("inbox.movesLever", { lever: t(`lever.name.${payload.lever}`) })}</h3>
+        <p className="small">{payload.why}</p>
       </div>
     );
   }

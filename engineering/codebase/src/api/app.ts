@@ -45,6 +45,7 @@ import {
 } from "../service/attachment-service.ts";
 import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts";
 import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
+import { getLeverMap } from "../service/lever-map-service.ts";
 import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 import { moveFeature } from "../service/status-service.ts";
@@ -280,6 +281,11 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     const body: SaveAnswerRequest = saveAnswerSchema.parse(request.body);
     const id: string = String(request.params.id);
     response.json(saveBriefAnswer(database, id, question, body.text, response.locals.user, today()));
+  });
+
+  // PRD 04: the feature's lever map, ranked by the model.
+  app.get("/api/features/:id/levers", (request: Request, response: Response): void => {
+    response.json(getLeverMap(database, String(request.params.id)));
   });
 
   // R7, R9: what's still missing, and closing an accepted gap.

@@ -290,7 +290,9 @@
       "assumption-values": "Valores para uma premissa",
       "evidence": "Evidência para uma premissa",
       "insight": "Item para o caso",
-      "gap": "Algo que ainda falta"
+      "gap": "Algo que ainda falta",
+      "lever-range": "Uma faixa para uma alavanca",
+      "lever-link": "Uma alavanca que a funcionalidade move"
     },
     "why": "Por que importa",
     "screenRequest": "Pede mais uma tela: {{step}}. Mudaria: {{assumption}}.",
@@ -301,7 +303,8 @@
       "initiative-type": "Tipo de iniciativa",
       "challenge": "Desafio"
     },
-    "wouldChange": "Mudaria: {{assumption}}."
+    "wouldChange": "Mudaria: {{assumption}}.",
+    "movesLever": "A funcionalidade move: {{lever}}"
   },
   "pnl": {
     "scenario": "Cenário",
@@ -665,5 +668,19 @@
     "set": "Definir a régua",
     "financeOnly": "Só o Head de Produto muda a régua.",
     "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa."
+  },
+  "lever": {
+    "name": {
+      "monthlyRetention": "Retenção mensal",
+      "retentionTrendPerMonth": "Tendência da retenção (por mês)",
+      "newUsersPerMonth": "Novos usuários por mês",
+      "averageBalancePerUser": "Saldo médio por usuário",
+      "monthlyYieldKeptOnBalances": "Rendimento retido sobre saldos (mensal)",
+      "cardSpendPerUser": "Gasto no cartão por usuário (mensal)",
+      "interchangeRate": "Taxa de intercâmbio",
+      "costToServePerUser": "Custo de servir por usuário (mensal)",
+      "customerAcquisitionCost": "Custo de aquisição de cliente (CAC)",
+      "revenueTaxRate": "Imposto sobre a receita"
+    }
   }
 }

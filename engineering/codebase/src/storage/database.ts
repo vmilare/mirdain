@@ -237,6 +237,16 @@ const SCHEMA: string = `
     accepted_on   TEXT NOT NULL,
     accepted_by   TEXT NOT NULL
   );
+
+  -- PRD 04, R4: levers a feature moves, accepted by the PM. Only ever added.
+  CREATE TABLE IF NOT EXISTS lever_links (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id    TEXT NOT NULL REFERENCES features(id),
+    lever         TEXT NOT NULL,
+    why           TEXT NOT NULL,
+    accepted_on   TEXT NOT NULL,
+    accepted_by   TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

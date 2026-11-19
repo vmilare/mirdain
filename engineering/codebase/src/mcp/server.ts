@@ -15,6 +15,7 @@ import { getPortfolio } from "../service/portfolio-service.ts";
 import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
 import { registerBriefTools } from "./brief-tools.ts";
+import { registerLeverTools } from "./lever-tools.ts";
 import { PROPOSE_NOTE, propose } from "./proposals.ts";
 import { respond } from "./respond.ts";
 
@@ -240,6 +241,8 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
 
   // PRD 03: the brief and its files.
   registerBriefTools(server, database, today);
+  // PRD 04: the lever map.
+  registerLeverTools(server, database, today);
 
   return server;
 }
