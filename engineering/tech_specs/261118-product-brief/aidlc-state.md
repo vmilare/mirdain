@@ -61,3 +61,8 @@ Tick a stage only after the user has approved its artifacts.
 - 2026-11-18: B4 done: U7 (9 new tests) and U8 (4 new tests), 355 in all.
   The fallback story checked in the running app. Tracker: "The brief"
   ticked; "PRD 03 done" waits for the founder's click-through.
+- 2026-11-18: founder's revision: the product team acts, Finance reads.
+  Roles PM, Head of Product, Finance (read-only, enforced by the API's
+  signed-in middleware and hidden controls via a React context). No
+  exceptions or approvals: a missed bar asks for the PM's justification.
+  Schema version 4. 350 tests.

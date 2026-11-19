@@ -15,7 +15,6 @@ import type { Product, ProductDetails, User, UserRole } from "../../src/domain/p
 import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
-import type { ExceptionAnswer } from "../../src/service/bar-service.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
@@ -163,14 +162,6 @@ export function fetchFeatureBar(featureId: string): Promise<Wire<FeatureBar>> {
 
 export function setBarEstimate(featureId: string, paybackMonths: number): Promise<Wire<FeatureBar>> {
   return call<FeatureBar>("PUT", `${featureUrl(featureId)}/bar/estimate`, { paybackMonths: paybackMonths });
-}
-
-export function requestBarException(featureId: string, paybackMonths: number, reason: string): Promise<Wire<FeatureBar>> {
-  return call<FeatureBar>("POST", `${featureUrl(featureId)}/bar/exceptions`, { paybackMonths: paybackMonths, reason: reason });
-}
-
-export function answerBarException(featureId: string, exceptionId: number, answer: ExceptionAnswer, note: string): Promise<Wire<FeatureBar>> {
-  return call<FeatureBar>("POST", `${featureUrl(featureId)}/bar/exceptions/${exceptionId}/answer`, { answer: answer, note: note });
 }
 
 // R7, R9: what's still missing.

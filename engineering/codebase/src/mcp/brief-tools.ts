@@ -157,7 +157,6 @@ function compactBrief(database: DatabaseSync, featureId: string): unknown {
       source: bar.inForce.source,
       setBy: bar.inForce.setBy,
       companyBar: bar.company?.paybackMonths ?? null,
-      waitingException: bar.waiting === null ? null : { paybackMonths: bar.waiting.paybackMonths, reason: bar.waiting.reason },
       note: "Payback months count from the case's month 1, when spending starts.",
     },
     productMetrics: getProductMetrics(database, view.product.id),
@@ -218,6 +217,8 @@ function labelOf(question: BriefQuestion): string {
       return "theAsk";
     case "change":
       return "theChange";
+    case "justification":
+      return "whyWorthItDespiteTheBar";
   }
 }
 

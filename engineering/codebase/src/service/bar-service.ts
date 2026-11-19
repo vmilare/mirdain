@@ -1,43 +1,36 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { IsoDate } from "../domain/assumption.ts";
-import type { BarEstimate, BarException, BarInForce, CompanyBar, FeatureBar } from "../domain/bar.ts";
+import type { BarEstimate, BarInForce, CompanyBar, FeatureBar } from "../domain/bar.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import type { Feature, FinanceUser, User } from "../domain/portfolio.ts";
-import {
-  appendBarEstimate,
-  appendCompanyBar,
-  decideBarException as writeDecision,
-  insertBarException,
-  readBarEstimate,
-  readBarException,
-  readBarExceptions,
-  readCompanyBar,
-} from "../storage/bar.ts";
+import type { Feature, HeadOfProductUser, User } from "../domain/portfolio.ts";
+import { appendBarEstimate, appendCompanyBar, readBarEstimate, readCompanyBar } from "../storage/bar.ts";
 import { readInitiative } from "../storage/initiatives.ts";
 import { readFeature, readFeatureByInitiative } from "../storage/portfolio.ts";
-import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors.ts";
-import { requireFinance } from "./user-service.ts";
+import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
+import { requireHeadOfProduct } from "./user-service.ts";
 
-// The bar every feature is judged against (PRD 03, R10): Finance sets it;
-// a PM asks for an exception; only Finance's approval makes it count.
+// The bar every feature is judged against (PRD 03, R10, as revised on
+// 2026-11-18): the Head of Product enters the company's bar; every feature's
+// case is judged against it. No exceptions and no approvals: if a case misses
+// the bar, the PM says why it's still worth doing, in the brief.
 
 // Every case runs 36 months (DEFAULT_CASE_SETTINGS in portfolio-service.ts;
 // a test keeps the two equal). A bar past the case's last month couldn't be
 // tested, so it's refused when it's set.
 export const MAX_BAR_MONTHS: number = 36;
 
-export type ExceptionAnswer = "approve" | "reject";
-
-// ---- The company bar (Finance) ----
+// ---- The company bar (the Head of Product) ----
 
 export function getCompanyBar(database: DatabaseSync): CompanyBar | null {
   return readCompanyBar(database);
 }
 
 export function setCompanyBar(database: DatabaseSync, months: number, by: User, today: IsoDate): CompanyBar {
-  requireFinance(by, "Only Finance sets the company's bar");
+  requireHeadOfProduct(by, "Only the Head of Product sets the company's bar");
+  // From here on the checker knows `by` is a HeadOfProductUser, so it can be
+  // passed to writeCompanyBar, which accepts nothing else.
   requireBarMonths(months);
-  appendCompanyBar(database, { paybackMonths: months, setOn: today, setBy: by.name });
+  writeCompanyBar(database, months, by, today);
   return requireCompanyBar(database);
 }
 
@@ -47,72 +40,22 @@ export function getFeatureBar(database: DatabaseSync, featureId: string): Featur
   const feature: Feature = requireFeature(database, featureId);
   const company: CompanyBar | null = readCompanyBar(database);
   const estimate: BarEstimate | null = readBarEstimate(database, featureId);
-  const exceptions: BarException[] = readBarExceptions(database, featureId);
   return {
-    inForce: barInForce(company, estimate, exceptions, caseTarget(database, feature)),
+    inForce: barInForce(company, estimate, caseTarget(database, feature)),
     company: company,
     estimate: estimate,
-    waiting: exceptions.find((exception: BarException): boolean => exception.status === "waiting") ?? null,
-    exceptions: exceptions,
   };
 }
 
-// Before Finance sets a bar, the PM types their own (PRD 03, R3). Once the
-// company has one, the way to change it is an exception.
+// Before the company has a bar, the PM types their own (PRD 03, R3). Once it
+// has one, every feature is judged against it.
 export function setBarEstimate(database: DatabaseSync, featureId: string, months: number, by: User, today: IsoDate): FeatureBar {
   requireFeature(database, featureId);
   if (readCompanyBar(database) !== null) {
-    throw new ConflictError("The company has a bar. Ask Finance for an exception instead.");
+    throw new ConflictError("The company has a bar. If the case misses it, say why in the brief.");
   }
   requireBarMonths(months);
   appendBarEstimate(database, featureId, { paybackMonths: months, changedOn: today, changedBy: by.name });
-  return getFeatureBar(database, featureId);
-}
-
-export function requestBarException(
-  database: DatabaseSync,
-  featureId: string,
-  months: number,
-  reason: string,
-  by: User,
-  today: IsoDate,
-): FeatureBar {
-  const bar: FeatureBar = getFeatureBar(database, featureId);
-  if (bar.company === null) {
-    throw new ConflictError("The company has no bar yet. Set your estimate instead.");
-  }
-  if (bar.waiting !== null) {
-    throw new ConflictError("A request already waits for Finance. Wait for their answer first.");
-  }
-  requireBarMonths(months);
-  const cleanReason: string = reason.trim();
-  if (cleanReason === "") {
-    throw new ValidationError("Say why this feature needs a different bar");
-  }
-  insertBarException(database, { featureId: featureId, paybackMonths: months, reason: cleanReason, requestedOn: today, requestedBy: by.name });
-  return getFeatureBar(database, featureId);
-}
-
-export function answerBarException(
-  database: DatabaseSync,
-  featureId: string,
-  exceptionId: number,
-  answer: ExceptionAnswer,
-  note: string,
-  by: User,
-  today: IsoDate,
-): FeatureBar {
-  requireFinance(by, "Only Finance approves or rejects an exception to the bar");
-  // From here on the checker knows `by` is a FinanceUser, so it can be
-  // passed to recordAnswer below, which accepts nothing else.
-  const exception: BarException | null = readBarException(database, exceptionId);
-  if (exception === null || exception.featureId !== featureId) {
-    throw new NotFoundError(`No exception ${exceptionId} on "${featureId}"`);
-  }
-  if (exception.requestedBy === by.name) {
-    throw new ForbiddenError("Nobody approves or rejects their own request");
-  }
-  recordAnswer(database, exception, answer, note, by, today);
   return getFeatureBar(database, featureId);
 }
 
@@ -128,20 +71,8 @@ export function paybackTargetForCase(database: DatabaseSync, initiative: Initiat
   return getFeatureBar(database, feature.id).inForce.paybackMonths;
 }
 
-// The precedence of tech spec FR7: an approved exception (the newest), else
-// the company's bar, else the PM's estimate, else the case's own target.
-export function barInForce(
-  company: CompanyBar | null,
-  estimate: BarEstimate | null,
-  exceptions: BarException[],
-  caseTargetMonths: number,
-): BarInForce {
-  const approved: BarException | undefined = exceptions.findLast(
-    (exception: BarException): boolean => exception.status === "approved",
-  );
-  if (approved !== undefined) {
-    return { paybackMonths: approved.paybackMonths, source: "exception", setBy: approved.decidedBy, setOn: approved.decidedOn };
-  }
+// The company's bar, else the PM's estimate, else the case's own target.
+export function barInForce(company: CompanyBar | null, estimate: BarEstimate | null, caseTargetMonths: number): BarInForce {
   if (company !== null) {
     return { paybackMonths: company.paybackMonths, source: "company", setBy: company.setBy, setOn: company.setOn };
   }
@@ -153,20 +84,10 @@ export function barInForce(
 
 // ---- Helpers ----
 
-// Takes a FinanceUser, not a User: the type says "only after requireFinance".
-function recordAnswer(
-  database: DatabaseSync,
-  exception: BarException,
-  answer: ExceptionAnswer,
-  note: string,
-  by: FinanceUser,
-  today: IsoDate,
-): void {
-  const status: "approved" | "rejected" = answer === "approve" ? "approved" : "rejected";
-  const written: boolean = writeDecision(database, exception.id, { status: status, decidedOn: today, decidedBy: by.name, note: note.trim() });
-  if (!written) {
-    throw new ConflictError(`Exception ${exception.id} was already ${exception.status}`);
-  }
+// Takes a HeadOfProductUser, not a User: the type says "only after
+// requireHeadOfProduct".
+function writeCompanyBar(database: DatabaseSync, months: number, by: HeadOfProductUser, today: IsoDate): void {
+  appendCompanyBar(database, { paybackMonths: months, setOn: today, setBy: by.name });
 }
 
 function requireBarMonths(months: number): void {

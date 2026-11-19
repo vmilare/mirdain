@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
+import type { Context } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -61,6 +62,20 @@ export function useLoader<T>(load: () => Promise<T>, key: string): Loaded<T> {
   }, [key, round]);
 
   return { data: data, error: error, reload: (): void => setRound((previous: number): number => previous + 1) };
+}
+
+// Can the signed-in person change anything? Finance only reads (decision
+// log, 2026-11-18); the API refuses its changes anyway (403), so hiding the
+// controls is about not offering what won't work.
+//
+// A context is a value that a component high up provides once and any
+// component below it reads, without passing it through every props list in
+// between. App.tsx provides it around the workspace; useCanEdit() reads it.
+// The `true` here is only the value outside any provider (in tests).
+export const CanEditContext: Context<boolean> = createContext<boolean>(true);
+
+export function useCanEdit(): boolean {
+  return useContext(CanEditContext);
 }
 
 export function messageOf(error: unknown): string {

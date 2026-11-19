@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type { DatabaseSync } from "node:sqlite";
 import type { User } from "../domain/portfolio.ts";
-import { UnauthorizedError } from "../service/errors.ts";
+import { ForbiddenError, UnauthorizedError } from "../service/errors.ts";
 import { findSignedInUser } from "../service/user-service.ts";
 
 // Every change is signed by the user picked at sign-in (PRD 01, R8). The web
@@ -9,7 +9,7 @@ import { findSignedInUser } from "../service/user-service.ts";
 //
 // This is not security: anyone who can reach the API can send any id (ADR
 // 2026-11-12). It makes sure a change is signed by a real, current user,
-// and lets the API refuse a PM what only Finance may do.
+// and lets the API refuse what a role may not do.
 export const USER_HEADER: string = "X-User-Id";
 
 // What the middleware leaves for the route handler: `response.locals` is
@@ -32,7 +32,14 @@ export function requireSignedIn(database: DatabaseSync): SignedInMiddleware {
     if (userId === undefined || userId.trim() === "") {
       throw new UnauthorizedError(`Sign in first: the request has no ${USER_HEADER} header`);
     }
-    response.locals.user = findSignedInUser(database, userId.trim());
+    const user: User = findSignedInUser(database, userId.trim());
+    // Finance only reads (decision log, 2026-11-18). Checked here, once, so
+    // no single route can forget it: every route that changes something
+    // passes through this middleware.
+    if (user.role === "finance") {
+      throw new ForbiddenError("Finance reads the cases; changes are made by the product team.");
+    }
+    response.locals.user = user;
     next();
   };
 }

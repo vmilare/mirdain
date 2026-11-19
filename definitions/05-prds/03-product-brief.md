@@ -159,7 +159,7 @@ rest moves into questions the analyst asks later.
 | R1 | Register a feature on a product: name and one sentence on what changes | must | The feature appears on its product with the brief open |
 | R2 | The brief shows, read-only, what's known from company setup and the product, including the product dashboard's KPIs (PRD 01, section 7) with their source chips | must | Tarumã's company data and the digital account's KPIs appear without typing; before setup, they say "standard template" |
 | R3 | Core questions: target customer, need, value proposition, the ask (team, time, budget, one-off costs), the bar (payback, budget cap, goals) | must | All five can be saved with short or rough answers; before setup, the bar can be marked "my estimate" |
-| R10 | The bar comes from the company goals (PRD 02, R2) and is the perimeter the feature is judged against. The PM can't change it alone: they can request an exception with a reason, which applies only after FP&A approves it. Until then, the case is judged against the company's bar. The request and approval keep their history, and the pitch (PRD 06) shows both bars and the approver | must | Tarumã's brief opens with the company's payback bar, read-only for the PM; an exception request waits for FP&A, and only after approval does the result use it |
+| R10 | The bar comes from the company goals and is the perimeter every feature is judged against. **Revised 2026-11-18:** the Head of Product enters it, as the goal Finance set; there are no exceptions and no approvals. When the model says the case misses the bar, the PM writes why it's still worth doing; the justification keeps its history and the pitch (PRD 06) shows it beside the bar | must | Tarumã's brief opens with the company's payback bar, read-only for the PM; the brief says the base case misses it and asks the PM why it's still worth doing |
 | R4 | Optional parts: the change (one or more screen images in order, each with an optional caption, or a description) and research (files), each shown as "not provided, the analyst will assume" until filled | must | Skipping both still lets the PM move on to the lever map |
 | R5 | Attachments are read and what they contain is proposed as evidence, waiting for the PM | must | The demo survey produces proposed findings with page references |
 | R6 | Brief answers keep their history | must | Editing an answer shows the old one with user and date |
@@ -230,3 +230,6 @@ rest moves into questions the analyst asks later.
   approval (R10, founder's answer).
 - 2026-11-12: approved by the founder, with the mock. Next: the tech
   spec, due Wed 11-18.
+- 2026-11-18: R10 revised (decision log): no exception requests to Finance;
+  the PM justifies a missed bar. Finance only reads; the Head of Product
+  enters the bar.

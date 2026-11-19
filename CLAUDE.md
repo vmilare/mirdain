@@ -54,7 +54,7 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   (`engineering/tech_specs/261112-engine/`).
   The app has the approved mock's look (2026-11-17). Built so far: the
   marketing website (PRD 07, 2026-11-17) and the app structure (PRD 01,
-  2026-11-18: company, products, features, users with PM and Finance roles,
+  2026-11-18: company, products, features, users with PM, Head of Product and Finance roles,
   implementation status, product metrics). Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
@@ -88,9 +88,11 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   (AI reasoning in the user's own Claude). The web app and the MCP server
   are thin layers over the same model and storage. In the vision, the analyst
   and its chat move into the web app (see tenet 3).
-- **Users:** a few named users, one company, each with one of two roles
-  (2026-11-18): **PM** (builds cases) or **Finance** (adds and removes users,
-  sets the company's bar, approves exceptions to it). They sign
+- **Users:** a few named users, one company. The product team acts and
+  Finance reads (2026-11-18): **PM** (builds cases), **Head of Product**
+  (also enters the company's bar and adds and removes users) and **Finance**
+  (reads everything, changes nothing). No approvals: a case that misses the
+  bar carries the PM's justification. They sign
   in by picking their name; passwords come last, only if time allows
   (decided 2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
   gets the case as a pitch (decided 2026-11-04).

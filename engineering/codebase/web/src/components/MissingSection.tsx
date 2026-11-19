@@ -5,7 +5,7 @@ import type { User } from "../../../src/domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../../../src/domain/suggestion.ts";
 import { acceptSuggestion, answerNotDesigned, fetchMissing, fetchSuggestions, markGapDone, rejectSuggestion } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./AssumptionForm.tsx";
@@ -76,6 +76,7 @@ interface ProposedGapProps {
 // Suggested content looks different: dashed, marked as the analyst's.
 function ProposedGap(props: ProposedGapProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [error, setError]: State<string> = useState<string>("");
   const payload: Wire<Suggestion>["payload"] = props.proposal.payload;
   if (payload.kind !== "gap") {
@@ -97,7 +98,7 @@ function ProposedGap(props: ProposedGapProps): JSX.Element | null {
     <article className="card suggestion stack-tight">
       <p className="eyebrow">{t("brief.missing.proposed", { who: props.proposal.proposedBy })}</p>
       <GapText gap={gap} />
-      <div className="actions">
+      <div className="actions" hidden={!canEdit}>
         <button className="primary" type="button" onClick={(): void => void act((): Promise<unknown> => acceptSuggestion(props.proposal.id, props.user.name))}>
           {t("brief.missing.accept")}
         </button>
@@ -141,9 +142,18 @@ function CheckRow(props: CheckRowProps): JSX.Element {
   return (
     <li>
       <strong>{t("brief.missing.checkTitle", { topic: topic })}</strong>
-      <span className="small muted">{t(`brief.missing.checkWhy.${props.item.topic === "bar" ? "bar" : "answer"}`)}</span>
+      <span className="small muted">{t(`brief.missing.checkWhy.${whyKey(props.item.topic)}`)}</span>
     </li>
   );
+}
+
+// Why the app asks: the bar and the justification have their own reason;
+// every other check is a core answer.
+function whyKey(topic: Wire<CheckItem>["topic"]): "bar" | "justification" | "answer" {
+  if (topic === "bar" || topic === "justification") {
+    return topic;
+  }
+  return "answer";
 }
 
 interface GapRowProps {
@@ -155,6 +165,7 @@ interface GapRowProps {
 // An accepted gap. Open: how to close it. Closed: struck through, with why.
 function GapRow(props: GapRowProps): JSX.Element {
   const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [error, setError]: State<string> = useState<string>("");
   const closure: Wire<GapItem>["closure"] = props.item.closure;
 
@@ -177,7 +188,7 @@ function GapRow(props: GapRowProps): JSX.Element {
         </span>
       )}
       {closure === null && (
-        <div className="actions">
+        <div className="actions" hidden={!canEdit}>
           {props.item.gap.screenRequest !== null && (
             <>
               <FileUploader featureId={props.featureId} kind="screen" label={t("brief.missing.attachScreen")} onUploaded={props.onChanged} />

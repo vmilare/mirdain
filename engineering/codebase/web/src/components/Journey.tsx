@@ -5,7 +5,7 @@ import type { ImplementationStatus, ImplementationStep, StatusChange } from "../
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { moveFeature } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { messageOf, useText } from "../react-helpers.ts";
+import { messageOf, useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 
@@ -53,6 +53,7 @@ export function Journey(props: JourneyProps): JSX.Element {
   const { t, language }: Text = useText();
   const [error, setError]: State<string> = useState<string>("");
   const [moving, setMoving]: State<boolean> = useState<boolean>(false);
+  const canEdit: boolean = useCanEdit();
   const current: Wire<StatusChange> = props.status.current;
   const index: number = indexOf(current.step);
   const previous: ImplementationStep | undefined = IMPLEMENTATION_STEPS[index - 1];
@@ -88,12 +89,12 @@ export function Journey(props: JourneyProps): JSX.Element {
           {t("status.movedBy", { name: current.changedBy, date: formatDate(current.changedOn, language) })}
         </span>
         <span className="actions-inline">
-          {previous !== undefined && (
+          {canEdit && previous !== undefined && (
             <button type="button" disabled={moving} onClick={(): void => void move("previous")}>
               {t("status.backTo", { step: t(`status.step.${previous}`) })}
             </button>
           )}
-          {next !== undefined && (
+          {canEdit && next !== undefined && (
             <button type="button" className="primary" disabled={moving} onClick={(): void => void move("next")}>
               {t("status.moveTo", { step: t(`status.step.${next}`) })}
             </button>

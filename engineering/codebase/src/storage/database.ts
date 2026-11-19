@@ -172,9 +172,8 @@ const SCHEMA: string = `
     changed_by    TEXT NOT NULL
   );
 
-  -- PRD 03, R10: the bar. Finance's company bar and a PM's estimate are only
-  -- ever added (the newest is current). An exception's decision columns are
-  -- filled once, when Finance decides, and never changed after.
+  -- PRD 03, R10: the bar. The company's bar (set by the Head of Product) and
+  -- a PM's estimate are only ever added; the newest is current.
   CREATE TABLE IF NOT EXISTS company_bar (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
@@ -190,18 +189,6 @@ const SCHEMA: string = `
     changed_by     TEXT NOT NULL
   );
 
-  CREATE TABLE IF NOT EXISTS bar_exceptions (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    feature_id     TEXT NOT NULL REFERENCES features(id),
-    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
-    reason         TEXT NOT NULL,
-    requested_on   TEXT NOT NULL,
-    requested_by   TEXT NOT NULL,
-    status         TEXT NOT NULL,
-    decided_on     TEXT,
-    decided_by     TEXT,
-    note           TEXT NOT NULL
-  );
 
   -- PRD 03, R4: screens and research files. The file itself is a BLOB, so the
   -- API and the MCP server share it through this one file. Hiding fills
@@ -241,7 +228,10 @@ const SCHEMA: string = `
 // change can't be applied that way, such as a new or changed column.
 // Version 3 (2026-11-18): user roles became "pm" and "finance", so a file
 // holding "administrator" or "member" must be rebuilt.
-export const SCHEMA_VERSION: number = 3;
+// Version 4 (2026-11-18): a Head of Product manages access and Finance only
+// reads, so a file with no Head of Product must be rebuilt; exceptions to
+// the bar are gone.
+export const SCHEMA_VERSION: number = 4;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

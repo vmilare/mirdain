@@ -3,9 +3,10 @@ import type { EvidenceProposal, GapProposal } from "../src/domain/suggestion.ts"
 // The brief's demo data (PRD 03). EVERYTHING here is fictional (core
 // principle 6). The brief itself starts empty: Ana fills it live.
 
-// Carla's bar: every feature must pay back within a year. The Pix case's
-// base scenario pays back in month 16, so it misses the bar, and Ana asks
-// for an exception (the mock's story).
+// The company's bar, entered by Rafael (Head of Product) as the goal
+// Finance set: every feature must pay back within a year. The Pix case's
+// base scenario pays back in month 16, so it misses the bar, and Ana says
+// why it's still worth doing.
 export const DEMO_COMPANY_BAR_MONTHS: number = 12;
 
 // What the analyst would find in the contracted survey

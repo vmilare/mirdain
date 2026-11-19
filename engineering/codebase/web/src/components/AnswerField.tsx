@@ -3,7 +3,7 @@ import type { ChangeEvent, JSX } from "react";
 import type { AnswerWithHistory, BriefAnswer, BriefQuestion } from "../../../src/domain/brief.ts";
 import { saveBriefAnswer } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./AssumptionForm.tsx";
@@ -28,6 +28,7 @@ export function AnswerField(props: AnswerFieldProps): JSX.Element {
   const [error, setError]: State<string> = useState<string>("");
   const [saving, setSaving]: State<boolean> = useState<boolean>(false);
   const current: Wire<BriefAnswer> | null = props.answer.current;
+  const canEdit: boolean = useCanEdit();
   const fieldId: string = `brief-${props.question}`;
 
   async function save(): Promise<void> {
@@ -52,6 +53,7 @@ export function AnswerField(props: AnswerFieldProps): JSX.Element {
         id={fieldId}
         rows={2}
         value={text}
+        readOnly={!canEdit}
         placeholder={t(`brief.hint.${props.question}`)}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => setText(event.target.value)}
       />
@@ -59,7 +61,7 @@ export function AnswerField(props: AnswerFieldProps): JSX.Element {
         <span className="small muted">
           {current === null ? t("brief.unanswered") : t("brief.answeredBy", { name: current.changedBy, date: formatDate(current.changedOn, language) })}
         </span>
-        {text.trim() !== saved && (
+        {canEdit && text.trim() !== saved && (
           <button className="primary" type="button" disabled={saving} onClick={(): void => void save()}>
             {t("brief.save")}
           </button>

@@ -9,12 +9,13 @@ import type { IsoDate } from "./assumption.ts";
 
 // The questions a brief answers, in the order the screen shows them. The
 // type below is read from this array, so it is the only list.
-export const BRIEF_QUESTIONS = ["customer", "need", "value", "ask", "change"] as const;
+export const BRIEF_QUESTIONS = ["customer", "need", "value", "ask", "change", "justification"] as const;
 
-// "customer" | "need" | "value" | "ask" | "change"
+// "customer" | "need" | "value" | "ask" | "change" | "justification"
 export type BriefQuestion = (typeof BRIEF_QUESTIONS)[number];
 
-// The core is what the case needs; the change is optional (PRD 03, R3, R4).
+// The core is what the case needs; the change and the justification are
+// optional (PRD 03, R3, R4).
 export type BriefPart = "core" | "optional";
 
 // Which part each question belongs to.
@@ -30,6 +31,10 @@ export const QUESTION_PARTS = {
   value: "core",
   ask: "core",
   change: "optional",
+  // Why the feature is worth doing although its case misses the company's
+  // bar (decision log, 2026-11-18). Asked for only when it misses
+  // (missing-service.ts).
+  justification: "optional",
 } as const satisfies Record<BriefQuestion, BriefPart>;
 
 // One saved version of an answer. Saving a new one adds a row; the older

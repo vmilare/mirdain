@@ -61,12 +61,12 @@ interface AccessProps {
   onChanged: () => void;
 }
 
-// R15: everyone sees who has access; only Finance sees the
+// R15: everyone sees who has access; only the Head of Product sees the
 // buttons. The API refuses anyone else anyway (403), so hiding the buttons
 // is about not offering what won't work, not about security.
 function Access(props: AccessProps): JSX.Element {
   const { t }: Text = useText();
-  const isFinance: boolean = props.user.role === "finance";
+  const isHeadOfProduct: boolean = props.user.role === "head-of-product";
   const [error, setError]: State<string> = useState<string>("");
 
   return (
@@ -82,7 +82,7 @@ function Access(props: AccessProps): JSX.Element {
               key={person.id}
               person={person}
               isMe={person.id === props.user.id}
-              canRemove={isFinance}
+              canRemove={isHeadOfProduct}
               onRemoved={props.onChanged}
               onError={setError}
             />
@@ -90,7 +90,7 @@ function Access(props: AccessProps): JSX.Element {
         )}
       </ul>
       {error !== "" && <p className="error">{error}</p>}
-      {isFinance && <AddUserForm onAdded={props.onChanged} />}
+      {isHeadOfProduct && <AddUserForm onAdded={props.onChanged} />}
     </div>
   );
 }
@@ -153,6 +153,9 @@ function UserRow(props: UserRowProps): JSX.Element {
   );
 }
 
+// The roles a new user can get, in the order the list shows them.
+const ROLES: UserRole[] = ["pm", "head-of-product", "finance"];
+
 interface AddUserFormProps {
   onAdded: () => void;
 }
@@ -177,7 +180,8 @@ function AddUserForm(props: AddUserFormProps): JSX.Element {
   }
 
   function changeRole(event: ChangeEvent<HTMLSelectElement>): void {
-    setRole(event.target.value === "finance" ? "finance" : "pm");
+    const picked: UserRole | undefined = ROLES.find((candidate: UserRole): boolean => candidate === event.target.value);
+    setRole(picked ?? "pm");
   }
 
   return (
@@ -191,8 +195,13 @@ function AddUserForm(props: AddUserFormProps): JSX.Element {
         <label className="field">
           <span>{t("company.userRole")}</span>
           <select id="new-user-role" value={role} onChange={changeRole}>
-            <option value="pm">{t("role.pm")}</option>
-            <option value="finance">{t("role.finance")}</option>
+            {ROLES.map(
+              (option: UserRole): JSX.Element => (
+                <option key={option} value={option}>
+                  {t(`role.${option}`)}
+                </option>
+              ),
+            )}
           </select>
         </label>
         <button className="primary" type="submit" disabled={name.trim() === ""}>

@@ -66,7 +66,13 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
             />
           ),
         )}
-        <BarPanel featureId={featureId} user={props.user} round={round} onChanged={changed} />
+        <BarPanel
+          featureId={featureId}
+          initiativeId={props.view.feature.initiativeId}
+          justification={brief.answers.justification}
+          round={round}
+          onChanged={changed}
+        />
       </section>
       <ChangeSection featureId={featureId} description={brief.answers.change} round={round} onChanged={changed} onDescriptionSaved={changed} />
       <ResearchSection featureId={featureId} initiativeId={props.view.feature.initiativeId} user={props.user} round={round} onChanged={changed} />

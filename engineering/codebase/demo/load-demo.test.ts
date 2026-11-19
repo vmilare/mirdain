@@ -80,11 +80,11 @@ describe("demo case", async (): Promise<void> => {
     expect(squad?.assumption.history).toHaveLength(1);
   });
 
-  it("has Tarumã's three users, with Carla as Finance", (): void => {
+  it("has Tarumã's three users: Rafael runs the product team, Ana builds the case, Carla reads", (): void => {
     expect(users.map((user: User): string => `${user.name} (${user.role})`)).toEqual([
+      "Rafael Costa (head-of-product)",
       "Carla Mendes (finance)",
       "Ana Souza (pm)",
-      "Rafael Costa (pm)",
     ]);
   });
 
@@ -111,18 +111,19 @@ describe("demo case", async (): Promise<void> => {
     expect(squad?.assumption.current.changedBy).toBe("Ana Souza");
   });
 
-  it("judges the Pix case against Carla's 12-month bar, which its base case misses (PRD 03)", (): void => {
-    expect(bar.inForce).toMatchObject({ paybackMonths: 12, source: "company", setBy: "Carla Mendes" });
+  it("judges the Pix case against the company's 12-month bar, which its base case misses (PRD 03)", (): void => {
+    expect(bar.inForce).toMatchObject({ paybackMonths: 12, source: "company", setBy: "Rafael Costa" });
     expect(results.targetPaybackMonth).toBe(12);
     expect(results.scenarios.base.paybackMonth).toBeGreaterThan(12);
   });
 
-  it("starts the Pix brief empty, for Ana to fill live", (): void => {
+  it("starts the Pix brief empty, for Ana to fill live, asking why it's worth it despite the bar", (): void => {
     expect(missing.items).toEqual([
       { kind: "check", topic: "customer" },
       { kind: "check", topic: "need" },
       { kind: "check", topic: "value" },
       { kind: "check", topic: "ask" },
+      { kind: "check", topic: "justification" },
     ]);
   });
 });

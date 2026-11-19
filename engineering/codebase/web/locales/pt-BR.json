@@ -7,7 +7,8 @@
     "case": "Caso",
     "theme": "Tema",
     "signOut": "Sair",
-    "you": "Você"
+    "you": "Você",
+    "readOnly": "Você entrou como Finanças: pode ler tudo aqui; as mudanças são feitas pelo time de produto."
   },
   "signIn": {
     "title": "Entrar no {{app}}",
@@ -48,7 +49,8 @@
   },
   "role": {
     "pm": "PM",
-    "finance": "Finanças"
+    "head-of-product": "Head de Produto",
+    "finance": "Finanças (somente leitura)"
   },
   "products": {
     "title": "Produtos",
@@ -178,7 +180,7 @@
     "legalType": "Tipo",
     "notSetUp": "A empresa ainda não foi configurada.",
     "users": "Quem tem acesso",
-    "usersSub": "Só Finanças adiciona e remove usuários. As mudanças antigas de um usuário removido continuam com o nome dele.",
+    "usersSub": "Só o Head de Produto adiciona e remove usuários. Finanças lê; não pode mudar nada. As mudanças antigas de um usuário removido continuam com o nome dele.",
     "addUser": "Adicionar usuário",
     "userName": "Nome",
     "userRole": "Papel",
@@ -555,14 +557,16 @@
       "value": "Proposta de valor",
       "ask": "O pedido",
       "change": "Ou descreva a mudança",
-      "bar": "A régua"
+      "bar": "A régua",
+      "justification": "Se o caso não atingir a régua: por que ainda vale a pena"
     },
     "hint": {
       "customer": "Para quem é? Ex.: clientes ativos que já usam o chatbot do app.",
       "need": "Que problema resolve para eles?",
       "value": "Por que escolheriam isso em vez do que fazem hoje?",
       "ask": "O que é preciso: time, prazo, orçamento, custos pontuais. Ex.: um squad por cerca de seis meses, mais uma revisão de segurança.",
-      "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente."
+      "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente.",
+      "justification": "Ex.: os ganhos de retenção vêm devagar: o caso faz payback no mês 16, e cada mês depois soma margem."
     },
     "save": "Salvar",
     "unanswered": "Ainda sem resposta",
@@ -576,31 +580,16 @@
     "bar": {
       "value": "Payback ≤ {{months}} meses",
       "source": {
-        "company": "Das metas da empresa, definida por {{name}} em {{date}}. Você não pode mudá-la sozinho(a).",
-        "exception": "Exceção aprovada por {{name}} em {{date}}. A régua da empresa é {{company}} meses.",
-        "estimate": "Minha estimativa ({{name}}, {{date}}). Finanças ainda não definiu a régua da empresa.",
-        "case": "O padrão do caso. Informe sua estimativa até Finanças definir a régua da empresa."
+        "company": "Das metas da empresa, informada por {{name}} em {{date}}.",
+        "estimate": "Minha estimativa ({{name}}, {{date}}). A empresa ainda não tem régua.",
+        "case": "O padrão do caso. Informe sua estimativa até a empresa ter uma régua."
       },
       "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa.",
       "myEstimate": "Minha estimativa da régua (meses)",
       "saveEstimate": "Salvar minha estimativa",
-      "request": "Pedir uma exceção à régua",
-      "proposed": "Régua proposta (meses)",
-      "reason": "Motivo",
-      "reasonPlaceholder": "Por que esta funcionalidade precisa de outra régua",
-      "send": "Enviar para Finanças",
-      "cancel": "Cancelar",
-      "waiting": "Aguardando Finanças: {{months}} meses, pedido por {{name}}. Até Finanças aprovar, o caso é avaliado contra {{company}} meses.",
-      "note": "Observação (opcional)",
-      "approve": "Aprovar",
-      "reject": "Rejeitar",
-      "past_one": "{{count}} pedido anterior",
-      "past_other": "{{count}} pedidos anteriores",
-      "requestLine": "{{months}} meses, pedido por {{name}} em {{date}}: “{{reason}}”.",
-      "decided": {
-        "approved": "Aprovado por {{name}} em {{date}}.",
-        "rejected": "Rejeitado por {{name}} em {{date}}."
-      }
+      "meets": "O cenário base faz payback no mês {{month}}: dentro da régua.",
+      "misses": "O cenário base faz payback no mês {{month}}: {{late}} meses depois da régua. Diga abaixo por que ainda vale a pena.",
+      "neverPays": "O cenário base não faz payback dentro do horizonte do caso. Diga abaixo por que ainda vale a pena."
     },
     "change": {
       "title": "A mudança",
@@ -636,7 +625,8 @@
       "checkTitle": "Responder: {{topic}}",
       "checkWhy": {
         "answer": "Faz parte do essencial: o caso precisa disso.",
-        "bar": "Ninguém definiu a régua ainda: o caso usa o padrão."
+        "bar": "Ninguém definiu a régua ainda: o caso usa o padrão.",
+        "justification": "O caso não atinge a régua: diga por que ainda vale a pena."
       },
       "closed": {
         "done": "Feito, {{name}}, {{date}}.",
@@ -649,12 +639,12 @@
   "goals": {
     "title": "Metas",
     "barTitle": "A régua",
-    "barSub": "O payback contra o qual todo caso é avaliado. Finanças define; um PM pode pedir uma exceção no briefing da funcionalidade.",
-    "none": "Ainda sem régua. Até Finanças definir, cada funcionalidade usa a estimativa do seu PM.",
-    "current": "Payback ≤ {{months}} meses, definida por {{name}} em {{date}}.",
+    "barSub": "O payback contra o qual todo caso é avaliado. O Head de Produto informa, conforme a meta de Finanças; se um caso não atingir, o PM diz por que ainda vale a pena.",
+    "none": "Ainda sem régua. Até o Head de Produto informar uma, cada funcionalidade usa a estimativa do seu PM.",
+    "current": "Payback ≤ {{months}} meses, informada por {{name}} em {{date}}.",
     "months": "Meses",
     "set": "Definir a régua",
-    "financeOnly": "Só Finanças muda a régua.",
+    "financeOnly": "Só o Head de Produto muda a régua.",
     "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa."
   }
 }

@@ -11,7 +11,7 @@ import { excelUrl, fetchComparison, fetchVersions, freezeVersion, importActualsF
 import type { ImportResult } from "../api.ts";
 import { formatCount, formatDate, formatMoney, formatPercent } from "../format.ts";
 import type { Language } from "../i18n.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError, TextField } from "./AssumptionForm.tsx";
@@ -98,8 +98,9 @@ interface FreezeFormProps {
   onFrozen: () => void;
 }
 
-function FreezeForm(props: FreezeFormProps): JSX.Element {
+function FreezeForm(props: FreezeFormProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [label, setLabel]: State<string> = useState<string>("");
   const [scenario, setScenario]: State<ScenarioName> = useState<ScenarioName>("base");
   const [error, setError]: State<string | null> = useState<string | null>(null);
@@ -121,6 +122,10 @@ function FreezeForm(props: FreezeFormProps): JSX.Element {
     setScenario(chosen ?? "base");
   }
 
+  // Finance only reads: no form to offer.
+  if (!canEdit) {
+    return null;
+  }
   return (
     <form className="card form-card" onSubmit={(event: FormEvent<HTMLFormElement>): void => void submit(event)}>
       <h3>{t("track.freezeTitle")}</h3>
@@ -158,8 +163,9 @@ interface ActualFormProps {
   onSaved: () => void;
 }
 
-function ActualForm(props: ActualFormProps): JSX.Element {
+function ActualForm(props: ActualFormProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [month, setMonth]: State<string> = useState<string>("1");
   const [line, setLine]: State<PnlLine> = useState<PnlLine>("featureUsers");
   const [value, setValue]: State<string> = useState<string>("");
@@ -187,6 +193,10 @@ function ActualForm(props: ActualFormProps): JSX.Element {
     setLine(chosen ?? "featureUsers");
   }
 
+  // Finance only reads: no form to offer.
+  if (!canEdit) {
+    return null;
+  }
   return (
     <form className="row form-row" onSubmit={(event: FormEvent<HTMLFormElement>): void => void submit(event)}>
       <label>

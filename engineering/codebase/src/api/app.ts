@@ -34,7 +34,7 @@ import {
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
-import { answerBarException, getCompanyBar, getFeatureBar, requestBarException, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
+import { getCompanyBar, getFeatureBar, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
 import {
   addAttachment,
   getAttachmentFile,
@@ -52,8 +52,6 @@ import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } 
 import {
   acceptSchema,
   addEvidenceSchema,
-  barAnswerSchema,
-  barExceptionSchema,
   barMonthsSchema,
   changeAssumptionSchema,
   freezeSchema,
@@ -74,8 +72,6 @@ import {
 import type {
   AcceptRequest,
   AddEvidenceRequest,
-  BarAnswerRequest,
-  BarExceptionRequest,
   BarMonthsRequest,
   ChangeAssumptionRequest,
   MoveAttachmentRequest,
@@ -298,9 +294,9 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
   });
 }
 
-// PRD 03, R10: Finance sets the company's bar and answers exceptions; a PM
-// sets an estimate (before Finance has a bar) or asks for an exception.
-// Who may do what is checked by the service (403 otherwise).
+// PRD 03, R10: the Head of Product sets the company's bar; before there is
+// one, a PM sets an estimate. Who may do what is checked by the service and
+// the signed-in middleware (403 otherwise).
 function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
   app.get("/api/company/bar", (request: Request, response: Response): void => {
     response.json(getCompanyBar(database));
@@ -319,19 +315,6 @@ function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMidd
     const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
     const id: string = String(request.params.id);
     response.json(setBarEstimate(database, id, body.paybackMonths, response.locals.user, today()));
-  });
-
-  app.post("/api/features/:id/bar/exceptions", signed, (request: Request, response: SignedResponse): void => {
-    const body: BarExceptionRequest = barExceptionSchema.parse(request.body);
-    const id: string = String(request.params.id);
-    response.status(201).json(requestBarException(database, id, body.paybackMonths, body.reason, response.locals.user, today()));
-  });
-
-  app.post("/api/features/:id/bar/exceptions/:exceptionId/answer", signed, (request: Request, response: SignedResponse): void => {
-    const body: BarAnswerRequest = barAnswerSchema.parse(request.body);
-    const exceptionId: number = idParamSchema.parse(request.params.exceptionId);
-    const id: string = String(request.params.id);
-    response.json(answerBarException(database, id, exceptionId, body.answer, body.note, response.locals.user, today()));
   });
 }
 

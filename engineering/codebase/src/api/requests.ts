@@ -20,7 +20,6 @@ import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import type { Direction } from "../service/status-service.ts";
-import type { ExceptionAnswer } from "../service/bar-service.ts";
 import type { MoveDirection, NewUpload } from "../service/attachment-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
@@ -140,13 +139,6 @@ export interface BarMonthsRequest {
 
 export const barMonthsSchema: z.ZodType<BarMonthsRequest> = z.object({ paybackMonths: z.number() });
 
-export interface BarExceptionRequest {
-  paybackMonths: number;
-  reason: string;
-}
-
-export const barExceptionSchema: z.ZodType<BarExceptionRequest> = z.object({ paybackMonths: z.number(), reason: z.string() });
-
 // PRD 03, R4: an upload's raw body is the file, so what it is travels in
 // the query string: ?kind=screen&fileName=draft.png&title=...
 export const uploadQuerySchema: z.ZodType<NewUpload> = z.object({
@@ -167,15 +159,6 @@ export interface MoveAttachmentRequest {
 
 export const moveAttachmentSchema: z.ZodType<MoveAttachmentRequest> = z.object({ direction: z.enum(["up", "down"]) });
 
-export interface BarAnswerRequest {
-  answer: ExceptionAnswer;
-  note: string;
-}
-
-export const barAnswerSchema: z.ZodType<BarAnswerRequest> = z.object({
-  answer: z.enum(["approve", "reject"]),
-  note: z.string(),
-});
 
 export const newFeatureSchema: z.ZodType<NewFeature> = z.object({
   name: requiredTextSchema,

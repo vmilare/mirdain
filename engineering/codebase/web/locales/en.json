@@ -7,7 +7,8 @@
     "case": "Case",
     "theme": "Theme",
     "signOut": "Sign out",
-    "you": "You"
+    "you": "You",
+    "readOnly": "You're signed in as Finance: you can read everything here; the product team makes the changes."
   },
   "signIn": {
     "title": "Sign in to {{app}}",
@@ -48,7 +49,8 @@
   },
   "role": {
     "pm": "PM",
-    "finance": "Finance"
+    "head-of-product": "Head of Product",
+    "finance": "Finance (read-only)"
   },
   "products": {
     "title": "Products",
@@ -178,7 +180,7 @@
     "legalType": "Legal type",
     "notSetUp": "The company isn't set up yet.",
     "users": "Who has access",
-    "usersSub": "Only Finance adds and removes users. A removed user's past changes keep their name.",
+    "usersSub": "Only the Head of Product adds and removes users. Finance reads; it can't change anything. A removed user's past changes keep their name.",
     "addUser": "Add a user",
     "userName": "Name",
     "userRole": "Role",
@@ -555,14 +557,16 @@
       "value": "Value proposition",
       "ask": "The ask",
       "change": "Or describe the change",
-      "bar": "The bar"
+      "bar": "The bar",
+      "justification": "If the case misses the bar: why it's still worth doing"
     },
     "hint": {
       "customer": "Who is it for? e.g. Active customers who already use the in-app chatbot.",
       "need": "What problem does it solve for them?",
       "value": "Why would they pick this over what they do today?",
       "ask": "What it takes: team, time, budget, one-off costs. e.g. One squad for about six months, plus a security review.",
-      "change": "If you have no screens, say in a few words what changes for the customer."
+      "change": "If you have no screens, say in a few words what changes for the customer.",
+      "justification": "e.g. Retention gains build slowly: the case pays back in month 16, and every month after adds to the margin."
     },
     "save": "Save",
     "unanswered": "Not answered yet",
@@ -576,31 +580,16 @@
     "bar": {
       "value": "Payback ≤ {{months}} months",
       "source": {
-        "company": "From company goals, set by {{name}} on {{date}}. You can't change it on your own.",
-        "exception": "Exception approved by {{name}} on {{date}}. The company's bar is {{company}} months.",
-        "estimate": "My estimate ({{name}}, {{date}}). Finance hasn't set the company's bar yet.",
-        "case": "The case's default. Enter your estimate until Finance sets the company's bar."
+        "company": "From company goals, entered by {{name}} on {{date}}.",
+        "estimate": "My estimate ({{name}}, {{date}}). The company has no bar yet.",
+        "case": "The case's default. Enter your estimate until the company has a bar."
       },
       "countsFrom": "Months count from the case's month 1, when spending starts.",
       "myEstimate": "My estimate of the bar (months)",
       "saveEstimate": "Save my estimate",
-      "request": "Request an exception",
-      "proposed": "Proposed bar (months)",
-      "reason": "Reason",
-      "reasonPlaceholder": "Why this feature needs a different bar",
-      "send": "Send to Finance",
-      "cancel": "Cancel",
-      "waiting": "Waiting for Finance: {{months}} months, asked by {{name}}. Until Finance approves, the case is judged against {{company}} months.",
-      "note": "Note (optional)",
-      "approve": "Approve",
-      "reject": "Reject",
-      "past_one": "{{count}} earlier request",
-      "past_other": "{{count}} earlier requests",
-      "requestLine": "{{months}} months, asked by {{name}} on {{date}}: “{{reason}}”.",
-      "decided": {
-        "approved": "Approved by {{name}} on {{date}}.",
-        "rejected": "Rejected by {{name}} on {{date}}."
-      }
+      "meets": "The base case pays back in month {{month}}: within the bar.",
+      "misses": "The base case pays back in month {{month}}: {{late}} months after the bar. Say below why it's still worth doing.",
+      "neverPays": "The base case doesn't pay back within the case's horizon. Say below why it's still worth doing."
     },
     "change": {
       "title": "The change",
@@ -636,7 +625,8 @@
       "checkTitle": "Answer: {{topic}}",
       "checkWhy": {
         "answer": "Part of the core: the case needs it.",
-        "bar": "Nobody has set the bar yet: the case uses its default."
+        "bar": "Nobody has set the bar yet: the case uses its default.",
+        "justification": "The case misses the bar: say why it's still worth doing."
       },
       "closed": {
         "done": "Done, {{name}}, {{date}}.",
@@ -649,12 +639,12 @@
   "goals": {
     "title": "Goals",
     "barTitle": "The bar",
-    "barSub": "The payback every feature's case is judged against. Finance sets it; a PM can ask for an exception on a feature's brief.",
-    "none": "No bar yet. Until Finance sets one, each feature uses its PM's estimate.",
-    "current": "Payback ≤ {{months}} months, set by {{name}} on {{date}}.",
+    "barSub": "The payback every feature's case is judged against. The Head of Product enters it, as the goal Finance set; if a case misses it, its PM says why it's still worth doing.",
+    "none": "No bar yet. Until the Head of Product enters one, each feature uses its PM's estimate.",
+    "current": "Payback ≤ {{months}} months, entered by {{name}} on {{date}}.",
     "months": "Months",
     "set": "Set the bar",
-    "financeOnly": "Only Finance changes the bar.",
+    "financeOnly": "Only the Head of Product changes the bar.",
     "countsFrom": "Months count from a case's month 1, when spending starts."
   }
 }

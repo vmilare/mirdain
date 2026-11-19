@@ -8,11 +8,11 @@ import { addUser, findSignedInUser, listUsers, removeUser } from "./user-service
 
 const TODAY: string = "2026-11-18";
 
-// Carla (finance) and Ana (pm), as in the demo.
+// Rafael (Head of Product) and Ana (PM), as in the demo.
 function databaseWithTeam(): DatabaseSync {
   const database: DatabaseSync = openDatabase(":memory:");
-  insertUser(database, { id: "carla-mendes", name: "Carla Mendes", role: "finance", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
-  insertUser(database, { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
+  insertUser(database, { id: "rafael-costa", name: "Rafael Costa", role: "head-of-product", addedOn: "2026-10-20", addedBy: "Rafael Costa" });
+  insertUser(database, { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Rafael Costa" });
   return database;
 }
 
@@ -27,7 +27,7 @@ describe("findSignedInUser", (): void => {
 
   it("refuses an unknown id and a removed user", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    removeUser(database, "ana-souza", signedIn(database, "carla-mendes"), TODAY);
+    removeUser(database, "ana-souza", signedIn(database, "rafael-costa"), TODAY);
 
     expect((): User => signedIn(database, "nobody")).toThrow(UnauthorizedError);
     expect((): User => signedIn(database, "ana-souza")).toThrow(UnauthorizedError);
@@ -35,77 +35,79 @@ describe("findSignedInUser", (): void => {
 });
 
 describe("addUser", (): void => {
-  it("lets Finance add a PM, signed with her name", (): void => {
+  it("lets the Head of Product add a PM, signed with his name", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const bruno: User = addUser(database, "  Bruno Lima ", "pm", signedIn(database, "carla-mendes"), TODAY);
+    const bruno: User = addUser(database, "  Bruno Lima ", "pm", signedIn(database, "rafael-costa"), TODAY);
 
     expect(bruno).toEqual({
       id: "bruno-lima",
       name: "Bruno Lima",
       role: "pm",
       addedOn: TODAY,
-      addedBy: "Carla Mendes",
+      addedBy: "Rafael Costa",
       removedOn: null,
       removedBy: null,
     });
     expect(listUsers(database).map((user: User): string => user.name)).toContain("Bruno Lima");
   });
 
-  it("refuses a PM", (): void => {
+  it("refuses a PM and Finance", (): void => {
     const database: DatabaseSync = databaseWithTeam();
+    const carla: User = addUser(database, "Carla Mendes", "finance", signedIn(database, "rafael-costa"), TODAY);
 
     expect((): User => addUser(database, "Bruno Lima", "pm", signedIn(database, "ana-souza"), TODAY)).toThrow(ForbiddenError);
+    expect((): User => addUser(database, "Bruno Lima", "pm", carla, TODAY)).toThrow(ForbiddenError);
   });
 
   it("refuses an empty name and a name that already has access", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const carla: User = signedIn(database, "carla-mendes");
+    const rafael: User = signedIn(database, "rafael-costa");
 
-    expect((): User => addUser(database, "   ", "pm", carla, TODAY)).toThrow(ValidationError);
-    expect((): User => addUser(database, "Ana Souza", "pm", carla, TODAY)).toThrow(ConflictError);
+    expect((): User => addUser(database, "   ", "pm", rafael, TODAY)).toThrow(ValidationError);
+    expect((): User => addUser(database, "Ana Souza", "pm", rafael, TODAY)).toThrow(ConflictError);
   });
 
   it("makes a readable id without accents, and a new one when the name comes back", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const carla: User = signedIn(database, "carla-mendes");
-    addUser(database, "João Araújo", "pm", carla, TODAY);
-    removeUser(database, "joao-araujo", carla, TODAY);
+    const rafael: User = signedIn(database, "rafael-costa");
+    addUser(database, "João Araújo", "pm", rafael, TODAY);
+    removeUser(database, "joao-araujo", rafael, TODAY);
 
-    expect(addUser(database, "João Araújo", "pm", carla, TODAY).id).toBe("joao-araujo-2");
+    expect(addUser(database, "João Araújo", "pm", rafael, TODAY).id).toBe("joao-araujo-2");
   });
 });
 
 describe("removeUser", (): void => {
   it("takes the user off the list but keeps who they were", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    removeUser(database, "ana-souza", signedIn(database, "carla-mendes"), TODAY);
+    removeUser(database, "ana-souza", signedIn(database, "rafael-costa"), TODAY);
 
-    expect(listUsers(database).map((user: User): string => user.name)).toEqual(["Carla Mendes"]);
-    expect(readUser(database, "ana-souza")).toMatchObject({ name: "Ana Souza", removedOn: TODAY, removedBy: "Carla Mendes" });
+    expect(listUsers(database).map((user: User): string => user.name)).toEqual(["Rafael Costa"]);
+    expect(readUser(database, "ana-souza")).toMatchObject({ name: "Ana Souza", removedOn: TODAY, removedBy: "Rafael Costa" });
   });
 
   it("refuses a PM, and an unknown or already removed user", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const carla: User = signedIn(database, "carla-mendes");
+    const rafael: User = signedIn(database, "rafael-costa");
 
-    expect((): User => removeUser(database, "carla-mendes", signedIn(database, "ana-souza"), TODAY)).toThrow(ForbiddenError);
-    expect((): User => removeUser(database, "nobody", carla, TODAY)).toThrow(NotFoundError);
-    removeUser(database, "ana-souza", carla, TODAY);
-    expect((): User => removeUser(database, "ana-souza", carla, TODAY)).toThrow(NotFoundError);
+    expect((): User => removeUser(database, "rafael-costa", signedIn(database, "ana-souza"), TODAY)).toThrow(ForbiddenError);
+    expect((): User => removeUser(database, "nobody", rafael, TODAY)).toThrow(NotFoundError);
+    removeUser(database, "ana-souza", rafael, TODAY);
+    expect((): User => removeUser(database, "ana-souza", rafael, TODAY)).toThrow(NotFoundError);
   });
 
-  it("never removes the last Finance user", (): void => {
+  it("never removes the last Head of Product", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const carla: User = signedIn(database, "carla-mendes");
+    const rafael: User = signedIn(database, "rafael-costa");
 
-    expect((): User => removeUser(database, "carla-mendes", carla, TODAY)).toThrow(/only Finance user/);
+    expect((): User => removeUser(database, "rafael-costa", rafael, TODAY)).toThrow(/only Head of Product/);
   });
 
-  it("lets a Finance user leave once there is another one", (): void => {
+  it("lets a Head of Product leave once there is another one", (): void => {
     const database: DatabaseSync = databaseWithTeam();
-    const carla: User = signedIn(database, "carla-mendes");
-    addUser(database, "Rafael Costa", "finance", carla, TODAY);
+    const rafael: User = signedIn(database, "rafael-costa");
+    addUser(database, "Bianca Rocha", "head-of-product", rafael, TODAY);
 
-    expect(removeUser(database, "carla-mendes", carla, TODAY)).toMatchObject({ removedBy: "Carla Mendes" });
+    expect(removeUser(database, "rafael-costa", rafael, TODAY)).toMatchObject({ removedBy: "Rafael Costa" });
   });
 });

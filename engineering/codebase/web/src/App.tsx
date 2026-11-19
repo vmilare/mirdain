@@ -12,7 +12,7 @@ import { ProductPage } from "./components/ProductPage.tsx";
 import { ExistingProducts, NewProductPage } from "./components/ProductsPage.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SignIn } from "./components/SignIn.tsx";
-import { useLoader, useText } from "./react-helpers.ts";
+import { CanEditContext, useLoader, useText } from "./react-helpers.ts";
 import type { Loaded, State, Text } from "./react-helpers.ts";
 import { useRoute } from "./router.ts";
 import type { Navigation, Route } from "./router.ts";
@@ -21,7 +21,7 @@ import type { Wire } from "./wire.ts";
 
 // The product: the sign-in screen until someone picks their name, then the
 // workspace (PRD 01, R1). The saved sign-in counts only while that user still
-// has access: someone Finance removed is sent back to sign in.
+// has access: someone the Head of Product removed is sent back to sign in.
 export function App(): JSX.Element {
   const users: Loaded<Wire<User[]>> = useLoader(fetchUsers, "users");
   const [userId, setUserId]: State<string> = useState<string>(savedUserId());
@@ -62,7 +62,10 @@ function Workspace(props: WorkspaceProps): JSX.Element {
     setChanges((previous: number): number => previous + 1);
   }
 
+  const canEdit: boolean = props.user.role !== "finance";
+
   return (
+    <CanEditContext.Provider value={canEdit}>
     <div className="shell">
       <Sidebar
         route={navigation.route}
@@ -72,6 +75,7 @@ function Workspace(props: WorkspaceProps): JSX.Element {
       />
       <main className="work">
         <div className="page">
+          {!canEdit && <p className="notice small">{t("app.readOnly")}</p>}
           {portfolio.error !== null && <p className="error">{t("app.error", { message: portfolio.error })}</p>}
           {portfolio.data === null && portfolio.error === null && <p className="muted">{t("app.loading")}</p>}
           {portfolio.data !== null && (
@@ -88,6 +92,7 @@ function Workspace(props: WorkspaceProps): JSX.Element {
         </div>
       </main>
     </div>
+    </CanEditContext.Provider>
   );
 }
 

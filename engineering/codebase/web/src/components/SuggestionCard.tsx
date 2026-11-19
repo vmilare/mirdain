@@ -5,7 +5,7 @@ import type { Suggestion, SuggestionPayload } from "../../../src/domain/suggesti
 import { RETENTION_TEMPLATE } from "../../../src/ledger/retention-template.ts";
 import { acceptSuggestion, rejectSuggestion } from "../api.ts";
 import { formatDate, formatValue } from "../format.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError, TextField } from "./AssumptionForm.tsx";
@@ -20,6 +20,7 @@ export interface SuggestionCardProps {
 // owner defaults to the person deciding but can be someone else.
 export function SuggestionCard(props: SuggestionCardProps): JSX.Element {
   const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [owner, setOwner]: State<string> = useState<string>(props.userName);
   const [error, setError]: State<string | null> = useState<string | null>(null);
   const suggestion: Wire<Suggestion> = props.suggestion;
@@ -48,14 +49,18 @@ export function SuggestionCard(props: SuggestionCardProps): JSX.Element {
       <p className="muted small">
         {t("inbox.proposedBy", { who: suggestion.proposedBy, date: formatDate(suggestion.createdOn, language) })}
       </p>
-      <TextField label={t("inbox.owner")} value={owner} onChange={setOwner} />
-      {error !== null && <p className="error small">{error}</p>}
-      <div className="actions">
-        <button className="primary" onClick={(): void => void decide(true)}>
-          {t("inbox.accept")}
-        </button>
-        <button onClick={(): void => void decide(false)}>{t("inbox.reject")}</button>
-      </div>
+      {canEdit && (
+        <>
+          <TextField label={t("inbox.owner")} value={owner} onChange={setOwner} />
+          {error !== null && <p className="error small">{error}</p>}
+          <div className="actions">
+            <button className="primary" onClick={(): void => void decide(true)}>
+              {t("inbox.accept")}
+            </button>
+            <button onClick={(): void => void decide(false)}>{t("inbox.reject")}</button>
+          </div>
+        </>
+      )}
     </article>
   );
 }

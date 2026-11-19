@@ -3,7 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { MissingItem, MissingList } from "../domain/missing.ts";
 import type { User } from "../domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../domain/suggestion.ts";
+import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { openDatabase } from "../storage/database.ts";
+import { insertFeature } from "../storage/portfolio.ts";
+import { databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
 import { addAttachment } from "./attachment-service.ts";
 import { setCompanyBar } from "./bar-service.ts";
 import { saveBriefAnswer } from "./brief-service.ts";
@@ -13,7 +16,7 @@ import { answerNotDesigned, getMissing, markGapDone } from "./missing-service.ts
 import { addFeature, addProduct } from "./portfolio-service.ts";
 
 const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
-const CARLA: User = { ...ANA, id: "carla-mendes", name: "Carla Mendes", role: "finance" };
+const RAFAEL: User = { ...ANA, id: "rafael-costa", name: "Rafael Costa", role: "head-of-product" };
 const TODAY: string = "2026-11-18";
 const PNG: Uint8Array = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 
@@ -34,7 +37,7 @@ const CONFIRMATION: GapProposal = {
 
 function databaseWithPix(): DatabaseSync {
   const database: DatabaseSync = openDatabase(":memory:");
-  addProduct(database, { name: "Digital account", description: "" }, CARLA, "2026-10-20");
+  addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
   addFeature(database, "digital-account", { name: "Pix", description: "", question: "Why?" }, ANA, "2026-10-20");
   return database;
 }
@@ -44,7 +47,7 @@ function completeBrief(database: DatabaseSync): void {
   for (const question of ["customer", "need", "value", "ask"] as const) {
     saveBriefAnswer(database, "pix", question, "Answered", ANA, TODAY);
   }
-  setCompanyBar(database, 12, CARLA, TODAY);
+  setCompanyBar(database, 12, RAFAEL, TODAY);
 }
 
 function propose(database: DatabaseSync, gap: GapProposal): number {
@@ -145,5 +148,38 @@ describe("a request for one more screen (R9)", (): void => {
     const database: DatabaseSync = databaseWithPix();
     const id: number = propose(database, RETENTION);
     expect((): MissingList => answerNotDesigned(database, "pix", id, ANA, TODAY)).toThrow(ConflictError);
+  });
+});
+
+describe("a case that misses the bar (decision log, 2026-11-18)", (): void => {
+  // A full case that can run (base payback in month 16), owned by a feature.
+  function databaseWithRunnableCase(): DatabaseSync {
+    const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
+    addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
+    insertFeature(database, {
+      id: "pix",
+      productId: "digital-account",
+      initiativeId: TEST_INITIATIVE_ID,
+      name: "Pix",
+      description: "",
+      createdOn: "2026-10-20",
+      createdBy: "Ana Souza",
+    });
+    completeBrief(database);
+    return database;
+  }
+
+  it("asks for the PM's justification until it's written", (): void => {
+    const database: DatabaseSync = databaseWithRunnableCase();
+    expect(titles(getMissing(database, "pix").items)).toEqual(["check:justification"]);
+
+    saveBriefAnswer(database, "pix", "justification", "Retention gains build slowly; every month after 16 adds margin.", ANA, TODAY);
+    expect(getMissing(database, "pix").items).toEqual([]);
+  });
+
+  it("asks nothing when the case meets the bar", (): void => {
+    const database: DatabaseSync = databaseWithRunnableCase();
+    setCompanyBar(database, 24, RAFAEL, "2026-11-19");
+    expect(getMissing(database, "pix").items).toEqual([]);
   });
 });

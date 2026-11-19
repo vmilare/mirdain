@@ -28,8 +28,9 @@
 >   other users see the list but can't change it. A removed user's past
 >   changes keep their name. Done when: Carla (administrator) adds a user
 >   and removes them, and Ana (PM) sees no add or remove buttons.
->   **Revised 2026-11-18:** the roles are PM and Finance; Finance does what
->   the administrator did (decision log). Carla is Finance.
+>   **Revised 2026-11-18:** the roles are PM, Head of Product and Finance.
+>   The Head of Product does what the administrator did; Finance only reads
+>   (decision log). Rafael is Head of Product; Carla is Finance.
 > - **R16 (new, must): implementation status.** Every product and feature
 >   shows where it is between idea and financial approval: idea → brief →
 >   lever map → ideation → pitch → approved by the CFO (recorded by FP&A,

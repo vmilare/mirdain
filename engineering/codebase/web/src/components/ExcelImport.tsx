@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import type { ImportResult } from "../api.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import { describeError } from "./AssumptionForm.tsx";
 
@@ -17,6 +17,7 @@ export interface ExcelImportProps {
 // row and column.
 export function ExcelImport(props: ExcelImportProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [message, setMessage]: State<string | null> = useState<string | null>(null);
   const [failed, setFailed]: State<boolean> = useState<boolean>(false);
 
@@ -46,10 +47,12 @@ export function ExcelImport(props: ExcelImportProps): JSX.Element {
   return (
     <div className="excel-bar small">
       <a href={props.templateUrl}>{t("excel.template")}</a>
-      <label className="file-button">
-        {t("excel.import")}
-        <input type="file" accept=".xlsx" onChange={(event: ChangeEvent<HTMLInputElement>): void => void upload(event)} />
-      </label>
+      {canEdit && (
+        <label className="file-button">
+          {t("excel.import")}
+          <input type="file" accept=".xlsx" onChange={(event: ChangeEvent<HTMLInputElement>): void => void upload(event)} />
+        </label>
+      )}
       {message !== null && <span className={failed ? "error" : "muted"}>{message}</span>}
     </div>
   );

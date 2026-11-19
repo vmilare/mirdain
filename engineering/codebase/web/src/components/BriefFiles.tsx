@@ -16,7 +16,7 @@ import {
   retitleAttachment,
   uploadAttachment,
 } from "../api.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./AssumptionForm.tsx";
@@ -82,6 +82,7 @@ interface ScreenItemProps {
 
 function ScreenItem(props: ScreenItemProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [error, setError]: State<string> = useState<string>("");
 
   async function act(work: () => Promise<unknown>): Promise<void> {
@@ -106,7 +107,7 @@ function ScreenItem(props: ScreenItemProps): JSX.Element {
       <div className="stack-tight grow">
         <p className="eyebrow">{t("brief.change.screen", { n: props.number })}</p>
         <TitleField attachment={props.screen} label={t("brief.change.caption")} onSaved={props.onChanged} />
-        <div className="actions">
+        <div className="actions" hidden={!canEdit}>
           <button type="button" disabled={props.number === 1} onClick={(): void => move("up")}>
             {t("brief.change.up")}
           </button>
@@ -170,6 +171,7 @@ interface ResearchItemProps {
 
 function ResearchItem(props: ResearchItemProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [error, setError]: State<string> = useState<string>("");
 
   async function hide(): Promise<void> {
@@ -188,7 +190,7 @@ function ResearchItem(props: ResearchItemProps): JSX.Element {
         <a href={attachmentFileUrl(props.file.id)} target="_blank" rel="noreferrer">
           {props.file.fileName}
         </a>{" "}
-        <button className="ghost" type="button" onClick={(): void => void hide()}>
+        <button className="ghost" type="button" hidden={!canEdit} onClick={(): void => void hide()}>
           {t("brief.remove")}
         </button>
       </p>
@@ -235,6 +237,7 @@ interface FindingCardProps {
 
 function FindingCard(props: FindingCardProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [error, setError]: State<string> = useState<string>("");
   const payload: Wire<Suggestion>["payload"] = props.finding.payload;
   if (payload.kind !== "evidence") {
@@ -261,7 +264,7 @@ function FindingCard(props: FindingCardProps): JSX.Element | null {
       <p className="small muted">
         {evidence.reference} · {t(`evidenceType.${evidence.type}`)} · {t(`assumption.label.${evidence.key}`)}
       </p>
-      <div className="actions">
+      <div className="actions" hidden={!canEdit}>
         <button className="primary" type="button" onClick={(): void => void decide(true)}>
           {t("brief.research.adopt")}
         </button>
@@ -287,6 +290,7 @@ function TitleField(props: TitleFieldProps): JSX.Element {
   const [title, setTitle]: State<string> = useState<string>(props.attachment.title);
   const [error, setError]: State<string> = useState<string>("");
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
 
   async function save(): Promise<void> {
     try {
@@ -302,9 +306,9 @@ function TitleField(props: TitleFieldProps): JSX.Element {
     <div className="form-row-inline">
       <label className="field grow">
         <span>{props.label}</span>
-        <input value={title} onChange={(event: ChangeEvent<HTMLInputElement>): void => setTitle(event.target.value)} />
+        <input value={title} readOnly={!canEdit} onChange={(event: ChangeEvent<HTMLInputElement>): void => setTitle(event.target.value)} />
       </label>
-      {title.trim() !== props.attachment.title && (
+      {canEdit && title.trim() !== props.attachment.title && (
         <button type="button" onClick={(): void => void save()}>
           {t("brief.save")}
         </button>
@@ -332,8 +336,9 @@ interface FileUploaderProps {
 // ref is how React lets our code reach the real element on the page:
 // useRef gives a box whose `.current` React fills with the <input> once it
 // exists, so the button's click can call the input's own click().
-export function FileUploader(props: FileUploaderProps): JSX.Element {
+export function FileUploader(props: FileUploaderProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const input: RefObject<HTMLInputElement | null> = useRef<HTMLInputElement>(null);
   const [busy, setBusy]: State<boolean> = useState<boolean>(false);
   const [error, setError]: State<string> = useState<string>("");
@@ -358,6 +363,9 @@ export function FileUploader(props: FileUploaderProps): JSX.Element {
     }
   }
 
+  if (!canEdit) {
+    return null;
+  }
   return (
     <div>
       <input ref={input} type="file" accept={accept} hidden onChange={(event: ChangeEvent<HTMLInputElement>): void => void upload(event)} />

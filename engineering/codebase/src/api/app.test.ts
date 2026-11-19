@@ -13,14 +13,16 @@ import { createApp } from "./app.ts";
 
 const ANA: string = "ana-souza";
 const CARLA: string = "carla-mendes";
+const RAFAEL: string = "rafael-costa";
 
 let server: Server;
 let baseUrl: string;
 
 beforeEach(async (): Promise<void> => {
   const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
-  insertUser(database, { id: CARLA, name: "Carla Mendes", role: "finance", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
-  insertUser(database, { id: ANA, name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes" });
+  insertUser(database, { id: RAFAEL, name: "Rafael Costa", role: "head-of-product", addedOn: "2026-10-20", addedBy: "Rafael Costa" });
+  insertUser(database, { id: CARLA, name: "Carla Mendes", role: "finance", addedOn: "2026-10-20", addedBy: "Rafael Costa" });
+  insertUser(database, { id: ANA, name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Rafael Costa" });
   server = createApp(database, (): string => "2026-11-02").listen(0);
   // listen() returns before the port is open; wait for the "listening" event.
   await new Promise<void>((resolve: () => void): void => {
@@ -195,7 +197,7 @@ describe("signed changes (PRD 01, R8)", (): void => {
   });
 
   it("refuses a change from nobody, from an unknown id, or from a removed user, and saves nothing", async (): Promise<void> => {
-    await sendAs(CARLA, "DELETE", `/api/users/${ANA}`, undefined);
+    await sendAs(RAFAEL, "DELETE", `/api/users/${ANA}`, undefined);
     const fromNobody: Response = await sendAs(null, "PUT", `/api/initiatives/${TEST_INITIATIVE_ID}/assumptions/squadMonthlyCost`, SQUAD_COST_CHANGE);
     const fromStranger: Response = await sendAs("mallory", "POST", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, { label: "x", scenario: "base" });
     const fromRemoved: Response = await send("POST", `/api/initiatives/${TEST_INITIATIVE_ID}/versions`, { label: "x", scenario: "base" });
@@ -216,31 +218,46 @@ describe("access management (PRD 01, R15)", (): void => {
   it("lists who can sign in, without signing in", async (): Promise<void> => {
     const response: Response = await sendAs(null, "GET", "/api/users", undefined);
 
-    expect(await response.json()).toMatchObject([{ name: "Carla Mendes", role: "finance" }, { name: "Ana Souza", role: "pm" }]);
+    expect(await response.json()).toMatchObject([
+      { name: "Rafael Costa", role: "head-of-product" },
+      { name: "Carla Mendes", role: "finance" },
+      { name: "Ana Souza", role: "pm" },
+    ]);
   });
 
-  it("lets Finance add and remove a user", async (): Promise<void> => {
-    const added: Response = await sendAs(CARLA, "POST", "/api/users", { name: "Bruno Lima", role: "pm" });
-    const removed: Response = await sendAs(CARLA, "DELETE", "/api/users/bruno-lima", undefined);
+  it("lets the Head of Product add and remove a user", async (): Promise<void> => {
+    const added: Response = await sendAs(RAFAEL, "POST", "/api/users", { name: "Bruno Lima", role: "pm" });
+    const removed: Response = await sendAs(RAFAEL, "DELETE", "/api/users/bruno-lima", undefined);
 
     expect(added.status).toBe(201);
-    expect(await added.json()).toMatchObject({ id: "bruno-lima", addedBy: "Carla Mendes" });
+    expect(await added.json()).toMatchObject({ id: "bruno-lima", addedBy: "Rafael Costa" });
     expect(removed.status).toBe(200);
-    expect(await removed.json()).toMatchObject({ removedOn: "2026-11-02", removedBy: "Carla Mendes" });
+    expect(await removed.json()).toMatchObject({ removedOn: "2026-11-02", removedBy: "Rafael Costa" });
   });
 
-  it("refuses a PM with 403", async (): Promise<void> => {
-    const added: Response = await send("POST", "/api/users", { name: "Bruno Lima", role: "pm" });
-    const removed: Response = await send("DELETE", `/api/users/${CARLA}`, undefined);
+  it("refuses a PM and Finance with 403", async (): Promise<void> => {
+    const byAna: Response = await send("POST", "/api/users", { name: "Bruno Lima", role: "pm" });
+    const byCarla: Response = await sendAs(CARLA, "DELETE", `/api/users/${ANA}`, undefined);
 
-    expect([added.status, removed.status]).toEqual([403, 403]);
+    expect([byAna.status, byCarla.status]).toEqual([403, 403]);
   });
 
-  it("never removes the last Finance user", async (): Promise<void> => {
-    const response: Response = await sendAs(CARLA, "DELETE", `/api/users/${CARLA}`, undefined);
+  it("never removes the last Head of Product", async (): Promise<void> => {
+    const response: Response = await sendAs(RAFAEL, "DELETE", `/api/users/${RAFAEL}`, undefined);
 
     expect(response.status).toBe(409);
-    expect(await response.json()).toMatchObject({ error: expect.stringContaining("only Finance user") });
+    expect(await response.json()).toMatchObject({ error: expect.stringContaining("only Head of Product") });
+  });
+});
+
+describe("Finance only reads (decision log, 2026-11-18)", (): void => {
+  it("refuses every change from Finance, and still lets it read", async (): Promise<void> => {
+    const product: Response = await sendAs(CARLA, "POST", "/api/products", { name: "Cards", description: "" });
+    const assumption: Response = await sendAs(CARLA, "PUT", `/api/initiatives/${TEST_INITIATIVE_ID}/assumptions/squadMonthlyCost`, SQUAD_COST_CHANGE);
+    const read: Response = await sendAs(CARLA, "GET", `/api/initiatives/${TEST_INITIATIVE_ID}/results`, undefined);
+
+    expect([product.status, assumption.status, read.status]).toEqual([403, 403, 200]);
+    expect(await product.json()).toMatchObject({ error: expect.stringContaining("Finance reads") });
   });
 });
 
@@ -306,7 +323,7 @@ describe("the brief (PRD 03)", (): void => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });
     await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
     await send("PUT", "/api/features/pix/brief/need", { text: "Six taps" });
-    const saved: Response = await sendAs(CARLA, "PUT", "/api/features/pix/brief/need", { text: "Six taps through menus" });
+    const saved: Response = await sendAs(RAFAEL, "PUT", "/api/features/pix/brief/need", { text: "Six taps through menus" });
     const read: Response = await sendAs(null, "GET", "/api/features/pix/brief", undefined);
     const fromNobody: Response = await sendAs(null, "PUT", "/api/features/pix/brief/need", { text: "x" });
     const unknownQuestion: Response = await send("PUT", "/api/features/pix/brief/budget", { text: "x" });
@@ -317,7 +334,7 @@ describe("the brief (PRD 03)", (): void => {
     expect(await read.json()).toMatchObject({
       featureId: "pix",
       answers: {
-        need: { current: { text: "Six taps through menus", changedBy: "Carla Mendes" }, history: [{ text: "Six taps", changedBy: "Ana Souza" }] },
+        need: { current: { text: "Six taps through menus", changedBy: "Rafael Costa" }, history: [{ text: "Six taps", changedBy: "Ana Souza" }] },
         ask: { current: null, history: [] },
       },
     });
@@ -325,24 +342,20 @@ describe("the brief (PRD 03)", (): void => {
   });
 });
 
-describe("the bar (PRD 03, R10)", (): void => {
-  it("runs from Finance's bar through a PM's request to Finance's approval, and the case follows", async (): Promise<void> => {
+describe("the bar (PRD 03, R10, as revised on 2026-11-18)", (): void => {
+  it("is set by the Head of Product, not by a PM or Finance, and a feature's case follows it", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });
     await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
     const fromAna: Response = await send("PUT", "/api/company/bar", { paybackMonths: 12 });
     const fromCarla: Response = await sendAs(CARLA, "PUT", "/api/company/bar", { paybackMonths: 12 });
-    const asked: Response = await send("POST", "/api/features/pix/bar/exceptions", { paybackMonths: 18, reason: "Slow payoff" });
-    const askedBar: { waiting: { id: number } } = await asked.json();
-    const path: string = `/api/features/pix/bar/exceptions/${askedBar.waiting.id}/answer`;
-    const anaApproves: Response = await send("POST", path, { answer: "approve", note: "" });
-    const carlaApproves: Response = await sendAs(CARLA, "POST", path, { answer: "approve", note: "OK" });
+    const fromRafael: Response = await sendAs(RAFAEL, "PUT", "/api/company/bar", { paybackMonths: 12 });
     const read: Response = await sendAs(null, "GET", "/api/features/pix/bar", undefined);
 
-    expect([fromAna.status, fromCarla.status, asked.status, anaApproves.status, carlaApproves.status]).toEqual([403, 200, 201, 403, 200]);
-    expect(await read.json()).toMatchObject({
-      inForce: { paybackMonths: 18, source: "exception", setBy: "Carla Mendes" },
-      company: { paybackMonths: 12, setBy: "Carla Mendes" },
-      waiting: null,
+    expect([fromAna.status, fromCarla.status, fromRafael.status]).toEqual([403, 403, 200]);
+    expect(await read.json()).toEqual({
+      inForce: { paybackMonths: 12, source: "company", setBy: "Rafael Costa", setOn: "2026-11-02" },
+      company: { paybackMonths: 12, setBy: "Rafael Costa", setOn: "2026-11-02" },
+      estimate: null,
     });
   });
 });

@@ -10,8 +10,9 @@ import type { Wire } from "../wire.ts";
 import { describeError } from "./AssumptionForm.tsx";
 
 // Company › Goals. For now, the bar (PRD 03, R10): the payback every
-// feature's case is judged against. Finance sets it; everyone sees it. The
-// strategic goals of PRD 02 will join this page.
+// feature's case is judged against. The Head of Product enters it, as the
+// goal Finance set; everyone sees it. The strategic goals of PRD 02 will
+// join this page.
 
 export interface CompanyGoalsProps {
   user: Wire<User>;
@@ -41,7 +42,7 @@ export function CompanyGoals(props: CompanyGoalsProps): JSX.Element {
             : t("goals.current", { months: bar.paybackMonths, name: bar.setBy, date: formatDate(bar.setOn, language) })}
         </p>
         <p className="small muted">{t("goals.countsFrom")}</p>
-        {props.user.role === "finance" ? <SetBarForm onSaved={loaded.reload} /> : <p className="small muted">{t("goals.financeOnly")}</p>}
+        {props.user.role === "head-of-product" ? <SetBarForm onSaved={loaded.reload} /> : <p className="small muted">{t("goals.financeOnly")}</p>}
       </section>
     </div>
   );

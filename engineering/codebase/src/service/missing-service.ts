@@ -11,6 +11,8 @@ import { readFeature } from "../storage/portfolio.ts";
 import { readSuggestion } from "../storage/suggestions.ts";
 import { getFeatureBar } from "./bar-service.ts";
 import { getBrief } from "./brief-service.ts";
+import { runCase } from "./case-service.ts";
+import type { CaseResults } from "./case-service.ts";
 import { ConflictError, NotFoundError } from "./errors.ts";
 import { acceptSuggestion, listInbox } from "./inbox-service.ts";
 
@@ -25,7 +27,11 @@ import { acceptSuggestion, listInbox } from "./inbox-service.ts";
 
 export function getMissing(database: DatabaseSync, featureId: string): MissingList {
   const feature: Feature = requireFeature(database, featureId);
-  const items: MissingItem[] = checkItems(getBrief(database, featureId), getFeatureBar(database, featureId).inForce);
+  const brief: Brief = getBrief(database, featureId);
+  const items: MissingItem[] = checkItems(brief, getFeatureBar(database, featureId).inForce);
+  if (needsJustification(database, feature, brief)) {
+    items.push({ kind: "check", topic: "justification" });
+  }
   const gaps: GapItem[] = acceptedGaps(database, feature.initiativeId);
   const assumed: AssumedStep[] = [];
   for (const gap of gaps) {
@@ -88,6 +94,27 @@ function checkItems(brief: Brief, bar: BarInForce): MissingItem[] {
     items.push({ kind: "check", topic: "bar" });
   }
   return items;
+}
+
+// A case that misses the bar needs the PM's word on why it's still worth
+// doing (decision log, 2026-11-18). The model says whether it misses: the
+// base scenario pays back after the bar, or not within the horizon. A case
+// that can't run yet (assumptions missing) isn't judged.
+function needsJustification(database: DatabaseSync, feature: Feature, brief: Brief): boolean {
+  if ((brief.answers.justification.current?.text ?? "") !== "") {
+    return false;
+  }
+  let results: CaseResults;
+  try {
+    results = runCase(database, feature.initiativeId);
+  } catch (error: unknown) {
+    if (error instanceof ConflictError) {
+      return false;
+    }
+    throw error;
+  }
+  const payback: number | null = results.scenarios.base.paybackMonth;
+  return payback === null || payback > results.targetPaybackMonth;
 }
 
 // Accepted gaps, in the order they were accepted (by date, then by id,

@@ -3,7 +3,7 @@ import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { ImplementationStep, Product } from "../../../src/domain/portfolio.ts";
 import type { FeatureSummary, FeatureView, Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { formatDate } from "../format.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
@@ -22,6 +22,7 @@ export interface FeaturesPageProps {
 // Features › All features: grouped by the product each belongs to.
 export function AllFeatures(props: FeaturesPageProps): JSX.Element {
   const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const withFeatures: Wire<ProductSummary[]> = props.portfolio.products.filter(
     (summary: Wire<ProductSummary>): boolean => summary.features.length > 0,
   );
@@ -33,9 +34,11 @@ export function AllFeatures(props: FeaturesPageProps): JSX.Element {
           <h1>{t("features.title")}</h1>
           <p className="muted">{t("features.subtitle")}</p>
         </div>
-        <button type="button" className="primary" onClick={(): void => props.navigate({ page: "features", section: "new" })}>
-          {t("product.addFeature")}
-        </button>
+        {canEdit && (
+          <button type="button" className="primary" onClick={(): void => props.navigate({ page: "features", section: "new" })}>
+            {t("product.addFeature")}
+          </button>
+        )}
       </div>
       {withFeatures.length === 0 && <p className="muted">{t("features.none")}</p>}
       {withFeatures.map(

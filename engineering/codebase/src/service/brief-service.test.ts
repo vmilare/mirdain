@@ -19,8 +19,8 @@ function databaseWithPix(): DatabaseSync {
 }
 
 describe("the questions", (): void => {
-  it("are four core answers and the optional change, in the screen's order", (): void => {
-    expect(BRIEF_QUESTIONS).toEqual(["customer", "need", "value", "ask", "change"]);
+  it("are four core answers, then the optional change and justification, in the screen's order", (): void => {
+    expect(BRIEF_QUESTIONS).toEqual(["customer", "need", "value", "ask", "change", "justification"]);
     const core: BriefQuestion[] = BRIEF_QUESTIONS.filter((question: BriefQuestion): boolean => QUESTION_PARTS[question] === "core");
     expect(core).toEqual(["customer", "need", "value", "ask"]);
   });

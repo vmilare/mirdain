@@ -63,6 +63,7 @@ function emptyAnswers(): Record<BriefQuestion, AnswerWithHistory> {
     value: noAnswer(),
     ask: noAnswer(),
     change: noAnswer(),
+    justification: noAnswer(),
   };
 }
 

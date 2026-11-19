@@ -33,7 +33,8 @@ In all: 295 → 355 tests.
 ## PRD 03's "done when", to check together
 
 1. Ana fills the Pix brief's core, and History shows an edited answer.
-2. Carla's bar shows read-only; Ana asks for 18 months; Carla approves; the case uses 18.
+2. The company's bar (12 months, entered by Rafael) shows read-only; the brief says the base case misses it; Ana writes why it's still worth doing, and the check leaves "what's still missing".
+6. Signed in as Carla (Finance), everything reads and nothing can be changed.
 3. Ana attaches the two screens and the survey.
 4. Claude reads the brief (`get_brief`, `get_attachment`) and proposes findings and gaps; or the fallback is loaded.
 5. "What's still missing" shows at least three gaps, retention evidence first; the second screen closes the confirmation request.

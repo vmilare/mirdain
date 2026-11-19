@@ -1506,3 +1506,19 @@ table.pnl tbody tr:last-child td {
 .missing-list li.done strong {
   text-decoration: line-through;
 }
+
+/* The `hidden` attribute must win over any class that sets `display`
+   (.actions is a flex row): it's how editing controls are hidden from a
+   reader (useCanEdit). */
+[hidden] {
+  display: none !important;
+}
+
+/* A short note at the top of every page, e.g. "you're reading as Finance". */
+.notice {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted);
+}

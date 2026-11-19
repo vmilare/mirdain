@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { JSX } from "react";
 import type { AssumptionKey, Unit } from "../../../src/domain/assumption.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import { AssumptionForm } from "./AssumptionForm.tsx";
 
@@ -16,6 +16,7 @@ export interface MissingAssumptionCardProps {
 // An assumption the template needs but the case doesn't have yet.
 export function MissingAssumptionCard(props: MissingAssumptionCardProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [editing, setEditing]: State<boolean> = useState<boolean>(false);
 
   function saved(): void {
@@ -27,7 +28,7 @@ export function MissingAssumptionCard(props: MissingAssumptionCardProps): JSX.El
     <article className="card missing">
       <h3>{t(`assumption.label.${props.assumptionKey}`)}</h3>
       <p className="value muted">—</p>
-      {!editing && (
+      {canEdit && !editing && (
         <div className="actions">
           <button onClick={(): void => setEditing(true)}>{t("assumption.edit")}</button>
         </div>

@@ -18,7 +18,8 @@ import { DEMO_COMPANY_BAR_MONTHS, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./tar
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
 import {
-  DEMO_FINANCE_USER,
+  DEMO_FINANCE_NAME,
+  DEMO_HEAD_OF_PRODUCT,
   DEMO_COMPANY,
   DEMO_PM_USERS,
   DEMO_PM_NAME,
@@ -102,17 +103,19 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
   }
 }
 
-// The company, its people and its products (PRD 01). Carla sets them up; Ana
-// proposes the Pix feature, whose case is the one loaded below.
+// The company, its people and its products (PRD 01). Rafael (Head of
+// Product) sets them up; Ana proposes the Pix feature, whose case is the one
+// loaded below.
 function loadPortfolio(database: DatabaseSync): void {
   saveCompany(database, DEMO_COMPANY);
-  insertUser(database, DEMO_FINANCE_USER);
-  const carla: User = findSignedInUser(database, DEMO_FINANCE_USER.id);
+  insertUser(database, DEMO_HEAD_OF_PRODUCT);
+  const rafael: User = findSignedInUser(database, DEMO_HEAD_OF_PRODUCT.id);
+  addUser(database, DEMO_FINANCE_NAME, "finance", rafael, SET_UP_ON);
   for (const name of DEMO_PM_USERS) {
-    addUser(database, name, "pm", carla, SET_UP_ON);
+    addUser(database, name, "pm", rafael, SET_UP_ON);
   }
-  loadProduct(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_MONTHS, carla.name);
-  loadProduct(database, PARTNER_CREDIT, PARTNER_CREDIT_MONTHS, carla.name);
+  loadProduct(database, DIGITAL_ACCOUNT, DIGITAL_ACCOUNT_MONTHS, rafael.name);
+  loadProduct(database, PARTNER_CREDIT, PARTNER_CREDIT_MONTHS, rafael.name);
   insertFeature(database, {
     id: "pix-through-the-chatbot",
     productId: DIGITAL_ACCOUNT.id,
@@ -127,11 +130,12 @@ function loadPortfolio(database: DatabaseSync): void {
   appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: REVISED_ON, changedBy: DEMO_PM_NAME });
 }
 
-// PRD 03: Carla's bar. The brief itself starts empty, for Ana to fill live;
-// the fallback adds what Claude would have proposed from it.
+// PRD 03: the company's bar, entered by Rafael. The brief itself starts
+// empty, for Ana to fill live; the fallback adds what Claude would have
+// proposed from it.
 function loadBrief(database: DatabaseSync, options: DemoOptions): void {
-  const carla: User = findSignedInUser(database, DEMO_FINANCE_USER.id);
-  setCompanyBar(database, DEMO_COMPANY_BAR_MONTHS, carla, SET_UP_ON);
+  const rafael: User = findSignedInUser(database, DEMO_HEAD_OF_PRODUCT.id);
+  setCompanyBar(database, DEMO_COMPANY_BAR_MONTHS, rafael, SET_UP_ON);
   if (!options.fallback) {
     return;
   }

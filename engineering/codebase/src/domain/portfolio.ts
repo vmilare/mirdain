@@ -49,14 +49,17 @@ export interface Feature {
 
 export type FeatureDetails = Pick<Feature, "name" | "description">;
 
-// Two roles (decision log, 2026-11-18): the PM, who builds cases, and Finance,
-// who manages access, sets the bar and approves exceptions to it.
-export type UserRole = "pm" | "finance";
+// Three roles (decision log, 2026-11-18). Every action stays with the
+// product team: the PM builds cases; the Head of Product builds cases too,
+// sets the company's bar and manages access. Finance only reads: the app is
+// not a workflow between Product and Finance.
+export type UserRole = "pm" | "head-of-product" | "finance";
 
-// A user the code has checked is Finance (user-service.ts, requireFinance).
-// A function that takes a FinanceUser can't be called without that check.
-export interface FinanceUser extends User {
-  role: "finance";
+// A user the code has checked is the Head of Product (user-service.ts,
+// requireHeadOfProduct). A function that takes one can't be called without
+// that check.
+export interface HeadOfProductUser extends User {
+  role: "head-of-product";
 }
 
 export interface User {

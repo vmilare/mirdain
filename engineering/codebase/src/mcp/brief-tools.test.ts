@@ -15,7 +15,7 @@ import { openDatabase } from "../storage/database.ts";
 import { createMcpServer } from "./server.ts";
 
 const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
-const CARLA: User = { ...ANA, id: "carla-mendes", name: "Carla Mendes", role: "finance" };
+const RAFAEL: User = { ...ANA, id: "rafael-costa", name: "Rafael Costa", role: "head-of-product" };
 const TODAY: string = "2026-11-18";
 
 const PNG: Uint8Array = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
@@ -26,7 +26,7 @@ let client: Client;
 
 beforeEach(async (): Promise<void> => {
   database = openDatabase(":memory:");
-  addProduct(database, { name: "Digital account", description: "Payment account" }, CARLA, "2026-10-20");
+  addProduct(database, { name: "Digital account", description: "Payment account" }, RAFAEL, "2026-10-20");
   addFeature(database, "digital-account", { name: "Pix", description: "Pix by chat", question: "Why?" }, ANA, "2026-10-20");
   const [clientSide, serverSide]: [InMemoryTransport, InMemoryTransport] = InMemoryTransport.createLinkedPair();
   await createMcpServer(database, (): string => TODAY).connect(serverSide);
@@ -46,7 +46,7 @@ function attach(kind: "screen" | "research", fileName: string, title: string, da
 describe("get_brief", (): void => {
   it("gives Claude the answers, the bar in force and the visible files", async (): Promise<void> => {
     saveBriefAnswer(database, "pix", "need", "Six taps to send a Pix", ANA, TODAY);
-    setCompanyBar(database, 12, CARLA, TODAY);
+    setCompanyBar(database, 12, RAFAEL, TODAY);
     const screen: Attachment = attach("screen", "draft.png", "The assistant drafts the Pix", PNG);
 
     const result: CallToolResult = await callTool("get_brief", { featureId: "pix" });
@@ -61,7 +61,7 @@ describe("get_brief", (): void => {
         theAsk: { part: "core", text: null },
         theChange: { part: "optional", text: null },
       },
-      bar: { paybackMonths: 12, source: "company", setBy: "Carla Mendes" },
+      bar: { paybackMonths: 12, source: "company", setBy: "Rafael Costa" },
       attachments: [{ id: screen.id, kind: "screen", title: "The assistant drafts the Pix", mediaType: "image/png" }],
       stillMissing: {
         open: ["Unanswered: targetCustomer", "Unanswered: valueProposition", "Unanswered: theAsk"],

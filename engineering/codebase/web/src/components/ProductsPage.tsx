@@ -3,7 +3,7 @@ import type { ChangeEvent, FormEvent, JSX } from "react";
 import type { Product } from "../../../src/domain/portfolio.ts";
 import type { Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { addProduct } from "../api.ts";
-import { messageOf, useText } from "../react-helpers.ts";
+import { messageOf, useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
@@ -17,6 +17,7 @@ export interface ExistingProductsProps {
 // Products › Existing (PRD 01, R3): what the company sells, one card each.
 export function ExistingProducts(props: ExistingProductsProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const companyName: string | undefined = props.portfolio.company?.name;
   const existing: Wire<ProductSummary[]> = props.portfolio.products.filter(
     (summary: Wire<ProductSummary>): boolean => summary.product.kind === "existing",
@@ -31,9 +32,11 @@ export function ExistingProducts(props: ExistingProductsProps): JSX.Element {
             {companyName === undefined ? t("products.subtitleNoCompany") : t("products.subtitle", { company: companyName })}
           </p>
         </div>
-        <button type="button" onClick={(): void => props.navigate({ page: "products", section: "new" })}>
-          {t("products.add")}
-        </button>
+        {canEdit && (
+          <button type="button" onClick={(): void => props.navigate({ page: "products", section: "new" })}>
+            {t("products.add")}
+          </button>
+        )}
       </div>
       {existing.length === 0 && <p className="muted">{t("products.none")}</p>}
       <div className="products">
@@ -67,8 +70,9 @@ export interface NewProductPageProps {
 
 // Products › New product: a product the company sells today. Hypothetical
 // products get their own form with PRD 08.
-export function NewProductPage(props: NewProductPageProps): JSX.Element {
+export function NewProductPage(props: NewProductPageProps): JSX.Element | null {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [name, setName]: State<string> = useState<string>("");
   const [description, setDescription]: State<string> = useState<string>("");
   const [error, setError]: State<string> = useState<string>("");
@@ -87,6 +91,10 @@ export function NewProductPage(props: NewProductPageProps): JSX.Element {
     }
   }
 
+  // Finance only reads: no form to offer.
+  if (!canEdit) {
+    return null;
+  }
   return (
     <div className="stack">
       <div className="page-head">

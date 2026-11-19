@@ -1,5 +1,13 @@
 # Code summary: U2 the bar
 
+> **Revised 2026-11-18:** exceptions and approvals were removed the same day
+> (decision log). The Head of Product sets the bar (`requireHeadOfProduct`,
+> with `HeadOfProductUser`); the precedence is company, then estimate, then
+> the case's own target; a missed bar asks for the PM's justification
+> (`missing-service.ts`). The tables `bar_exceptions` and the routes for
+> exceptions are gone (schema version 4). What follows describes the first
+> build.
+
 ## What was built
 
 - **Domain:** company bar, PM estimate, exception (`waiting`, `approved` or `rejected`), the bar in force and its source.

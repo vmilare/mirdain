@@ -4,7 +4,7 @@ import type { Product } from "../../../src/domain/portfolio.ts";
 import type { FeatureSummary, FeatureView, ProductSummary } from "../../../src/service/portfolio-service.ts";
 import { fetchProduct, renameProduct } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { messageOf, useLoader, useText } from "../react-helpers.ts";
+import { messageOf, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
@@ -64,6 +64,7 @@ interface ProductHeadProps {
 
 function ProductHead(props: ProductHeadProps): JSX.Element {
   const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [editing, setEditing]: State<boolean> = useState<boolean>(false);
   const [name, setName]: State<string> = useState<string>(props.product.name);
   const [description, setDescription]: State<string> = useState<string>(props.product.description);
@@ -125,9 +126,11 @@ function ProductHead(props: ProductHeadProps): JSX.Element {
         <h1>{props.product.name}</h1>
         {props.product.description !== "" && <p className="muted">{props.product.description}</p>}
       </div>
-      <button type="button" onClick={(): void => setEditing(true)}>
-        {t("product.rename")}
-      </button>
+      {canEdit && (
+        <button type="button" onClick={(): void => setEditing(true)}>
+          {t("product.rename")}
+        </button>
+      )}
     </div>
   );
 }
@@ -141,6 +144,7 @@ interface FeatureListProps {
 function FeatureList(props: FeatureListProps): JSX.Element {
   const { t, language }: Text = useText();
   const [adding, setAdding]: State<boolean> = useState<boolean>(false);
+  const canEdit: boolean = useCanEdit();
   const features: Wire<FeatureSummary[]> = props.summary.features;
 
   return (
@@ -150,7 +154,7 @@ function FeatureList(props: FeatureListProps): JSX.Element {
           <h2>{t("product.features")}</h2>
           <p className="small muted">{t("product.featuresSub")}</p>
         </div>
-        {!adding && (
+        {canEdit && !adding && (
           <button className="primary" type="button" onClick={(): void => setAdding(true)}>
             {t("product.addFeature")}
           </button>

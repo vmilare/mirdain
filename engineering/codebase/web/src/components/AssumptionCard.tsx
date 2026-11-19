@@ -5,7 +5,7 @@ import type { AssumptionFlag } from "../../../src/ledger/confidence.ts";
 import type { AssumptionView } from "../../../src/service/case-service.ts";
 import { flagSentence } from "../flag-text.ts";
 import { formatDate, formatValue } from "../format.ts";
-import { useText } from "../react-helpers.ts";
+import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { AssumptionForm } from "./AssumptionForm.tsx";
@@ -24,6 +24,7 @@ type Mode = "reading" | "editing" | "adding-evidence";
 // owns it, where it came from, how confident we are and why.
 export function AssumptionCard(props: AssumptionCardProps): JSX.Element {
   const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
   const [mode, setMode]: State<Mode> = useState<Mode>("reading");
   const assumption: Wire<Assumption> = props.view.assumption;
   const current: Wire<AssumptionRevision> = assumption.current;
@@ -111,7 +112,7 @@ export function AssumptionCard(props: AssumptionCardProps): JSX.Element {
         </details>
       )}
 
-      {mode === "reading" && (
+      {canEdit && mode === "reading" && (
         <div className="actions">
           <button onClick={(): void => setMode("editing")}>{t("assumption.edit")}</button>
           <button onClick={(): void => setMode("adding-evidence")}>{t("assumption.addEvidence")}</button>

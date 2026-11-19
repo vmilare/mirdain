@@ -10,6 +10,17 @@ AI-DLC stage 2.3: Requirements Analysis.
   feature has an implementation status. Users are PM or Finance (decision
   log, 2026-11-18; the change to PRD 01's code is already made).
 
+> **Revised 2026-11-18 (decision log, "The product team acts; Finance
+> reads").** FR5 to FR7 changed after they were built: the Head of Product
+> enters the company's bar; there are no exceptions and no approvals; the
+> bar in force is the company's, else the PM's estimate, else the case's
+> own target. When the model says the base case misses the bar, the brief
+> asks for the PM's justification (a sixth answer, `justification`, with
+> history), and "what's still missing" lists it until it's written. Roles
+> are PM, Head of Product and Finance; the API refuses every change from
+> Finance, and the screens hide editing controls from it. Where this file
+> still says Finance approves, read the box.
+
 ## The idea in one paragraph
 
 Today a feature is a name, a sentence and a case with default numbers.
