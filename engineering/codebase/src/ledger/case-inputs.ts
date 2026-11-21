@@ -29,7 +29,17 @@ export function buildCaseInputs(
     }
     return assumption.current.values[scenario];
   }
+  return inputsFromValues(initiative, valueOf);
+}
 
+// The model's inputs from any way of reading one value per key. The server
+// reads a scenario of the stored case (above); the web app reads the base
+// values with the PM's dragged ones on top, to rerun the model in the
+// browser as the PM explores (PRD 05, R5).
+export function inputsFromValues(
+  initiative: Pick<Initiative, "horizonMonths" | "launchMonth">,
+  valueOf: (key: AssumptionKey) => Decimal,
+): RetentionCaseInputs {
   return {
     horizonMonths: initiative.horizonMonths,
     launchMonth: initiative.launchMonth,

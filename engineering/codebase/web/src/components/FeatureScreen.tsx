@@ -13,6 +13,7 @@ import type { Wire } from "../wire.ts";
 import { BriefScreen } from "./BriefScreen.tsx";
 import { DecisionRecord, ReopenStep } from "./DecisionRecord.tsx";
 import { FinishStep, Journey } from "./Journey.tsx";
+import { IdeationScreen } from "./IdeationScreen.tsx";
 import { LeverMapScreen } from "./LeverMap.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
@@ -134,6 +135,14 @@ function StepScreen(props: StepScreenProps): JSX.Element {
         />
       );
     case "ideation":
+      return (
+        <IdeationScreen
+          featureId={props.view.feature.id}
+          initiativeId={props.view.feature.initiativeId}
+          user={props.user}
+          onChanged={props.onChanged}
+        />
+      );
     case "pitch":
     case "approved":
       return <ComingScreen step={props.step} />;
@@ -159,7 +168,7 @@ function IdeaScreen(props: IdeaScreenProps): JSX.Element {
 }
 
 interface ComingScreenProps {
-  step: "ideation" | "pitch" | "approved";
+  step: "pitch" | "approved";
 }
 
 // Steps whose screens come with PRDs 05 and 06.

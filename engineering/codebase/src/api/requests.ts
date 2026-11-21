@@ -53,7 +53,7 @@ export const changeAssumptionSchema: z.ZodType<ChangeAssumptionRequest> = z.obje
     confidence: confidenceSchema,
     owner: requiredTextSchema,
     reason: requiredTextSchema,
-    source: z.enum(["manual", "import"]),
+    source: z.enum(["manual", "import", "ideation"]),
   }),
 });
 

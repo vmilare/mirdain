@@ -83,7 +83,7 @@ export interface AssumptionChange {
   confidence: Confidence;
   owner: string;
   reason: string;
-  source: "manual" | "import";
+  source: "manual" | "import" | "ideation";
 }
 
 export function createInitiative(database: DatabaseSync, initiative: Initiative): void {

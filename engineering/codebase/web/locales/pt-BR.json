@@ -158,7 +158,6 @@
       "proposedBy": "Proposta por {{name}} em {{date}}"
     },
     "coming": {
-      "ideation": "A ideação de valor vem a seguir: as ideias do analista, cada uma com seu efeito nos números, e um what-if ao vivo nas alavancas (PRD 05).",
       "pitch": "O pitch vem depois da ideação: a página do caso e a planilha Excel para o CFO (PRD 06).",
       "approved": "A aprovação do CFO é registrada com o pitch (PRD 06)."
     },
@@ -187,7 +186,8 @@
       "link": "ligação com {{lever}}",
       "insight": "card do analista: {{title}}",
       "values": "valores para {{assumption}}",
-      "gapClosed": "Lacuna fechada: “{{title}}”"
+      "gapClosed": "Lacuna fechada: “{{title}}”",
+      "kept": "Manteve {{assumption}} em {{value}}"
     },
     "reopen": {
       "title": "Reabrir {{step}}",
@@ -327,7 +327,8 @@
     "manual": "digitado",
     "AI suggestion": "sugestão da IA",
     "import": "importado",
-    "lever map": "do mapa de alavancas"
+    "lever map": "do mapa de alavancas",
+    "ideation": "mantido na ideação"
   },
   "evidenceType": {
     "guess": "Palpite nosso",
@@ -784,5 +785,103 @@
     "proposalsSub": "Faixas de benchmark e as alavancas que esta funcionalidade move. Nada muda no mapa até você aceitar.",
     "accept": "Aceitar",
     "reject": "Rejeitar"
+  },
+  "ideation": {
+    "strip": {
+      "title": "Cenário base, ao vivo",
+      "netImpact": "Impacto líquido, {{months}} meses",
+      "payback": "Payback",
+      "paybackMonth": "mês {{month}}",
+      "noPayback": "não em {{months}} meses",
+      "bar": "barra: mês {{month}}",
+      "meets": "cumpre a barra",
+      "misses_one": "perde a barra por {{count}} mês",
+      "misses_other": "perde a barra por {{count}} meses",
+      "missesNever": "perde a barra",
+      "breakEven": "Ponto de equilíbrio",
+      "breakEvenGain": "um ganho de retenção de {{points}} faz o payback até o mês {{month}}",
+      "breakEvenUnprofitable": "cada usuário retido custa mais do que traz",
+      "breakEvenOutOfReach": "nenhum ganho de retenção faz o payback até o mês {{month}}",
+      "exploring": "Explorando: nada é salvo até você manter um valor.",
+      "reset": "Voltar"
+    },
+    "template": "O P&L usa as linhas do modelo padrão até a configuração da empresa assinar as da própria empresa.",
+    "bet": {
+      "title": "A aposta da funcionalidade",
+      "sub": "Arraste um valor para ver o caso se mover. Cada premissa fica sob a alavanca do negócio que ela move.",
+      "investment": "O investimento da funcionalidade",
+      "linked": "ligada no mapa de alavancas",
+      "fixed": "o mesmo em todos os cenários",
+      "keep": "Manter este valor",
+      "keepReason": "Por que manter {{value}}?",
+      "keepPlaceholder": "ex.: Até o piloto medir, o limite inferior da pesquisa",
+      "keepSave": "Manter",
+      "cancel": "Cancelar",
+      "meta": "{{owner}} · confiança {{confidence}} · {{source}}",
+      "was": "salvo: {{value}}"
+    },
+    "business": {
+      "title": "O negócio, do mapa de alavancas",
+      "sub": "Somente leitura aqui. Para mudar um, reabra o mapa de alavancas."
+    },
+    "scenarios": {
+      "title": "Três cenários",
+      "sub": "Os números do negócio são os mesmos nos três; a aposta da funcionalidade varia.",
+      "payback": "Payback",
+      "netImpact": "Impacto líquido, {{months}} meses",
+      "dcf": "Valor, DCF",
+      "evSales": "Valor, EV/Receita",
+      "valuation": "A {{rate}} ao ano e {{multiple}}× a receita líquida, definidos por {{name}} em {{date}}. {{source}}",
+      "noValuation": "O valor aparece quando o Head of Product definir a taxa de desconto e o múltiplo EV/Receita em Empresa › Metas."
+    },
+    "years": {
+      "title": "P&L por ano, cenário base, ao vivo",
+      "year": "Ano {{year}}",
+      "grossRevenue": "Receita bruta",
+      "netRevenue": "Receita líquida",
+      "totalCosts": "Custos",
+      "netImpact": "Impacto líquido",
+      "cumulative": "Impacto líquido acumulado"
+    },
+    "panel": {
+      "title": "O analista",
+      "sub": "Cards do Claude. Nada muda o caso até você decidir.",
+      "waiting_one": "{{count}} aguardando",
+      "waiting_other": "{{count}} aguardando",
+      "empty": "Nenhum card ainda. Pergunte ao seu Claude o que ele acha deste caso.",
+      "kind": {
+        "analogue": "Análogo",
+        "benchmark": "Faixa de referência",
+        "challenge": "Desafio",
+        "risk": "Risco"
+      },
+      "soWhat": "E daí para o seu caso",
+      "noSource": "Sem fonte: uma hipótese, não um fato",
+      "effect": "O payback vai de {{now}} para {{with}}",
+      "effectSame": "O payback fica em {{now}}",
+      "monthShort": "mês {{month}}",
+      "never": "nunca",
+      "adopt": "Adotar",
+      "adapt": "Adaptar",
+      "dismiss": "Descartar",
+      "adoptAdapted": "Adotar com estes valores",
+      "adopted": "Adotado por {{name}} em {{date}}",
+      "dismissed": "Descartado por {{name}} em {{date}}",
+      "noLongerApplies": "Este número agora vem do mapa de alavancas; proponha uma faixa lá. Este card só pode ser descartado.",
+      "proposedBy": "{{who}} · {{date}}",
+      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
+    },
+    "valuation": {
+      "title": "Avaliando um caso",
+      "sub": "O caso de cada funcionalidade é avaliado de duas formas com estes valores: DCF à taxa de desconto e EV/Receita ao múltiplo.",
+      "rate": "Taxa de desconto, % ao ano",
+      "multiple": "Múltiplo EV/Receita (×)",
+      "source": "De onde vêm",
+      "sourcePlaceholder": "ex.: Memorando de orçamento 2027 do Financeiro; EV/Receita de bancos digitais listados",
+      "save": "Salvar",
+      "current": "{{rate}} ao ano e {{multiple}}×, definidos por {{name}} em {{date}}: {{source}}",
+      "none": "Ainda não definidos.",
+      "onlyHead": "Só o Head of Product define estes valores."
+    }
   }
 }

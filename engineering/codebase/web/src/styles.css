@@ -1768,3 +1768,164 @@ table.pnl tbody tr:last-child td {
 .decision-group .eyebrow {
   margin: 0;
 }
+
+/* Value ideation (PRD 05): the case on the left, the analyst on the right;
+   one column on narrow screens, the panel below. */
+.ideation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .ideation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The result strip. `position: sticky` keeps it in its place in the page
+   until scrolling would carry it off the top; then it stays pinned at
+   `top`, so the result is always in view while the PM drags (R1). */
+.result-strip {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.result-strip.is-exploring {
+  border-color: var(--accent);
+}
+
+.strip-item {
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.strip-item strong {
+  font-size: 20px;
+}
+
+.strip-exploring {
+  margin-left: auto;
+  align-content: center;
+}
+
+.bet-group {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.bet-group .eyebrow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+
+.bet-row {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+}
+
+.bet-row.is-explored {
+  background: var(--accent-soft);
+}
+
+.bet-row p {
+  margin: 0;
+}
+
+.bet-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bet-row input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.scenarios-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.scenarios-table th,
+.scenarios-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.scenarios-table .num {
+  text-align: right;
+}
+
+.business-numbers {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.analyst-panel {
+  position: sticky;
+  top: 0;
+  max-height: 100vh;
+  overflow-y: auto;
+}
+
+@media (max-width: 960px) {
+  .analyst-panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+.analyst-card .card-title {
+  font-size: 15px;
+  margin: 0;
+}
+
+.analyst-card p {
+  margin: 0;
+}
+
+.analyst-card.is-dismissed .card-title {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.ai-mark {
+  color: var(--ai);
+}
+
+.card-sources li::before {
+  content: "↗ ";
+}
+
+.card-effect {
+  font-weight: 600;
+  color: var(--data);
+}
+
+.adapt-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}

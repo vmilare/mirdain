@@ -98,7 +98,7 @@ export const evidenceTypeSchema: z.ZodType<EvidenceType> = z.enum([
 
 // "lever map" is left out on purpose: a lever's value is read, never stored
 // as a case's revision (PRD 05, 2026-11-20).
-export const assumptionSourceSchema: z.ZodType<AssumptionSource> = z.enum(["manual", "AI suggestion", "import"]);
+export const assumptionSourceSchema: z.ZodType<AssumptionSource> = z.enum(["manual", "AI suggestion", "import", "ideation"]);
 
 export const scenarioNameSchema: z.ZodType<ScenarioName> = z.enum(["pessimistic", "base", "optimistic"]);
 

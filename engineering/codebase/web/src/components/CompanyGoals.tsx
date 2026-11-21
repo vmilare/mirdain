@@ -8,6 +8,7 @@ import { useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
+import { ValuationSettings } from "./ValuationSettings.tsx";
 
 // Company › Goals. For now, the bar (PRD 03, R10): the payback every
 // feature's case is judged against. The Head of Product enters it, as the
@@ -44,6 +45,7 @@ export function CompanyGoals(props: CompanyGoalsProps): JSX.Element {
         <p className="small muted">{t("goals.countsFrom")}</p>
         {props.user.role === "head-of-product" ? <SetBarForm onSaved={loaded.reload} /> : <p className="small muted">{t("goals.financeOnly")}</p>}
       </section>
+      <ValuationSettings user={props.user} />
     </div>
   );
 }

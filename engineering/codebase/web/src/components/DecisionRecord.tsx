@@ -6,7 +6,8 @@ import type { ImplementationStep } from "../../../src/domain/portfolio.ts";
 import type { SuggestionPayload } from "../../../src/domain/suggestion.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { reopenStep } from "../api.ts";
-import { formatDate } from "../format.ts";
+import { RETENTION_TEMPLATE } from "../../../src/ledger/retention-template.ts";
+import { formatDate, formatValue } from "../format.ts";
 import { formatLever } from "../lever-format.ts";
 import type { Language } from "../i18n.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
@@ -92,6 +93,7 @@ function markOf(decision: Wire<Decision>): Mark {
     case "answer":
     case "bar":
     case "gap-closed":
+    case "kept":
       return "plain";
   }
 }
@@ -139,6 +141,18 @@ function DecisionText(props: DecisionTextProps): JSX.Element {
         <>
           <p>{t("journey.record.gapClosed", { title: decision.title })}</p>
           {decision.finding !== "" && <blockquote className="decision-quote">{decision.finding}</blockquote>}
+        </>
+      );
+    case "kept":
+      return (
+        <>
+          <p>
+            {t("journey.record.kept", {
+              assumption: t(`assumption.label.${decision.key}`),
+              value: formatValue(decision.base, RETENTION_TEMPLATE[decision.key].unit, props.language),
+            })}
+          </p>
+          <blockquote className="decision-quote">{decision.reason}</blockquote>
         </>
       );
   }

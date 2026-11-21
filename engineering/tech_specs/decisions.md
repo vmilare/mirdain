@@ -17,6 +17,27 @@ Format for each entry:
 
 ---
 
+### 2026-11-20: The model also runs in the browser, for live what-if
+- **Context:** PRD 05, R5: dragging a feature assumption must move payback
+  and the P&L "at once", and save nothing. Until now the web app imported
+  only types from the server (`wire.ts`); every number came over HTTP.
+- **Options:** (a) call the API on every slider move; (b) call it on
+  release only; (c) run the same model module in the browser.
+- **Decision:** (c). The web app imports the pure model
+  (`src/model/`, `src/ledger/case-inputs.ts`) and runs the base scenario
+  with the dragged values on top (`web/src/what-if.ts`). Saving still goes
+  through the API ("Keep this value", with a reason). Scenarios, value and
+  card effects stay computed on the server.
+- **Why:** the model is pure by design (core principle 1): no network, no
+  date, no randomness, so it runs anywhere. Measured: 0.35 ms per 36-month
+  run, 12 ms for the break-even search, well under a frame. (a) would make
+  every move a round trip; (b) loses "feel which assumptions matter". A
+  test checks the browser's results equal the server's exactly. Learning
+  value: one module, two runtimes.
+- **Consequences:** model code must stay free of Node-only imports (it is
+  today); decimal.js ships to the browser (about 30 kB). Numbers on screen
+  are still the model's, never the screen's.
+
 ### 2026-11-18: A brief's files live in SQLite and reach Claude as MCP content
 - **Context:** PRD 03 lets the PM attach screens and research, and the PM's
   Claude must read them. The PRD named "can MCP hand Claude a PDF?" as its

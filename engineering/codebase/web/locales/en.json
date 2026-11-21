@@ -158,7 +158,6 @@
       "proposedBy": "Proposed by {{name}} on {{date}}"
     },
     "coming": {
-      "ideation": "Value ideation comes next: the analyst's ideas, each with its effect on the numbers, and a live what-if on the levers (PRD 05).",
       "pitch": "The pitch comes after ideation: the case page and the Excel sheet for the CFO (PRD 06).",
       "approved": "The CFO's approval is recorded with the pitch (PRD 06)."
     },
@@ -187,7 +186,8 @@
       "link": "link to {{lever}}",
       "insight": "analyst card: {{title}}",
       "values": "values for {{assumption}}",
-      "gapClosed": "Closed the gap “{{title}}”"
+      "gapClosed": "Closed the gap “{{title}}”",
+      "kept": "Kept {{assumption}} at {{value}}"
     },
     "reopen": {
       "title": "Reopen {{step}}",
@@ -327,7 +327,8 @@
     "manual": "entered by hand",
     "AI suggestion": "AI suggestion",
     "import": "imported",
-    "lever map": "from the lever map"
+    "lever map": "from the lever map",
+    "ideation": "kept in ideation"
   },
   "evidenceType": {
     "guess": "Our guess",
@@ -784,5 +785,103 @@
     "proposalsSub": "Benchmark ranges and the levers this feature moves. Nothing changes on the map until you accept.",
     "accept": "Accept",
     "reject": "Reject"
+  },
+  "ideation": {
+    "strip": {
+      "title": "Base scenario, live",
+      "netImpact": "Net impact, {{months}} months",
+      "payback": "Payback",
+      "paybackMonth": "month {{month}}",
+      "noPayback": "not within {{months}} months",
+      "bar": "bar: month {{month}}",
+      "meets": "meets the bar",
+      "misses_one": "misses the bar by {{count}} month",
+      "misses_other": "misses the bar by {{count}} months",
+      "missesNever": "misses the bar",
+      "breakEven": "Break-even",
+      "breakEvenGain": "a retention gain of {{points}} pays back by month {{month}}",
+      "breakEvenUnprofitable": "each retained user costs more than they bring",
+      "breakEvenOutOfReach": "no retention gain pays back by month {{month}}",
+      "exploring": "Exploring: nothing is saved until you keep a value.",
+      "reset": "Reset"
+    },
+    "template": "The P&L uses the standard template's lines until company setup signs the company's own.",
+    "bet": {
+      "title": "The feature's bet",
+      "sub": "Drag a value to see the case move. Each assumption sits under the lever of the business it moves.",
+      "investment": "The feature's investment",
+      "linked": "linked on the lever map",
+      "fixed": "the same in every scenario",
+      "keep": "Keep this value",
+      "keepReason": "Why keep {{value}}?",
+      "keepPlaceholder": "e.g. Until the pilot measures it, the survey's lower bound",
+      "keepSave": "Keep",
+      "cancel": "Cancel",
+      "meta": "{{owner}} · {{confidence}} confidence · {{source}}",
+      "was": "saved: {{value}}"
+    },
+    "business": {
+      "title": "The business, from the lever map",
+      "sub": "Read-only here. To change one, reopen the lever map."
+    },
+    "scenarios": {
+      "title": "Three scenarios",
+      "sub": "The business numbers are the same in all three; the feature's bet varies.",
+      "payback": "Payback",
+      "netImpact": "Net impact, {{months}} months",
+      "dcf": "Value, DCF",
+      "evSales": "Value, EV/Sales",
+      "valuation": "At {{rate}} a year and {{multiple}}× net revenue, set by {{name}} on {{date}}. {{source}}",
+      "noValuation": "Value appears once the Head of Product sets the discount rate and the EV/Sales multiple in Company › Goals."
+    },
+    "years": {
+      "title": "P&L by year, base scenario, live",
+      "year": "Year {{year}}",
+      "grossRevenue": "Gross revenue",
+      "netRevenue": "Net revenue",
+      "totalCosts": "Costs",
+      "netImpact": "Net impact",
+      "cumulative": "Cumulative net impact"
+    },
+    "panel": {
+      "title": "The analyst",
+      "sub": "Cards from Claude. Nothing changes the case until you decide.",
+      "waiting_one": "{{count}} waiting",
+      "waiting_other": "{{count}} waiting",
+      "empty": "No cards yet. Ask your Claude what it thinks of this case.",
+      "kind": {
+        "analogue": "Analogue",
+        "benchmark": "Benchmark range",
+        "challenge": "Challenge",
+        "risk": "Risk"
+      },
+      "soWhat": "So what for your case",
+      "noSource": "No source: a hypothesis, not a fact",
+      "effect": "Payback moves from {{now}} to {{with}}",
+      "effectSame": "Payback stays at {{now}}",
+      "monthShort": "month {{month}}",
+      "never": "never",
+      "adopt": "Adopt",
+      "adapt": "Adapt",
+      "dismiss": "Dismiss",
+      "adoptAdapted": "Adopt with these values",
+      "adopted": "Adopted by {{name}} on {{date}}",
+      "dismissed": "Dismissed by {{name}} on {{date}}",
+      "noLongerApplies": "This number now comes from the lever map; propose a range there instead. This card can only be dismissed.",
+      "proposedBy": "{{who}} · {{date}}",
+      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
+    },
+    "valuation": {
+      "title": "Valuing a case",
+      "sub": "Every feature's case is valued two ways with these: DCF at the discount rate, and EV/Sales at the multiple.",
+      "rate": "Discount rate, % a year",
+      "multiple": "EV/Sales multiple (×)",
+      "source": "Where they come from",
+      "sourcePlaceholder": "e.g. Finance's 2027 budget memo; listed digital banks' EV/Sales",
+      "save": "Save",
+      "current": "{{rate}} a year and {{multiple}}×, set by {{name}} on {{date}}: {{source}}",
+      "none": "Not set yet.",
+      "onlyHead": "Only the Head of Product sets these."
+    }
   }
 }

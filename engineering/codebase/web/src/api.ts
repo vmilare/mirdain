@@ -1,6 +1,6 @@
 import type { FieldIssue } from "../../src/api/app.ts";
 import type { AddEvidenceRequest } from "../../src/api/requests.ts";
-import type { Assumption, AssumptionKey } from "../../src/domain/assumption.ts";
+import type { Assumption, AssumptionKey, ScenarioValues } from "../../src/domain/assumption.ts";
 import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts";
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
@@ -10,9 +10,11 @@ import type { ImplementationStep, Product, ProductDetails, User, UserRole } from
 import type { Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
 import type { AppliedFinding } from "../../src/service/missing-service.ts";
-import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
+import type { AnalystCard } from "../../src/service/card-service.ts";
+import type { AssumptionChange, CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { LeverMap } from "../../src/service/lever-map-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
+import type { ValuationChange, ValuationHistory } from "../../src/service/valuation-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
 import { savedUserId } from "./session.ts";
 import type { Wire } from "./wire.ts";
@@ -269,6 +271,32 @@ export function acceptSuggestion(suggestionId: number, owner: string): Promise<W
 
 export function rejectSuggestion(suggestionId: number): Promise<Wire<Suggestion>> {
   return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/reject`, {});
+}
+
+// ---- Value ideation (PRD 05) ----
+
+export function fetchCards(featureId: string): Promise<Wire<AnalystCard[]>> {
+  return call<AnalystCard[]>("GET", `/api/features/${encodeURIComponent(featureId)}/cards`, undefined);
+}
+
+// R4: adopt a benchmark with the PM's own values.
+export function adaptSuggestion(suggestionId: number, owner: string, values: Wire<ScenarioValues>): Promise<Wire<Suggestion>> {
+  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/adapt`, { owner: owner, values: values });
+}
+
+// R6: keep an explored value, with a reason. A new revision; the old one
+// stays in the history.
+export function keepValue(initiativeId: string, key: AssumptionKey, change: Wire<AssumptionChange>): Promise<Wire<Assumption>> {
+  return call<Assumption>("PUT", `${caseUrl(initiativeId)}/assumptions/${key}`, { change: change });
+}
+
+// R9: the company's valuation settings, beside the bar.
+export function fetchValuation(): Promise<Wire<ValuationHistory>> {
+  return call<ValuationHistory>("GET", "/api/company/valuation", undefined);
+}
+
+export function setValuation(change: Wire<ValuationChange>): Promise<Wire<ValuationHistory>> {
+  return call<ValuationHistory>("PUT", "/api/company/valuation", change);
 }
 
 export interface ImportResult {

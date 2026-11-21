@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { Assumption, AssumptionRevision } from "../domain/assumption.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import type { AnswerWithHistory, Brief } from "../domain/brief.ts";
 import type { BarInForce } from "../domain/bar.ts";
@@ -10,6 +11,7 @@ import type { Suggestion, SuggestionPayload } from "../domain/suggestion.ts";
 import { readGapClosures } from "../storage/gap-closures.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
 import { getFeatureBar } from "./bar-service.ts";
+import { readCaseAssumptions } from "./case-assumptions.ts";
 import { getBrief } from "./brief-service.ts";
 import { getFeature } from "./portfolio-service.ts";
 import type { FeatureView } from "./portfolio-service.ts";
@@ -30,6 +32,7 @@ export function getDecisions(database: DatabaseSync, featureId: string): Decisio
   const suggestions: Suggestion[] = listSuggestions(database, initiativeId, null);
   entries.push(...decidedSuggestions(suggestions));
   entries.push(...closedGaps(suggestions, readGapClosures(database, initiativeId)));
+  entries.push(...keptValues(readCaseAssumptions(database, initiativeId)));
   return sortedByStepAndDate(entries);
 }
 
@@ -143,6 +146,25 @@ function closedGaps(suggestions: Suggestion[], closures: Map<number, GapClosure>
       decidedOn: closure.closedOn,
       decision: { kind: "gap-closed", title: suggestion.payload.title, reason: closure.reason, finding: closure.finding },
     });
+  }
+  return entries;
+}
+
+// Every revision the PM kept in ideation, current or earlier.
+function keptValues(assumptions: Assumption[]): DecisionEntry[] {
+  const entries: DecisionEntry[] = [];
+  for (const assumption of assumptions) {
+    const revisions: AssumptionRevision[] = assumption.history.concat([assumption.current]);
+    for (const revision of revisions) {
+      if (revision.source === "ideation") {
+        entries.push({
+          step: "ideation",
+          decidedBy: revision.changedBy,
+          decidedOn: revision.changedOn,
+          decision: { kind: "kept", key: assumption.key, base: revision.values.base, reason: revision.reason },
+        });
+      }
+    }
   }
   return entries;
 }

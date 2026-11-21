@@ -1,4 +1,5 @@
-import type { IsoDate } from "./assumption.ts";
+import type { AssumptionKey, IsoDate } from "./assumption.ts";
+import type { Decimal } from "../model/decimal.ts";
 import type { BriefQuestion } from "./brief.ts";
 import type { ClosedReason } from "./missing.ts";
 import type { ImplementationStep } from "./portfolio.ts";
@@ -59,7 +60,9 @@ export type Decision =
   // An analyst's proposal accepted or rejected.
   | { kind: "suggestion"; status: "accepted" | "rejected"; payload: SuggestionPayload }
   // A gap closed, with what the PM found.
-  | { kind: "gap-closed"; title: string; reason: ClosedReason; finding: string };
+  | { kind: "gap-closed"; title: string; reason: ClosedReason; finding: string }
+  // A value the PM kept in ideation, and why (PRD 05, R6).
+  | { kind: "kept"; key: AssumptionKey; base: Decimal; reason: string };
 
 export interface DecisionEntry {
   // The step the decision belongs to.
