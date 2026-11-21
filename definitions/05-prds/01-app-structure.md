@@ -40,7 +40,7 @@
 >   a feature moves on only when its step is finished (brief: core
 >   answers, bar, justification if it misses; lever map: every proposal
 >   decided, one lever linked). Later steps stay locked (decision log).
->   A finished step opens look-only, with its decision record; going back
+>   A finished step shows only its decisions (not its screen); going back
 >   reopens a step with a reason. The last step is "Approved".
 > - **Section 8, non-goals:** "roles and permissions" is replaced by "roles
 >   beyond PM and Finance" (2026-11-18). Tracking after launch stays out.

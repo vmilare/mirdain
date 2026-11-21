@@ -6,7 +6,7 @@ import type { ImplementationStep, User } from "../../../src/domain/portfolio.ts"
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { fetchDecisions, fetchFeature, fetchStepCheck } from "../api.ts";
 import { formatDate } from "../format.ts";
-import { CanEditContext, useCanEdit, useLoader, useText } from "../react-helpers.ts";
+import { useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
@@ -32,7 +32,7 @@ export interface FeatureScreenProps {
 // One feature (PRD 01, R4 and R16): where it sits, then its journey as the
 // page's only menu (decision log, 2026-11-20). The current step opens to
 // work on, with what's left to finish it at the foot. A finished step opens
-// to look at: its decisions, its screen read-only, and a way to reopen it.
+// to look at: only the decisions made in it, and a way to reopen it.
 export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   const { t }: Text = useText();
   const [round, setRound]: State<number> = useState<number>(0);
@@ -43,8 +43,6 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
     (): Promise<Wire<DecisionEntry[]>> => fetchDecisions(props.featureId),
     `decisions:${key}`,
   );
-  // Finance reads everything; nobody edits a finished step.
-  const canEditByRole: boolean = useCanEdit();
 
   // An answer saved or a proposal decided may finish the step.
   function changed(): void {
@@ -91,9 +89,9 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
       <Journey status={view.status} open={shown} onOpen={open} />
       {isFinishedStep && <p className="notice small">{t("journey.record.lookOnly")}</p>}
       {decisions.data !== null && <DecisionRecord key={shown} step={shown} decisions={decisions.data} open={isFinishedStep} />}
-      <CanEditContext.Provider value={canEditByRole && !isFinishedStep}>
-        <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />
-      </CanEditContext.Provider>
+      {/* A finished step shows only what was decided in it (founder,
+          2026-11-20); its screen opens again when the step is reopened. */}
+      {!isFinishedStep && <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />}
       {!isFinishedStep && check.data !== null && check.data.step === current && (
         <FinishStep featureId={view.feature.id} check={check.data} onFinished={moved} />
       )}

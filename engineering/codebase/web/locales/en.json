@@ -168,7 +168,7 @@
       "empty": "No decisions yet.",
       "choices": "What was decided",
       "moves": "Moves along the journey",
-      "lookOnly": "This step is finished. You're looking at what was decided; nothing here can be changed unless the step is reopened.",
+      "lookOnly": "This step is finished. These are the decisions made in it; to change one, reopen the step.",
       "signed": "{{name}} · {{date}}",
       "proposed": "Proposed “{{name}}”",
       "continued": "Finished; continued to {{step}}",

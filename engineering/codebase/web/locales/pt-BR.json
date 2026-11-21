@@ -168,7 +168,7 @@
       "empty": "Nenhuma decisão ainda.",
       "choices": "O que foi decidido",
       "moves": "Movimentos na jornada",
-      "lookOnly": "Esta etapa está concluída. Você está vendo o que foi decidido; nada aqui pode ser alterado sem reabrir a etapa.",
+      "lookOnly": "Esta etapa está concluída. Estas são as decisões tomadas nela; para mudar uma, reabra a etapa.",
       "signed": "{{name}} · {{date}}",
       "proposed": "Proposta “{{name}}”",
       "continued": "Concluída; seguiu para {{step}}",
