@@ -32,7 +32,9 @@ export type ScenarioValues = Record<ScenarioName, Decimal>;
 
 // Where an assumption's value came from. "AI suggestion" is set when a person
 // accepts a suggestion from the inbox (core principle 3).
-export type AssumptionSource = "manual" | "AI suggestion" | "import";
+// "lever map": a number of the product's business, read from its lever
+// (PRD 05, 2026-11-20), never stored in the case.
+export type AssumptionSource = "manual" | "AI suggestion" | "import" | "lever map";
 
 export interface Evidence {
   type: EvidenceType;

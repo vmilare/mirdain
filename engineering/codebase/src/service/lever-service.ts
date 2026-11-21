@@ -200,6 +200,7 @@ function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null
       owner: "Standard template",
       confidence: "medium",
       asOf: null,
+      enteredOn: null,
       range: rangeFor(STANDARD_TAX_RATE, [], accepted, fraction),
     };
   }
@@ -217,6 +218,7 @@ function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null
     // Figures the company recorded: what happened, not a guess.
     confidence: "high",
     asOf: today.month,
+    enteredOn: today.from.enteredOn,
     range: rangeFor(today.value, series, accepted, fraction),
   };
 }

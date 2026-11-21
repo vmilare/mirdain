@@ -70,7 +70,7 @@ Ideation is finished when no card waits for a decision.
 - **Company lines from setup (R7 in full):** PRD 02.
 - **Chat inside the app** (option B).
 
-## Questions for the founder
+## Questions for the founder (answered 2026-11-20: both recommendations)
 
 - **Q1. The baseline in the three scenarios.** Today the case varies the
   baseline across scenarios (retention 98.3% / 98.5% / 98.7%). From the

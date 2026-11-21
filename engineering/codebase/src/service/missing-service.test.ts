@@ -5,8 +5,7 @@ import type { User } from "../domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../domain/suggestion.ts";
 import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { openDatabase } from "../storage/database.ts";
-import { insertFeature } from "../storage/portfolio.ts";
-import { databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
+import { attachToProductWithFigures, databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
 import { addAttachment } from "./attachment-service.ts";
 import { setCompanyBar } from "./bar-service.ts";
 import { saveBriefAnswer } from "./brief-service.ts";
@@ -57,16 +56,7 @@ function completeBrief(database: DatabaseSync): void {
 // A full case that can run (base payback in month 16), owned by a feature.
 function databaseWithRunnableCase(): DatabaseSync {
   const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
-  addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
-  insertFeature(database, {
-    id: "pix",
-    productId: "digital-account",
-    initiativeId: TEST_INITIATIVE_ID,
-    name: "Pix",
-    description: "",
-    createdOn: "2026-10-20",
-    createdBy: "Ana Souza",
-  });
+  attachToProductWithFigures(database, tarumaBaseInputs());
   completeBrief(database);
   return database;
 }

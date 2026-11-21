@@ -322,7 +322,8 @@
   "source": {
     "manual": "entered by hand",
     "AI suggestion": "AI suggestion",
-    "import": "imported"
+    "import": "imported",
+    "lever map": "from the lever map"
   },
   "evidenceType": {
     "guess": "Our guess",

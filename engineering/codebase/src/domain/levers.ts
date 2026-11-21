@@ -76,8 +76,10 @@ export interface Lever {
   source: string;
   owner: string;
   confidence: Confidence;
-  // The month the value is from; null for a standard value.
+  // The month the value is from, and the day its figure was entered; null
+  // for a standard value.
   asOf: IsoMonth | null;
+  enteredOn: IsoDate | null;
   range: LeverRange;
 }
 

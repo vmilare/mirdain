@@ -18,6 +18,7 @@ import { readFeatureByInitiative } from "../storage/portfolio.ts";
 import type { Feature } from "../domain/portfolio.ts";
 import { decideSuggestion, insertInsight, insertSuggestion, listInsights, listSuggestions, readSuggestion } from "../storage/suggestions.ts";
 import { checkScenarioOrder, requireInitiative } from "./case-service.ts";
+import { refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
 // The suggestion inbox (F21). AI output enters only through
@@ -40,6 +41,10 @@ export function proposeSuggestion(
   today: IsoDate,
 ): Suggestion {
   requireInitiative(database, initiativeId);
+  if (payload.kind === "assumption-values" || payload.kind === "evidence") {
+    // The lever map holds the business numbers (PRD 05, 2026-11-20).
+    refuseBaselineChange(database, initiativeId, payload.key);
+  }
   if (payload.kind === "assumption-values") {
     checkScenarioOrder(payload.key, payload.values);
   }
@@ -168,6 +173,8 @@ function applyValues(
   decision: Decision,
   today: IsoDate,
 ): void {
+  // Proposed before the rule existed, or the case gained a feature since.
+  refuseBaselineChange(database, suggestion.initiativeId, payload.key);
   const revision: AssumptionRevision = {
     values: payload.values,
     confidence: payload.confidence,

@@ -7,7 +7,6 @@ import type { ActualEntry, Variance } from "../model/actuals.ts";
 import { freezeProjection } from "../model/freeze.ts";
 import type { FrozenProjection } from "../model/freeze.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
-import { readAssumptions } from "../storage/assumptions.ts";
 import { inTransaction } from "../storage/database.ts";
 import {
   appendActual,
@@ -17,6 +16,7 @@ import {
   readLatestActuals,
 } from "../storage/versions.ts";
 import type { StoredFrozenVersion } from "../storage/versions.ts";
+import { readCaseAssumptions } from "./case-assumptions.ts";
 import { requireInitiative } from "./case-service.ts";
 import { ConflictError, NotFoundError } from "./errors.ts";
 
@@ -30,7 +30,7 @@ export function freezeCase(
   today: IsoDate,
 ): StoredFrozenVersion {
   const initiative: Initiative = requireInitiative(database, initiativeId);
-  const assumptions: Assumption[] = readAssumptions(database, initiativeId);
+  const assumptions: Assumption[] = readCaseAssumptions(database, initiativeId);
   if (findMissingAssumptions(assumptions).length > 0) {
     throw new ConflictError("Only a complete case can be frozen");
   }

@@ -4,11 +4,10 @@ import type { BarEstimate, CompanyBar } from "../domain/bar.ts";
 import type { User } from "../domain/portfolio.ts";
 import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { openDatabase } from "../storage/database.ts";
-import { insertFeature } from "../storage/portfolio.ts";
 import { MAX_BAR_MONTHS, barInForce, getFeatureBar, paybackTargetForCase, setBarEstimate, setCompanyBar } from "./bar-service.ts";
 import { requireInitiative, runCase } from "./case-service.ts";
 import { ConflictError, ForbiddenError, ValidationError } from "./errors.ts";
-import { databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
+import { attachToProductWithFigures, databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
 import { DEFAULT_CASE_SETTINGS, addFeature, addProduct, getFeature } from "./portfolio-service.ts";
 import type { FeatureView } from "./portfolio-service.ts";
 
@@ -53,16 +52,7 @@ describe("the company bar", (): void => {
   it("is what a feature's case run is judged against", (): void => {
     // A full case, so it can run, owned by a feature.
     const database: DatabaseSync = databaseWithCase(tarumaBaseInputs());
-    addProduct(database, { name: "Digital account", description: "" }, RAFAEL, "2026-10-20");
-    insertFeature(database, {
-      id: "pix",
-      productId: "digital-account",
-      initiativeId: TEST_INITIATIVE_ID,
-      name: "Pix",
-      description: "",
-      createdOn: "2026-10-20",
-      createdBy: "Ana Souza",
-    });
+    attachToProductWithFigures(database, tarumaBaseInputs());
     setCompanyBar(database, 12, RAFAEL, "2026-11-18");
     expect(runCase(database, TEST_INITIATIVE_ID).targetPaybackMonth).toBe(12);
   });

@@ -16,6 +16,7 @@ import { insertUser } from "../src/storage/users.ts";
 import { setCompanyBar } from "../src/service/bar-service.ts";
 import { DEMO_COMPANY_BAR_MONTHS, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
 import { FALLBACK_LEVER_LINKS, FALLBACK_LEVER_RANGES } from "./taruma-levers.ts";
+import { isBaselineKey } from "../src/domain/case-sources.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
 import type { DemoAssumption } from "./taruma-case.ts";
 import {
@@ -222,7 +223,11 @@ export async function loadDemo(path: string, baselinePath: string, options: Demo
   createInitiative(database, DEMO_INITIATIVE);
   loadPortfolio(database);
   for (const item of DEMO_ASSUMPTIONS) {
-    loadAssumption(database, item);
+    // The business numbers come from the digital account's levers (PRD 05,
+    // 2026-11-20); the case stores only the feature's own assumptions.
+    if (!isBaselineKey(item.key)) {
+      loadAssumption(database, item);
+    }
   }
   for (const payload of DEMO_SUGGESTIONS) {
     proposeSuggestion(database, DEMO_INITIATIVE.id, payload, "Claude (MCP)", PROPOSED_ON);

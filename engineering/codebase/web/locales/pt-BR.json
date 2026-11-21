@@ -322,7 +322,8 @@
   "source": {
     "manual": "digitado",
     "AI suggestion": "sugestão da IA",
-    "import": "importado"
+    "import": "importado",
+    "lever map": "do mapa de alavancas"
   },
   "evidenceType": {
     "guess": "Palpite nosso",

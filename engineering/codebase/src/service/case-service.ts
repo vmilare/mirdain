@@ -8,6 +8,8 @@ import type {
   IsoDate,
   ScenarioValues,
 } from "../domain/assumption.ts";
+import { originOf } from "../domain/case-sources.ts";
+import type { CaseNumberOrigin } from "../domain/case-sources.ts";
 import type { Initiative } from "../domain/initiative.ts";
 import { buildCaseInputs, buildScenarioInputs, findMissingAssumptions } from "../ledger/case-inputs.ts";
 import { findAssumptionFlags, suggestConfidence } from "../ledger/confidence.ts";
@@ -20,9 +22,10 @@ import { runScenarios } from "../model/scenarios.ts";
 import { summarizeByYear } from "../model/summary.ts";
 import type { YearSummary } from "../model/summary.ts";
 import type { ScenarioName, ScenarioResults } from "../model/scenarios.ts";
-import { appendEvidence, appendRevision, readAssumption, readAssumptions } from "../storage/assumptions.ts";
+import { appendEvidence, appendRevision, readAssumption } from "../storage/assumptions.ts";
 import { insertInitiative, readInitiative } from "../storage/initiatives.ts";
 import { paybackTargetForCase } from "./bar-service.ts";
+import { readCaseAssumptions, refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
 // Reading, changing and running a case. The API and the MCP server both call
@@ -31,6 +34,8 @@ import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
 export interface AssumptionView {
   assumption: Assumption;
+  // The lever map (read-only here) or the feature's bet, under its lever.
+  origin: CaseNumberOrigin;
   suggestedConfidence: Confidence;
   flags: AssumptionFlag[];
 }
@@ -85,12 +90,13 @@ export function requireInitiative(database: DatabaseSync, initiativeId: string):
 
 export function getCaseView(database: DatabaseSync, initiativeId: string): CaseView {
   const initiative: Initiative = requireInitiative(database, initiativeId);
-  const assumptions: Assumption[] = readAssumptions(database, initiativeId);
+  const assumptions: Assumption[] = readCaseAssumptions(database, initiativeId);
 
   const views: AssumptionView[] = [];
   for (const assumption of assumptions) {
     views.push({
       assumption: assumption,
+      origin: originOf(assumption.key),
       suggestedConfidence: suggestConfidence(assumption.evidence, assumption.measuresEffect),
       flags: findAssumptionFlags(assumption),
     });
@@ -100,7 +106,7 @@ export function getCaseView(database: DatabaseSync, initiativeId: string): CaseV
 
 export function runCase(database: DatabaseSync, initiativeId: string): CaseResults {
   const initiative: Initiative = requireInitiative(database, initiativeId);
-  const assumptions: Assumption[] = readAssumptions(database, initiativeId);
+  const assumptions: Assumption[] = readCaseAssumptions(database, initiativeId);
   const missing: AssumptionKey[] = findMissingAssumptions(assumptions);
   if (missing.length > 0) {
     throw new ConflictError(`The case can't run yet. Missing: ${missing.join(", ")}`);
@@ -131,6 +137,7 @@ export function changeAssumption(
   today: IsoDate,
 ): Assumption {
   requireInitiative(database, initiativeId);
+  refuseBaselineChange(database, initiativeId, key);
   checkScenarioOrder(key, change.values);
 
   const revision: AssumptionRevision = {
@@ -153,7 +160,9 @@ export function addEvidence(
   evidence: Evidence,
 ): Assumption {
   // Evidence hangs off an assumption, so the assumption must have a value
-  // first; otherwise the evidence would be stored but never shown.
+  // first; otherwise the evidence would be stored but never shown. A
+  // lever's evidence is its figures, on the lever map.
+  refuseBaselineChange(database, initiativeId, key);
   requireAssumption(database, initiativeId, key);
   appendEvidence(database, initiativeId, key, evidence);
   return requireAssumption(database, initiativeId, key);
