@@ -10,6 +10,7 @@ import type { Language } from "../i18n.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text, Translate } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
+import { ANCHORS } from "../jump.ts";
 import { describeError } from "./form-helpers.tsx";
 
 // The analyst panel of value ideation (PRD 05, R2 to R4, R8): the cards
@@ -42,8 +43,16 @@ export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
       </div>
       {props.cards.length === 0 && <p className="muted small">{t("ideation.panel.empty")}</p>}
       {props.cards.map(
-        (card: Wire<AnalystCard>): JSX.Element => (
-          <CardView key={card.suggestion.id} card={card} userName={props.userName} onDecided={props.onDecided} />
+        (card: Wire<AnalystCard>, index: number): JSX.Element => (
+          <CardView
+            key={card.suggestion.id}
+            card={card}
+            // Waiting cards come first, so the first card is the first waiting
+            // one when any waits: the finish panel jumps here (jump.ts).
+            anchor={index === 0 && card.suggestion.status === "pending" ? ANCHORS.firstWaitingCard : undefined}
+            userName={props.userName}
+            onDecided={props.onDecided}
+          />
         ),
       )}
     </aside>
@@ -52,6 +61,7 @@ export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
 
 interface CardViewProps {
   card: Wire<AnalystCard>;
+  anchor: string | undefined;
   userName: string;
   onDecided: () => void;
 }
@@ -61,7 +71,7 @@ function CardView(props: CardViewProps): JSX.Element {
   const suggestion: Wire<Suggestion> = props.card.suggestion;
   const dismissed: boolean = suggestion.status === "rejected";
   return (
-    <article className={`card suggestion stack-tight analyst-card${dismissed ? " is-dismissed" : ""}`}>
+    <article id={props.anchor} className={`card suggestion stack-tight analyst-card${dismissed ? " is-dismissed" : ""}`}>
       <p className="eyebrow">
         <span className="ai-mark" aria-hidden="true">
           ✦

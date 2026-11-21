@@ -11,6 +11,7 @@ import { formatLever } from "../lever-format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
+import { ANCHORS } from "../jump.ts";
 import { describeError } from "./form-helpers.tsx";
 
 // The lever map (PRD 04), the second step of a feature's journey: the
@@ -74,7 +75,7 @@ export function LeverMapScreen(props: LeverMapProps): JSX.Element {
       </section>
       {proposals.length > 0 && <Proposals proposals={proposals} user={props.user} onDecided={changed} />}
       {data.ranked.length > 0 && (
-        <section className="panel stack-tight">
+        <section className="panel stack-tight" id={ANCHORS.leverList}>
           <h2>{t("levers.listTitle")}</h2>
           <p className="small muted">{t("levers.listSub")}</p>
           <ol className="lever-list">
@@ -194,7 +195,7 @@ interface ProposalsProps {
 function Proposals(props: ProposalsProps): JSX.Element {
   const { t }: Text = useText();
   return (
-    <section className="panel stack-tight">
+    <section className="panel stack-tight" id={ANCHORS.leverProposals}>
       <h2>{t("levers.proposalsTitle")}</h2>
       <p className="small muted">{t("levers.proposalsSub")}</p>
       {props.proposals.map(

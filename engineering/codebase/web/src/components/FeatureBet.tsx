@@ -11,6 +11,7 @@ import { positionOf, rangeOf, STEPS, valueAt } from "../slider.ts";
 import type { SliderRange } from "../slider.ts";
 import type { Explored } from "../what-if.ts";
 import type { Wire } from "../wire.ts";
+import { ANCHORS } from "../jump.ts";
 import { describeError } from "./form-helpers.tsx";
 
 // The feature's bet (PRD 05, R5, R6): its own assumptions, each under the
@@ -33,7 +34,7 @@ export function FeatureBet(props: FeatureBetProps): JSX.Element {
   const { t }: Text = useText();
   const groups: Map<LeverId | null, Wire<AssumptionView>[]> = groupByLever(props.view.assumptions);
   return (
-    <section className="panel stack-tight">
+    <section className="panel stack-tight" id={ANCHORS.featureBet}>
       <div>
         <h2>{t("ideation.bet.title")}</h2>
         <p className="small muted">{t("ideation.bet.sub")}</p>

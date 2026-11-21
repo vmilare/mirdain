@@ -8,6 +8,7 @@ import { formatDate } from "../format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
+import { ANCHORS } from "../jump.ts";
 import { AnswerField } from "./AnswerField.tsx";
 import { describeError } from "./form-helpers.tsx";
 
@@ -42,7 +43,7 @@ export function BarPanel(props: BarPanelProps): JSX.Element {
   const bar: Wire<FeatureBar> = loaded.data;
 
   return (
-    <div className="answer bar">
+    <div className="answer bar" id={ANCHORS.bar}>
       <span className="field">
         <span>{t("brief.q.bar")}</span>
       </span>

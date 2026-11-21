@@ -1929,3 +1929,49 @@ table.pnl tbody tr:last-child td {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
+
+/* What still blocks a step, as links to it (jump.ts). A button styled as
+   text: it moves within the page, it doesn't navigate. */
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--warn);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover,
+.link-button:focus-visible {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+/* Where a jump lands: a ring that fades, so the eye finds it. */
+.is-flashed {
+  animation: flash 1.6s ease-out;
+}
+
+@keyframes flash {
+  0%,
+  40% {
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-flashed {
+    animation: none;
+    outline: 3px solid var(--accent);
+    outline-offset: 4px;
+  }
+}

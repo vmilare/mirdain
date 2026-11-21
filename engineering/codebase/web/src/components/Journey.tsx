@@ -5,6 +5,7 @@ import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { ImplementationStatus, ImplementationStep, StatusChange } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { advanceFeature } from "../api.ts";
+import { jumpTo, targetsOf } from "../jump.ts";
 import { formatDate } from "../format.ts";
 import { messageOf, useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text, Translate } from "../react-helpers.ts";
@@ -197,7 +198,12 @@ export function FinishStep(props: FinishStepProps): JSX.Element | null {
           <ul className="list-plain finish-blockers">
             {props.check.blockers.map(
               (blocker: Wire<StepBlocker>, index: number): JSX.Element => (
-                <li key={index}>{blockerText(blocker, t)}</li>
+                <li key={index}>
+                  {/* A button, not a link: it moves within the page, it doesn't navigate. */}
+                  <button type="button" className="link-button" onClick={(): void => void jumpTo(targetsOf(blocker))}>
+                    {blockerText(blocker, t)}
+                  </button>
+                </li>
               ),
             )}
           </ul>
