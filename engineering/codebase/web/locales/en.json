@@ -126,16 +126,11 @@
     },
     "stepSince": "{{step}} since {{date}}",
     "movedBy": "Moved here by {{name}} on {{date}}",
-    "earlier_one": "{{count}} earlier step",
-    "earlier_other": "{{count}} earlier steps",
-    "historyLine": "{{step}}: {{name}}, {{date}}",
     "state": {
       "done": "done",
       "current": "in progress",
       "locked": "locked"
-    },
-    "reopenedBy": "Reopened by {{name}} on {{date}}: “{{reason}}”",
-    "historyReopened": "{{step}} reopened: {{name}}, {{date}}: “{{reason}}”"
+    }
   },
   "journey": {
     "notYet": "To finish {{step}}",

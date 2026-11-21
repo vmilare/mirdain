@@ -126,16 +126,11 @@
     },
     "stepSince": "{{step}} desde {{date}}",
     "movedBy": "Movida para cá por {{name}} em {{date}}",
-    "earlier_one": "{{count}} etapa anterior",
-    "earlier_other": "{{count}} etapas anteriores",
-    "historyLine": "{{step}}: {{name}}, {{date}}",
     "state": {
       "done": "concluída",
       "current": "em andamento",
       "locked": "bloqueada"
-    },
-    "reopenedBy": "Reaberta por {{name}} em {{date}}: “{{reason}}”",
-    "historyReopened": "{{step}} reaberta: {{name}}, {{date}}: “{{reason}}”"
+    }
   },
   "journey": {
     "notYet": "Para concluir {{step}}",

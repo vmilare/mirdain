@@ -54,9 +54,11 @@ export interface JourneyProps {
 // The feature's only menu (decision log, 2026-11-20): every step of the
 // journey, in order. Steps already finished and the one the feature is at
 // open their screen; the ones after it stay locked until the step before is
-// finished. Done, current and locked are written, not only coloured.
+// finished. Done, current and locked are written, not only coloured. The
+// moves themselves are in each step's decision record, not here: under the
+// journey they read as the open step's (founder, 2026-11-20).
 export function Journey(props: JourneyProps): JSX.Element {
-  const { t, language }: Text = useText();
+  const { t }: Text = useText();
   const current: Wire<StatusChange> = props.status.current;
   const currentIndex: number = indexOf(current.step);
 
@@ -76,12 +78,6 @@ export function Journey(props: JourneyProps): JSX.Element {
           ),
         )}
       </ol>
-      <span className="small muted">
-        {current.reason === null
-          ? t("status.movedBy", { name: current.changedBy, date: formatDate(current.changedOn, language) })
-          : t("status.reopenedBy", { name: current.changedBy, date: formatDate(current.changedOn, language), reason: current.reason })}
-      </span>
-      <StepHistory history={props.status.history} />
     </nav>
   );
 }
@@ -123,38 +119,6 @@ function JourneyStep(props: JourneyStepProps): JSX.Element {
       <span>{t(`status.step.${props.step}`)}</span>
       <span className="journey-state">{t(`status.state.${props.state}`)}</span>
     </button>
-  );
-}
-
-interface StepHistoryProps {
-  history: Wire<StatusChange>[];
-}
-
-function StepHistory(props: StepHistoryProps): JSX.Element | null {
-  const { t, language }: Text = useText();
-  if (props.history.length === 0) {
-    return null;
-  }
-  return (
-    <details className="small muted">
-      <summary>{t("status.earlier", { count: props.history.length })}</summary>
-      <ul className="list-plain journey-history">
-        {props.history.map(
-          (change: Wire<StatusChange>, changeIndex: number): JSX.Element => (
-            <li key={changeIndex}>
-              {change.reason === null
-                ? t("status.historyLine", { step: t(`status.step.${change.step}`), name: change.changedBy, date: formatDate(change.changedOn, language) })
-                : t("status.historyReopened", {
-                    step: t(`status.step.${change.step}`),
-                    name: change.changedBy,
-                    date: formatDate(change.changedOn, language),
-                    reason: change.reason,
-                  })}
-            </li>
-          ),
-        )}
-      </ul>
-    </details>
   );
 }
 
