@@ -11,7 +11,7 @@ import { formatLever } from "../lever-format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 
 // The lever map (PRD 04), the second step of a feature's journey: the
 // product's value levers ranked by how much each moves its 36-month
@@ -23,6 +23,8 @@ export interface LeverMapProps {
   featureId: string;
   initiativeId: string;
   user: Wire<User>;
+  // Something changed: the journey checks again whether the map is done.
+  onChanged: () => void;
 }
 
 export function LeverMapScreen(props: LeverMapProps): JSX.Element {
@@ -37,6 +39,7 @@ export function LeverMapScreen(props: LeverMapProps): JSX.Element {
 
   function changed(): void {
     setRound((previous: number): number => previous + 1);
+    props.onChanged();
   }
 
   if (map.error !== null) {

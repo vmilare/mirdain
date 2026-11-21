@@ -8,7 +8,7 @@ import { formatDate } from "../format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 import { FileUploader } from "./BriefFiles.tsx";
 import { Analysis, ApplyForm, NoteForm } from "./GapClosing.tsx";
 

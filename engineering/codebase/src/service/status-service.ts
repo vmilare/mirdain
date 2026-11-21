@@ -4,13 +4,17 @@ import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
 import type { Feature, ImplementationStatus, ImplementationStep, StatusChange, User } from "../domain/portfolio.ts";
 import { readFeature } from "../storage/portfolio.ts";
 import { appendStatusChange, readStatusChanges } from "../storage/status.ts";
-import { ConflictError, NotFoundError } from "./errors.ts";
+import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
 // Where each feature is between idea and the CFO's approval (PRD 01, R16).
-// For now a person moves it, one step at a time (decision log, 2026-11-18);
-// later PRDs will move it when their part is done.
+// A feature moves forward one step at a time, once its step is finished
+// (journey-service.ts checks that); it moves back by reopening an earlier
+// step, with a reason (decision log, 2026-11-20). Every move is kept.
 
 export type Direction = "next" | "previous";
+
+// The longest reason we keep for reopening a step.
+export const MAX_REASON_LENGTH: number = 500;
 
 // The step after or before this one, or null at either end of the journey.
 export function stepBeside(step: ImplementationStep, direction: Direction): ImplementationStep | null {
@@ -21,7 +25,7 @@ export function stepBeside(step: ImplementationStep, direction: Direction): Impl
 
 // A new feature starts at "idea", signed by whoever proposed it.
 export function startFeatureStatus(database: DatabaseSync, featureId: string, by: User, today: IsoDate): void {
-  appendStatusChange(database, "feature", featureId, { step: "idea", changedOn: today, changedBy: by.name });
+  appendStatusChange(database, "feature", featureId, { step: "idea", changedOn: today, changedBy: by.name, reason: null });
 }
 
 export function getFeatureStatus(database: DatabaseSync, featureId: string): ImplementationStatus {
@@ -31,25 +35,44 @@ export function getFeatureStatus(database: DatabaseSync, featureId: string): Imp
   if (current === undefined) {
     // A feature saved before statuses existed: it is where every feature
     // starts, since the day it was proposed.
-    return { current: { step: "idea", changedOn: feature.createdOn, changedBy: feature.createdBy }, history: [] };
+    return { current: { step: "idea", changedOn: feature.createdOn, changedBy: feature.createdBy, reason: null }, history: [] };
   }
   return { current: current, history: changes.slice(0, -1) };
 }
 
-export function moveFeature(
+// One step forward. Callers check first that the step is finished.
+export function moveToNextStep(database: DatabaseSync, featureId: string, by: User, today: IsoDate): ImplementationStatus {
+  const now: ImplementationStep = getFeatureStatus(database, featureId).current.step;
+  const next: ImplementationStep | null = stepBeside(now, "next");
+  if (next === null) {
+    throw new ConflictError(`"${featureId}" is already at the last step (${now})`);
+  }
+  appendStatusChange(database, "feature", featureId, { step: next, changedOn: today, changedBy: by.name, reason: null });
+  return getFeatureStatus(database, featureId);
+}
+
+// Back to an earlier step, saying why. The steps after it lock again and
+// have to be finished again; nothing decided in them is lost.
+export function reopenStep(
   database: DatabaseSync,
   featureId: string,
-  direction: Direction,
+  step: ImplementationStep,
+  reason: string,
   by: User,
   today: IsoDate,
 ): ImplementationStatus {
   const now: ImplementationStep = getFeatureStatus(database, featureId).current.step;
-  const next: ImplementationStep | null = stepBeside(now, direction);
-  if (next === null) {
-    const end: string = direction === "next" ? "last" : "first";
-    throw new ConflictError(`"${featureId}" is already at the ${end} step (${now})`);
+  if (IMPLEMENTATION_STEPS.indexOf(step) >= IMPLEMENTATION_STEPS.indexOf(now)) {
+    throw new ConflictError(`Only a step before the current one (${now}) can be reopened, not ${step}`);
   }
-  appendStatusChange(database, "feature", featureId, { step: next, changedOn: today, changedBy: by.name });
+  const cleanReason: string = reason.trim();
+  if (cleanReason === "") {
+    throw new ValidationError("Say why the step is reopened");
+  }
+  if (cleanReason.length > MAX_REASON_LENGTH) {
+    throw new ValidationError(`A reason is at most ${MAX_REASON_LENGTH} characters`);
+  }
+  appendStatusChange(database, "feature", featureId, { step: step, changedOn: today, changedBy: by.name, reason: cleanReason });
   return getFeatureStatus(database, featureId);
 }
 

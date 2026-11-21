@@ -36,7 +36,7 @@ export function ProductPage(props: ProductPageProps): JSX.Element {
 
   function onFeatureAdded(view: Wire<FeatureView>): void {
     props.onChanged();
-    props.navigate({ page: "feature", featureId: view.feature.id });
+    props.navigate({ page: "feature", featureId: view.feature.id, step: null });
   }
 
   if (loaded.error !== null) {
@@ -170,7 +170,7 @@ function FeatureList(props: FeatureListProps): JSX.Element {
             <div key={item.feature.id} className="feature">
               <div className="feature-text">
                 <h3>
-                  <RouteLink to={{ page: "feature", featureId: item.feature.id }} navigate={props.navigate}>
+                  <RouteLink to={{ page: "feature", featureId: item.feature.id, step: null }} navigate={props.navigate}>
                     {item.feature.name}
                   </RouteLink>
                 </h3>

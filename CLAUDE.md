@@ -58,7 +58,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   implementation status, product metrics) and the product brief (PRD 03,
   2026-11-18: core answers with history, the company's bar with the PM's
   justification when a case misses it, screens and research read by Claude,
-  and "what's still missing", whose closed gaps record the analysis). Next: the rest of the eight PRDs for
+  and "what's still missing", whose closed gaps record the analysis) and the
+  lever map (PRD 04, 2026-11-20: the product's levers ranked by their
+  36-month contribution, the analyst's ranges and links). Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
   ideation, product pitch), plus a marketing website (07) and new products
@@ -82,6 +84,8 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   export), Products (existing and hypothetical, each with its metrics and
   implementation status) and Features (per product, with goals). An
   implementation runs from idea to financial approval.
+  A feature's journey is its page's only menu, and each step must be
+  finished before the next opens (2026-11-20).
 - **Demo:** Tarumã, a fictional Brazilian payment institution, launching Pix
   through its in-app AI chatbot. Details:
   `definitions/03-ideation/demo-scenario.md`.

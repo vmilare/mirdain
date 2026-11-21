@@ -1165,52 +1165,107 @@ table.pnl tbody tr:last-child td {
 }
 
 /* Implementation status (PRD 01, R16): the journey on a feature's page,
-   and a compact meter in lists. The current step is written as well as
+   which is also the page's only menu (decision log, 2026-11-20), and a
+   compact meter in lists. Done, current and locked are written as well as
    coloured (appearance rule 4). */
 .journey-panel {
   display: grid;
-  gap: 12px;
-}
-
-.journey-top {
-  display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .journey {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 6px;
 }
 
-.journey li {
-  font-size: 13px;
-  padding: 4px 12px;
-  border-radius: 999px;
+.journey-step {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 6px;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.journey-step:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.journey-mark {
+  grid-row: 1 / span 2;
+  color: var(--good);
+  font-weight: 700;
+}
+
+.journey-state {
+  grid-column: 2;
+  font-size: 12px;
   color: var(--muted);
 }
 
-.journey li.done {
-  color: var(--ink);
-}
-
-.journey li[aria-current="step"] {
-  background: var(--accent-soft);
-  color: var(--accent);
-  border-color: transparent;
+.journey-step.is-current {
+  border-color: var(--accent);
   font-weight: 600;
 }
 
-.journey-bottom {
+.journey-step.is-current .journey-state {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.journey-step.is-locked {
+  color: var(--faint);
+  background: transparent;
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.journey-step.is-locked .journey-state {
+  color: var(--faint);
+}
+
+/* The open step's screen. */
+.journey-step[aria-current="step"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+/* At the foot of the current step: what's left, and the way on. */
+.finish-step {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  gap: 12px 24px;
   align-items: center;
   justify-content: space-between;
+  border-color: var(--good);
+}
+
+.finish-step.is-blocked {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+}
+
+.finish-blockers {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+
+.finish-blockers li::before {
+  content: "○ ";
+  color: var(--warn);
 }
 
 .actions-inline {
@@ -1643,4 +1698,73 @@ table.pnl tbody tr:last-child td {
   .lever-range {
     grid-area: range;
   }
+}
+
+/* The decision record of a step (decision log, 2026-11-20): open on a
+   finished step, folded on the current one. Each mark repeats the text. */
+.decision-record > summary {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  cursor: pointer;
+}
+
+.decision-record-title {
+  font-weight: 600;
+}
+
+.decision-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.decision {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.decision p {
+  margin: 0;
+}
+
+.decision-mark {
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.decision.is-accepted .decision-mark,
+.decision.is-forward .decision-mark {
+  color: var(--good);
+}
+
+.decision.is-rejected .decision-mark,
+.decision.is-back .decision-mark {
+  color: var(--warn);
+}
+
+.decision-label {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.decision-quote {
+  margin: 4px 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--line);
+}
+
+.reopen-step {
+  border-style: dashed;
+}
+
+.decision-group {
+  margin-top: 16px;
+}
+
+.decision-group .eyebrow {
+  margin: 0;
 }

@@ -19,7 +19,7 @@ import {
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 import { AnswerField } from "./AnswerField.tsx";
 
 // The brief's optional parts (PRD 03, R4, R5): the change, as screens in
@@ -285,14 +285,17 @@ interface TitleFieldProps {
   onSaved: () => void;
 }
 
-// A screen's caption or a file's title, saved when it changes.
+// A screen's caption or a file's title, saved when the PM leaves the field
+// and it changed (like the brief's answers, AnswerField.tsx).
 function TitleField(props: TitleFieldProps): JSX.Element {
   const [title, setTitle]: State<string> = useState<string>(props.attachment.title);
   const [error, setError]: State<string> = useState<string>("");
-  const { t }: Text = useText();
   const canEdit: boolean = useCanEdit();
 
-  async function save(): Promise<void> {
+  async function saveIfChanged(): Promise<void> {
+    if (!canEdit || title.trim() === props.attachment.title) {
+      return;
+    }
     try {
       await retitleAttachment(props.attachment.id, title);
       setError("");
@@ -306,13 +309,13 @@ function TitleField(props: TitleFieldProps): JSX.Element {
     <div className="form-row-inline">
       <label className="field grow">
         <span>{props.label}</span>
-        <input value={title} readOnly={!canEdit} onChange={(event: ChangeEvent<HTMLInputElement>): void => setTitle(event.target.value)} />
+        <input
+          value={title}
+          readOnly={!canEdit}
+          onChange={(event: ChangeEvent<HTMLInputElement>): void => setTitle(event.target.value)}
+          onBlur={(): void => void saveIfChanged()}
+        />
       </label>
-      {canEdit && title.trim() !== props.attachment.title && (
-        <button type="button" onClick={(): void => void save()}>
-          {t("brief.save")}
-        </button>
-      )}
       {error !== "" && <p className="error small">{error}</p>}
     </div>
   );

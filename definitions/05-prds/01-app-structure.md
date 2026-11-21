@@ -36,6 +36,12 @@
 >   lever map → ideation → pitch → approved by the CFO (recorded by FP&A,
 >   since the CFO doesn't log in). Done when: the Pix feature shows its
 >   current step and the date it got there.
+>   **Revised 2026-11-20:** the journey is the feature page's only menu;
+>   a feature moves on only when its step is finished (brief: core
+>   answers, bar, justification if it misses; lever map: every proposal
+>   decided, one lever linked). Later steps stay locked (decision log).
+>   A finished step opens look-only, with its decision record; going back
+>   reopens a step with a reason. The last step is "Approved".
 > - **Section 8, non-goals:** "roles and permissions" is replaced by "roles
 >   beyond PM and Finance" (2026-11-18). Tracking after launch stays out.
 

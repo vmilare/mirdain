@@ -1,12 +1,13 @@
 import { z } from "zod";
 import type { EvidenceType } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import type { ProductDetails, UserRole } from "../domain/portfolio.ts";
+import type { ImplementationStep, ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
   confidenceSchema,
   decimalTextSchema,
   evidenceTypeSchema,
+  implementationStepSchema,
   pnlLineSchema,
   requiredTextSchema,
   scenarioNameSchema,
@@ -19,7 +20,6 @@ import type { ActualEntry } from "../model/actuals.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
-import type { Direction } from "../service/status-service.ts";
 import type { MoveDirection, NewUpload } from "../service/attachment-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 
@@ -118,11 +118,21 @@ export const productDetailsSchema: z.ZodType<ProductDetails> = z.object({
   description: z.string(),
 });
 
+// A feature moves forward one step at a time; it goes back only by
+// reopening a step, with a reason (decision log, 2026-11-20).
 export interface MoveRequest {
-  direction: Direction;
+  direction: "next";
 }
 
-export const moveSchema: z.ZodType<MoveRequest> = z.object({ direction: z.enum(["next", "previous"]) });
+export const moveSchema: z.ZodType<MoveRequest> = z.object({ direction: z.literal("next") });
+
+export interface ReopenRequest {
+  step: ImplementationStep;
+  reason: string;
+}
+
+// The length limit is checked by the service, which knows it.
+export const reopenSchema: z.ZodType<ReopenRequest> = z.object({ step: implementationStepSchema, reason: z.string() });
 
 // PRD 03: one answer of a brief. Empty text clears it; the length limit is
 // checked by the service, which knows it.

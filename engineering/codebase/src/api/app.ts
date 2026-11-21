@@ -48,7 +48,9 @@ import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
 import { getLeverMap } from "../service/lever-map-service.ts";
 import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
-import { moveFeature } from "../service/status-service.ts";
+import { advanceFeature, checkCurrentStep } from "../service/journey-service.ts";
+import { getDecisions } from "../service/decision-service.ts";
+import { reopenStep } from "../service/status-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
@@ -68,6 +70,7 @@ import {
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
+  reopenSchema,
   retitleSchema,
   saveAnswerSchema,
   uploadQuerySchema,
@@ -79,8 +82,8 @@ import type {
   BarMonthsRequest,
   ChangeAssumptionRequest,
   MoveAttachmentRequest,
-  MoveRequest,
   NoteGapRequest,
+  ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
   FreezeRequest,
@@ -264,9 +267,29 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
   // R16: move a feature one step along its journey, signed by the user.
   app.post("/api/features/:id/status", signed, (request: Request, response: SignedResponse): void => {
     const id: string = String(request.params.id);
-    const body: MoveRequest = moveSchema.parse(request.body);
-    moveFeature(database, id, body.direction, response.locals.user, today());
+    // Parsed only to refuse anything but "next": forward only once the
+    // current step is finished (decision log, 2026-11-20).
+    moveSchema.parse(request.body);
+    advanceFeature(database, id, response.locals.user, today());
     response.json(getFeature(database, id));
+  });
+
+  // Back to an earlier step, with the reason why.
+  app.post("/api/features/:id/reopen", signed, (request: Request, response: SignedResponse): void => {
+    const id: string = String(request.params.id);
+    const body: ReopenRequest = reopenSchema.parse(request.body);
+    reopenStep(database, id, body.step, body.reason, response.locals.user, today());
+    response.json(getFeature(database, id));
+  });
+
+  // Every decision of the feature's journey, step by step.
+  app.get("/api/features/:id/decisions", (request: Request, response: Response): void => {
+    response.json(getDecisions(database, String(request.params.id)));
+  });
+
+  // What still blocks the feature's current step.
+  app.get("/api/features/:id/step", (request: Request, response: Response): void => {
+    response.json(checkCurrentStep(database, String(request.params.id)));
   });
 }
 

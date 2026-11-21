@@ -11,7 +11,7 @@ npm run demo -- --fallback   # Tarumã, with the analyst's lever proposals waiti
 npm run api:demo && npm run web
 ```
 
-Open a feature, then the Lever map tab. Accept the analyst's ranges and links to see the order settle.
+Open a feature and finish its brief; the journey then opens the Lever map. Accept the analyst's ranges and links to see the order settle.
 
 ## Results (2026-11-18)
 

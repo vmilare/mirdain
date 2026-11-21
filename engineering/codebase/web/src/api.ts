@@ -1,26 +1,19 @@
 import type { FieldIssue } from "../../src/api/app.ts";
-import type {
-  AddEvidenceRequest,
-  ChangeAssumptionRequest,
-  FreezeRequest,
-  RecordActualsRequest,
-} from "../../src/api/requests.ts";
+import type { AddEvidenceRequest } from "../../src/api/requests.ts";
 import type { Assumption, AssumptionKey } from "../../src/domain/assumption.ts";
 import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts";
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
-import type { Initiative } from "../../src/domain/initiative.ts";
+import type { DecisionEntry, StepCheck } from "../../src/domain/journey.ts";
 import type { MissingList } from "../../src/domain/missing.ts";
-import type { Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
-import type { Insight, Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
-import type { ActualEntry, Variance } from "../../src/model/actuals.ts";
+import type { ImplementationStep, Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
+import type { Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
 import type { AppliedFinding } from "../../src/service/missing-service.ts";
 import type { CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { LeverMap } from "../../src/service/lever-map-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
-import type { StoredFrozenVersion } from "../../src/storage/versions.ts";
 import { savedUserId } from "./session.ts";
 import type { Wire } from "./wire.ts";
 
@@ -130,9 +123,25 @@ export function fetchFeature(featureId: string): Promise<Wire<FeatureView>> {
   return call<FeatureView>("GET", `/api/features/${encodeURIComponent(featureId)}`, undefined);
 }
 
-// R16: one step along the journey, signed by the user.
-export function moveFeature(featureId: string, direction: "next" | "previous"): Promise<Wire<FeatureView>> {
-  return call<FeatureView>("POST", `/api/features/${encodeURIComponent(featureId)}/status`, { direction: direction });
+// R16: the next step of the journey, signed by the user. The API refuses
+// while the current step isn't finished (decision log, 2026-11-20).
+export function advanceFeature(featureId: string): Promise<Wire<FeatureView>> {
+  return call<FeatureView>("POST", `/api/features/${encodeURIComponent(featureId)}/status`, { direction: "next" });
+}
+
+// Back to an earlier step, saying why (decision log, 2026-11-20).
+export function reopenStep(featureId: string, step: ImplementationStep, reason: string): Promise<Wire<FeatureView>> {
+  return call<FeatureView>("POST", `/api/features/${encodeURIComponent(featureId)}/reopen`, { step: step, reason: reason });
+}
+
+// Every decision of the feature's journey, step by step.
+export function fetchDecisions(featureId: string): Promise<Wire<DecisionEntry[]>> {
+  return call<DecisionEntry[]>("GET", `/api/features/${encodeURIComponent(featureId)}/decisions`, undefined);
+}
+
+// What still blocks the feature's current step.
+export function fetchStepCheck(featureId: string): Promise<Wire<StepCheck>> {
+  return call<StepCheck>("GET", `/api/features/${encodeURIComponent(featureId)}/step`, undefined);
 }
 
 // ---- The brief (PRD 03) ----
@@ -234,24 +243,12 @@ function caseUrl(initiativeId: string): string {
   return `/api/initiatives/${encodeURIComponent(initiativeId)}`;
 }
 
-export function fetchInitiatives(): Promise<Wire<Initiative[]>> {
-  return call<Initiative[]>("GET", "/api/initiatives", undefined);
-}
-
 export function fetchCase(initiativeId: string): Promise<Wire<CaseView>> {
   return call<CaseView>("GET", caseUrl(initiativeId), undefined);
 }
 
 export function fetchResults(initiativeId: string): Promise<Wire<CaseResults>> {
   return call<CaseResults>("GET", `${caseUrl(initiativeId)}/results`, undefined);
-}
-
-export function saveAssumption(
-  initiativeId: string,
-  key: AssumptionKey,
-  request: Wire<ChangeAssumptionRequest>,
-): Promise<Wire<Assumption>> {
-  return call<Assumption>("PUT", `${caseUrl(initiativeId)}/assumptions/${key}`, request);
 }
 
 export function saveEvidence(
@@ -274,30 +271,6 @@ export function rejectSuggestion(suggestionId: number): Promise<Wire<Suggestion>
   return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/reject`, {});
 }
 
-export function fetchInsights(initiativeId: string): Promise<Wire<Insight[]>> {
-  return call<Insight[]>("GET", `${caseUrl(initiativeId)}/insights`, undefined);
-}
-
-export function fetchVersions(initiativeId: string): Promise<Wire<StoredFrozenVersion[]>> {
-  return call<StoredFrozenVersion[]>("GET", `${caseUrl(initiativeId)}/versions`, undefined);
-}
-
-export function freezeVersion(initiativeId: string, request: FreezeRequest): Promise<Wire<StoredFrozenVersion>> {
-  return call<StoredFrozenVersion>("POST", `${caseUrl(initiativeId)}/versions`, request);
-}
-
-export function fetchActuals(initiativeId: string): Promise<Wire<ActualEntry[]>> {
-  return call<ActualEntry[]>("GET", `${caseUrl(initiativeId)}/actuals`, undefined);
-}
-
-export function saveActuals(initiativeId: string, request: Wire<RecordActualsRequest>): Promise<Wire<ActualEntry[]>> {
-  return call<ActualEntry[]>("POST", `${caseUrl(initiativeId)}/actuals`, request);
-}
-
-export function fetchComparison(versionId: number): Promise<Wire<Variance[]>> {
-  return call<Variance[]>("GET", `/api/versions/${versionId}/comparison`, undefined);
-}
-
 export interface ImportResult {
   imported: number;
 }
@@ -314,22 +287,4 @@ async function upload(path: string, file: File): Promise<ImportResult> {
     throw toApiError(json, response.status);
   }
   return json as ImportResult;
-}
-
-export function importAssumptionsFile(initiativeId: string, file: File): Promise<ImportResult> {
-  return upload(`${caseUrl(initiativeId)}/import/assumptions`, file);
-}
-
-export function importActualsFile(initiativeId: string, file: File): Promise<ImportResult> {
-  return upload(`${caseUrl(initiativeId)}/import/actuals`, file);
-}
-
-// Links the browser downloads directly (Excel export and templates).
-export function excelUrl(initiativeId: string, file: "export" | "assumptions-template" | "actuals-template", language: string): string {
-  const paths: Record<typeof file, string> = {
-    export: "export.xlsx",
-    "assumptions-template": "templates/assumptions.xlsx",
-    "actuals-template": "templates/actuals.xlsx",
-  };
-  return `${caseUrl(initiativeId)}/${paths[file]}?language=${language}`;
 }

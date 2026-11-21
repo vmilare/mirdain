@@ -55,7 +55,7 @@ export function AllFeatures(props: FeaturesPageProps): JSX.Element {
                   <div key={item.feature.id} className="feature">
                     <div className="feature-text">
                       <h3>
-                        <RouteLink to={{ page: "feature", featureId: item.feature.id }} navigate={props.navigate}>
+                        <RouteLink to={{ page: "feature", featureId: item.feature.id, step: null }} navigate={props.navigate}>
                           {item.feature.name}
                         </RouteLink>
                       </h3>
@@ -96,7 +96,7 @@ export function NewFeaturePage(props: NewFeaturePageProps): JSX.Element {
 
   function onAdded(view: Wire<FeatureView>): void {
     props.onChanged();
-    props.navigate({ page: "feature", featureId: view.feature.id });
+    props.navigate({ page: "feature", featureId: view.feature.id, step: null });
   }
 
   return (
@@ -150,7 +150,7 @@ export function FeatureImplementation(props: FeaturesPageProps): JSX.Element {
                   (card: BoardCard): JSX.Element => (
                     <RouteLink
                       key={card.item.feature.id}
-                      to={{ page: "feature", featureId: card.item.feature.id }}
+                      to={{ page: "feature", featureId: card.item.feature.id, step: null }}
                       navigate={props.navigate}
                       className="board-card"
                     >

@@ -130,6 +130,9 @@ export interface StatusChange {
   step: ImplementationStep;
   changedOn: IsoDate;
   changedBy: string;
+  // Why an earlier step was reopened (decision log, 2026-11-20); null for
+  // the first step and every move forward.
+  reason: string | null;
 }
 
 export interface ImplementationStatus {

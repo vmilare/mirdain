@@ -129,8 +129,8 @@ function loadPortfolio(database: DatabaseSync): void {
     createdBy: DEMO_PM_NAME,
   });
   // Proposed as an idea, then its brief started a week later (R16).
-  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "idea", changedOn: SET_UP_ON, changedBy: DEMO_PM_NAME });
-  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: REVISED_ON, changedBy: DEMO_PM_NAME });
+  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "idea", changedOn: SET_UP_ON, changedBy: DEMO_PM_NAME, reason: null });
+  appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: REVISED_ON, changedBy: DEMO_PM_NAME, reason: null });
 }
 
 // PRD 03: the company's bar, entered by Rafael. The brief itself starts

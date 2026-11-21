@@ -122,15 +122,76 @@
       "lever-map": "Lever map",
       "ideation": "Ideation",
       "pitch": "Pitch",
-      "approved": "Approved by the CFO"
+      "approved": "Approved"
     },
     "stepSince": "{{step}} since {{date}}",
     "movedBy": "Moved here by {{name}} on {{date}}",
-    "moveTo": "Move to {{step}}",
-    "backTo": "Back to {{step}}",
     "earlier_one": "{{count}} earlier step",
     "earlier_other": "{{count}} earlier steps",
-    "historyLine": "{{step}}: {{name}}, {{date}}"
+    "historyLine": "{{step}}: {{name}}, {{date}}",
+    "state": {
+      "done": "done",
+      "current": "in progress",
+      "locked": "locked"
+    },
+    "reopenedBy": "Reopened by {{name}} on {{date}}: “{{reason}}”",
+    "historyReopened": "{{step}} reopened: {{name}}, {{date}}: “{{reason}}”"
+  },
+  "journey": {
+    "notYet": "To finish {{step}}",
+    "ready": "{{step}} is finished",
+    "finish": "Continue to {{step}}",
+    "blocker": {
+      "answer": "Answer “{{question}}”",
+      "bar": "Set the bar: the company's, or an estimate for this feature",
+      "proposals_one": "Accept or reject the analyst's lever proposal",
+      "proposals_other": "Accept or reject the analyst's {{count}} lever proposals",
+      "noLink": "Link at least one lever to this feature"
+    },
+    "idea": {
+      "eyebrow": "The idea",
+      "noDescription": "No description yet.",
+      "proposedBy": "Proposed by {{name}} on {{date}}"
+    },
+    "coming": {
+      "ideation": "Value ideation comes next: the analyst's ideas, each with its effect on the numbers, and a live what-if on the levers (PRD 05).",
+      "pitch": "The pitch comes after ideation: the case page and the Excel sheet for the CFO (PRD 06).",
+      "approved": "The CFO's approval is recorded with the pitch (PRD 06)."
+    },
+    "record": {
+      "title": "Decisions in this step",
+      "count_one": "{{count}} decision",
+      "count_other": "{{count}} decisions",
+      "empty": "No decisions yet.",
+      "choices": "What was decided",
+      "moves": "Moves along the journey",
+      "lookOnly": "This step is finished. You're looking at what was decided; nothing here can be changed unless the step is reopened.",
+      "signed": "{{name}} · {{date}}",
+      "proposed": "Proposed “{{name}}”",
+      "continued": "Finished; continued to {{step}}",
+      "reopened": "Reopened from {{step}}",
+      "earlierVersions_one": "{{count}} earlier version",
+      "earlierVersions_other": "{{count}} earlier versions",
+      "bar": "Bar: payback within {{months}} months",
+      "barCompany": "the company's bar",
+      "barEstimate": "the PM's estimate",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "evidence": "finding, as evidence for {{assumption}}",
+      "gap": "gap: {{title}}",
+      "range": "range for {{lever}}: {{low}} to {{high}}",
+      "link": "link to {{lever}}",
+      "insight": "analyst card: {{title}}",
+      "values": "values for {{assumption}}",
+      "gapClosed": "Closed the gap “{{title}}”"
+    },
+    "reopen": {
+      "title": "Reopen {{step}}",
+      "help": "Reopening makes this step editable again. The steps after it lock until they're finished again; nothing decided in them is lost.",
+      "reason": "Why reopen it?",
+      "placeholder": "e.g. The CFO asked for a sourced range for CAC",
+      "button": "Reopen {{step}}"
+    }
   },
   "metrics": {
     "title": "This product today",
@@ -575,7 +636,6 @@
       "change": "If you have no screens, say in a few words what changes for the customer.",
       "justification": "e.g. Retention gains build slowly: the case pays back in month 16, and every month after adds to the margin."
     },
-    "save": "Save",
     "unanswered": "Not answered yet",
     "answeredBy": "{{name}}, {{date}}",
     "history_one": "History: {{count}} earlier version",
@@ -657,7 +717,8 @@
       "appliedLine": "Changed in the case: {{assumption}}, base {{before}} → {{after}}."
     },
     "cancel": "Cancel",
-    "tabLevers": "Lever map"
+    "tabLevers": "Lever map",
+    "saving": "Saving…"
   },
   "goals": {
     "title": "Goals",

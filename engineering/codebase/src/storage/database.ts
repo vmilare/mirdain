@@ -158,7 +158,9 @@ const SCHEMA: string = `
     subject_id    TEXT NOT NULL,
     step          TEXT NOT NULL,
     changed_on    TEXT NOT NULL,
-    changed_by    TEXT NOT NULL
+    changed_by    TEXT NOT NULL,
+    -- Why an earlier step was reopened; NULL for every other move.
+    reason        TEXT
   );
 
   -- PRD 03: each saved version of a brief's answer. Only ever added; the
@@ -262,7 +264,9 @@ const SCHEMA: string = `
 // the bar are gone.
 // Version 5 (2026-11-18): a closed gap records its analysis (finding,
 // source, the change applied), and gaps name their assumption.
-export const SCHEMA_VERSION: number = 5;
+// Version 6 (2026-11-20): reopening an earlier step records why
+// (status_changes.reason).
+export const SCHEMA_VERSION: number = 6;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

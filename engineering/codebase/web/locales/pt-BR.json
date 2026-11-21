@@ -122,15 +122,76 @@
       "lever-map": "Mapa de alavancas",
       "ideation": "Ideação",
       "pitch": "Pitch",
-      "approved": "Aprovado pelo CFO"
+      "approved": "Aprovado"
     },
     "stepSince": "{{step}} desde {{date}}",
     "movedBy": "Movida para cá por {{name}} em {{date}}",
-    "moveTo": "Avançar para {{step}}",
-    "backTo": "Voltar para {{step}}",
     "earlier_one": "{{count}} etapa anterior",
     "earlier_other": "{{count}} etapas anteriores",
-    "historyLine": "{{step}}: {{name}}, {{date}}"
+    "historyLine": "{{step}}: {{name}}, {{date}}",
+    "state": {
+      "done": "concluída",
+      "current": "em andamento",
+      "locked": "bloqueada"
+    },
+    "reopenedBy": "Reaberta por {{name}} em {{date}}: “{{reason}}”",
+    "historyReopened": "{{step}} reaberta: {{name}}, {{date}}: “{{reason}}”"
+  },
+  "journey": {
+    "notYet": "Para concluir {{step}}",
+    "ready": "Etapa concluída: {{step}}",
+    "finish": "Seguir para {{step}}",
+    "blocker": {
+      "answer": "Responda “{{question}}”",
+      "bar": "Defina a barra: a da empresa, ou uma estimativa para esta funcionalidade",
+      "proposals_one": "Aceite ou recuse a proposta de alavanca do analista",
+      "proposals_other": "Aceite ou recuse as {{count}} propostas de alavanca do analista",
+      "noLink": "Ligue pelo menos uma alavanca a esta funcionalidade"
+    },
+    "idea": {
+      "eyebrow": "A ideia",
+      "noDescription": "Ainda sem descrição.",
+      "proposedBy": "Proposta por {{name}} em {{date}}"
+    },
+    "coming": {
+      "ideation": "A ideação de valor vem a seguir: as ideias do analista, cada uma com seu efeito nos números, e um what-if ao vivo nas alavancas (PRD 05).",
+      "pitch": "O pitch vem depois da ideação: a página do caso e a planilha Excel para o CFO (PRD 06).",
+      "approved": "A aprovação do CFO é registrada com o pitch (PRD 06)."
+    },
+    "record": {
+      "title": "Decisões nesta etapa",
+      "count_one": "{{count}} decisão",
+      "count_other": "{{count}} decisões",
+      "empty": "Nenhuma decisão ainda.",
+      "choices": "O que foi decidido",
+      "moves": "Movimentos na jornada",
+      "lookOnly": "Esta etapa está concluída. Você está vendo o que foi decidido; nada aqui pode ser alterado sem reabrir a etapa.",
+      "signed": "{{name}} · {{date}}",
+      "proposed": "Proposta “{{name}}”",
+      "continued": "Concluída; seguiu para {{step}}",
+      "reopened": "Reaberta a partir de {{step}}",
+      "earlierVersions_one": "{{count}} versão anterior",
+      "earlierVersions_other": "{{count}} versões anteriores",
+      "bar": "Barra: payback em até {{months}} meses",
+      "barCompany": "a barra da empresa",
+      "barEstimate": "a estimativa do PM",
+      "accepted": "Aceita",
+      "rejected": "Recusada",
+      "evidence": "descoberta, como evidência para {{assumption}}",
+      "gap": "lacuna: {{title}}",
+      "range": "faixa para {{lever}}: {{low}} a {{high}}",
+      "link": "ligação com {{lever}}",
+      "insight": "card do analista: {{title}}",
+      "values": "valores para {{assumption}}",
+      "gapClosed": "Lacuna fechada: “{{title}}”"
+    },
+    "reopen": {
+      "title": "Reabrir {{step}}",
+      "help": "Reabrir torna esta etapa editável de novo. As etapas seguintes ficam bloqueadas até serem concluídas de novo; nada decidido nelas se perde.",
+      "reason": "Por que reabrir?",
+      "placeholder": "ex.: O CFO pediu uma faixa com fonte para o CAC",
+      "button": "Reabrir {{step}}"
+    }
   },
   "metrics": {
     "title": "Este produto hoje",
@@ -575,7 +636,6 @@
       "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente.",
       "justification": "Ex.: os ganhos de retenção vêm devagar: o caso faz payback no mês 16, e cada mês depois soma margem."
     },
-    "save": "Salvar",
     "unanswered": "Ainda sem resposta",
     "answeredBy": "{{name}}, {{date}}",
     "history_one": "Histórico: {{count}} versão anterior",
@@ -657,7 +717,8 @@
       "appliedLine": "Mudou no caso: {{assumption}}, base {{before}} → {{after}}."
     },
     "cancel": "Cancelar",
-    "tabLevers": "Mapa de alavancas"
+    "tabLevers": "Mapa de alavancas",
+    "saving": "Salvando…"
   },
   "goals": {
     "title": "Metas",

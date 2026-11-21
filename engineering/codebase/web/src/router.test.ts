@@ -14,7 +14,18 @@ describe("routeFromPath", (): void => {
     expect(routeFromPath("/app/features/all/pix-through-the-chatbot")).toEqual({
       page: "feature",
       featureId: "pix-through-the-chatbot",
+      step: null,
     });
+  });
+
+  it("opens a feature at one step of its journey, and nothing past the steps", (): void => {
+    expect(routeFromPath("/app/features/all/pix-through-the-chatbot/lever-map")).toEqual({
+      page: "feature",
+      featureId: "pix-through-the-chatbot",
+      step: "lever-map",
+    });
+    expect(routeFromPath("/app/features/all/pix-through-the-chatbot/nope")).toEqual({ page: "products", section: "existing" });
+    expect(routeFromPath("/app/products/existing/a/brief")).toEqual({ page: "products", section: "existing" });
   });
 
   it("opens a tab's main subtab when the subtab is missing or unknown", (): void => {
@@ -36,7 +47,8 @@ describe("pathOf", (): void => {
   it("is the inverse of routeFromPath for every subtab, product and feature", (): void => {
     const routes: Route[] = [
       { page: "product", productId: "crédito com parceiro" },
-      { page: "feature", featureId: "pix-through-the-chatbot" },
+      { page: "feature", featureId: "pix-through-the-chatbot", step: null },
+      { page: "feature", featureId: "pix-through-the-chatbot", step: "lever-map" },
     ];
     for (const section of COMPANY_SECTIONS) {
       routes.push({ page: "company", section: section });
@@ -56,7 +68,7 @@ describe("pathOf", (): void => {
 describe("tabOf", (): void => {
   it("puts a product under Products and a feature under Features", (): void => {
     expect(tabOf({ page: "product", productId: "x" })).toBe("products");
-    expect(tabOf({ page: "feature", featureId: "x" })).toBe("features");
+    expect(tabOf({ page: "feature", featureId: "x", step: null })).toBe("features");
     expect(tabOf({ page: "company", section: "goals" })).toBe("company");
   });
 });

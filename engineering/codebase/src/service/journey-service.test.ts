@@ -1,0 +1,112 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { DatabaseSync } from "node:sqlite";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { loadDemo } from "../../demo/load-demo.ts";
+import type { BriefQuestion } from "../domain/brief.ts";
+import type { StepBlocker } from "../domain/journey.ts";
+import type { User } from "../domain/portfolio.ts";
+import { openDatabase } from "../storage/database.ts";
+import { saveBriefAnswer } from "./brief-service.ts";
+import { ConflictError } from "./errors.ts";
+import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
+import { advanceFeature, checkCurrentStep } from "./journey-service.ts";
+import { getFeatureStatus } from "./status-service.ts";
+
+const PIX: string = "pix-through-the-chatbot";
+const CASE: string = "taruma-pix-chatbot";
+const TODAY: string = "2026-11-20";
+const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
+const CORE: BriefQuestion[] = ["customer", "need", "value", "ask"];
+
+let folder: string;
+let database: DatabaseSync;
+
+// The demo without the analyst's fallback: Pix sits at the brief, with no
+// answers and no lever proposals yet.
+beforeEach(async (): Promise<void> => {
+  folder = mkdtempSync(join(tmpdir(), "journey-"));
+  await loadDemo(join(folder, "demo.sqlite"), join(folder, "baseline.xlsx"), { fallback: false });
+  database = openDatabase(join(folder, "demo.sqlite"));
+});
+
+afterEach((): void => {
+  database.close();
+  rmSync(folder, { recursive: true });
+});
+
+function answerTheCore(): void {
+  for (const question of CORE) {
+    saveBriefAnswer(database, PIX, question, `An answer to ${question}`, ANA, TODAY);
+  }
+}
+
+// The demo's Pix case pays back after the company's bar, so its brief also
+// needs the PM's word on why it's still worth doing.
+function finishTheBrief(): void {
+  answerTheCore();
+  saveBriefAnswer(database, PIX, "justification", "It keeps our most active users", ANA, TODAY);
+}
+
+function blockers(): StepBlocker[] {
+  return checkCurrentStep(database, PIX).blockers;
+}
+
+function proposeLink(lever: "monthlyRetention" | "costToServePerUser"): number {
+  return proposeSuggestion(database, CASE, { kind: "lever-link", lever: lever, why: "Paying by chat keeps users" }, "Claude (MCP)", TODAY).id;
+}
+
+describe("the brief step", (): void => {
+  it("is blocked by every empty core answer", (): void => {
+    expect(checkCurrentStep(database, PIX).step).toBe("brief");
+    for (const question of CORE) {
+      expect(blockers()).toContainEqual({ kind: "brief-check", topic: question });
+    }
+  });
+
+  it("refuses to move on while blocked, and keeps the feature where it was", (): void => {
+    expect((): void => {
+      advanceFeature(database, PIX, ANA, TODAY);
+    }).toThrow(ConflictError);
+    expect(getFeatureStatus(database, PIX).current.step).toBe("brief");
+  });
+
+  it("asks for a justification when the case misses the bar", (): void => {
+    answerTheCore();
+    expect(blockers()).toEqual([{ kind: "brief-check", topic: "justification" }]);
+  });
+
+  it("moves to the lever map once the brief is finished", (): void => {
+    finishTheBrief();
+    expect(blockers()).toEqual([]);
+    expect(advanceFeature(database, PIX, ANA, TODAY).current.step).toBe("lever-map");
+  });
+});
+
+describe("the lever map step", (): void => {
+  beforeEach((): void => {
+    finishTheBrief();
+    advanceFeature(database, PIX, ANA, TODAY);
+  });
+
+  it("needs at least one lever linked to the feature", (): void => {
+    expect(blockers()).toEqual([{ kind: "no-lever-link" }]);
+    expect((): void => {
+      advanceFeature(database, PIX, ANA, TODAY);
+    }).toThrow(ConflictError);
+  });
+
+  it("waits until every lever proposal is accepted or rejected", (): void => {
+    const kept: number = proposeLink("monthlyRetention");
+    const dropped: number = proposeLink("costToServePerUser");
+    expect(blockers()).toEqual([{ kind: "pending-lever-proposals", count: 2 }, { kind: "no-lever-link" }]);
+
+    acceptSuggestion(database, kept, { owner: "Ana Souza", decidedBy: "Ana Souza" }, TODAY);
+    expect(blockers()).toEqual([{ kind: "pending-lever-proposals", count: 1 }]);
+
+    rejectSuggestion(database, dropped, "Ana Souza", TODAY);
+    expect(blockers()).toEqual([]);
+    expect(advanceFeature(database, PIX, ANA, TODAY).current.step).toBe("ideation");
+  });
+});

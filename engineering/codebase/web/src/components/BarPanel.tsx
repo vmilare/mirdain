@@ -9,7 +9,7 @@ import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { AnswerField } from "./AnswerField.tsx";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 
 // The bar (PRD 03, R10, as revised on 2026-11-18): the payback every
 // feature's case is judged against, set for the company by the Head of

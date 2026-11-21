@@ -1,20 +1,25 @@
 import { useState } from "react";
 import type { JSX } from "react";
-import type { User } from "../../../src/domain/portfolio.ts";
+import type { DecisionEntry, StepCheck } from "../../../src/domain/journey.ts";
+import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
+import type { ImplementationStep, User } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
-import { fetchFeature } from "../api.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { fetchDecisions, fetchFeature, fetchStepCheck } from "../api.ts";
+import { formatDate } from "../format.ts";
+import { CanEditContext, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { BriefScreen } from "./BriefScreen.tsx";
-import { CaseScreen } from "./CaseScreen.tsx";
+import { DecisionRecord, ReopenStep } from "./DecisionRecord.tsx";
+import { FinishStep, Journey } from "./Journey.tsx";
 import { LeverMapScreen } from "./LeverMap.tsx";
-import { Journey } from "./Journey.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
 export interface FeatureScreenProps {
   featureId: string;
+  // The step the address bar asks for; null opens the step the feature is at.
+  step: ImplementationStep | null;
   navigate: (route: Route) => void;
   user: Wire<User>;
   // For the brief's "what we already know"; null before company setup.
@@ -23,24 +28,37 @@ export interface FeatureScreenProps {
   onChanged: () => void;
 }
 
-// The brief (PRD 03) is the first thing a feature needs, so it opens there;
-// the case's tabs are one click away.
-type FeatureTab = "brief" | "levers" | "case";
-
-// One feature (PRD 01, R4 and R16): where it sits (product), what it is,
-// where it is on its journey, and below it today's case screen, unchanged.
+// One feature (PRD 01, R4 and R16): where it sits, then its journey as the
+// page's only menu (decision log, 2026-11-20). The current step opens to
+// work on, with what's left to finish it at the foot. A finished step opens
+// to look at: its decisions, its screen read-only, and a way to reopen it.
 export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   const { t }: Text = useText();
   const [round, setRound]: State<number> = useState<number>(0);
-  const [tab, setTab]: State<FeatureTab> = useState<FeatureTab>("brief");
-  const loaded: Loaded<Wire<FeatureView>> = useLoader(
-    (): Promise<Wire<FeatureView>> => fetchFeature(props.featureId),
-    `${props.featureId}:${round}`,
+  const key: string = `${props.featureId}:${round}`;
+  const loaded: Loaded<Wire<FeatureView>> = useLoader((): Promise<Wire<FeatureView>> => fetchFeature(props.featureId), `feature:${key}`);
+  const check: Loaded<Wire<StepCheck>> = useLoader((): Promise<Wire<StepCheck>> => fetchStepCheck(props.featureId), `step:${key}`);
+  const decisions: Loaded<Wire<DecisionEntry[]>> = useLoader(
+    (): Promise<Wire<DecisionEntry[]>> => fetchDecisions(props.featureId),
+    `decisions:${key}`,
   );
+  // Finance reads everything; nobody edits a finished step.
+  const canEditByRole: boolean = useCanEdit();
 
-  function onMoved(): void {
+  // An answer saved or a proposal decided may finish the step.
+  function changed(): void {
     setRound((previous: number): number => previous + 1);
+  }
+
+  function open(step: ImplementationStep): void {
+    props.navigate({ page: "feature", featureId: props.featureId, step: step });
+  }
+
+  // Finishing and reopening both move the feature, and open where it went.
+  function moved(view: Wire<FeatureView>): void {
+    changed();
     props.onChanged();
+    open(view.status.current.step);
   }
 
   if (loaded.error !== null) {
@@ -50,6 +68,9 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
     return <p className="muted">{t("app.loading")}</p>;
   }
   const view: Wire<FeatureView> = loaded.data;
+  const current: ImplementationStep = view.status.current.step;
+  const shown: ImplementationStep = stepToShow(props.step, current);
+  const isFinishedStep: boolean = shown !== current;
 
   return (
     <div className="stack">
@@ -65,23 +86,89 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
           {" / "}
           <span>{view.feature.name}</span>
         </p>
-        {view.feature.description !== "" && <p className="muted">{view.feature.description}</p>}
       </div>
-      <Journey featureId={view.feature.id} status={view.status} onMoved={onMoved} />
-      <span className="seg" role="group" aria-label={t("brief.tabBrief")}>
-        <button type="button" aria-pressed={tab === "brief"} onClick={(): void => setTab("brief")}>
-          {t("brief.tabBrief")}
-        </button>
-        <button type="button" aria-pressed={tab === "levers"} onClick={(): void => setTab("levers")}>
-          {t("brief.tabLevers")}
-        </button>
-        <button type="button" aria-pressed={tab === "case"} onClick={(): void => setTab("case")}>
-          {t("brief.tabCase")}
-        </button>
-      </span>
-      {tab === "brief" && <BriefScreen view={view} companyName={props.companyName} user={props.user} />}
-      {tab === "levers" && <LeverMapScreen featureId={view.feature.id} initiativeId={view.feature.initiativeId} user={props.user} />}
-      {tab === "case" && <CaseScreen initiativeId={view.feature.initiativeId} userName={props.user.name} />}
+      <Journey status={view.status} open={shown} onOpen={open} />
+      {isFinishedStep && <p className="notice small">{t("journey.record.lookOnly")}</p>}
+      {decisions.data !== null && <DecisionRecord key={shown} step={shown} decisions={decisions.data} open={isFinishedStep} />}
+      <CanEditContext.Provider value={canEditByRole && !isFinishedStep}>
+        <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />
+      </CanEditContext.Provider>
+      {!isFinishedStep && check.data !== null && check.data.step === current && (
+        <FinishStep featureId={view.feature.id} check={check.data} onFinished={moved} />
+      )}
+      {isFinishedStep && <ReopenStep key={shown} featureId={view.feature.id} step={shown} onReopened={moved} />}
     </div>
+  );
+}
+
+// The step the address bar asks for, unless it's past the feature's step:
+// a locked step can't be opened, even by typing its address.
+function stepToShow(asked: ImplementationStep | null, current: ImplementationStep): ImplementationStep {
+  if (asked === null || IMPLEMENTATION_STEPS.indexOf(asked) > IMPLEMENTATION_STEPS.indexOf(current)) {
+    return current;
+  }
+  return asked;
+}
+
+interface StepScreenProps {
+  step: ImplementationStep;
+  view: Wire<FeatureView>;
+  user: Wire<User>;
+  companyName: string | null;
+  onChanged: () => void;
+}
+
+function StepScreen(props: StepScreenProps): JSX.Element {
+  switch (props.step) {
+    case "idea":
+      return <IdeaScreen view={props.view} />;
+    case "brief":
+      return <BriefScreen view={props.view} companyName={props.companyName} user={props.user} onChanged={props.onChanged} />;
+    case "lever-map":
+      return (
+        <LeverMapScreen
+          featureId={props.view.feature.id}
+          initiativeId={props.view.feature.initiativeId}
+          user={props.user}
+          onChanged={props.onChanged}
+        />
+      );
+    case "ideation":
+    case "pitch":
+    case "approved":
+      return <ComingScreen step={props.step} />;
+  }
+}
+
+interface IdeaScreenProps {
+  view: Wire<FeatureView>;
+}
+
+// The idea as it was proposed: its name, what it is, who proposed it.
+function IdeaScreen(props: IdeaScreenProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const feature: Wire<FeatureView>["feature"] = props.view.feature;
+  return (
+    <section className="panel stack-tight">
+      <span className="eyebrow">{t("journey.idea.eyebrow")}</span>
+      <h2>{feature.name}</h2>
+      {feature.description === "" ? <p className="muted">{t("journey.idea.noDescription")}</p> : <p>{feature.description}</p>}
+      <p className="small muted">{t("journey.idea.proposedBy", { name: feature.createdBy, date: formatDate(feature.createdOn, language) })}</p>
+    </section>
+  );
+}
+
+interface ComingScreenProps {
+  step: "ideation" | "pitch" | "approved";
+}
+
+// Steps whose screens come with PRDs 05 and 06.
+function ComingScreen(props: ComingScreenProps): JSX.Element {
+  const { t }: Text = useText();
+  return (
+    <section className="panel stack-tight">
+      <h2>{t(`status.step.${props.step}`)}</h2>
+      <p className="muted">{t(`journey.coming.${props.step}`)}</p>
+    </section>
   );
 }

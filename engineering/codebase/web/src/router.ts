@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { IMPLEMENTATION_STEPS } from "../../src/domain/portfolio.ts";
+import type { ImplementationStep } from "../../src/domain/portfolio.ts";
 import type { State } from "./react-helpers.ts";
 
 // Which page of the product is open, kept in the address bar so that a page
@@ -31,8 +33,9 @@ export type Route =
   // One existing product, opened from Products › Existing.
   | { page: "product"; productId: string }
   | { page: "features"; section: FeaturesSection }
-  // One feature, opened from Features › All features.
-  | { page: "feature"; featureId: string };
+  // One feature, opened from Features › All features, at one step of its
+  // journey; null opens the step the feature is at.
+  | { page: "feature"; featureId: string; step: ImplementationStep | null };
 
 // Where each tab opens: its first subtab that works today.
 export const TAB_HOMES: Record<Tab, Route> = {
@@ -69,6 +72,10 @@ function isFeaturesSection(text: string): text is FeaturesSection {
   return FEATURES_SECTIONS.some((section: FeaturesSection): boolean => section === text);
 }
 
+function isImplementationStep(text: string): text is ImplementationStep {
+  return IMPLEMENTATION_STEPS.some((step: ImplementationStep): boolean => step === text);
+}
+
 // "/app/products/existing/digital-account" → { page: "product", productId: "digital-account" }.
 // A tab alone opens its main subtab (TAB_HOMES); anything unknown opens HOME.
 export function routeFromPath(path: string): Route {
@@ -79,7 +86,15 @@ export function routeFromPath(path: string): Route {
   const tab: string = parts[0] ?? "";
   const section: string = parts[1] ?? "";
   const id: string | undefined = parts[2];
-  if (parts.length > 3) {
+  const step: string | undefined = parts[3];
+  if (parts.length > 4) {
+    return HOME;
+  }
+  // Only a feature has a fourth part: the step of its journey.
+  if (step !== undefined) {
+    if (tab === "features" && section === "all" && id !== undefined && isImplementationStep(step)) {
+      return { page: "feature", featureId: decodeURIComponent(id), step: step };
+    }
     return HOME;
   }
   if (tab === "company" && id === undefined) {
@@ -95,7 +110,7 @@ export function routeFromPath(path: string): Route {
   }
   if (tab === "features") {
     if (section === "all" && id !== undefined) {
-      return { page: "feature", featureId: decodeURIComponent(id) };
+      return { page: "feature", featureId: decodeURIComponent(id), step: null };
     }
     if (id === undefined) {
       return { page: "features", section: isFeaturesSection(section) ? section : "all" };
@@ -115,7 +130,10 @@ export function pathOf(route: Route): string {
     case "features":
       return `${PRODUCT_PATH}/features/${route.section}`;
     case "feature":
-      return `${PRODUCT_PATH}/features/all/${encodeURIComponent(route.featureId)}`;
+      if (route.step === null) {
+        return `${PRODUCT_PATH}/features/all/${encodeURIComponent(route.featureId)}`;
+      }
+      return `${PRODUCT_PATH}/features/all/${encodeURIComponent(route.featureId)}/${route.step}`;
   }
 }
 

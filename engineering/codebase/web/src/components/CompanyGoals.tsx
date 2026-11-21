@@ -7,7 +7,7 @@ import { formatDate } from "../format.ts";
 import { useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 
 // Company › Goals. For now, the bar (PRD 03, R10): the payback every
 // feature's case is judged against. The Head of Product enters it, as the

@@ -25,6 +25,8 @@ export interface BriefScreenProps {
   view: Wire<FeatureView>;
   companyName: string | null;
   user: Wire<User>;
+  // Something changed: the journey checks again whether the brief is done.
+  onChanged: () => void;
 }
 
 export function BriefScreen(props: BriefScreenProps): JSX.Element {
@@ -37,6 +39,7 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
 
   function changed(): void {
     setRound((previous: number): number => previous + 1);
+    props.onChanged();
   }
 
   if (loaded.error !== null) {

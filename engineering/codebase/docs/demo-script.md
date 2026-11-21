@@ -3,6 +3,13 @@
 The story from `definitions/03-ideation/demo-scenario.md`, step by step: what to run, what
 to say, what to click. Everything shown is fictional (core principle 6).
 
+> **Out of date since 2026-11-20.** Steps 4 to 9 use the first prototype's
+> screens (Inbox, Assumptions, Defend, Track), which were removed from the
+> app when the journey became the feature's only menu (decision log). The
+> MCP steps (2 and 3) still work. Demo script v2, from the website to the
+> CFO's approval, replaces this one in the "Demo ready" stage of the build
+> tracker. The old screens are in git up to commit e5c2c9c.
+
 ## Before the audience arrives (5 minutes)
 
 1. From `engineering/`: `npm run demo`: fresh demo database and `engineering/data/taruma-baseline.xlsx`.

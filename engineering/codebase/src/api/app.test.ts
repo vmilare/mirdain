@@ -305,16 +305,44 @@ describe("company, products and features (PRD 01, R2 to R4)", (): void => {
 });
 
 describe("implementation status (PRD 01, R16)", (): void => {
-  it("moves a feature a step, signed, and refuses nobody and the ends", async (): Promise<void> => {
+  it("moves a feature a step, signed, and goes back only by reopening a step with a reason", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });
     await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
     const moved: Response = await send("POST", "/api/features/pix/status", { direction: "next" });
     const fromNobody: Response = await sendAs(null, "POST", "/api/features/pix/status", { direction: "next" });
-    await send("POST", "/api/features/pix/status", { direction: "previous" });
-    const beforeIdea: Response = await send("POST", "/api/features/pix/status", { direction: "previous" });
+    const previous: Response = await send("POST", "/api/features/pix/status", { direction: "previous" });
+    const noReason: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: " " });
+    const reopened: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: "Wrong product" });
+    const notEarlier: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: "Again" });
 
     expect(await moved.json()).toMatchObject({ status: { current: { step: "brief", changedBy: "Ana Souza" }, history: [{ step: "idea" }] } });
-    expect([fromNobody.status, beforeIdea.status]).toEqual([401, 409]);
+    expect([fromNobody.status, previous.status, noReason.status, notEarlier.status]).toEqual([401, 400, 400, 409]);
+    expect(await reopened.json()).toMatchObject({ status: { current: { step: "idea", reason: "Wrong product" } } });
+  });
+
+  it("lists the decisions of each step", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    await send("PUT", "/api/features/pix/brief/customer", { text: "Chatbot users" });
+    const decisions: Response = await sendAs(null, "GET", "/api/features/pix/decisions", undefined);
+
+    expect(await decisions.json()).toMatchObject([
+      { step: "idea", decidedBy: "Ana Souza", decision: { kind: "proposed", name: "Pix" } },
+      { step: "brief", decidedBy: "Ana Souza", decision: { kind: "answer", question: "customer", text: "Chatbot users", earlierVersions: 0 } },
+    ]);
+  });
+
+  it("says what blocks the current step, and won't move past an unfinished brief (decision log, 2026-11-20)", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    await send("POST", "/api/features/pix/status", { direction: "next" });
+    const check: Response = await sendAs(null, "GET", "/api/features/pix/step", undefined);
+    const skipped: Response = await send("POST", "/api/features/pix/status", { direction: "next" });
+    const feature: Response = await sendAs(null, "GET", "/api/features/pix", undefined);
+
+    expect(await check.json()).toMatchObject({ step: "brief", blockers: expect.arrayContaining([{ kind: "brief-check", topic: "customer" }]) });
+    expect(skipped.status).toBe(409);
+    expect(await feature.json()).toMatchObject({ status: { current: { step: "brief" } } });
   });
 });
 

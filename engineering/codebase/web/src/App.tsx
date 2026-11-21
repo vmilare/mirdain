@@ -145,6 +145,7 @@ function OpenPage(props: OpenPageProps): JSX.Element {
         <FeatureScreen
           key={route.featureId}
           featureId={route.featureId}
+          step={route.step}
           navigate={props.navigate}
           user={props.user}
           companyName={props.portfolio.company?.name ?? null}

@@ -6,7 +6,7 @@ import { formatDate } from "../format.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError } from "./AssumptionForm.tsx";
+import { describeError } from "./form-helpers.tsx";
 
 // One answer of a brief (PRD 03, R3, R6), with its history. Used by the
 // core questions (BriefScreen.tsx) and the change's description
@@ -19,8 +19,12 @@ export interface AnswerFieldProps {
   onSaved: () => void;
 }
 
-// One answer: a text box that saves when asked, who wrote the current text
-// and when, and the earlier versions.
+// One answer: a text box that saves on its own when the PM leaves it (the
+// "blur" event: focus moves to anything else, a click on the journey
+// included), who wrote the current text and when, and the earlier versions.
+// Saving only when the text changed keeps the history free of copies
+// (decision log, 2026-11-20: a Save button was easy to miss, and switching
+// steps lost the text).
 export function AnswerField(props: AnswerFieldProps): JSX.Element {
   const { t, language }: Text = useText();
   const saved: string = props.answer.current?.text ?? "";
@@ -31,7 +35,10 @@ export function AnswerField(props: AnswerFieldProps): JSX.Element {
   const canEdit: boolean = useCanEdit();
   const fieldId: string = `brief-${props.question}`;
 
-  async function save(): Promise<void> {
+  async function saveIfChanged(): Promise<void> {
+    if (!canEdit || text.trim() === saved) {
+      return;
+    }
     setSaving(true);
     try {
       await saveBriefAnswer(props.featureId, props.question, text);
@@ -56,16 +63,13 @@ export function AnswerField(props: AnswerFieldProps): JSX.Element {
         readOnly={!canEdit}
         placeholder={t(`brief.hint.${props.question}`)}
         onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => setText(event.target.value)}
+        onBlur={(): void => void saveIfChanged()}
       />
       <div className="answer-foot">
         <span className="small muted">
           {current === null ? t("brief.unanswered") : t("brief.answeredBy", { name: current.changedBy, date: formatDate(current.changedOn, language) })}
         </span>
-        {canEdit && text.trim() !== saved && (
-          <button className="primary" type="button" disabled={saving} onClick={(): void => void save()}>
-            {t("brief.save")}
-          </button>
-        )}
+        {saving && <span className="small muted">{t("brief.saving")}</span>}
       </div>
       {error !== "" && <p className="error small">{error}</p>}
       <AnswerHistory history={props.answer.history} />

@@ -4,7 +4,7 @@ import type { AssumptionKey, EvidenceType } from "../../../src/domain/assumption
 import { saveEvidence } from "../api.ts";
 import { useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
-import { describeError, TextField } from "./AssumptionForm.tsx";
+import { describeError, TextField } from "./form-helpers.tsx";
 
 export interface EvidenceFormProps {
   initiativeId: string;

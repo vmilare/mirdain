@@ -10,7 +10,7 @@ import { formatDate, formatValue } from "../format.ts";
 import { useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
-import { describeError, TextField } from "./AssumptionForm.tsx";
+import { describeError, TextField } from "./form-helpers.tsx";
 import { EVIDENCE_TYPES } from "./EvidenceForm.tsx";
 
 // Closing a gap records an analysis (decision log, 2026-11-18): what the PM
