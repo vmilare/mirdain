@@ -7,6 +7,8 @@ import type { ImplementationStatus, ImplementationStep, User } from "../domain/p
 import type { Suggestion } from "../domain/suggestion.ts";
 import { readLeverLinks } from "../storage/lever-links.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
+import { countWaitingCards } from "./card-service.ts";
+import { getCaseView } from "./case-service.ts";
 import { ConflictError } from "./errors.ts";
 import { getMissing } from "./missing-service.ts";
 import { getFeature } from "./portfolio-service.ts";
@@ -38,10 +40,11 @@ function blockersOf(database: DatabaseSync, featureId: string, step: Implementat
       return briefBlockers(database, featureId);
     case "lever-map":
       return leverMapBlockers(database, featureId);
-    // Idea is finished once the feature exists. Ideation and pitch get their
-    // rules with PRDs 05 and 06; approved is the last step.
-    case "idea":
     case "ideation":
+      return ideationBlockers(database, featureId);
+    // Idea is finished once the feature exists. Pitch gets its rule with
+    // PRD 06; approved is the last step.
+    case "idea":
     case "pitch":
     case "approved":
       return [];
@@ -57,6 +60,20 @@ function briefBlockers(database: DatabaseSync, featureId: string): StepBlocker[]
     if (item.kind === "check") {
       blockers.push({ kind: "brief-check", topic: item.topic });
     }
+  }
+  return blockers;
+}
+
+// Every analyst card decided, and a case the model can run (PRD 05).
+function ideationBlockers(database: DatabaseSync, featureId: string): StepBlocker[] {
+  const blockers: StepBlocker[] = [];
+  const waiting: number = countWaitingCards(database, featureId);
+  if (waiting > 0) {
+    blockers.push({ kind: "waiting-cards", count: waiting });
+  }
+  const missing: number = getCaseView(database, getFeature(database, featureId).feature.initiativeId).missing.length;
+  if (missing > 0) {
+    blockers.push({ kind: "case-missing", count: missing });
   }
   return blockers;
 }

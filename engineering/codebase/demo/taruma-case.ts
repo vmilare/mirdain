@@ -324,6 +324,8 @@ export const DEMO_SUGGESTIONS: SuggestionPayload[] = [
     },
     confidence: "low",
     rationale: "The 1.4-point internal gap is observational and stated intent overstates behavior. Halving it gives a more defensible base until the pilot's control group measures it.",
+    source: "Tarumã retention by chatbot use (fictional) and the contracted survey 'Paying by chat', p. 14 (fictional)",
+    date: "2026",
   },
   {
     kind: "evidence",

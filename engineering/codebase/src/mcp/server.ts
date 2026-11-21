@@ -159,7 +159,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
     "propose_assumption_values",
     {
       title: "Propose values for an assumption",
-      description: `Proposes pessimistic, base and optimistic values for one assumption, with the customer and need it depends on (F7) and why. ${PROPOSE_NOTE}`,
+      description: `Proposes pessimistic, base and optimistic values for one of the FEATURE's own assumptions (adoption, retention gain, AI cost, squad cost...), with the customer and need it depends on (F7), why, and the source and date of the data. It appears as a benchmark-range card in the value ideation step (call get_journey first). The product's business numbers (active customers, retention and its trend, balances, yield, card spend, interchange, tax rate) come from the lever map and are refused here: propose a range for them with propose_lever_range. ${PROPOSE_NOTE}`,
       inputSchema: {
         caseId: caseIdField,
         key: assumptionKeyField,
@@ -169,7 +169,9 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
         base: decimalTextField,
         optimistic: decimalTextField,
         confidence: confidenceField.describe("Your honest confidence; the PM decides the final level"),
-        rationale: z.string().min(1).describe("Where the values come from, citing sources"),
+        rationale: z.string().min(1).describe("So what for the case: why these values apply to this company and its customers"),
+        source: z.string().min(1).describe("The study or data the values come from, e.g. 'Central Bank, Pix statistics'"),
+        date: z.string().min(1).describe("When the data is from, as the source states it, e.g. '2025' or 'Q3 2026'"),
       },
     },
     function proposeValuesTool(args: ProposeValuesArgs): CallToolResult {
@@ -182,6 +184,8 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
           values: { pessimistic: args.pessimistic, base: args.base, optimistic: args.optimistic },
           confidence: args.confidence,
           rationale: args.rationale,
+          source: args.source,
+          date: args.date,
         }),
       );
     },
@@ -308,6 +312,8 @@ interface ProposeValuesArgs {
   optimistic: string;
   confidence: Confidence;
   rationale: string;
+  source: string;
+  date: string;
 }
 
 interface ProposeEvidenceArgs {

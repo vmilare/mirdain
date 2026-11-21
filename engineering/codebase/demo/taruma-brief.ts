@@ -1,4 +1,6 @@
 import type { EvidenceProposal, GapProposal } from "../src/domain/suggestion.ts";
+import { decimalFromString } from "../src/model/decimal.ts";
+import type { ValuationChange } from "../src/service/valuation-service.ts";
 
 // The brief's demo data (PRD 03). EVERYTHING here is fictional (core
 // principle 6). The brief itself starts empty: Ana fills it live.
@@ -8,6 +10,16 @@ import type { EvidenceProposal, GapProposal } from "../src/domain/suggestion.ts"
 // base scenario pays back in month 16, so it misses the bar, and Ana says
 // why it's still worth doing.
 export const DEMO_COMPANY_BAR_MONTHS: number = 12;
+
+// The company's valuation settings (PRD 05, R9), entered by Rafael beside
+// the bar. Fictional (core principle 6): a discount rate a Brazilian
+// scale-up might use with the Selic near 15%, and a multiple in the range of
+// listed digital banks.
+export const DEMO_VALUATION: ValuationChange = {
+  annualDiscountRate: decimalFromString("0.2"),
+  evSalesMultiple: decimalFromString("4"),
+  source: "Tarumã's 2027 budget memo (fictional): 20% a year; listed Brazilian digital banks, EV/Sales summary (fictional), Oct 2026: 4×",
+};
 
 // What the analyst would find in the contracted survey
 // (demo/research/survey-paying-by-chat.md), with its pages. Loaded only with

@@ -225,5 +225,9 @@ function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
       return t("journey.blocker.proposals", { count: blocker.count });
     case "no-lever-link":
       return t("journey.blocker.noLink");
+    case "waiting-cards":
+      return t("journey.blocker.cards", { count: blocker.count });
+    case "case-missing":
+      return t("journey.blocker.caseMissing", { count: blocker.count });
   }
 }

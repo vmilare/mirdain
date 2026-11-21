@@ -113,6 +113,8 @@ describe("MCP server", (): void => {
       optimistic: "0.012",
       confidence: "low",
       rationale: "Halved the observational gap",
+      source: "Internal retention data",
+      date: "2026",
     });
     const gain: Assumption = requireAssumption(database, TEST_INITIATIVE_ID, "retentionGainAmongFeatureUsers");
 
@@ -132,6 +134,8 @@ describe("MCP server", (): void => {
       optimistic: "0.008",
       confidence: "low",
       rationale: "-",
+      source: "-",
+      date: "-",
     });
 
     expect(result.isError).toBe(true);

@@ -16,14 +16,18 @@ import type { SuggestionPayload } from "./suggestion.ts";
 //   answers, the company's bar, and a justification when the case misses it.
 // - lever map: every lever proposal from the analyst accepted or rejected,
 //   and at least one lever the feature moves (PRD 04, R4).
-// - ideation and pitch: nothing yet; PRDs 05 and 06 will say.
+// - ideation: no analyst card waiting for a decision, and a case that can
+//   run (PRD 05, revision of 2026-11-20).
+// - pitch: nothing yet; PRD 06 will say.
 
 // One thing that keeps a step from being finished. Each kind has its own
 // fields, so the screen can say exactly what's missing.
 export type StepBlocker =
   | { kind: "brief-check"; topic: BriefQuestion | "bar" }
   | { kind: "pending-lever-proposals"; count: number }
-  | { kind: "no-lever-link" };
+  | { kind: "no-lever-link" }
+  | { kind: "waiting-cards"; count: number }
+  | { kind: "case-missing"; count: number };
 
 export interface StepCheck {
   step: ImplementationStep;

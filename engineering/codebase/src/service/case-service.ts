@@ -11,22 +11,29 @@ import type {
 import { originOf } from "../domain/case-sources.ts";
 import type { CaseNumberOrigin } from "../domain/case-sources.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import { buildCaseInputs, buildScenarioInputs, findMissingAssumptions } from "../ledger/case-inputs.ts";
+import type { CompanyValuation } from "../domain/valuation.ts";
+import { buildScenarioInputs, findMissingAssumptions } from "../ledger/case-inputs.ts";
 import { findAssumptionFlags, suggestConfidence } from "../ledger/confidence.ts";
 import type { AssumptionFlag } from "../ledger/confidence.ts";
 import { findBreakEvenRetentionGain } from "../model/break-even.ts";
 import type { BreakEvenResult } from "../model/break-even.ts";
 import { findPaybackMonth } from "../model/payback.ts";
-import type { PnlMonth } from "../model/retention-case.ts";
+import { valueCase } from "../model/case-value.ts";
+import { ZERO } from "../model/decimal.ts";
+import type { Decimal } from "../model/decimal.ts";
+import type { StandardTreeValue } from "../model/engine/retention-adapter.ts";
+import { runRetentionCase } from "../model/retention-case.ts";
+import type { PnlMonth, RetentionCaseInputs } from "../model/retention-case.ts";
 import { runScenarios } from "../model/scenarios.ts";
 import { summarizeByYear } from "../model/summary.ts";
 import type { YearSummary } from "../model/summary.ts";
-import type { ScenarioName, ScenarioResults } from "../model/scenarios.ts";
+import type { ScenarioInputs, ScenarioName, ScenarioResults } from "../model/scenarios.ts";
 import { appendEvidence, appendRevision, readAssumption } from "../storage/assumptions.ts";
 import { insertInitiative, readInitiative } from "../storage/initiatives.ts";
 import { paybackTargetForCase } from "./bar-service.ts";
 import { readCaseAssumptions, refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
+import { getCompanyValuation } from "./valuation-service.ts";
 
 // Reading, changing and running a case. The API and the MCP server both call
 // these functions, so neither holds business logic (decided 2026-10-21).
@@ -51,6 +58,10 @@ export interface ScenarioOutcome {
   rows: PnlMonth[];
   paybackMonth: number | null;
   years: YearSummary[];
+  // The cumulative net impact at the case's last month (PRD 05, R9).
+  netImpactAtHorizon: Decimal;
+  // DCF and EV/Sales; null until the company's valuation settings exist.
+  value: StandardTreeValue | null;
 }
 
 export interface CaseResults {
@@ -60,6 +71,8 @@ export interface CaseResults {
   targetPaybackMonth: number;
   // For the base scenario, against targetPaybackMonth.
   breakEven: BreakEvenResult;
+  // The settings the values were computed with, or null.
+  valuation: CompanyValuation | null;
 }
 
 // A person changing an assumption directly (not through the inbox).
@@ -112,19 +125,56 @@ export function runCase(database: DatabaseSync, initiativeId: string): CaseResul
     throw new ConflictError(`The case can't run yet. Missing: ${missing.join(", ")}`);
   }
 
-  const results: ScenarioResults = runScenarios(buildScenarioInputs(initiative, assumptions));
+  const inputs: ScenarioInputs = buildScenarioInputs(initiative, assumptions);
+  const results: ScenarioResults = runScenarios(inputs);
+  const valuation: CompanyValuation | null = getCompanyValuation(database).current;
   const scenarios: Record<ScenarioName, ScenarioOutcome> = {
-    pessimistic: outcomeOf(results.pessimistic),
-    base: outcomeOf(results.base),
-    optimistic: outcomeOf(results.optimistic),
+    pessimistic: outcomeOf(results.pessimistic, inputs.pessimistic, valuation),
+    base: outcomeOf(results.base, inputs.base, valuation),
+    optimistic: outcomeOf(results.optimistic, inputs.optimistic, valuation),
   };
   const target: number = paybackTargetForCase(database, initiative);
-  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(buildCaseInputs(initiative, assumptions, "base"), target);
-  return { scenarios: scenarios, targetPaybackMonth: target, breakEven: breakEven };
+  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(inputs.base, target);
+  return { scenarios: scenarios, targetPaybackMonth: target, breakEven: breakEven, valuation: valuation };
 }
 
-function outcomeOf(rows: PnlMonth[]): ScenarioOutcome {
-  return { rows: rows, paybackMonth: findPaybackMonth(rows), years: summarizeByYear(rows) };
+function outcomeOf(rows: PnlMonth[], inputs: RetentionCaseInputs, valuation: CompanyValuation | null): ScenarioOutcome {
+  const last: PnlMonth | undefined = rows[rows.length - 1];
+  return {
+    rows: rows,
+    paybackMonth: findPaybackMonth(rows),
+    years: summarizeByYear(rows),
+    netImpactAtHorizon: last?.cumulativeNetImpact ?? ZERO,
+    value: valuation === null ? null : valueCase(inputs, valuation),
+  };
+}
+
+// The base scenario's payback month with one assumption's values swapped
+// for others: a card's effect before the PM decides (PRD 05, R8). Nothing
+// is saved. Null when the case can't run, or never pays back.
+export function paybackWithValues(database: DatabaseSync, initiativeId: string, key: AssumptionKey, values: ScenarioValues): number | null {
+  const initiative: Initiative = requireInitiative(database, initiativeId);
+  const swapped: Assumption[] = withValues(readCaseAssumptions(database, initiativeId), key, values);
+  if (findMissingAssumptions(swapped).length > 0) {
+    return null;
+  }
+  return findPaybackMonth(runRetentionCase(buildScenarioInputs(initiative, swapped).base));
+}
+
+// A new list where one assumption has other values. The list and the
+// assumptions it was given stay as they were: each changed level is a fresh
+// copy (`{ ...old, field: new }` copies every field, then replaces one), so
+// a caller still holding the old list never sees it change underneath it.
+function withValues(assumptions: Assumption[], key: AssumptionKey, values: ScenarioValues): Assumption[] {
+  const result: Assumption[] = [];
+  for (const assumption of assumptions) {
+    if (assumption.key === key) {
+      result.push({ ...assumption, current: { ...assumption.current, values: values } });
+    } else {
+      result.push(assumption);
+    }
+  }
+  return result;
 }
 
 // Adds a new revision; the old one stays in the history (core principle 2).

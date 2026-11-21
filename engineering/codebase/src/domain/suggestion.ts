@@ -14,6 +14,11 @@ export interface AssumptionValuesProposal {
   values: ScenarioValues;
   confidence: Confidence;
   rationale: string;
+  // The study or data behind the values, and its date (PRD 05, R3: every
+  // fact on a card has both). Empty on proposals made before 2026-11-20:
+  // the card shows them as a hypothesis.
+  source: string;
+  date: string;
 }
 
 // A piece of evidence for an assumption, e.g. a survey finding with its page

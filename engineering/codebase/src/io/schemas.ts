@@ -134,6 +134,10 @@ const assumptionValuesProposalSchema: z.ZodType<AssumptionValuesProposal> = z.ob
   values: scenarioValuesSchema,
   confidence: confidenceSchema,
   rationale: requiredTextSchema,
+  // Missing on rows stored before 2026-11-20; new proposals need both (the
+  // MCP tool requires them).
+  source: z.string().default(""),
+  date: z.string().default(""),
 });
 
 const evidenceProposalSchema: z.ZodType<EvidenceProposal> = z.object({

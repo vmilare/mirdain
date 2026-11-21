@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Assumption, AssumptionRevision, IsoDate } from "../domain/assumption.ts";
+import type { Assumption, AssumptionRevision, IsoDate, ScenarioValues } from "../domain/assumption.ts";
 import type {
   AssumptionValuesProposal,
   EvidenceProposal,
@@ -92,6 +92,32 @@ export function acceptSuggestion(
   return requireSuggestion(database, suggestionId);
 }
 
+// Adapt (PRD 05, R4): the PM changes a benchmark's values before adopting
+// it. The revision keeps the source "AI suggestion" and says it was adapted;
+// the card is marked accepted.
+export function adaptSuggestion(
+  database: DatabaseSync,
+  suggestionId: number,
+  values: ScenarioValues,
+  decision: Decision,
+  today: IsoDate,
+): Suggestion {
+  if (decision.owner.trim() === "") {
+    throw new ValidationError("An adapted suggestion needs a human owner");
+  }
+  const suggestion: Suggestion = requirePending(database, suggestionId);
+  if (suggestion.payload.kind !== "assumption-values") {
+    throw new ConflictError("Only a benchmark range has values to adapt");
+  }
+  checkScenarioOrder(suggestion.payload.key, values);
+  const adapted: AssumptionValuesProposal = { ...suggestion.payload, values: values };
+  inTransaction(database, (): void => {
+    applyValues(database, suggestion, adapted, decision, today, "Adapted");
+    markDecided(database, suggestionId, "accepted", decision.decidedBy, today);
+  });
+  return requireSuggestion(database, suggestionId);
+}
+
 export function rejectSuggestion(
   database: DatabaseSync,
   suggestionId: number,
@@ -107,7 +133,7 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
   const payload: SuggestionPayload = suggestion.payload;
   switch (payload.kind) {
     case "assumption-values":
-      applyValues(database, suggestion, payload, decision, today);
+      applyValues(database, suggestion, payload, decision, today, "Accepted");
       return;
     case "evidence":
       applyEvidence(database, suggestion.initiativeId, payload, decision, today);
@@ -172,6 +198,7 @@ function applyValues(
   payload: AssumptionValuesProposal,
   decision: Decision,
   today: IsoDate,
+  verb: "Accepted" | "Adapted",
 ): void {
   // Proposed before the rule existed, or the case gained a feature since.
   refuseBaselineChange(database, suggestion.initiativeId, payload.key);
@@ -182,9 +209,17 @@ function applyValues(
     owner: decision.owner,
     changedOn: today,
     changedBy: decision.decidedBy,
-    reason: `Accepted suggestion #${suggestion.id} from ${suggestion.proposedBy}: ${payload.rationale}`,
+    reason: `${verb} suggestion #${suggestion.id} from ${suggestion.proposedBy}: ${payload.rationale}${sourceNote(payload)}`,
   };
   appendRevision(database, suggestion.initiativeId, payload.key, { customer: payload.customer, need: payload.need }, revision);
+}
+
+// The values' source and date, kept in the revision's reason.
+function sourceNote(payload: AssumptionValuesProposal): string {
+  if (payload.source === "") {
+    return "";
+  }
+  return ` (source: ${payload.source}, ${payload.date})`;
 }
 
 function applyEvidence(

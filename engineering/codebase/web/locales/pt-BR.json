@@ -146,7 +146,11 @@
       "bar": "Defina a barra: a da empresa, ou uma estimativa para esta funcionalidade",
       "proposals_one": "Aceite ou recuse a proposta de alavanca do analista",
       "proposals_other": "Aceite ou recuse as {{count}} propostas de alavanca do analista",
-      "noLink": "Ligue pelo menos uma alavanca a esta funcionalidade"
+      "noLink": "Ligue pelo menos uma alavanca a esta funcionalidade",
+      "cards_one": "Adote ou descarte o card do analista",
+      "cards_other": "Adote ou descarte os {{count}} cards do analista",
+      "caseMissing_one": "Preencha a premissa que falta no caso",
+      "caseMissing_other": "Preencha as {{count}} premissas que faltam no caso"
     },
     "idea": {
       "eyebrow": "A ideia",

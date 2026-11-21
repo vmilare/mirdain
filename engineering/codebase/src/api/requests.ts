@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { EvidenceType } from "../domain/assumption.ts";
+import type { EvidenceType, ScenarioValues } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
 import type { ImplementationStep, ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
@@ -22,6 +22,7 @@ import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
 import type { MoveDirection, NewUpload } from "../service/attachment-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
+import type { ValuationChange } from "../service/valuation-service.ts";
 
 // The shape of each request body the API accepts. A body that doesn't match
 // is refused with a 400 before any service code runs.
@@ -83,6 +84,14 @@ export interface AcceptRequest {
 }
 
 export const acceptSchema: z.ZodType<AcceptRequest> = z.object({ owner: requiredTextSchema });
+
+// PRD 05, R4: adopting a benchmark with the PM's own values.
+export interface AdaptRequest {
+  owner: string;
+  values: ScenarioValues;
+}
+
+export const adaptSchema: z.ZodType<AdaptRequest, unknown> = z.object({ owner: requiredTextSchema, values: scenarioValuesSchema });
 
 export interface FreezeRequest {
   label: string;
@@ -149,6 +158,14 @@ export interface BarMonthsRequest {
 }
 
 export const barMonthsSchema: z.ZodType<BarMonthsRequest> = z.object({ paybackMonths: z.number() });
+
+// PRD 05, R9: the company's valuation settings, decimals as text. The
+// service checks the ranges and that a source is given.
+export const valuationSchema: z.ZodType<ValuationChange, unknown> = z.object({
+  annualDiscountRate: decimalTextSchema,
+  evSalesMultiple: decimalTextSchema,
+  source: z.string(),
+});
 
 // PRD 03, R7: closing a gap. "Apply" changes the gap's assumption with what
 // was found; "note" closes it in words. The service checks the texts aren't

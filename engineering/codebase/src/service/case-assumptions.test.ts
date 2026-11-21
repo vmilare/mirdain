@@ -93,7 +93,7 @@ describe("a feature's case (PRD 05: one source for every number)", (): void => {
       proposeSuggestion(
         database,
         CASE,
-        { kind: "assumption-values", key: "interchangeRate", customer: "", need: "", values: change.values, confidence: "low", rationale: "Lower" },
+        { kind: "assumption-values", key: "interchangeRate", customer: "", need: "", values: change.values, confidence: "low", rationale: "Lower", source: "Card processor", date: "2026" },
         "Claude (MCP)",
         TODAY,
       ),

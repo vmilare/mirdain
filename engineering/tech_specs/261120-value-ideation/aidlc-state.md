@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/05-value-ideation.md` (approved 2026-11-20)
 - **Started:** 2026-11-20
-- **Current stage:** Construction, B2
+- **Current stage:** Construction, B3
 
 ## Stages and approval gates
 
@@ -19,9 +19,9 @@ Tick a stage only after the user has approved its artifacts.
 |---|---|---|---|---|
 | U1 one source | [x] | [x] | [x] | [x] |
 | U2 attached to levers | [x] | [x] | [x] | [x] |
-| U3 cards | [ ] | [ ] | [ ] | [ ] |
+| U3 cards | [x] | [x] | [x] | [x] |
 | U4 the model in the browser | [ ] | [ ] | [ ] | [ ] |
-| U5 scenarios and value | [ ] | [ ] | [ ] | [ ] |
+| U5 scenarios and value | [x] | [x] | [x] | [x] |
 | U6 the ideation screen | [ ] | [ ] | [ ] | [ ] |
 | U7 Claude and demo data | [ ] | [ ] | [ ] | [ ] |
 
@@ -37,3 +37,4 @@ Tick a stage only after the user has approved its artifacts.
   inputs of value (Q2).
 - 2026-11-20: inception approved by the founder, with both recommendations: Q1, the baseline holds the lever's value in all three scenarios; Q2, the discount rate and the EV/Sales multiple are company settings beside the bar, entered by the Head of Product with a source. Tracker: "Spec for PRD 05" ticked. B1 starts.
 - 2026-11-20: B1 done: U1 and U2, 8 new tests, 404 in all. Pix's base case still pays back in month 16 on the lever map's values (retention 98.49999…% vs 98.5%: no visible change). Tests that ran a feature's case on a product with no figures now use `attachToProductWithFigures`. Excel import skips the business rows of a feature's case. Open: a pending proposal for a business number made before the rule (the founder's #21, interchange) can't be accepted; U3 shows it as "no longer applies", with Dismiss only.
+- 2026-11-20: B2 done: U3 and U5, 17 new tests, 421 in all. The demo's benchmark (retention gain halved) moves payback later than month 16, as expected. U3's concept changed from "the `in` operator" to immutability, which the code really uses. "New kinds of card" (`w4-mon-cards`) waits for the panel in B3, since its output is "cards land in the panel".

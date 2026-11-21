@@ -183,6 +183,17 @@ const SCHEMA: string = `
     set_by         TEXT NOT NULL
   );
 
+  -- PRD 05, R9: the company's settings for valuing a case. Only ever added;
+  -- the newest is current. Decimals as text (core principle 5).
+  CREATE TABLE IF NOT EXISTS company_valuation (
+    id                   INTEGER PRIMARY KEY AUTOINCREMENT,
+    annual_discount_rate TEXT NOT NULL,
+    ev_sales_multiple    TEXT NOT NULL,
+    source               TEXT NOT NULL,
+    set_on               TEXT NOT NULL,
+    set_by               TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS bar_estimates (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     feature_id     TEXT NOT NULL REFERENCES features(id),

@@ -26,6 +26,7 @@ import { importAssumptions } from "../service/import-service.ts";
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "../service/errors.ts";
 import {
   acceptSuggestion,
+  adaptSuggestion,
   listAcceptedInsights,
   listInbox,
   proposeSuggestion,
@@ -49,12 +50,16 @@ import { getLeverMap } from "../service/lever-map-service.ts";
 import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 import { advanceFeature, checkCurrentStep } from "../service/journey-service.ts";
+import { listCards } from "../service/card-service.ts";
 import { getDecisions } from "../service/decision-service.ts";
 import { reopenStep } from "../service/status-service.ts";
+import { getCompanyValuation, setCompanyValuation } from "../service/valuation-service.ts";
+import type { ValuationChange } from "../service/valuation-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
 import {
   acceptSchema,
+  adaptSchema,
   addEvidenceSchema,
   applyGapSchema,
   barMonthsSchema,
@@ -75,9 +80,11 @@ import {
   saveAnswerSchema,
   uploadQuerySchema,
   statusQuerySchema,
+  valuationSchema,
 } from "./requests.ts";
 import type {
   AcceptRequest,
+  AdaptRequest,
   AddEvidenceRequest,
   BarMonthsRequest,
   ChangeAssumptionRequest,
@@ -171,6 +178,13 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     const body: AcceptRequest = acceptSchema.parse(request.body);
     const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
     response.json(acceptSuggestion(database, id, decision, today()));
+  });
+
+  app.post("/api/suggestions/:id/adapt", signed, (request: Request, response: SignedResponse): void => {
+    const id: number = idParamSchema.parse(request.params.id);
+    const body: AdaptRequest = adaptSchema.parse(request.body);
+    const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
+    response.json(adaptSuggestion(database, id, body.values, decision, today()));
   });
 
   app.post("/api/suggestions/:id/reject", signed, (request: Request, response: SignedResponse): void => {
@@ -282,6 +296,11 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
     response.json(getFeature(database, id));
   });
 
+  // PRD 05: the analyst's cards for value ideation, waiting ones first.
+  app.get("/api/features/:id/cards", (request: Request, response: Response): void => {
+    response.json(listCards(database, String(request.params.id)));
+  });
+
   // Every decision of the feature's journey, step by step.
   app.get("/api/features/:id/decisions", (request: Request, response: Response): void => {
     response.json(getDecisions(database, String(request.params.id)));
@@ -348,6 +367,16 @@ function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMidd
   app.put("/api/company/bar", signed, (request: Request, response: SignedResponse): void => {
     const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
     response.json(setCompanyBar(database, body.paybackMonths, response.locals.user, today()));
+  });
+
+  // PRD 05, R9: the company's valuation settings, beside the bar.
+  app.get("/api/company/valuation", (request: Request, response: Response): void => {
+    response.json(getCompanyValuation(database));
+  });
+
+  app.put("/api/company/valuation", signed, (request: Request, response: SignedResponse): void => {
+    const body: ValuationChange = valuationSchema.parse(request.body);
+    response.json(setCompanyValuation(database, body, response.locals.user, today()));
   });
 
   app.get("/api/features/:id/bar", (request: Request, response: Response): void => {

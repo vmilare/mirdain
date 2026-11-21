@@ -40,6 +40,8 @@ function proposeGain(database: DatabaseSync, gain: string): Suggestion {
       values: same(gain),
       confidence: "medium",
       rationale: "Internal retention data and the survey agree in direction",
+      source: "Internal retention data",
+      date: "2026",
     },
     "Claude (MCP)",
     TODAY,

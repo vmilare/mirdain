@@ -146,7 +146,11 @@
       "bar": "Set the bar: the company's, or an estimate for this feature",
       "proposals_one": "Accept or reject the analyst's lever proposal",
       "proposals_other": "Accept or reject the analyst's {{count}} lever proposals",
-      "noLink": "Link at least one lever to this feature"
+      "noLink": "Link at least one lever to this feature",
+      "cards_one": "Adopt or dismiss the analyst's card",
+      "cards_other": "Adopt or dismiss the analyst's {{count}} cards",
+      "caseMissing_one": "Give the case its missing assumption",
+      "caseMissing_other": "Give the case its {{count}} missing assumptions"
     },
     "idea": {
       "eyebrow": "The idea",

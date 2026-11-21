@@ -14,7 +14,8 @@ import { appendMetricInput } from "../src/storage/product-metrics.ts";
 import { appendStatusChange } from "../src/storage/status.ts";
 import { insertUser } from "../src/storage/users.ts";
 import { setCompanyBar } from "../src/service/bar-service.ts";
-import { DEMO_COMPANY_BAR_MONTHS, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
+import { DEMO_COMPANY_BAR_MONTHS, DEMO_VALUATION, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
+import { setCompanyValuation } from "../src/service/valuation-service.ts";
 import { FALLBACK_LEVER_LINKS, FALLBACK_LEVER_RANGES } from "./taruma-levers.ts";
 import { isBaselineKey } from "../src/domain/case-sources.ts";
 import { DEMO_ASSUMPTIONS, DEMO_EARLIER_SQUAD_COST, DEMO_INITIATIVE, DEMO_SUGGESTIONS } from "./taruma-case.ts";
@@ -140,6 +141,7 @@ function loadPortfolio(database: DatabaseSync): void {
 function loadBrief(database: DatabaseSync, options: DemoOptions): void {
   const rafael: User = findSignedInUser(database, DEMO_HEAD_OF_PRODUCT.id);
   setCompanyBar(database, DEMO_COMPANY_BAR_MONTHS, rafael, SET_UP_ON);
+  setCompanyValuation(database, DEMO_VALUATION, rafael, SET_UP_ON);
   if (!options.fallback) {
     return;
   }
