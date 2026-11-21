@@ -284,12 +284,36 @@ export const DEMO_SUGGESTIONS: SuggestionPayload[] = [
     detail: "Pix is free for individuals, so the value is indirect: keeping customers who would otherwise move to banks that already offer it.",
     sources: [],
   },
+  // Three analogues (PRD 05, FR15), one per bank, from the desk research
+  // (definitions/04-research/desk-research/pix-ai-chatbot-research.md).
+  // Public launches, quoted as found; nothing about their results is known,
+  // and the cards don't claim any.
   {
     kind: "insight",
     category: "competitor",
-    title: "Nubank, Itaú and Banco do Brasil already offer Pix through an AI assistant",
-    detail: "Nubank since December 2024 (app and WhatsApp), Itaú from July 2026, Banco do Brasil from August 2026.",
-    sources: ["definitions/04-research/desk-research/pix-ai-chatbot-research.md"],
+    title: "Nubank: Pix through its AI assistant since December 2024",
+    detail: "In the app and on WhatsApp, by text, voice or image, with reported limits of R$ 800 per transaction and R$ 2,400 a day. For Tarumã: the biggest digital rival set the expectation two years ago, and its low limits are the same mitigation the wrong-recipient risk calls for.",
+    sources: [
+      "https://international.nubank.com.br/pt-br/consumidores/pix-com-inteligencia-artificial-agora-no-app-e-whatsapp-do-nu/",
+      "https://www.baguete.com.br/noticias/nubank-tem-assistente-de-ia-para-pix",
+    ],
+  },
+  {
+    kind: "insight",
+    category: "competitor",
+    title: "Itaú: Pix by voice in its ia.i assistant, rolling out since July 2026",
+    detail: "300,000 clients first, all clients by December 2026; the assistant asks for an explicit OK before sending. For Tarumã: an explicit confirmation step is becoming the norm, and the confirmation screen is a gap in the brief.",
+    sources: [
+      "https://itforum.com.br/noticias/itau-libera-ia-i-assistente-de-ia-no-app-para-300-mil-clientes/",
+      "https://www.letsmoney.com.br/noticias/itau-ia-i-assistente-app/",
+    ],
+  },
+  {
+    kind: "insight",
+    category: "competitor",
+    title: "Banco do Brasil: Pix from a natural-language request since August 2026",
+    detail: "Meu Assistente BB, in the app, for all clients by the end of September 2026; no confirmed WhatsApp Pix. For Tarumã: by the time it launches, its customers can already do this at the big banks, which is why the case is defensive (retention), not new revenue.",
+    sources: ["https://tvsimbrasil.com.br/tecnologia/noticia/2026/08/25/banco-brasil-app-assistente-ia-pix-cartao"],
   },
   {
     kind: "insight",

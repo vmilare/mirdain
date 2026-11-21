@@ -74,6 +74,7 @@ describe("MCP server", (): void => {
       "get_lever_map",
       "propose_lever_range",
       "propose_lever_link",
+      "get_journey",
     ]);
     for (const name of names) {
       expect(name).not.toMatch(/accept|reject|decide|approve/);

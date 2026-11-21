@@ -57,7 +57,12 @@ and uses the built-in SQLite). Check with `node --version`.
 ## 4. Try it
 
 Ask Claude: *"Is Pix through our chatbot a good idea, and how do I defend it
-to the CFO?"* Claude should find the `taruma-pix-chatbot` case, read it, run
-the model and propose challenges into the inbox. Open
-<http://localhost:5173/app>, sign in, open Products → Digital account →
-Pix through the chatbot, go to the Inbox tab and accept or reject them.
+to the CFO?"* Claude should find the feature, call `get_journey` first, say
+which step it's at and what's left, and propose only for that step (skill
+v2, 2026-11-20). Open <http://localhost:5173/app>, sign in, open Features →
+Pix through the chatbot: the journey opens the current step, where the
+proposals wait (the brief's gaps, the lever map's ranges and links, or the
+analyst cards in Ideation). Adopt or dismiss them there.
+
+After changing the skill, add it again (step 3); after changing the server,
+quit and reopen Claude Desktop so it starts the new MCP server.

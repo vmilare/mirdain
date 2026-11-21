@@ -51,7 +51,7 @@ function benchmark(): AnalystCard {
 describe("the analyst's cards (PRD 05, R2)", (): void => {
   it("show the demo's proposals as the four kinds, and nothing else", (): void => {
     const kinds: CardKind[] = waiting().map((card: AnalystCard): CardKind => card.kind);
-    expect(kinds.sort()).toEqual(["analogue", "benchmark", "challenge", "challenge", "risk"]);
+    expect(kinds.sort()).toEqual(["analogue", "analogue", "analogue", "benchmark", "challenge", "challenge", "risk"]);
   });
 
   it("show a benchmark's effect on payback before the PM decides (R8)", (): void => {
@@ -118,7 +118,7 @@ describe("the analyst's cards (PRD 05, R2)", (): void => {
 describe("finishing ideation", (): void => {
   it("waits until every card is adopted or dismissed", (): void => {
     appendStatusChange(database, "feature", PIX, { step: "ideation", changedOn: TODAY, changedBy: "Ana Souza", reason: null });
-    expect(checkCurrentStep(database, PIX).blockers).toEqual([{ kind: "waiting-cards", count: 5 }]);
+    expect(checkCurrentStep(database, PIX).blockers).toEqual([{ kind: "waiting-cards", count: 7 }]);
     for (const card of waiting()) {
       acceptSuggestion(database, card.suggestion.id, ANA_DECIDES, TODAY);
     }

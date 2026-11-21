@@ -70,7 +70,9 @@ describe("demo case", async (): Promise<void> => {
   });
 
   it("starts with suggestions waiting in the inbox", (): void => {
-    expect(pendingCount).toBe(7);
+    // The template hint, three analogues, two challenges, a risk, a benchmark
+    // and a piece of evidence.
+    expect(pendingCount).toBe(9);
   });
 
   it("shows an earlier value in the squad cost's history", (): void => {

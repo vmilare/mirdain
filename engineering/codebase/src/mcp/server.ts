@@ -15,6 +15,7 @@ import { getPortfolio } from "../service/portfolio-service.ts";
 import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
 import { registerBriefTools } from "./brief-tools.ts";
+import { registerJourneyTools } from "./journey-tools.ts";
 import { registerLeverTools } from "./lever-tools.ts";
 import { PROPOSE_NOTE, propose } from "./proposals.ts";
 import { respond } from "./respond.ts";
@@ -39,13 +40,12 @@ const evidenceTypeField: z.ZodType<EvidenceType> = z.enum([
   "customer-behavior",
   "historical-data",
 ]);
-const insightCategoryField: z.ZodType<InsightCategory> = z.enum([
-  "competitor",
-  "risk",
-  "cfo-question",
-  "initiative-type",
-  "challenge",
-]);
+// The kinds that show as cards in value ideation (PRD 05, 2026-11-20):
+// competitor = an analogue; cfo-question and challenge = a challenge; risk.
+// "initiative-type" is no longer proposed: it shows nowhere.
+const insightCategoryField: z.ZodType<InsightCategory> = z
+  .enum(["competitor", "risk", "cfo-question", "challenge"])
+  .describe("competitor: an analogue (who did something similar, what happened, how this company differs); cfo-question or challenge: what the CFO will ask; risk: what can go wrong, with a mitigation");
 const decimalTextField: z.ZodString = z
   .string()
   .describe('A number written as text in the model\'s unit, with a dot for decimals: "0.015" for 1.5%, "120000" for R$ 120,000');
@@ -221,7 +221,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
     "propose_insight",
     {
       title: "Propose an item for the case",
-      description: `Proposes something that isn't a number: a competitor (with sources), a risk (with a mitigation), a question the CFO will ask, the initiative type, or a challenge to an assumption. ${PROPOSE_NOTE}`,
+      description: `Proposes an analyst card for the value ideation step (call get_journey first): an analogue (category competitor: who did something similar and what happened, with sources; say how this company differs), a challenge (cfo-question or challenge), or a risk (with a mitigation). The title is the finding; the detail says what it means for this case. Facts need sources; never invent one. ${PROPOSE_NOTE}`,
       inputSchema: {
         caseId: caseIdField,
         category: insightCategoryField,
@@ -247,6 +247,8 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
   registerBriefTools(server, database, today);
   // PRD 04: the lever map.
   registerLeverTools(server, database, today);
+  // PRD 05: where the feature is on its journey, and which tools fit.
+  registerJourneyTools(server, database);
 
   return server;
 }
