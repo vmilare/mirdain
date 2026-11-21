@@ -1,12 +1,41 @@
 # PRD 05: Value ideation
 
-- **Status:** draft
+- **Status:** approved (2026-11-20), with the revision below
 - **Feature:** F27, F3, F14, F20, F24 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N1, N2, N4 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 3 iterate
 - **Demo plan:** stage 5 in `../02-workplan/demo-plan.md`
-- **Mock:** pending (week 1 clickable mock)
-- **Last updated:** 2026-11-12
+- **Mock:** none; built directly in the app (founder, 2026-11-20)
+- **Last updated:** 2026-11-20
+
+> **Revision, 2026-11-20 (founder's review; decision log).**
+> - **One source for every number.** The case's baseline numbers (active
+>   customers, retention and its trend, balances and yield, card spend,
+>   interchange, tax rate) come from the product's levers (PRD 04) and are
+>   read-only in ideation; to change one, reopen the lever map. Ideation
+>   explores only the **feature's own assumptions** (chatbot share and
+>   adoption, retention gain, conversations, Pix value, AI cost, fraud and
+>   error losses, squad and payroll, one-off security cost), each attached
+>   to a lever it moves. R5 "drag a lever" means drag a feature assumption.
+> - **Four card kinds for the demo (R2):** analogue, benchmark range,
+>   challenge, risk. Option, question, conflict and next step come after
+>   the demo.
+> - **Adopting a card (R4) depends on its kind.** A benchmark range becomes
+>   an assumption's three values, owned by whoever adopts it, with source
+>   "AI suggestion". An analogue, challenge or risk carries no number:
+>   adopting files it as considered, and the pitch (PRD 06) cites it.
+>   Dismissed cards stay visible.
+> - **Finishing ideation:** every analyst card adopted or dismissed, and
+>   every feature assumption has an owner. The PM still decides when to
+>   continue; the app never says the case is ready.
+> - **Open questions answered:** the result strip measures against the
+>   company's bar (company goals come with PRD 02); risks are listed, not
+>   costed (a risk that costs money is already an assumption, such as the
+>   fraud and error loss rate); until company setup, the P&L uses the
+>   standard template and says so (R7).
+> - **Claude's skill v2** reads the feature's current step and uses that
+>   step's tools (on 2026-11-20 Claude proposed a case assumption when asked
+>   for lever proposals).
 
 ---
 
@@ -199,10 +228,9 @@ the PM's own data, and the market scan becomes optional.
 
 ## 10. Open questions
 
-- Which three or four cards carry the demo, so the panel isn't crowded?
-- Does the result strip measure against the bar from the brief, or the
-  company goals from setup, when they differ?
-- How are risks costed, if at all: a line in the P&L, or only listed?
+- None left. Answered 2026-11-20 by the founder (revision at the top): four
+  card kinds; the result strip measures against the company's bar; risks
+  are listed, not costed.
 
 ## Change log
 
@@ -212,3 +240,5 @@ the PM's own data, and the market scan becomes optional.
 - 2026-11-12: R9 becomes three fixed scenarios, a must; ranges come from
   sourced studies, including proxy links for NPS and awareness (decision
   log, 2026-11-12).
+- 2026-11-20: approved with the founder's revision: one source for every
+  number, four card kinds, adoption by kind, the ideation gate, no mock.
