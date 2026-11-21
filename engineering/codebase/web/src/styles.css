@@ -1215,14 +1215,17 @@ table.pnl tbody tr:last-child td {
   color: var(--muted);
 }
 
-.journey-step.is-current {
-  border-color: var(--accent);
-  font-weight: 600;
+/* Where the feature is: written ("in progress") with a dot, but not
+   outlined, so it never looks like a second selection next to the step
+   that's open (founder, 2026-11-20). */
+.journey-step.is-current .journey-state {
+  color: var(--ink);
+  font-weight: 500;
 }
 
-.journey-step.is-current .journey-state {
+.journey-step.is-current .journey-state::before {
+  content: "● ";
   color: var(--accent);
-  font-weight: 500;
 }
 
 .journey-step.is-locked {
@@ -1236,10 +1239,11 @@ table.pnl tbody tr:last-child td {
   color: var(--faint);
 }
 
-/* The open step's screen. */
+/* The open step's screen: the only card that looks selected. */
 .journey-step[aria-current="step"] {
   background: var(--accent-soft);
   border-color: var(--accent);
+  font-weight: 600;
 }
 
 /* At the foot of the current step: what's left, and the way on. */
