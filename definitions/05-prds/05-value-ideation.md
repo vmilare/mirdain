@@ -1,6 +1,6 @@
 # PRD 05: Value ideation
 
-- **Status:** approved (2026-11-20), with the revision below
+- **Status:** built (2026-11-20); the founder tested it. Open: a run with a real Claude on skill v2
 - **Feature:** F27, F3, F14, F20, F24 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N1, N2, N4 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 3 iterate

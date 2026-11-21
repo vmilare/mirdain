@@ -60,7 +60,10 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   justification when a case misses it, screens and research read by Claude,
   and "what's still missing", whose closed gaps record the analysis) and the
   lever map (PRD 04, 2026-11-20: the product's levers ranked by their
-  36-month contribution, the analyst's ranges and links). Next: the rest of the eight PRDs for
+  36-month contribution, the analyst's ranges and links) and value
+  ideation (PRD 05, 2026-11-20: one source for every number, the analyst's
+  four card kinds, live what-if with the model in the browser, three
+  scenarios with value). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, lever map, value
   ideation, product pitch), plus a marketing website (07) and new products

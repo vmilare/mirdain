@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/05-value-ideation.md` (approved 2026-11-20)
 - **Started:** 2026-11-20
-- **Current stage:** Built (2026-11-20). Waiting for the founder's click-through of PRD 05's "done when" and a run with a real Claude
+- **Current stage:** Done (2026-11-20), except the run with a real Claude (check 8)
 
 ## Stages and approval gates
 
@@ -40,3 +40,4 @@ Tick a stage only after the user has approved its artifacts.
 - 2026-11-20: B2 done: U3 and U5, 17 new tests, 421 in all. The demo's benchmark (retention gain halved) moves payback later than month 16, as expected. U3's concept changed from "the `in` operator" to immutability, which the code really uses. "New kinds of card" (`w4-mon-cards`) waits for the panel in B3, since its output is "cards land in the panel".
 - 2026-11-20: B3 done: U4 and U6, 5 new tests, 426 in all (corrected from 431). The model runs in the browser (ADR in `tech_specs/decisions.md`); a test checks its results equal the server's. Ideation screen checked by screenshot at 1280 px as Ana and at 390 px as Carla (one column, sliders disabled). Challenges and risks don't ask for a source (they're questions, not facts). Dragging is covered by the what-if test; the founder's click-through checks it by hand. Tracker: "New kinds of card" and "Live what-if" ticked.
 - 2026-11-20: B4 done: U7, 2 new tests, 428 in all. `get_journey` gives Claude the step, what blocks it and its tools; `propose_insight` takes only the four card kinds' categories; skill v2 starts every session with `get_journey`. Demo: the one "three banks" card is now three analogues, each with its own sources from the desk research. Deviation from FR15: the demo keeps the retention-gain benchmark (it carries the "what has to be true" beat, 16 → 22) instead of adding an adoption one, so the panel stays at seven cards. Tracker: "The Claude skill rewritten…" waits for a full run with a real Claude.
+- 2026-11-20: the founder tested Ideation in the app: "seems to be fine". Same day, the finish panel's lines jump to what they name. Tracker: "PRD 05 musts done" ticked. Still open: check 8, a run with a real Claude on skill v2 (`get_journey` first); "The Claude skill rewritten…" stays unticked until then.
