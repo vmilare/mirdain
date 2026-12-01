@@ -75,9 +75,9 @@
     "featuresSub": "Proposed for this product. Each one has its own case.",
     "noFeatures": "No features proposed for this product yet.",
     "addFeature": "Propose a feature",
-    "featureName": "Feature",
-    "featureDescription": "What changes for the customer",
-    "question": "The question its case answers",
+    "featureName": "Feature name",
+    "featureDescription": "Brief description",
+    "featureDescriptionSample": "What is it? How will it change the customer's experience today? What value will it bring?",
     "defaultQuestion": "Is {{name}} a good idea, and how do I defend it?",
     "create": "Create the feature and its case",
     "proposedBy": "Proposed by {{name}} on {{date}}",
@@ -117,7 +117,6 @@
   "status": {
     "journey": "Journey",
     "step": {
-      "idea": "Idea",
       "brief": "Brief",
       "lever-map": "Lever map",
       "ideation": "Ideation",
@@ -145,25 +144,22 @@
       "cards_one": "Adopt or dismiss the analyst's card",
       "cards_other": "Adopt or dismiss the analyst's {{count}} cards",
       "caseMissing_one": "Give the case its missing assumption",
-      "caseMissing_other": "Give the case its {{count}} missing assumptions"
-    },
-    "idea": {
-      "eyebrow": "The idea",
-      "noDescription": "No description yet.",
-      "proposedBy": "Proposed by {{name}} on {{date}}"
+      "caseMissing_other": "Give the case its {{count}} missing assumptions",
+      "targets": "Pick at least one metric this feature aims to improve"
     },
     "coming": {
       "pitch": "The pitch comes after ideation: the case page and the Excel sheet for the CFO (PRD 06).",
       "approved": "The CFO's approval is recorded with the pitch (PRD 06)."
     },
     "record": {
-      "title": "Decisions in this step",
+      "allTitle": "All decisions on this feature",
+      "showAll": "Show all decisions",
+      "backTo": "Back to {{step}}",
       "count_one": "{{count}} decision",
       "count_other": "{{count}} decisions",
-      "empty": "No decisions yet.",
       "choices": "What was decided",
       "moves": "Moves along the journey",
-      "lookOnly": "This step is finished. These are the decisions made in it; to change one, reopen the step.",
+      "lookOnly": "This step is finished, so it's read-only. To change something, reopen the step.",
       "signed": "{{name}} · {{date}}",
       "proposed": "Proposed “{{name}}”",
       "continued": "Finished; continued to {{step}}",
@@ -176,13 +172,14 @@
       "accepted": "Accepted",
       "rejected": "Rejected",
       "evidence": "finding, as evidence for {{assumption}}",
-      "gap": "gap: {{title}}",
+      "gap": "risk: {{title}}",
       "range": "range for {{lever}}: {{low}} to {{high}}",
       "link": "link to {{lever}}",
       "insight": "analyst card: {{title}}",
       "values": "values for {{assumption}}",
       "gapClosed": "Closed the gap “{{title}}”",
-      "kept": "Kept {{assumption}} at {{value}}"
+      "kept": "Kept {{assumption}} at {{value}}",
+      "targets": "Aims to improve"
     },
     "reopen": {
       "title": "Reopen {{step}}",
@@ -235,7 +232,17 @@
     "missingValue": "Missing",
     "missing": "Needs: {{inputs}}",
     "months_one": "{{count}} month",
-    "months_other": "{{count}} months"
+    "months_other": "{{count}} months",
+    "pick": {
+      "full": "Three picked: remove one to pick another.",
+      "choose": "Choose {{metric}} as metric {{rank}} to improve",
+      "remove": "Remove {{metric}} (metric {{rank}} to improve)",
+      "rank": "Metric {{rank}} to improve",
+      "slots": "Metrics to improve, in order",
+      "slotFirst": "Most important",
+      "slotMore": "Optional",
+      "removeSlot": "Remove {{metric}}"
+    }
   },
   "company": {
     "title": "Company",
@@ -611,29 +618,63 @@
     }
   },
   "brief": {
+    "idea": {
+      "eyebrow": "The idea",
+      "noDescription": "No description yet.",
+      "proposedBy": "Proposed by {{name}} on {{date}}"
+    },
+    "panel": {
+      "targets": {
+        "eyebrow": "The goal",
+        "title": "What should this feature improve?",
+        "titleRead": "What this feature aims to improve",
+        "lead": "Pick up to 3 of {{product}}'s metrics, most important first. Click a card to pick it; click it again to remove it."
+      },
+      "impact": {
+        "eyebrow": "The impact",
+        "title": "How will this feature make an impact?",
+        "lead": "Who it's for, the problem it solves for them, and why they'd choose it. Rough answers are fine."
+      },
+      "ask": {
+        "eyebrow": "The ask",
+        "title": "What will it take, and how fast must it pay back?",
+        "lead": "What you're asking for, against the company's bar. Rough answers are fine."
+      },
+      "change": {
+        "eyebrow": "The change",
+        "title": "What will the customer see?",
+        "lead": "Optional. Attach as few screens as you can, or describe the change; the analyst asks for more only when a step changes the case."
+      },
+      "research": {
+        "eyebrow": "The evidence",
+        "title": "What shows this is needed?",
+        "lead": "Optional. Facts that customers have this problem: research, surveys, data, complaints. The analyst reads your files and proposes findings; they wait for you."
+      },
+      "risks": {
+        "eyebrow": "The risks",
+        "title": "What risks do you already see?",
+        "lead": "Optional. What could go wrong, or evidence that's still missing, and the facts behind your concern. Close each one with what you found."
+      }
+    },
     "tabBrief": "Brief",
     "tabCase": "Case",
-    "known": "What we already know",
-    "knownSub": "From the company and the product. Read-only.",
     "company": "Company",
     "product": "Product",
     "standardTemplate": "Not set up yet: standard template",
-    "core": "The core",
-    "coreSub": "Short or rough answers are fine.",
     "q": {
-      "customer": "Target customer",
-      "need": "Need",
-      "value": "Value proposition",
-      "ask": "The ask",
+      "customer": "Who is it for?",
+      "need": "What problem does it solve for them?",
+      "value": "Why would they choose it over what they do today?",
+      "ask": "What will it take?",
       "change": "Or describe the change",
-      "bar": "The bar",
-      "justification": "If the case misses the bar: why it's still worth doing"
+      "bar": "How fast must it pay back?",
+      "justification": "If it misses the bar: why is it still worth doing?"
     },
     "hint": {
-      "customer": "Who is it for? e.g. Active customers who already use the in-app chatbot.",
-      "need": "What problem does it solve for them?",
-      "value": "Why would they pick this over what they do today?",
-      "ask": "What it takes: team, time, budget, one-off costs. e.g. One squad for about six months, plus a security review.",
+      "customer": "e.g. Active customers who already use the in-app chatbot.",
+      "need": "e.g. Sending a Pix takes six taps through menus.",
+      "value": "e.g. One sentence in the chat instead of six taps.",
+      "ask": "Team, time, budget, one-off costs. e.g. One squad for about six months, plus a security review.",
       "change": "If you have no screens, say in a few words what changes for the customer.",
       "justification": "e.g. Retention gains build slowly: the case pays back in month 16, and every month after adds to the margin."
     },
@@ -660,8 +701,6 @@
       "neverPays": "The base case doesn't pay back within the case's horizon. Say below why it's still worth doing."
     },
     "change": {
-      "title": "The change",
-      "sub": "Optional. Attach as few screens as you can; the analyst asks for more only when a step changes the case.",
       "screen": "Screen {{n}}",
       "caption": "Caption",
       "addScreen": "Add a screen",
@@ -669,8 +708,6 @@
       "down": "Move down"
     },
     "research": {
-      "title": "Research",
-      "sub": "Optional. The analyst reads your files and proposes findings; they wait for you.",
       "addFile": "Attach a file",
       "fileTitle": "Title",
       "accepted": "PNG, JPEG, PDF, Markdown, TXT or CSV, up to 5 MB.",
@@ -680,20 +717,12 @@
       "dismiss": "Dismiss"
     },
     "missing": {
-      "title": "What's still missing",
-      "sub": "In a fixed order until the lever map ranks them.",
-      "empty": "Nothing missing that we know of. The analyst may still propose gaps.",
+      "empty": "No risks noted yet.",
       "proposed": "Proposed by {{who}}",
-      "accept": "Add to the list",
+      "accept": "Add to the risks",
       "dismiss": "Dismiss",
       "notDesigned": "Not designed yet",
       "attachScreen": "Attach the screen",
-      "checkTitle": "Answer: {{topic}}",
-      "checkWhy": {
-        "answer": "Part of the core: the case needs it.",
-        "bar": "Nobody has set the bar yet: the case uses its default.",
-        "justification": "The case misses the bar: say why it's still worth doing."
-      },
       "closed": {
         "applied": "Applied to the case by {{name}} on {{date}}.",
         "noted": "Closed with a note by {{name}} on {{date}}.",
@@ -715,7 +744,14 @@
       "source": "Source",
       "sourcePlaceholder": "Where it came from: a document, a quote, a dashboard, a person.",
       "sourceLine": "Source: {{source}}",
-      "appliedLine": "Changed in the case: {{assumption}}, base {{before}} → {{after}}."
+      "appliedLine": "Changed in the case: {{assumption}}, base {{before}} → {{after}}.",
+      "addedBy": "Added by {{name}} on {{date}}",
+      "addRisk": "Add a risk",
+      "riskTitle": "The risk",
+      "riskTitlePlaceholder": "e.g. Fewer customers will trust a Pix sent through a chat",
+      "riskWhy": "Why it concerns you",
+      "riskWhyPlaceholder": "The fact, data or source behind it. e.g. Our survey only reached app users under 40.",
+      "riskSave": "Add the risk"
     },
     "cancel": "Cancel",
     "tabLevers": "Lever map",

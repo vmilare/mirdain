@@ -9,7 +9,7 @@ import { isMove } from "../domain/journey.ts";
 import type { Decision, DecisionEntry } from "../domain/journey.ts";
 import type { ImplementationStep, User } from "../domain/portfolio.ts";
 import { openDatabase } from "../storage/database.ts";
-import { saveBriefAnswer } from "./brief-service.ts";
+import { saveBriefAnswer, saveTargetMetrics } from "./brief-service.ts";
 import { getDecisions } from "./decision-service.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { advanceFeature } from "./journey-service.ts";
@@ -49,6 +49,7 @@ function kindsIn(step: ImplementationStep, moves: boolean): Decision["kind"][] {
 // Brief finished, lever map with one link kept and one dropped, on to
 // ideation, then the brief reopened.
 function walkTheJourney(): void {
+  saveTargetMetrics(database, PIX, ["churnedUsers", "nps"], ANA, TODAY);
   for (const question of ANSWERED) {
     saveBriefAnswer(database, PIX, question, `About ${question}`, ANA, TODAY);
   }
@@ -62,15 +63,16 @@ function walkTheJourney(): void {
 }
 
 describe("the decision record", (): void => {
-  it("starts with the idea, and the brief's step it continued to", (): void => {
-    expect(kindsIn("idea", true)).toEqual(["proposed", "continued"]);
+  it("starts with the proposal, in the brief (decision log, 2026-11-30)", (): void => {
+    expect(kindsIn("brief", true)).toEqual(["proposed"]);
   });
 
   it("holds each step's own choices, the moves forward, and a reopening with its reason", (): void => {
     walkTheJourney();
 
-    expect(kindsIn("brief", false)).toEqual(["bar", "answer", "answer", "answer", "answer", "answer"]);
-    expect(kindsIn("brief", true)).toEqual(["continued", "reopened"]);
+    // The company's bar is inherited, not decided here (decision log, 2026-11-30).
+    expect(kindsIn("brief", false)).toEqual(["targets", "answer", "answer", "answer", "answer", "answer"]);
+    expect(kindsIn("brief", true)).toEqual(["proposed", "continued", "reopened"]);
     expect(kindsIn("lever-map", false)).toEqual(["suggestion", "suggestion"]);
     expect(kindsIn("lever-map", true)).toEqual(["continued"]);
     const reopened: DecisionEntry | undefined = getDecisions(database, PIX).find(

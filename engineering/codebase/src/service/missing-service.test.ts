@@ -8,10 +8,10 @@ import { openDatabase } from "../storage/database.ts";
 import { attachToProductWithFigures, databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
 import { addAttachment } from "./attachment-service.ts";
 import { setCompanyBar } from "./bar-service.ts";
-import { saveBriefAnswer } from "./brief-service.ts";
-import { ConflictError, NotFoundError } from "./errors.ts";
+import { saveBriefAnswer, saveTargetMetrics } from "./brief-service.ts";
+import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
-import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "./missing-service.ts";
+import { addRisk, answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "./missing-service.ts";
 import type { AppliedFinding } from "./missing-service.ts";
 import { requireAssumption, runCase } from "./case-service.ts";
 import type { Assumption } from "../domain/assumption.ts";
@@ -45,8 +45,10 @@ function databaseWithPix(): DatabaseSync {
   return database;
 }
 
-// A brief with every core answer and a company bar, so only gaps remain.
+// A brief with a metric to improve, every core answer and a company bar,
+// so only gaps remain.
 function completeBrief(database: DatabaseSync): void {
+  saveTargetMetrics(database, "pix", ["churnedUsers"], ANA, TODAY);
   for (const question of ["customer", "need", "value", "ask"] as const) {
     saveBriefAnswer(database, "pix", question, "Answered", ANA, TODAY);
   }
@@ -77,10 +79,17 @@ function titles(items: MissingItem[]): string[] {
 }
 
 describe("the app's own checks", (): void => {
-  it("list every empty core answer and a missing bar, in the brief's order", (): void => {
+  it("list no metric to improve, every empty core answer and a missing bar, in the brief's order", (): void => {
     const database: DatabaseSync = databaseWithPix();
     saveBriefAnswer(database, "pix", "need", "Six taps", ANA, TODAY);
-    expect(titles(getMissing(database, "pix").items)).toEqual(["check:customer", "check:value", "check:ask", "check:bar"]);
+    expect(titles(getMissing(database, "pix").items)).toEqual(["check:targets", "check:customer", "check:value", "check:ask", "check:bar"]);
+  });
+
+  it("ask again for a metric when the PM clears every one", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    completeBrief(database);
+    saveTargetMetrics(database, "pix", [], ANA, TODAY);
+    expect(titles(getMissing(database, "pix").items)).toEqual(["check:targets"]);
   });
 
   it("disappear once answered: the list is derived, never stored", (): void => {
@@ -242,5 +251,37 @@ describe("closing a gap records the analysis (decision log, 2026-11-18)", (): vo
     accept(database, id, TODAY);
     expect((): MissingList => applyGapToCase(database, "pix", id, FOUND, ANA, TODAY)).toThrow(ConflictError);
     expect((): MissingList => closeGapWithNote(database, "pix", id, "  ", "", ANA, TODAY)).toThrow("Say what you found");
+  });
+});
+
+describe("a risk the PM adds (decision log, 2026-11-30)", (): void => {
+  it("goes straight onto the list, signed by the PM, and closes like any gap", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    const list: MissingList = addRisk(database, "pix", "  Trust in a Pix sent by chat  ", "Our survey only reached users under 40.", ANA, TODAY);
+
+    expect(list.items).toContainEqual(
+      expect.objectContaining({
+        kind: "gap",
+        gap: { kind: "gap", title: "Trust in a Pix sent by chat", why: "Our survey only reached users under 40.", assumption: null, screenRequest: null },
+        acceptedBy: "Ana Souza",
+        acceptedOn: TODAY,
+        closure: null,
+      }),
+    );
+    const risk: MissingItem | undefined = list.items.find((item: MissingItem): boolean => item.kind === "gap");
+    if (risk === undefined || risk.kind !== "gap") {
+      throw new Error("The risk isn't on the list");
+    }
+    const closed: MissingList = closeGapWithNote(database, "pix", risk.suggestionId, "A focus group with over-60s is booked.", "Research plan", ANA, "2026-11-20");
+    expect(closed.items).toContainEqual(expect.objectContaining({ kind: "gap", closure: expect.objectContaining({ reason: "noted" }) }));
+  });
+
+  it("needs both the risk and why it concerns the PM, and an existing feature", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    expect((): MissingList => addRisk(database, "pix", " ", "Because", ANA, TODAY)).toThrow(ValidationError);
+    expect((): MissingList => addRisk(database, "pix", "Fraud", "  ", ANA, TODAY)).toThrow(ValidationError);
+    expect((): MissingList => addRisk(database, "pix", "x".repeat(201), "Because", ANA, TODAY)).toThrow(ValidationError);
+    expect((): MissingList => addRisk(database, "nope", "Fraud", "Because", ANA, TODAY)).toThrow(NotFoundError);
+    expect(getMissing(database, "pix").items.filter((item: MissingItem): boolean => item.kind === "gap")).toEqual([]);
   });
 });

@@ -86,8 +86,9 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   product, cash burn and runway, pro forma, goals, access, import and
   export), Products (existing and hypothetical, each with its metrics and
   implementation status) and Features (per product, with goals). An
-  implementation runs from idea to financial approval.
-  A feature's journey is its page's only menu, and each step must be
+  implementation runs from the brief to financial approval.
+  A feature's journey is its page's only menu, starting at the brief
+  (the idea merged into it, 2026-11-30), and each step must be
   finished before the next opens (2026-11-20).
 - **Demo:** Tarumã, a fictional Brazilian payment institution, launching Pix
   through its in-app AI chatbot. Details:

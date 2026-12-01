@@ -22,22 +22,22 @@ function stepsOf(changes: StatusChange[]): ImplementationStep[] {
 }
 
 describe("the steps", (): void => {
-  it("run from idea to the CFO's approval, in order", (): void => {
-    expect(IMPLEMENTATION_STEPS).toEqual(["idea", "brief", "lever-map", "ideation", "pitch", "approved"]);
+  it("run from the brief to the CFO's approval, in order", (): void => {
+    expect(IMPLEMENTATION_STEPS).toEqual(["brief", "lever-map", "ideation", "pitch", "approved"]);
   });
 
   it("know their neighbours, and nothing past either end", (): void => {
-    expect(stepBeside("idea", "next")).toBe("brief");
-    expect(stepBeside("brief", "previous")).toBe("idea");
-    expect(stepBeside("idea", "previous")).toBeNull();
+    expect(stepBeside("brief", "next")).toBe("lever-map");
+    expect(stepBeside("lever-map", "previous")).toBe("brief");
+    expect(stepBeside("brief", "previous")).toBeNull();
     expect(stepBeside("approved", "next")).toBeNull();
   });
 });
 
 describe("a feature's status", (): void => {
-  it("starts at idea, signed by who proposed it", (): void => {
+  it("starts at the brief, signed by who proposed it", (): void => {
     expect(getFeatureStatus(databaseWithPix(), "pix")).toEqual({
-      current: { step: "idea", changedOn: "2026-10-20", changedBy: "Ana Souza", reason: null },
+      current: { step: "brief", changedOn: "2026-10-20", changedBy: "Ana Souza", reason: null },
       history: [],
     });
   });
@@ -50,17 +50,17 @@ describe("a feature's status", (): void => {
     const status: ImplementationStatus = reopenStep(database, "pix", "brief", "  The CFO wants another bar  ", ANA, "2026-11-05");
 
     expect(status.current).toEqual({ step: "brief", changedOn: "2026-11-05", changedBy: "Ana Souza", reason: "The CFO wants another bar" });
-    expect(stepsOf(status.history)).toEqual(["idea", "brief", "lever-map", "ideation"]);
+    expect(stepsOf(status.history)).toEqual(["brief", "lever-map", "ideation", "pitch"]);
   });
 
   it("reopens only an earlier step, and only with a reason", (): void => {
     const database: DatabaseSync = databaseWithPix();
     moveToNextStep(database, "pix", ANA, "2026-10-27");
 
-    expect((): ImplementationStatus => reopenStep(database, "pix", "brief", "Why not", ANA, "2026-10-28")).toThrow(ConflictError);
     expect((): ImplementationStatus => reopenStep(database, "pix", "lever-map", "Why not", ANA, "2026-10-28")).toThrow(ConflictError);
-    expect((): ImplementationStatus => reopenStep(database, "pix", "idea", "   ", ANA, "2026-10-28")).toThrow(ValidationError);
-    expect(getFeatureStatus(database, "pix").current.step).toBe("brief");
+    expect((): ImplementationStatus => reopenStep(database, "pix", "ideation", "Why not", ANA, "2026-10-28")).toThrow(ConflictError);
+    expect((): ImplementationStatus => reopenStep(database, "pix", "brief", "   ", ANA, "2026-10-28")).toThrow(ValidationError);
+    expect(getFeatureStatus(database, "pix").current.step).toBe("lever-map");
   });
 
   it("records the CFO's approval with the name of who entered it", (): void => {
@@ -73,10 +73,10 @@ describe("a feature's status", (): void => {
     expect((): ImplementationStatus => moveToNextStep(database, "pix", CARLA, "2026-12-04")).toThrow(ConflictError);
   });
 
-  it("can't go back from idea, and needs an existing feature", (): void => {
+  it("can't go back from the brief, and needs an existing feature", (): void => {
     const database: DatabaseSync = databaseWithPix();
 
-    expect((): ImplementationStatus => reopenStep(database, "pix", "idea", "Again", ANA, "2026-10-21")).toThrow(ConflictError);
+    expect((): ImplementationStatus => reopenStep(database, "pix", "brief", "Again", ANA, "2026-10-21")).toThrow(ConflictError);
     expect((): ImplementationStatus => getFeatureStatus(database, "nope")).toThrow(NotFoundError);
   });
 
@@ -85,7 +85,7 @@ describe("a feature's status", (): void => {
     moveToNextStep(database, "pix", ANA, "2026-10-27");
 
     expect(getProduct(database, "digital-account").features[0]?.status).toEqual({
-      step: "brief",
+      step: "lever-map",
       changedOn: "2026-10-27",
       changedBy: "Ana Souza",
       reason: null,

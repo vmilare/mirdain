@@ -1,4 +1,5 @@
 import type { IsoDate } from "./assumption.ts";
+import type { MetricCardName } from "./portfolio.ts";
 
 // ---- The product brief (PRD 03) ----
 //
@@ -52,7 +53,31 @@ export interface AnswerWithHistory {
   history: BriefAnswer[];
 }
 
+// ---- What the feature aims to improve (decision log, 2026-11-30) ----
+//
+// The PM picks, on the product's metric cards, the metrics the feature is
+// meant to move, most important first: at least one to finish the brief, at
+// most three. It's the feature's goal in the product's own numbers, and it
+// tells the analyst which levers to look at.
+
+export const MAX_TARGET_METRICS: number = 3;
+
+// One saved choice. A new choice adds a row; older ones are its history.
+export interface TargetMetrics {
+  // Most important first; no metric twice.
+  metrics: MetricCardName[];
+  changedOn: IsoDate;
+  changedBy: string;
+}
+
+export interface TargetsWithHistory {
+  // null until someone picks.
+  current: TargetMetrics | null;
+  history: TargetMetrics[];
+}
+
 export interface Brief {
   featureId: string;
   answers: Record<BriefQuestion, AnswerWithHistory>;
+  targets: TargetsWithHistory;
 }

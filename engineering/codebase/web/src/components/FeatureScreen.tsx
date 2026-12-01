@@ -5,13 +5,12 @@ import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { ImplementationStep, User } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { fetchDecisions, fetchFeature, fetchStepCheck } from "../api.ts";
-import { formatDate } from "../format.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { CanEditContext, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { BriefScreen } from "./BriefScreen.tsx";
-import { DecisionRecord, ReopenStep } from "./DecisionRecord.tsx";
+import { AllDecisions, ReopenStep } from "./DecisionRecord.tsx";
 import { FinishStep, Journey } from "./Journey.tsx";
 import { IdeationScreen } from "./IdeationScreen.tsx";
 import { LeverMapScreen } from "./LeverMap.tsx";
@@ -32,7 +31,10 @@ export interface FeatureScreenProps {
 // One feature (PRD 01, R4 and R16): where it sits, then its journey as the
 // page's only menu (decision log, 2026-11-20). The current step opens to
 // work on, with what's left to finish it at the foot. A finished step opens
-// to look at: only the decisions made in it, and a way to reopen it.
+// its own screen, read-only, with a way to reopen it. The decisions aren't
+// shown step by step (decision log, 2026-11-30): Claude reads them through
+// the MCP server, and once the feature reaches the pitch, "Show all
+// decisions" lists them in one place.
 export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   const { t }: Text = useText();
   const [round, setRound]: State<number> = useState<number>(0);
@@ -43,6 +45,9 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
     (): Promise<Wire<DecisionEntry[]>> => fetchDecisions(props.featureId),
     `decisions:${key}`,
   );
+  // Finance reads everything; nobody edits a finished step.
+  const canEditByRole: boolean = useCanEdit();
+  const [showingAll, setShowingAll]: State<boolean> = useState<boolean>(false);
 
   // An answer saved or a proposal decided may finish the step.
   function changed(): void {
@@ -50,6 +55,7 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   }
 
   function open(step: ImplementationStep): void {
+    setShowingAll(false);
     props.navigate({ page: "feature", featureId: props.featureId, step: step });
   }
 
@@ -70,6 +76,9 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   const current: ImplementationStep = view.status.current.step;
   const shown: ImplementationStep = stepToShow(props.step, current);
   const isFinishedStep: boolean = shown !== current;
+  // Every decision is made by the pitch: the brief, the lever map and
+  // ideation are finished.
+  const decisionsAreMade: boolean = IMPLEMENTATION_STEPS.indexOf(current) >= IMPLEMENTATION_STEPS.indexOf("pitch");
 
   return (
     <div className="stack">
@@ -87,15 +96,28 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
         </p>
       </div>
       <Journey status={view.status} open={shown} onOpen={open} />
-      {isFinishedStep && <p className="notice small">{t("journey.record.lookOnly")}</p>}
-      {decisions.data !== null && <DecisionRecord key={shown} step={shown} decisions={decisions.data} open={isFinishedStep} />}
-      {/* A finished step shows only what was decided in it (founder,
-          2026-11-20); its screen opens again when the step is reopened. */}
-      {!isFinishedStep && <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />}
-      {!isFinishedStep && check.data !== null && check.data.step === current && (
-        <FinishStep featureId={view.feature.id} check={check.data} onFinished={moved} />
+      {decisionsAreMade && (
+        <div className="actions">
+          <button type="button" onClick={(): void => setShowingAll(!showingAll)}>
+            {showingAll ? t("journey.record.backTo", { step: t(`status.step.${shown}`) }) : t("journey.record.showAll")}
+          </button>
+        </div>
       )}
-      {isFinishedStep && <ReopenStep key={shown} featureId={view.feature.id} step={shown} onReopened={moved} />}
+      {showingAll && decisions.data !== null && <AllDecisions decisions={decisions.data} />}
+      {!showingAll && (
+        <>
+          {isFinishedStep && <p className="notice small">{t("journey.record.lookOnly")}</p>}
+          <CanEditContext.Provider value={canEditByRole && !isFinishedStep}>
+            <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />
+          </CanEditContext.Provider>
+          {!isFinishedStep && check.data !== null && check.data.step === current && (
+            <FinishStep featureId={view.feature.id} check={check.data} onFinished={moved} />
+          )}
+          {/* Keyed by step, so a half-typed reason doesn't follow the PM to
+              another step. */}
+          {isFinishedStep && <ReopenStep key={`reopen-${shown}`} featureId={view.feature.id} step={shown} onReopened={moved} />}
+        </>
+      )}
     </div>
   );
 }
@@ -119,8 +141,6 @@ interface StepScreenProps {
 
 function StepScreen(props: StepScreenProps): JSX.Element {
   switch (props.step) {
-    case "idea":
-      return <IdeaScreen view={props.view} />;
     case "brief":
       return <BriefScreen view={props.view} companyName={props.companyName} user={props.user} onChanged={props.onChanged} />;
     case "lever-map":
@@ -145,24 +165,6 @@ function StepScreen(props: StepScreenProps): JSX.Element {
     case "approved":
       return <ComingScreen step={props.step} />;
   }
-}
-
-interface IdeaScreenProps {
-  view: Wire<FeatureView>;
-}
-
-// The idea as it was proposed: its name, what it is, who proposed it.
-function IdeaScreen(props: IdeaScreenProps): JSX.Element {
-  const { t, language }: Text = useText();
-  const feature: Wire<FeatureView>["feature"] = props.view.feature;
-  return (
-    <section className="panel stack-tight">
-      <span className="eyebrow">{t("journey.idea.eyebrow")}</span>
-      <h2>{feature.name}</h2>
-      {feature.description === "" ? <p className="muted">{t("journey.idea.noDescription")}</p> : <p>{feature.description}</p>}
-      <p className="small muted">{t("journey.idea.proposedBy", { name: feature.createdBy, date: formatDate(feature.createdOn, language) })}</p>
-    </section>
-  );
 }
 
 interface ComingScreenProps {

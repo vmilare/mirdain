@@ -21,6 +21,7 @@ import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 import { AnswerField } from "./AnswerField.tsx";
+import { PanelHead } from "./PanelHead.tsx";
 
 // The brief's optional parts (PRD 03, R4, R5): the change, as screens in
 // order or a description, and research files with the findings the analyst
@@ -54,10 +55,7 @@ export function ChangeSection(props: ChangeSectionProps): JSX.Element {
 
   return (
     <section className="panel stack-tight">
-      <div>
-        <h2>{t("brief.change.title")}</h2>
-        <p className="small muted">{t("brief.change.sub")}</p>
-      </div>
+      <PanelHead eyebrow={t("brief.panel.change.eyebrow")} title={t("brief.panel.change.title")} lead={t("brief.panel.change.lead")} />
       {loaded.error !== null && <p className="error">{t("app.error", { message: loaded.error })}</p>}
       {screens.length === 0 && !described && <p className="muted small">{t("brief.notProvided")}</p>}
       <ol className="screens">
@@ -144,10 +142,7 @@ export function ResearchSection(props: ResearchSectionProps): JSX.Element {
 
   return (
     <section className="panel stack-tight">
-      <div>
-        <h2>{t("brief.research.title")}</h2>
-        <p className="small muted">{t("brief.research.sub")}</p>
-      </div>
+      <PanelHead eyebrow={t("brief.panel.research.eyebrow")} title={t("brief.panel.research.title")} lead={t("brief.panel.research.lead")} />
       {loaded.error !== null && <p className="error">{t("app.error", { message: loaded.error })}</p>}
       {files.length === 0 && <p className="muted small">{t("brief.notProvided")}</p>}
       <ul className="list-plain stack-tight">

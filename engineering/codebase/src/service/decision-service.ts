@@ -1,7 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Assumption, AssumptionRevision } from "../domain/assumption.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
-import type { AnswerWithHistory, Brief } from "../domain/brief.ts";
+import type { AnswerWithHistory, Brief, TargetMetrics } from "../domain/brief.ts";
 import type { BarInForce } from "../domain/bar.ts";
 import type { Decision, DecisionEntry } from "../domain/journey.ts";
 import type { GapClosure } from "../domain/missing.ts";
@@ -27,7 +27,9 @@ export function getDecisions(database: DatabaseSync, featureId: string): Decisio
   const initiativeId: string = view.feature.initiativeId;
   const entries: DecisionEntry[] = [];
   entries.push(...movesOf(view.status, view.feature.name));
-  entries.push(...answersOf(getBrief(database, featureId)));
+  const brief: Brief = getBrief(database, featureId);
+  entries.push(...targetsOf(brief));
+  entries.push(...answersOf(brief));
   entries.push(...barOf(getFeatureBar(database, featureId).inForce));
   const suggestions: Suggestion[] = listSuggestions(database, initiativeId, null);
   entries.push(...decidedSuggestions(suggestions));
@@ -36,7 +38,7 @@ export function getDecisions(database: DatabaseSync, featureId: string): Decisio
   return sortedByStepAndDate(entries);
 }
 
-// The first move is the idea itself. After that, a move to a later step
+// The first move is the proposal, at the brief. After that, a move to a later step
 // finishes the step it left; a move to an earlier step reopens it.
 function movesOf(status: ImplementationStatus, featureName: string): DecisionEntry[] {
   const changes: StatusChange[] = [...status.history, status.current];
@@ -76,6 +78,22 @@ function moveDecision(change: StatusChange, before: StatusChange | null, feature
   return { kind: "reopened", from: before.step, reason: change.reason };
 }
 
+// What the feature aims to improve, once the PM picked something.
+function targetsOf(brief: Brief): DecisionEntry[] {
+  const current: TargetMetrics | null = brief.targets.current;
+  if (current === null || current.metrics.length === 0) {
+    return [];
+  }
+  return [
+    {
+      step: "brief",
+      decidedBy: current.changedBy,
+      decidedOn: current.changedOn,
+      decision: { kind: "targets", metrics: current.metrics, earlierVersions: brief.targets.history.length },
+    },
+  ];
+}
+
 function answersOf(brief: Brief): DecisionEntry[] {
   const entries: DecisionEntry[] = [];
   for (const question of BRIEF_QUESTIONS) {
@@ -92,10 +110,12 @@ function answersOf(brief: Brief): DecisionEntry[] {
   return entries;
 }
 
-// The bar counts as a decision once someone set it; the case's own default
-// ("case") was never chosen by anyone.
+// The bar counts as a decision only when it was chosen for this feature: an
+// estimate. The company's bar is inherited, set for every feature before
+// this one existed, and the case's own default was never chosen by anyone
+// (decision log, 2026-11-30).
 function barOf(bar: BarInForce): DecisionEntry[] {
-  if (bar.source === "case" || bar.setBy === null || bar.setOn === null) {
+  if (bar.source !== "estimate" || bar.setBy === null || bar.setOn === null) {
     return [];
   }
   return [{ step: "brief", decidedBy: bar.setBy, decidedOn: bar.setOn, decision: { kind: "bar", paybackMonths: bar.paybackMonths, source: bar.source } }];

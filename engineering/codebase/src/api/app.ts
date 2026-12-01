@@ -45,9 +45,9 @@ import {
   retitleAttachment,
 } from "../service/attachment-service.ts";
 import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts";
-import { getBrief, saveBriefAnswer } from "../service/brief-service.ts";
+import { getBrief, saveBriefAnswer, saveTargetMetrics } from "../service/brief-service.ts";
 import { getLeverMap } from "../service/lever-map-service.ts";
-import { answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
+import { addRisk, answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 import { advanceFeature, checkCurrentStep } from "../service/journey-service.ts";
 import { listCards } from "../service/card-service.ts";
@@ -72,12 +72,14 @@ import {
   newInitiativeSchema,
   newUserSchema,
   noteGapSchema,
+  addRiskSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
   reopenSchema,
   retitleSchema,
   saveAnswerSchema,
+  saveTargetsSchema,
   uploadQuerySchema,
   statusQuerySchema,
   valuationSchema,
@@ -90,9 +92,11 @@ import type {
   ChangeAssumptionRequest,
   MoveAttachmentRequest,
   NoteGapRequest,
+  AddRiskRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
+  SaveTargetsRequest,
   FreezeRequest,
   NewInitiativeRequest,
   NewUserRequest,
@@ -325,6 +329,14 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     response.json(saveBriefAnswer(database, id, question, body.text, response.locals.user, today()));
   });
 
+  // What the feature aims to improve: up to three metrics, most important
+  // first (decision log, 2026-11-30). Not under /brief/, where the next
+  // part of the path is a question.
+  app.put("/api/features/:id/targets", signed, (request: Request, response: SignedResponse): void => {
+    const body: SaveTargetsRequest = saveTargetsSchema.parse(request.body);
+    response.json(saveTargetMetrics(database, String(request.params.id), body.metrics, response.locals.user, today()));
+  });
+
   // PRD 04: the feature's lever map, ranked by the model.
   app.get("/api/features/:id/levers", (request: Request, response: Response): void => {
     response.json(getLeverMap(database, String(request.params.id)));
@@ -341,6 +353,12 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     const suggestionId: number = idParamSchema.parse(request.params.suggestionId);
     const found: AppliedFinding = applyGapSchema.parse(request.body);
     response.json(applyGapToCase(database, String(request.params.id), suggestionId, found, response.locals.user, today()));
+  });
+
+  // A risk the PM already sees, straight onto the brief's list of risks.
+  app.post("/api/features/:id/risks", signed, (request: Request, response: SignedResponse): void => {
+    const body: AddRiskRequest = addRiskSchema.parse(request.body);
+    response.json(addRisk(database, String(request.params.id), body.title, body.why, response.locals.user, today()));
   });
 
   app.post("/api/features/:id/gaps/:suggestionId/note", signed, (request: Request, response: SignedResponse): void => {

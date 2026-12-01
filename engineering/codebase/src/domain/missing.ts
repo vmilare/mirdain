@@ -40,11 +40,11 @@ export interface GapClosure {
   closedBy: string;
 }
 
-// The app's own check: an empty core answer, no bar beyond the case's
-// default, or a missed bar with no justification.
+// The app's own check: no metric to improve, an empty core answer, no bar
+// beyond the case's default, or a missed bar with no justification.
 export interface CheckItem {
   kind: "check";
-  topic: BriefQuestion | "bar";
+  topic: BriefQuestion | "bar" | "targets";
 }
 
 // A gap the PM accepted. Closed ones stay, struck through, with their

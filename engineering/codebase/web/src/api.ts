@@ -6,7 +6,7 @@ import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
 import type { DecisionEntry, StepCheck } from "../../src/domain/journey.ts";
 import type { MissingList } from "../../src/domain/missing.ts";
-import type { ImplementationStep, Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
+import type { ImplementationStep, MetricCardName, Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
 import type { Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
 import type { MoveDirection } from "../../src/service/attachment-service.ts";
 import type { AppliedFinding } from "../../src/service/missing-service.ts";
@@ -160,6 +160,12 @@ export function saveBriefAnswer(featureId: string, question: BriefQuestion, text
   return call<Brief>("PUT", `${featureUrl(featureId)}/brief/${question}`, { text: text });
 }
 
+// What the feature aims to improve, most important first (decision log,
+// 2026-11-30).
+export function saveTargets(featureId: string, metrics: MetricCardName[]): Promise<Wire<Brief>> {
+  return call<Brief>("PUT", `${featureUrl(featureId)}/targets`, { metrics: metrics });
+}
+
 // R10: the bar.
 export function fetchCompanyBar(): Promise<Wire<CompanyBar | null>> {
   return call<CompanyBar | null>("GET", "/api/company/bar", undefined);
@@ -191,6 +197,11 @@ export function fetchMissing(featureId: string): Promise<Wire<MissingList>> {
 // finding becomes its evidence, and the gap closes with that analysis.
 export function applyGapToCase(featureId: string, suggestionId: number, found: Wire<AppliedFinding>): Promise<Wire<MissingList>> {
   return call<MissingList>("POST", `${featureUrl(featureId)}/gaps/${suggestionId}/apply`, found);
+}
+
+// A risk the PM already sees (decision log, 2026-11-30).
+export function addRisk(featureId: string, title: string, why: string): Promise<Wire<MissingList>> {
+  return call<MissingList>("POST", `${featureUrl(featureId)}/risks`, { title: title, why: why });
 }
 
 // "Close with a note": what was found, in words.

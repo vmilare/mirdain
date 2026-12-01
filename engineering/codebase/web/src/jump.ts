@@ -10,6 +10,7 @@ import type { Wire } from "./wire.ts";
 // drift apart.
 export const ANCHORS = {
   bar: "brief-bar",
+  targets: "brief-targets",
   leverProposals: "lever-proposals",
   leverList: "lever-list",
   firstWaitingCard: "first-waiting-card",
@@ -20,7 +21,13 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
   switch (blocker.kind) {
     case "brief-check":
       // Each brief answer's text box is `brief-<question>` (AnswerField.tsx).
-      return blocker.topic === "bar" ? [ANCHORS.bar] : [`brief-${blocker.topic}`];
+      if (blocker.topic === "bar") {
+        return [ANCHORS.bar];
+      }
+      if (blocker.topic === "targets") {
+        return [ANCHORS.targets];
+      }
+      return [`brief-${blocker.topic}`];
     case "pending-lever-proposals":
       return [ANCHORS.leverProposals];
     case "no-lever-link":

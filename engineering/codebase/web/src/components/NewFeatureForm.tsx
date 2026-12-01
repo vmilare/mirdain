@@ -16,9 +16,10 @@ export interface NewFeatureFormProps {
   onCancel: (() => void) | null;
 }
 
-// Creates a feature and its case together (FR9). The question is optional:
-// left empty, it becomes "Is <feature> a good idea, and how do I defend
-// it?" in the user's language.
+// Creates a feature and its case together (FR9), from two fields: its name
+// and a brief description (founder, 2026-11-30). The case's question isn't
+// asked: it is always "Is <feature> a good idea, and how do I defend it?",
+// in the user's language, so it's written for the PM.
 export function NewFeatureForm(props: NewFeatureFormProps): JSX.Element | null {
   const { t }: Text = useText();
   const canEdit: boolean = useCanEdit();
@@ -26,17 +27,15 @@ export function NewFeatureForm(props: NewFeatureFormProps): JSX.Element | null {
   const [productId, setProductId]: State<string> = useState<string>(onlyProduct?.id ?? "");
   const [name, setName]: State<string> = useState<string>("");
   const [description, setDescription]: State<string> = useState<string>("");
-  const [question, setQuestion]: State<string> = useState<string>("");
   const [error, setError]: State<string> = useState<string>("");
   const [saving, setSaving]: State<boolean> = useState<boolean>(false);
-  const proposedQuestion: string = t("product.defaultQuestion", { name: name.trim() });
 
   async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     setSaving(true);
     try {
-      const finalQuestion: string = question.trim() === "" ? proposedQuestion : question;
-      props.onAdded(await addFeature(productId, { name: name, description: description, question: finalQuestion }));
+      const question: string = t("product.defaultQuestion", { name: name.trim() });
+      props.onAdded(await addFeature(productId, { name: name, description: description, question: question }));
     } catch (caught: unknown) {
       setError(messageOf(caught));
       setSaving(false);
@@ -74,19 +73,14 @@ export function NewFeatureForm(props: NewFeatureFormProps): JSX.Element | null {
       </label>
       <label className="field">
         <span>{t("product.featureDescription")}</span>
+        {/* The sample asks the three things a description should answer:
+            what it is, how today's experience changes, and its value. */}
         <textarea
           id="new-feature-description"
+          rows={3}
           value={description}
+          placeholder={t("product.featureDescriptionSample")}
           onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => setDescription(event.target.value)}
-        />
-      </label>
-      <label className="field">
-        <span>{t("product.question")}</span>
-        <input
-          id="new-feature-question"
-          value={question}
-          placeholder={name.trim() === "" ? "" : proposedQuestion}
-          onChange={(event: ChangeEvent<HTMLInputElement>): void => setQuestion(event.target.value)}
         />
       </label>
       {error !== "" && <p className="error">{error}</p>}

@@ -80,8 +80,8 @@ export function registerBriefTools(server: McpServer, database: DatabaseSync, to
   server.registerTool(
     "propose_gap",
     {
-      title: "Propose something the case still lacks",
-      description: `Proposes one gap for the brief's "what's still missing" list: what's missing, why it matters to the case, and the assumption it would change (from get_template; leave it out when the gap isn't about a number). Don't say who to ask or where to look: you can't know who holds the information in the company, and finding it is the PM's job. Propose the gaps that would change the result most first. To ask for one more screen, also give screenStep (the step you can't see) together with the assumption it would change; ask only when that step would change an assumption, one screen at a time. ${PROPOSE_NOTE}`,
+      title: "Propose a risk the case still carries",
+      description: `Proposes one risk for the brief's list of risks, where the PM also adds their own: evidence that's still missing, or something that could go wrong, why it matters to the case, and the assumption it would change (from get_template; leave it out when the gap isn't about a number). Don't say who to ask or where to look: you can't know who holds the information in the company, and finding it is the PM's job. Propose the gaps that would change the result most first. To ask for one more screen, also give screenStep (the step you can't see) together with the assumption it would change; ask only when that step would change an assumption, one screen at a time. ${PROPOSE_NOTE}`,
       inputSchema: {
         featureId: featureIdField,
         title: z.string().min(1).describe('What\'s missing, in a few words, e.g. "Retention evidence"'),
@@ -149,6 +149,10 @@ function compactBrief(database: DatabaseSync, featureId: string): unknown {
   return {
     feature: { id: view.feature.id, name: view.feature.name, description: view.feature.description, caseId: view.feature.initiativeId },
     product: { id: view.product.id, name: view.product.name, description: view.product.description },
+    // Most important first (decision log, 2026-11-30): the product metrics
+    // the PM says this feature aims to improve. Use them to choose which
+    // levers to propose linking.
+    aimsToImprove: brief.targets.current?.metrics ?? [],
     answers: compactAnswers(brief),
     bar: {
       paybackMonths: bar.inForce.paybackMonths,
@@ -192,9 +196,15 @@ function analysesOf(missing: MissingList): unknown[] {
 // null for a gap that's already closed.
 function openLabel(item: MissingItem): string | null {
   if (item.kind === "check") {
-    return item.topic === "bar" ? "The bar: nobody has set it" : `Unanswered: ${labelOf(item.topic)}`;
+    if (item.topic === "bar") {
+      return "The bar: nobody has set it";
+    }
+    if (item.topic === "targets") {
+      return "No metric picked for the feature to improve";
+    }
+    return `Unanswered: ${labelOf(item.topic)}`;
   }
-  return item.closure === null ? `Gap: ${item.gap.title}` : null;
+  return item.closure === null ? `Risk: ${item.gap.title}` : null;
 }
 
 interface CompactAnswer {

@@ -1,8 +1,9 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import { isMove } from "../../../src/domain/journey.ts";
+import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { Decision, DecisionEntry } from "../../../src/domain/journey.ts";
-import type { ImplementationStep } from "../../../src/domain/portfolio.ts";
+import type { ImplementationStep, MetricCardName } from "../../../src/domain/portfolio.ts";
 import type { SuggestionPayload } from "../../../src/domain/suggestion.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
 import { reopenStep } from "../api.ts";
@@ -15,34 +16,53 @@ import type { State, Text, Translate } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 
-// The decision record of one step (decision log, 2026-11-20): every choice
-// made in it, with who and when, oldest first. Open on a finished step,
-// folded on the current one, where the screen itself shows the same things.
+// Every decision made on a feature's journey, step by step, with who and
+// when. Shown only once the feature reaches the pitch, behind "Show all
+// decisions" (decision log, 2026-11-30); before that, Claude reads the same
+// list through the MCP server (get_decisions).
 
-export interface DecisionRecordProps {
-  step: ImplementationStep;
-  // Every decision of the feature; this panel shows its step's.
+export interface AllDecisionsProps {
   decisions: Wire<DecisionEntry>[];
-  open: boolean;
 }
 
-export function DecisionRecord(props: DecisionRecordProps): JSX.Element {
+export function AllDecisions(props: AllDecisionsProps): JSX.Element {
   const { t }: Text = useText();
-  const mine: Wire<DecisionEntry>[] = props.decisions.filter((entry: Wire<DecisionEntry>): boolean => entry.step === props.step);
-  // Dates have no time of day, so the step's choices and its moves are
-  // listed apart; each list is in the order things happened.
-  const choices: Wire<DecisionEntry>[] = mine.filter((entry: Wire<DecisionEntry>): boolean => !isMove(entry.decision));
-  const moves: Wire<DecisionEntry>[] = mine.filter((entry: Wire<DecisionEntry>): boolean => isMove(entry.decision));
+  const sections: JSX.Element[] = [];
+  for (const step of IMPLEMENTATION_STEPS) {
+    const mine: Wire<DecisionEntry>[] = props.decisions.filter((entry: Wire<DecisionEntry>): boolean => entry.step === step);
+    if (mine.length > 0) {
+      sections.push(<StepDecisions key={step} step={step} entries={mine} />);
+    }
+  }
   return (
-    <details className="panel decision-record" open={props.open}>
-      <summary>
-        <span className="decision-record-title">{t("journey.record.title")}</span>
-        <span className="small muted">{t("journey.record.count", { count: mine.length })}</span>
-      </summary>
-      {mine.length === 0 && <p className="muted small">{t("journey.record.empty")}</p>}
+    <section className="panel decision-record">
+      <div>
+        <h2>{t("journey.record.allTitle")}</h2>
+        <p className="small muted">{t("journey.record.count", { count: props.decisions.length })}</p>
+      </div>
+      {sections}
+    </section>
+  );
+}
+
+interface StepDecisionsProps {
+  step: ImplementationStep;
+  entries: Wire<DecisionEntry>[];
+}
+
+// One step's part of the list. Dates have no time of day, so the step's
+// choices and its moves are listed apart; each list is in the order things
+// happened.
+function StepDecisions(props: StepDecisionsProps): JSX.Element {
+  const { t }: Text = useText();
+  const choices: Wire<DecisionEntry>[] = props.entries.filter((entry: Wire<DecisionEntry>): boolean => !isMove(entry.decision));
+  const moves: Wire<DecisionEntry>[] = props.entries.filter((entry: Wire<DecisionEntry>): boolean => isMove(entry.decision));
+  return (
+    <div className="stack-tight">
+      <h3>{t(`status.step.${props.step}`)}</h3>
       {choices.length > 0 && <DecisionList title={t("journey.record.choices")} entries={choices} />}
       {moves.length > 0 && <DecisionList title={t("journey.record.moves")} entries={moves} />}
-    </details>
+    </div>
   );
 }
 
@@ -91,6 +111,7 @@ function markOf(decision: Wire<Decision>): Mark {
       return "back";
     case "proposed":
     case "answer":
+    case "targets":
     case "bar":
     case "gap-closed":
     case "kept":
@@ -127,6 +148,14 @@ function DecisionText(props: DecisionTextProps): JSX.Element {
           {decision.earlierVersions > 0 && <p className="small muted">{t("journey.record.earlierVersions", { count: decision.earlierVersions })}</p>}
         </>
       );
+    case "targets":
+      return (
+        <>
+          <p className="decision-label">{t("journey.record.targets")}</p>
+          <p>{targetList(decision.metrics, t)}</p>
+          {decision.earlierVersions > 0 && <p className="small muted">{t("journey.record.earlierVersions", { count: decision.earlierVersions })}</p>}
+        </>
+      );
     case "bar":
       return (
         <p>
@@ -156,6 +185,17 @@ function DecisionText(props: DecisionTextProps): JSX.Element {
         </>
       );
   }
+}
+
+// "1. Churned users · 2. NPS": the order is part of the decision.
+function targetList(metrics: MetricCardName[], t: Translate): string {
+  const parts: string[] = [];
+  let rank: number = 1;
+  for (const metric of metrics) {
+    parts.push(`${rank}. ${t(`metrics.card.${metric}`)}`);
+    rank += 1;
+  }
+  return parts.join(" · ");
 }
 
 interface SuggestionTextProps {

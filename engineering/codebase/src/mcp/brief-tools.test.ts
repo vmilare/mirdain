@@ -56,6 +56,7 @@ describe("get_brief", (): void => {
     expect(JSON.parse(text)).toMatchObject({
       feature: { id: "pix", name: "Pix", caseId: "pix" },
       product: { name: "Digital account" },
+      aimsToImprove: [],
       answers: {
         need: { part: "core", text: "Six taps to send a Pix", by: "Ana Souza" },
         theAsk: { part: "core", text: null },
@@ -64,7 +65,7 @@ describe("get_brief", (): void => {
       bar: { paybackMonths: 12, source: "company", setBy: "Rafael Costa" },
       attachments: [{ id: screen.id, kind: "screen", title: "The assistant drafts the Pix", mediaType: "image/png" }],
       stillMissing: {
-        open: ["Unanswered: targetCustomer", "Unanswered: valueProposition", "Unanswered: theAsk"],
+        open: ["No metric picked for the feature to improve", "Unanswered: targetCustomer", "Unanswered: valueProposition", "Unanswered: theAsk"],
         stepsNotDesignedYet: [],
       },
     });

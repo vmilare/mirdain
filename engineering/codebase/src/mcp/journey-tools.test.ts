@@ -62,6 +62,19 @@ describe("get_journey", (): void => {
     const atIdeation: Journey = await journey();
     expect(atIdeation.step).toBe("ideation");
     expect(atIdeation.stillNeeded).toEqual([{ kind: "waiting-cards", count: 7 }]);
-    expect(atIdeation.tools).toEqual(["get_case", "run_case", "get_lever_map", "propose_insight", "propose_assumption_values"]);
+    expect(atIdeation.tools).toEqual(["get_decisions", "get_case", "run_case", "get_lever_map", "propose_insight", "propose_assumption_values"]);
+  });
+});
+
+describe("get_decisions", (): void => {
+  it("gives Claude the decisions made so far, which the web app no longer shows on each step", async (): Promise<void> => {
+    const result: unknown = await client.callTool({ name: "get_decisions", arguments: { featureId: "pix-through-the-chatbot" } });
+    const first: unknown = (result as CallToolResult).content[0];
+    const text: string = typeof first === "object" && first !== null && "text" in first && typeof first.text === "string" ? first.text : "";
+    const decisions: { step: string; decision: { kind: string } }[] = JSON.parse(text);
+
+    // The demo's Pix: proposed, nothing else decided yet; the company's bar
+    // is inherited, not a decision of this feature.
+    expect(decisions).toEqual([{ step: "brief", decidedBy: "Ana Souza", decidedOn: "2026-10-20", decision: { kind: "proposed", name: "Pix through the chatbot" } }]);
   });
 });

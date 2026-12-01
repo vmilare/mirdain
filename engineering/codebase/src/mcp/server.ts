@@ -257,7 +257,7 @@ interface PortfolioFeature {
   id: string;
   name: string;
   caseId: string;
-  // Where it is between idea and the CFO's approval (PRD 01, R16).
+  // Where it is between its brief and the CFO's approval (PRD 01, R16).
   step: string;
 }
 

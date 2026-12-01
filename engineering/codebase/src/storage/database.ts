@@ -174,6 +174,17 @@ const SCHEMA: string = `
     changed_by    TEXT NOT NULL
   );
 
+  -- What a feature aims to improve (decision log, 2026-11-30): up to three
+  -- metric names, most important first, as a JSON array. Only ever added;
+  -- the newest is current.
+  CREATE TABLE IF NOT EXISTS brief_targets (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id    TEXT NOT NULL REFERENCES features(id),
+    metrics       TEXT NOT NULL,
+    changed_on    TEXT NOT NULL,
+    changed_by    TEXT NOT NULL
+  );
+
   -- PRD 03, R10: the bar. The company's bar (set by the Head of Product) and
   -- a PM's estimate are only ever added; the newest is current.
   CREATE TABLE IF NOT EXISTS company_bar (
@@ -277,7 +288,9 @@ const SCHEMA: string = `
 // source, the change applied), and gaps name their assumption.
 // Version 6 (2026-11-20): reopening an earlier step records why
 // (status_changes.reason).
-export const SCHEMA_VERSION: number = 6;
+// Version 7 (2026-11-30): the idea step merged into the brief, so a file
+// holding a move to "idea" must be rebuilt.
+export const SCHEMA_VERSION: number = 7;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

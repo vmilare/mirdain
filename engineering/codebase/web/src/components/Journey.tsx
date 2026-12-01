@@ -190,6 +190,9 @@ function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
       if (blocker.topic === "bar") {
         return t("journey.blocker.bar");
       }
+      if (blocker.topic === "targets") {
+        return t("journey.blocker.targets");
+      }
       return t("journey.blocker.answer", { question: t(`brief.q.${blocker.topic}`) });
     case "pending-lever-proposals":
       return t("journey.blocker.proposals", { count: blocker.count });

@@ -50,7 +50,7 @@ export function ProductPage(props: ProductPageProps): JSX.Element {
   return (
     <div className="stack">
       <ProductHead product={summary.product} navigate={props.navigate} onRenamed={onRenamed} />
-      <MetricsSection productId={summary.product.id} />
+      <MetricsSection productId={summary.product.id} picking={null} />
       <FeatureList summary={summary} navigate={props.navigate} onAdded={onFeatureAdded} />
     </div>
   );

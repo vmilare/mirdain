@@ -929,6 +929,25 @@ table.pnl tbody tr:last-child td {
   min-width: 0;
 }
 
+/* The head of a brief panel (PanelHead.tsx): a short name for the part,
+   the question it asks, and how to answer it. The name is small caps so
+   the question reads first. */
+.panel-head {
+  display: grid;
+  gap: 4px;
+}
+
+.panel-head .eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.panel-head h2 {
+  margin: 0;
+}
+
 .panel {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1349,6 +1368,137 @@ table.pnl tbody tr:last-child td {
   font-size: 18px;
 }
 
+/* Picking what a feature aims to improve on the brief (decision log,
+   2026-11-30). A chosen card has an accent border and its number in the
+   corner; the number, not the colour, says it's chosen and in what order. */
+.kpi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* On the brief the six cards sit three by two, so they read as one choice
+   rather than a row with one left over. */
+.kpis.is-picking {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 860px) {
+  .kpis.is-picking {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpis.is-picking {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The picks in order: three numbered places, the first one asked for, the
+   other two optional. A filled one is solid; an empty one is dashed. */
+.target-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.target-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 4px;
+  border: 1px dashed var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--faint);
+  font: inherit;
+  font-size: 14px;
+}
+
+.target-slot.is-filled {
+  border-style: solid;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+button.target-slot {
+  cursor: pointer;
+}
+
+button.target-slot:hover .slot-x {
+  color: var(--accent);
+}
+
+.slot-rank {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.target-slot.is-filled .slot-rank {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.slot-x {
+  margin-left: 2px;
+  color: var(--muted);
+}
+
+.kpi.is-pickable {
+  cursor: pointer;
+}
+
+.kpi.is-pickable:hover {
+  border-color: var(--muted);
+}
+
+.kpi.is-target,
+.kpi.is-target:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.kpi-pick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.kpi-pick[aria-pressed="true"],
+span.kpi-pick {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.kpi-pick:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 /* Sources are long ("Tarumã operating figures (fictional), 2026-10"): they
    wrap rather than being cut. */
 .source-chip {
@@ -1704,17 +1854,11 @@ table.pnl tbody tr:last-child td {
   }
 }
 
-/* The decision record of a step (decision log, 2026-11-20): open on a
-   finished step, folded on the current one. Each mark repeats the text. */
-.decision-record > summary {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  cursor: pointer;
-}
-
-.decision-record-title {
-  font-weight: 600;
+/* Every decision on a feature, step by step, once it reaches the pitch
+   (decision log, 2026-11-30). Each mark repeats the text. */
+.decision-record {
+  display: grid;
+  gap: 24px;
 }
 
 .decision-list {

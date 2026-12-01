@@ -279,7 +279,7 @@ describe("company, products and features (PRD 01, R2 to R4)", (): void => {
     });
     expect(await portfolio.json()).toMatchObject({
       company: null,
-      products: [{ product: { name: "Digital account" }, features: [{ feature: { name: "Pix through the chatbot" }, status: { step: "idea" } }] }],
+      products: [{ product: { name: "Digital account" }, features: [{ feature: { name: "Pix through the chatbot" }, status: { step: "brief" } }] }],
     });
   });
 
@@ -305,19 +305,18 @@ describe("company, products and features (PRD 01, R2 to R4)", (): void => {
 });
 
 describe("implementation status (PRD 01, R16)", (): void => {
-  it("moves a feature a step, signed, and goes back only by reopening a step with a reason", async (): Promise<void> => {
+  it("starts a feature at its brief, signed, and refuses moves by nobody, backwards, or to no earlier step", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });
     await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
-    const moved: Response = await send("POST", "/api/features/pix/status", { direction: "next" });
+    const feature: Response = await sendAs(null, "GET", "/api/features/pix", undefined);
     const fromNobody: Response = await sendAs(null, "POST", "/api/features/pix/status", { direction: "next" });
     const previous: Response = await send("POST", "/api/features/pix/status", { direction: "previous" });
-    const noReason: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: " " });
-    const reopened: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: "Wrong product" });
-    const notEarlier: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: "Again" });
+    // Nothing comes before the brief; "idea" is no longer a step (decision log, 2026-11-30).
+    const beforeBrief: Response = await send("POST", "/api/features/pix/reopen", { step: "brief", reason: "Again" });
+    const oldStep: Response = await send("POST", "/api/features/pix/reopen", { step: "idea", reason: "Again" });
 
-    expect(await moved.json()).toMatchObject({ status: { current: { step: "brief", changedBy: "Ana Souza" }, history: [{ step: "idea" }] } });
-    expect([fromNobody.status, previous.status, noReason.status, notEarlier.status]).toEqual([401, 400, 400, 409]);
-    expect(await reopened.json()).toMatchObject({ status: { current: { step: "idea", reason: "Wrong product" } } });
+    expect(await feature.json()).toMatchObject({ status: { current: { step: "brief", changedBy: "Ana Souza", reason: null }, history: [] } });
+    expect([fromNobody.status, previous.status, beforeBrief.status, oldStep.status]).toEqual([401, 400, 409, 400]);
   });
 
   it("lists the decisions of each step", async (): Promise<void> => {
@@ -327,7 +326,7 @@ describe("implementation status (PRD 01, R16)", (): void => {
     const decisions: Response = await sendAs(null, "GET", "/api/features/pix/decisions", undefined);
 
     expect(await decisions.json()).toMatchObject([
-      { step: "idea", decidedBy: "Ana Souza", decision: { kind: "proposed", name: "Pix" } },
+      { step: "brief", decidedBy: "Ana Souza", decision: { kind: "proposed", name: "Pix" } },
       { step: "brief", decidedBy: "Ana Souza", decision: { kind: "answer", question: "customer", text: "Chatbot users", earlierVersions: 0 } },
     ]);
   });
@@ -335,7 +334,6 @@ describe("implementation status (PRD 01, R16)", (): void => {
   it("says what blocks the current step, and won't move past an unfinished brief (decision log, 2026-11-20)", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });
     await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
-    await send("POST", "/api/features/pix/status", { direction: "next" });
     const check: Response = await sendAs(null, "GET", "/api/features/pix/step", undefined);
     const skipped: Response = await send("POST", "/api/features/pix/status", { direction: "next" });
     const feature: Response = await sendAs(null, "GET", "/api/features/pix", undefined);
@@ -367,6 +365,35 @@ describe("the brief (PRD 03)", (): void => {
       },
     });
     expect([fromNobody.status, unknownQuestion.status, noText.status, unknownFeature.status]).toEqual([401, 400, 400, 404]);
+  });
+});
+
+describe("risks the PM adds (decision log, 2026-11-30)", (): void => {
+  it("adds a risk signed by the PM, and refuses Finance, nobody and an empty why", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const added: Response = await send("POST", "/api/features/pix/risks", { title: "Trust in chat", why: "Survey only reached under-40s" });
+    const fromCarla: Response = await sendAs(CARLA, "POST", "/api/features/pix/risks", { title: "Fraud", why: "Rules" });
+    const fromNobody: Response = await sendAs(null, "POST", "/api/features/pix/risks", { title: "Fraud", why: "Rules" });
+    const noWhy: Response = await send("POST", "/api/features/pix/risks", { title: "Fraud", why: "" });
+
+    expect(await added.json()).toMatchObject({ items: expect.arrayContaining([expect.objectContaining({ kind: "gap", acceptedBy: "Ana Souza" })]) });
+    expect([fromCarla.status, fromNobody.status, noWhy.status]).toEqual([403, 401, 400]);
+  });
+});
+
+describe("what the feature aims to improve (decision log, 2026-11-30)", (): void => {
+  it("saves the PM's metrics in order, and refuses Finance, nobody, unknown metrics and more than three", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const saved: Response = await send("PUT", "/api/features/pix/targets", { metrics: ["churnedUsers", "nps"] });
+    const fromCarla: Response = await sendAs(CARLA, "PUT", "/api/features/pix/targets", { metrics: ["ltv"] });
+    const fromNobody: Response = await sendAs(null, "PUT", "/api/features/pix/targets", { metrics: ["ltv"] });
+    const unknown: Response = await send("PUT", "/api/features/pix/targets", { metrics: ["happiness"] });
+    const tooMany: Response = await send("PUT", "/api/features/pix/targets", { metrics: ["nps", "ltv", "cac", "newUsers"] });
+
+    expect(await saved.json()).toMatchObject({ targets: { current: { metrics: ["churnedUsers", "nps"], changedBy: "Ana Souza" } } });
+    expect([fromCarla.status, fromNobody.status, unknown.status, tooMany.status]).toEqual([403, 401, 400, 400]);
   });
 });
 

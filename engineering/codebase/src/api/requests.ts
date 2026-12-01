@@ -1,13 +1,14 @@
 import { z } from "zod";
 import type { EvidenceType, ScenarioValues } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
-import type { ImplementationStep, ProductDetails, UserRole } from "../domain/portfolio.ts";
+import type { ImplementationStep, MetricCardName, ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
   confidenceSchema,
   decimalTextSchema,
   evidenceTypeSchema,
   implementationStepSchema,
+  metricCardNameSchema,
   pnlLineSchema,
   requiredTextSchema,
   scenarioNameSchema,
@@ -151,6 +152,14 @@ export interface SaveAnswerRequest {
 
 export const saveAnswerSchema: z.ZodType<SaveAnswerRequest> = z.object({ text: z.string() });
 
+// What the feature aims to improve (decision log, 2026-11-30), most
+// important first. The service checks the count and repeats.
+export interface SaveTargetsRequest {
+  metrics: MetricCardName[];
+}
+
+export const saveTargetsSchema: z.ZodType<SaveTargetsRequest> = z.object({ metrics: z.array(metricCardNameSchema) });
+
 // PRD 03, R10: the company's bar or a PM's estimate. The service checks the
 // range, so the message can name it.
 export interface BarMonthsRequest {
@@ -185,6 +194,15 @@ export interface NoteGapRequest {
 }
 
 export const noteGapSchema: z.ZodType<NoteGapRequest> = z.object({ finding: z.string(), source: z.string() });
+
+// A risk the PM adds to the brief (decision log, 2026-11-30). Both texts are
+// required; the service says so, with its own message.
+export interface AddRiskRequest {
+  title: string;
+  why: string;
+}
+
+export const addRiskSchema: z.ZodType<AddRiskRequest> = z.object({ title: z.string(), why: z.string() });
 
 // PRD 03, R4: an upload's raw body is the file, so what it is travels in
 // the query string: ?kind=screen&fileName=draft.png&title=...

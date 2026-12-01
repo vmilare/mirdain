@@ -78,6 +78,15 @@ export interface User {
 // keeps everything else, so a new field on User reaches NewUser on its own.
 export type NewUser = Omit<User, "removedOn" | "removedBy">;
 
+// The metrics a product's page shows (PRD 01, R5 as revised), in the
+// screen's order. A feature's brief names up to three of them as what it
+// aims to improve (decision log, 2026-11-30). The type is read from the
+// array, so it's the only list.
+export const METRIC_CARD_NAMES = ["newUsers", "churnedUsers", "nps", "revenuePerUser", "ltv", "cac"] as const;
+
+// "newUsers" | "churnedUsers" | "nps" | "revenuePerUser" | "ltv" | "cac"
+export type MetricCardName = (typeof METRIC_CARD_NAMES)[number];
+
 // The monthly figures a product's metrics are computed from (decision log,
 // 2026-11-18). Counts are customers; money is BRL; NPS is a score from -100
 // to 100.
@@ -112,13 +121,15 @@ export interface MetricInput {
 
 // ---- Implementation status (PRD 01, R16) ----
 
-// Where an initiative is, from idea to the CFO's approval, in order. This
+// Where an initiative is, from its brief to the CFO's approval, in order.
+// The brief is the first step: the idea itself (name, what changes, who
+// proposed it) heads the brief (decision log, 2026-11-30). This
 // array is the only list of steps: the type below is read from it, so a
 // step added here is a step everywhere, and the order of the array is the
 // order of the journey.
-export const IMPLEMENTATION_STEPS = ["idea", "brief", "lever-map", "ideation", "pitch", "approved"] as const;
+export const IMPLEMENTATION_STEPS = ["brief", "lever-map", "ideation", "pitch", "approved"] as const;
 
-// "idea" | "brief" | "lever-map" | "ideation" | "pitch" | "approved"
+// "brief" | "lever-map" | "ideation" | "pitch" | "approved"
 export type ImplementationStep = (typeof IMPLEMENTATION_STEPS)[number];
 
 // What has a status. Features now; hypothetical products with PRD 08.

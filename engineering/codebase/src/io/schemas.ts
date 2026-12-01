@@ -7,8 +7,8 @@ import type {
   IsoDate,
   ScenarioValues,
 } from "../domain/assumption.ts";
-import type { ImplementationStep, IsoMonth, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
-import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
+import type { ImplementationStep, IsoMonth, MetricCardName, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
+import { IMPLEMENTATION_STEPS, METRIC_CARD_NAMES } from "../domain/portfolio.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import { isLeverId } from "../domain/levers.ts";
 import type { LeverId } from "../domain/levers.ts";
@@ -64,6 +64,8 @@ export const userRoleSchema: z.ZodType<UserRole> = z.enum(["pm", "head-of-produc
 export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);
 
 export const briefQuestionSchema: z.ZodType<BriefQuestion> = z.enum(BRIEF_QUESTIONS);
+
+export const metricCardNameSchema: z.ZodType<MetricCardName> = z.enum(METRIC_CARD_NAMES);
 
 export const leverIdSchema: z.ZodType<LeverId> = z.custom<LeverId>(
   (value: unknown): boolean => typeof value === "string" && isLeverId(value),

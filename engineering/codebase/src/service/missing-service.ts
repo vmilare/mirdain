@@ -15,7 +15,7 @@ import { getBrief } from "./brief-service.ts";
 import { addEvidence, changeAssumption, requireAssumption, runCase } from "./case-service.ts";
 import type { AssumptionChange, CaseResults } from "./case-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
-import { acceptSuggestion, listInbox } from "./inbox-service.ts";
+import { acceptSuggestion, listInbox, proposeSuggestion } from "./inbox-service.ts";
 
 // What's still missing from a feature's brief (PRD 03, R7, R9; tech spec
 // FR13, FR14).
@@ -101,6 +101,30 @@ export function applyGapToCase(
   return getMissing(database, featureId);
 }
 
+// The longest risk title we keep: a few words, like the analyst's gaps.
+export const MAX_RISK_TITLE_LENGTH: number = 200;
+
+// A risk the PM already sees (decision log, 2026-11-30): what could go
+// wrong, or evidence still missing, and the facts behind the concern. It
+// goes straight onto the list, signed by the PM: it's stored like one of
+// the analyst's gaps, proposed and accepted by the same person at once, so
+// it closes the same way and the pitch cites it the same way.
+export function addRisk(database: DatabaseSync, featureId: string, title: string, why: string, by: User, today: IsoDate): MissingList {
+  const feature: Feature = requireFeature(database, featureId);
+  const cleanTitle: string = requireText(title, "Say what the risk is");
+  if (cleanTitle.length > MAX_RISK_TITLE_LENGTH) {
+    throw new ValidationError(`Keep the risk under ${MAX_RISK_TITLE_LENGTH} characters; the why can be longer`);
+  }
+  const cleanWhy: string = requireText(why, "Say why it concerns you: the fact, data or source behind it");
+  const risk: GapProposal = { kind: "gap", title: cleanTitle, why: cleanWhy, assumption: null, screenRequest: null };
+  // Proposed, then accepted at once. Accepting runs its own transaction, so
+  // these two can't share one; it can't fail here either: the texts are
+  // checked above, and the owner is the signed-in PM.
+  const proposed: Suggestion = proposeSuggestion(database, feature.initiativeId, risk, by.name, today);
+  acceptSuggestion(database, proposed.id, { owner: by.name, decidedBy: by.name }, today);
+  return getMissing(database, featureId);
+}
+
 // "Close with a note": what was found, in words, when it isn't a number (a
 // definition agreed, a pilot planned). The note is required: nothing closes
 // without a reason. The source may be empty.
@@ -152,10 +176,14 @@ export function closeScreenRequests(database: DatabaseSync, featureId: string, s
 
 // ---- Helpers ----
 
-// Empty core answers, in the brief's order, then the bar if nobody has set
-// one (only the case's default).
+// In the screen's order: no metric to improve (decision log, 2026-11-30),
+// empty core answers, then the bar if nobody has set one (only the case's
+// default).
 function checkItems(brief: Brief, bar: BarInForce): MissingItem[] {
   const items: MissingItem[] = [];
+  if (brief.targets.current === null || brief.targets.current.metrics.length === 0) {
+    items.push({ kind: "check", topic: "targets" });
+  }
   for (const question of BRIEF_QUESTIONS) {
     const text: string = brief.answers[question].current?.text ?? "";
     if (QUESTION_PARTS[question] === "core" && text === "") {

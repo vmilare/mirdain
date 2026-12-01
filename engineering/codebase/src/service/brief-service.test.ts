@@ -4,7 +4,7 @@ import { BRIEF_QUESTIONS, QUESTION_PARTS } from "../domain/brief.ts";
 import type { Brief, BriefQuestion } from "../domain/brief.ts";
 import type { User } from "../domain/portfolio.ts";
 import { openDatabase } from "../storage/database.ts";
-import { MAX_ANSWER_LENGTH, getBrief, saveBriefAnswer } from "./brief-service.ts";
+import { MAX_ANSWER_LENGTH, getBrief, saveBriefAnswer, saveTargetMetrics } from "./brief-service.ts";
 import { NotFoundError, ValidationError } from "./errors.ts";
 import { addFeature, addProduct } from "./portfolio-service.ts";
 
@@ -77,5 +77,40 @@ describe("a brief", (): void => {
     expect((): Brief => saveBriefAnswer(database, "pix", "need", tooLong, ANA, "2026-11-18")).toThrow(ValidationError);
     expect((): Brief => getBrief(database, "nope")).toThrow(NotFoundError);
     expect((): Brief => saveBriefAnswer(database, "nope", "need", "x", ANA, "2026-11-18")).toThrow(NotFoundError);
+  });
+});
+
+describe("what the feature aims to improve (decision log, 2026-11-30)", (): void => {
+  it("starts with nothing picked", (): void => {
+    expect(getBrief(databaseWithPix(), "pix").targets).toEqual({ current: null, history: [] });
+  });
+
+  it("keeps the order the PM picked, signed and dated, and every earlier choice", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    saveTargetMetrics(database, "pix", ["churnedUsers"], ANA, "2026-11-18");
+    const brief: Brief = saveTargetMetrics(database, "pix", ["nps", "churnedUsers"], RAFAEL, "2026-11-19");
+
+    expect(brief.targets).toEqual({
+      current: { metrics: ["nps", "churnedUsers"], changedOn: "2026-11-19", changedBy: "Rafael Costa" },
+      history: [{ metrics: ["churnedUsers"], changedOn: "2026-11-18", changedBy: "Ana Souza" }],
+    });
+  });
+
+  it("adds nothing when the same list is saved again, but a new order is a change", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    saveTargetMetrics(database, "pix", ["nps", "ltv"], ANA, "2026-11-18");
+    saveTargetMetrics(database, "pix", ["nps", "ltv"], ANA, "2026-11-19");
+    expect(getBrief(database, "pix").targets.history).toEqual([]);
+
+    saveTargetMetrics(database, "pix", ["ltv", "nps"], ANA, "2026-11-19");
+    expect(getBrief(database, "pix").targets.history).toHaveLength(1);
+  });
+
+  it("refuses more than three, a metric twice, and an unknown feature", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    expect((): Brief => saveTargetMetrics(database, "pix", ["nps", "ltv", "cac", "newUsers"], ANA, "2026-11-18")).toThrow(ValidationError);
+    expect((): Brief => saveTargetMetrics(database, "pix", ["nps", "nps"], ANA, "2026-11-18")).toThrow(ValidationError);
+    expect((): Brief => saveTargetMetrics(database, "nope", ["nps"], ANA, "2026-11-18")).toThrow(NotFoundError);
+    expect(getBrief(database, "pix").targets.current).toBeNull();
   });
 });

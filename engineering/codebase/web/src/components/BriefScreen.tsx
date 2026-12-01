@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { JSX } from "react";
 import type { Brief, BriefQuestion } from "../../../src/domain/brief.ts";
-import type { User } from "../../../src/domain/portfolio.ts";
+import type { MetricCardName, User } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
-import { fetchBrief } from "../api.ts";
-import { useLoader, useText } from "../react-helpers.ts";
+import { fetchBrief, saveTargets } from "../api.ts";
+import { formatDate } from "../format.ts";
+import { ANCHORS } from "../jump.ts";
+import { messageOf, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { AnswerField } from "./AnswerField.tsx";
@@ -12,14 +14,18 @@ import { BarPanel } from "./BarPanel.tsx";
 import { ChangeSection, ResearchSection } from "./BriefFiles.tsx";
 import { MetricsSection } from "./MetricsSection.tsx";
 import { MissingSection } from "./MissingSection.tsx";
+import { PanelHead } from "./PanelHead.tsx";
 
-// A feature's brief (PRD 03), the first step of its journey: what's already
-// known (read-only), the core answers, the bar, and the optional change and
-// research. Every answer keeps its history.
+// A feature's brief (PRD 03), the first step of its journey: the idea as it
+// was proposed, what's already known (read-only), the core answers, the bar,
+// and the optional change and research. Every answer keeps its history. The
+// idea was a step of its own until 2026-11-30 (decision log).
 
-// The core, in the screen's order. The change's description sits with its
+// The core, split by the question each panel asks (founder, 2026-11-30):
+// the impact (who, what problem, why they'd choose it), then the ask, beside
+// the bar it's judged against. The change's description sits with its
 // screens (BriefFiles.tsx).
-const CORE_QUESTIONS: BriefQuestion[] = ["customer", "need", "value", "ask"];
+const IMPACT_QUESTIONS: BriefQuestion[] = ["customer", "need", "value"];
 
 export interface BriefScreenProps {
   view: Wire<FeatureView>;
@@ -52,13 +58,11 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
 
   return (
     <div className="stack brief">
-      <KnownSection view={props.view} companyName={props.companyName} />
+      <IdeaSection view={props.view} companyName={props.companyName} />
+      <TargetsSection view={props.view} targets={brief.targets.current?.metrics ?? []} onTargetsSaved={changed} />
       <section className="panel stack-tight">
-        <div>
-          <h2>{t("brief.core")}</h2>
-          <p className="small muted">{t("brief.coreSub")}</p>
-        </div>
-        {CORE_QUESTIONS.map(
+        <PanelHead eyebrow={t("brief.panel.impact.eyebrow")} title={t("brief.panel.impact.title")} lead={t("brief.panel.impact.lead")} />
+        {IMPACT_QUESTIONS.map(
           (question: BriefQuestion): JSX.Element => (
             <AnswerField
               key={question}
@@ -69,6 +73,10 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
             />
           ),
         )}
+      </section>
+      <section className="panel stack-tight">
+        <PanelHead eyebrow={t("brief.panel.ask.eyebrow")} title={t("brief.panel.ask.title")} lead={t("brief.panel.ask.lead")} />
+        <AnswerField featureId={featureId} question="ask" answer={brief.answers.ask} onSaved={changed} />
         <BarPanel
           featureId={featureId}
           initiativeId={props.view.feature.initiativeId}
@@ -84,31 +92,75 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
   );
 }
 
-interface KnownSectionProps {
+interface IdeaSectionProps {
   view: Wire<FeatureView>;
+  // null before company setup.
   companyName: string | null;
 }
 
-// R2: what the brief doesn't ask, because the company and the product
-// already told us. Read-only.
-function KnownSection(props: KnownSectionProps): JSX.Element {
-  const { t }: Text = useText();
+// The idea as it was proposed (its name, what changes, who proposed it),
+// and where it lives: the product and the company (R2), read-only.
+function IdeaSection(props: IdeaSectionProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const feature: Wire<FeatureView>["feature"] = props.view.feature;
+  const product: Wire<FeatureView>["product"] = props.view.product;
   return (
     <section className="panel stack-tight">
-      <div>
-        <h2>{t("brief.known")}</h2>
-        <p className="small muted">{t("brief.knownSub")}</p>
-      </div>
-      <dl className="dl">
-        <dt>{t("brief.company")}</dt>
-        <dd>{props.companyName ?? t("brief.standardTemplate")}</dd>
+      {/* The one panel whose title isn't a question: it names what the rest
+          of the brief asks about. */}
+      <PanelHead eyebrow={t("brief.idea.eyebrow")} title={feature.name} lead={null} />
+      {feature.description === "" ? <p className="muted">{t("brief.idea.noDescription")}</p> : <p>{feature.description}</p>}
+      <dl className="dl small">
         <dt>{t("brief.product")}</dt>
         <dd>
-          {props.view.product.name}
-          {props.view.product.description !== "" && <span className="muted"> · {props.view.product.description}</span>}
+          {product.name}
+          {product.description !== "" && <span className="muted"> · {product.description}</span>}
         </dd>
+        <dt>{t("brief.company")}</dt>
+        <dd>{props.companyName ?? t("brief.standardTemplate")}</dd>
       </dl>
-      <MetricsSection productId={props.view.product.id} />
+      <p className="small muted">{t("brief.idea.proposedBy", { name: feature.createdBy, date: formatDate(feature.createdOn, language) })}</p>
+    </section>
+  );
+}
+
+interface TargetsSectionProps {
+  view: Wire<FeatureView>;
+  // The metrics the feature aims to improve, most important first.
+  targets: MetricCardName[];
+  onTargetsSaved: () => void;
+}
+
+// The brief's first task (R11; decision log, 2026-11-30): on the product's
+// metric cards, the PM picks what the feature aims to improve. The header
+// asks the question; each click saves.
+function TargetsSection(props: TargetsSectionProps): JSX.Element {
+  const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const [error, setError]: State<string> = useState<string>("");
+
+  async function save(metrics: MetricCardName[]): Promise<void> {
+    try {
+      await saveTargets(props.view.feature.id, metrics);
+      setError("");
+      props.onTargetsSaved();
+    } catch (caught: unknown) {
+      setError(messageOf(caught));
+    }
+  }
+
+  return (
+    <section className="panel stack-tight" id={ANCHORS.targets}>
+      <PanelHead
+        eyebrow={t("brief.panel.targets.eyebrow")}
+        title={canEdit ? t("brief.panel.targets.title") : t("brief.panel.targets.titleRead")}
+        lead={canEdit ? t("brief.panel.targets.lead", { product: props.view.product.name }) : null}
+      />
+      <MetricsSection
+        productId={props.view.product.id}
+        picking={{ chosen: props.targets, onChange: (metrics: MetricCardName[]): void => void save(metrics) }}
+      />
+      {error !== "" && <p className="error small">{error}</p>}
     </section>
   );
 }

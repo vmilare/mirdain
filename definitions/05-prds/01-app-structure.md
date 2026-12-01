@@ -42,6 +42,15 @@
 >   decided, one lever linked). Later steps stay locked (decision log).
 >   A finished step shows only its decisions (not its screen); going back
 >   reopens a step with a reason. The last step is "Approved".
+>   **Revised 2026-11-30:** the idea is no longer a step. A feature starts
+>   at its brief, whose first panel is the idea as proposed (name, what
+>   changes, who proposed it and when): brief → lever map → ideation →
+>   pitch → approved (decision log).
+>   **Revised 2026-11-30 (later the same day):** no step shows its
+>   decisions. A finished step opens its screen read-only, with "Reopen".
+>   Claude reads the decisions through the MCP server (`get_decisions`),
+>   and "Show all decisions" appears once the feature reaches the pitch
+>   (decision log).
 > - **Section 8, non-goals:** "roles and permissions" is replaced by "roles
 >   beyond PM and Finance" (2026-11-18). Tracking after launch stays out.
 

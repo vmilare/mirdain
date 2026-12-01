@@ -75,6 +75,7 @@ describe("MCP server", (): void => {
       "propose_lever_range",
       "propose_lever_link",
       "get_journey",
+      "get_decisions",
     ]);
     for (const name of names) {
       expect(name).not.toMatch(/accept|reject|decide|approve/);
@@ -89,7 +90,7 @@ describe("MCP server", (): void => {
 
     expect(answer).toEqual({
       company: "Not set up yet",
-      products: [{ id: "digital-account", name: "Digital account", kind: "existing", features: [{ id: "pix", name: "Pix", caseId: "pix", step: "idea" }] }],
+      products: [{ id: "digital-account", name: "Digital account", kind: "existing", features: [{ id: "pix", name: "Pix", caseId: "pix", step: "brief" }] }],
     });
   });
 

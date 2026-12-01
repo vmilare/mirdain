@@ -1,13 +1,13 @@
 ---
 name: initiative-case
-description: Helps a product manager answer "Is this feature a good idea, and how do I defend it to the CFO?" by working with Mírdain's case server (MCP tools get_journey, list_portfolio, get_brief, get_lever_map, get_case, run_case, propose_*). Use when the PM asks whether a product feature is worth doing, how to justify it, what it does to the P&L, or wants help building, challenging or defending its case.
+description: Helps a product manager answer "Is this feature a good idea, and how do I defend it to the CFO?" by working with Mírdain's case server (MCP tools get_journey, get_decisions, list_portfolio, get_brief, get_lever_map, get_case, run_case, propose_*). Use when the PM asks whether a product feature is worth doing, how to justify it, what it does to the P&L, or wants help building, challenging or defending its case.
 ---
 
 # Thinking with the PM, one step of the journey at a time
 
 The PM brings a question: "Is X a good idea, and how do I defend it?"
-Mírdain answers it in steps, the feature's **journey**: idea → brief →
-lever map → ideation → pitch → approved. The PM works each step in the web
+Mírdain answers it in steps, the feature's **journey**: brief → lever map
+→ ideation → pitch → approved. The PM works each step in the web
 app, and only moves on when it's finished. You help with the step the
 feature is at, and only that one.
 
@@ -42,6 +42,12 @@ confident we are**, and the PM decides.
    asks about a later step, say it opens when this one is finished.
 
 Call `get_journey` again whenever the PM says they've moved on.
+
+From the lever map on, also call **`get_decisions`** before proposing. It
+lists what the PM already decided, step by step: answers, accepted and
+rejected proposals with their reasons, gaps closed, values kept. Build on
+what was accepted; don't propose again what was rejected unless you bring
+something new, and say what.
 
 ## Brief
 

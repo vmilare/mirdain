@@ -75,9 +75,9 @@
     "featuresSub": "Propostas para este produto. Cada uma tem seu próprio caso.",
     "noFeatures": "Nenhuma funcionalidade proposta para este produto ainda.",
     "addFeature": "Propor funcionalidade",
-    "featureName": "Funcionalidade",
-    "featureDescription": "O que muda para o cliente",
-    "question": "A pergunta que o caso responde",
+    "featureName": "Nome da funcionalidade",
+    "featureDescription": "Breve descrição",
+    "featureDescriptionSample": "O que é? Como vai mudar a experiência do cliente hoje? Que valor vai trazer?",
     "defaultQuestion": "{{name}} é uma boa ideia, e como eu a defendo?",
     "create": "Criar a funcionalidade e seu caso",
     "proposedBy": "Proposta por {{name}} em {{date}}",
@@ -117,7 +117,6 @@
   "status": {
     "journey": "Jornada",
     "step": {
-      "idea": "Ideia",
       "brief": "Briefing",
       "lever-map": "Mapa de alavancas",
       "ideation": "Ideação",
@@ -145,25 +144,22 @@
       "cards_one": "Adote ou descarte o card do analista",
       "cards_other": "Adote ou descarte os {{count}} cards do analista",
       "caseMissing_one": "Preencha a premissa que falta no caso",
-      "caseMissing_other": "Preencha as {{count}} premissas que faltam no caso"
-    },
-    "idea": {
-      "eyebrow": "A ideia",
-      "noDescription": "Ainda sem descrição.",
-      "proposedBy": "Proposta por {{name}} em {{date}}"
+      "caseMissing_other": "Preencha as {{count}} premissas que faltam no caso",
+      "targets": "Escolha pelo menos uma métrica que esta funcionalidade quer melhorar"
     },
     "coming": {
       "pitch": "O pitch vem depois da ideação: a página do caso e a planilha Excel para o CFO (PRD 06).",
       "approved": "A aprovação do CFO é registrada com o pitch (PRD 06)."
     },
     "record": {
-      "title": "Decisões nesta etapa",
+      "allTitle": "Todas as decisões desta funcionalidade",
+      "showAll": "Ver todas as decisões",
+      "backTo": "Voltar para {{step}}",
       "count_one": "{{count}} decisão",
       "count_other": "{{count}} decisões",
-      "empty": "Nenhuma decisão ainda.",
       "choices": "O que foi decidido",
       "moves": "Movimentos na jornada",
-      "lookOnly": "Esta etapa está concluída. Estas são as decisões tomadas nela; para mudar uma, reabra a etapa.",
+      "lookOnly": "Esta etapa está concluída e é somente leitura. Para mudar algo, reabra a etapa.",
       "signed": "{{name}} · {{date}}",
       "proposed": "Proposta “{{name}}”",
       "continued": "Concluída; seguiu para {{step}}",
@@ -176,13 +172,14 @@
       "accepted": "Aceita",
       "rejected": "Recusada",
       "evidence": "descoberta, como evidência para {{assumption}}",
-      "gap": "lacuna: {{title}}",
+      "gap": "risco: {{title}}",
       "range": "faixa para {{lever}}: {{low}} a {{high}}",
       "link": "ligação com {{lever}}",
       "insight": "card do analista: {{title}}",
       "values": "valores para {{assumption}}",
       "gapClosed": "Lacuna fechada: “{{title}}”",
-      "kept": "Manteve {{assumption}} em {{value}}"
+      "kept": "Manteve {{assumption}} em {{value}}",
+      "targets": "Quer melhorar"
     },
     "reopen": {
       "title": "Reabrir {{step}}",
@@ -235,7 +232,17 @@
     "missingValue": "Faltando",
     "missing": "Precisa de: {{inputs}}",
     "months_one": "{{count}} mês",
-    "months_other": "{{count}} meses"
+    "months_other": "{{count}} meses",
+    "pick": {
+      "full": "Três escolhidas: tire uma para escolher outra.",
+      "choose": "Escolher {{metric}} como métrica {{rank}} a melhorar",
+      "remove": "Tirar {{metric}} (métrica {{rank}} a melhorar)",
+      "rank": "Métrica {{rank}} a melhorar",
+      "slots": "Métricas a melhorar, em ordem",
+      "slotFirst": "A mais importante",
+      "slotMore": "Opcional",
+      "removeSlot": "Tirar {{metric}}"
+    }
   },
   "company": {
     "title": "Empresa",
@@ -611,29 +618,63 @@
     }
   },
   "brief": {
+    "idea": {
+      "eyebrow": "A ideia",
+      "noDescription": "Ainda sem descrição.",
+      "proposedBy": "Proposta por {{name}} em {{date}}"
+    },
+    "panel": {
+      "targets": {
+        "eyebrow": "O objetivo",
+        "title": "O que esta funcionalidade deve melhorar?",
+        "titleRead": "O que esta funcionalidade quer melhorar",
+        "lead": "Escolha até 3 métricas de {{product}}, da mais importante para a menos. Clique em um card para escolhê-lo; clique de novo para tirá-lo."
+      },
+      "impact": {
+        "eyebrow": "O impacto",
+        "title": "Como esta funcionalidade vai gerar impacto?",
+        "lead": "Para quem é, que problema resolve para eles e por que a escolheriam. Respostas aproximadas servem."
+      },
+      "ask": {
+        "eyebrow": "O pedido",
+        "title": "O que vai ser preciso, e em quanto tempo precisa se pagar?",
+        "lead": "O que você está pedindo, diante da régua da empresa. Respostas aproximadas servem."
+      },
+      "change": {
+        "eyebrow": "A mudança",
+        "title": "O que o cliente vai ver?",
+        "lead": "Opcional. Anexe o mínimo de telas possível, ou descreva a mudança; o analista só pede mais quando um passo muda o caso."
+      },
+      "research": {
+        "eyebrow": "As evidências",
+        "title": "O que mostra que isto é necessário?",
+        "lead": "Opcional. Fatos de que os clientes têm esse problema: pesquisas, questionários, dados, reclamações. O analista lê seus arquivos e sugere achados; eles esperam por você."
+      },
+      "risks": {
+        "eyebrow": "Os riscos",
+        "title": "Que riscos você já enxerga?",
+        "lead": "Opcional. O que pode dar errado, ou evidências que ainda faltam, e os fatos por trás da sua preocupação. Feche cada um com o que você descobriu."
+      }
+    },
     "tabBrief": "Briefing",
     "tabCase": "Caso",
-    "known": "O que já sabemos",
-    "knownSub": "Da empresa e do produto. Somente leitura.",
     "company": "Empresa",
     "product": "Produto",
     "standardTemplate": "Ainda não configurada: modelo padrão",
-    "core": "O essencial",
-    "coreSub": "Respostas curtas ou aproximadas servem.",
     "q": {
-      "customer": "Cliente-alvo",
-      "need": "Necessidade",
-      "value": "Proposta de valor",
-      "ask": "O pedido",
+      "customer": "Para quem é?",
+      "need": "Que problema resolve para eles?",
+      "value": "Por que a escolheriam em vez do que fazem hoje?",
+      "ask": "O que vai ser preciso?",
       "change": "Ou descreva a mudança",
-      "bar": "A régua",
-      "justification": "Se o caso não atingir a régua: por que ainda vale a pena"
+      "bar": "Em quanto tempo precisa se pagar?",
+      "justification": "Se não atingir a régua: por que ainda vale a pena?"
     },
     "hint": {
-      "customer": "Para quem é? Ex.: clientes ativos que já usam o chatbot do app.",
-      "need": "Que problema resolve para eles?",
-      "value": "Por que escolheriam isso em vez do que fazem hoje?",
-      "ask": "O que é preciso: time, prazo, orçamento, custos pontuais. Ex.: um squad por cerca de seis meses, mais uma revisão de segurança.",
+      "customer": "Ex.: clientes ativos que já usam o chatbot do app.",
+      "need": "Ex.: enviar um Pix leva seis toques em menus.",
+      "value": "Ex.: uma frase no chat em vez de seis toques.",
+      "ask": "Time, prazo, orçamento, custos pontuais. Ex.: um squad por cerca de seis meses, mais uma revisão de segurança.",
       "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente.",
       "justification": "Ex.: os ganhos de retenção vêm devagar: o caso faz payback no mês 16, e cada mês depois soma margem."
     },
@@ -660,8 +701,6 @@
       "neverPays": "O cenário base não faz payback dentro do horizonte do caso. Diga abaixo por que ainda vale a pena."
     },
     "change": {
-      "title": "A mudança",
-      "sub": "Opcional. Anexe o mínimo de telas possível; o analista só pede mais quando um passo muda o caso.",
       "screen": "Tela {{n}}",
       "caption": "Legenda",
       "addScreen": "Adicionar uma tela",
@@ -669,8 +708,6 @@
       "down": "Descer"
     },
     "research": {
-      "title": "Pesquisa",
-      "sub": "Opcional. O analista lê seus arquivos e sugere achados; eles esperam por você.",
       "addFile": "Anexar um arquivo",
       "fileTitle": "Título",
       "accepted": "PNG, JPEG, PDF, Markdown, TXT ou CSV, até 5 MB.",
@@ -680,20 +717,12 @@
       "dismiss": "Descartar"
     },
     "missing": {
-      "title": "O que ainda falta",
-      "sub": "Em ordem fixa até o mapa de alavancas ordená-los.",
-      "empty": "Nada faltando que saibamos. O analista ainda pode sugerir lacunas.",
+      "empty": "Nenhum risco anotado ainda.",
       "proposed": "Sugerido por {{who}}",
-      "accept": "Adicionar à lista",
+      "accept": "Adicionar aos riscos",
       "dismiss": "Descartar",
       "notDesigned": "Ainda não desenhada",
       "attachScreen": "Anexar a tela",
-      "checkTitle": "Responder: {{topic}}",
-      "checkWhy": {
-        "answer": "Faz parte do essencial: o caso precisa disso.",
-        "bar": "Ninguém definiu a régua ainda: o caso usa o padrão.",
-        "justification": "O caso não atinge a régua: diga por que ainda vale a pena."
-      },
       "closed": {
         "applied": "Aplicado ao caso por {{name}} em {{date}}.",
         "noted": "Fechada com uma nota por {{name}} em {{date}}.",
@@ -715,7 +744,14 @@
       "source": "Fonte",
       "sourcePlaceholder": "De onde veio: um documento, uma cotação, um painel, uma pessoa.",
       "sourceLine": "Fonte: {{source}}",
-      "appliedLine": "Mudou no caso: {{assumption}}, base {{before}} → {{after}}."
+      "appliedLine": "Mudou no caso: {{assumption}}, base {{before}} → {{after}}.",
+      "addedBy": "Adicionado por {{name}} em {{date}}",
+      "addRisk": "Adicionar um risco",
+      "riskTitle": "O risco",
+      "riskTitlePlaceholder": "Ex.: menos clientes vão confiar em um Pix enviado pelo chat",
+      "riskWhy": "Por que preocupa você",
+      "riskWhyPlaceholder": "O fato, dado ou fonte por trás disso. Ex.: nossa pesquisa só alcançou usuários do app com menos de 40 anos.",
+      "riskSave": "Adicionar o risco"
     },
     "cancel": "Cancelar",
     "tabLevers": "Mapa de alavancas",

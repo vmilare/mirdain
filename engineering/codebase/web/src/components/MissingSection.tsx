@@ -1,9 +1,9 @@
 import { useState } from "react";
-import type { JSX } from "react";
-import type { AssumedStep, CheckItem, GapItem, MissingItem, MissingList } from "../../../src/domain/missing.ts";
+import type { ChangeEvent, FormEvent, JSX } from "react";
+import type { AssumedStep, GapItem, MissingList } from "../../../src/domain/missing.ts";
 import type { User } from "../../../src/domain/portfolio.ts";
 import type { GapProposal, Suggestion } from "../../../src/domain/suggestion.ts";
-import { acceptSuggestion, answerNotDesigned, fetchMissing, fetchSuggestions, rejectSuggestion } from "../api.ts";
+import { acceptSuggestion, addRisk, answerNotDesigned, fetchMissing, fetchSuggestions, rejectSuggestion } from "../api.ts";
 import { formatDate } from "../format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
@@ -11,11 +11,14 @@ import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 import { FileUploader } from "./BriefFiles.tsx";
 import { Analysis, ApplyForm, NoteForm } from "./GapClosing.tsx";
+import { PanelHead } from "./PanelHead.tsx";
 
-// What's still missing (PRD 03, R7, R9): the analyst's proposed gaps, waiting
-// for the PM, then the list itself: the app's own checks first, then the
-// accepted gaps in the order they were accepted. In a fixed order until the
-// lever map ranks them (R8, PRD 04).
+// The brief's risks (PRD 03, R7, R9; decision log, 2026-11-30): what could
+// weaken the case, including evidence that's still missing. The PM adds the
+// risks they already see; the analyst's proposals wait for the PM; each one
+// closes with what was found. Optional: risks never block the brief. The
+// app's own checks aren't listed here: "To finish Brief" lists them.
+// Stored as gaps (the analyst's word for a missing piece of evidence).
 
 export interface MissingSectionProps {
   featureId: string;
@@ -37,30 +40,33 @@ export function MissingSection(props: MissingSectionProps): JSX.Element {
     (suggestion: Wire<Suggestion>): boolean => suggestion.payload.kind === "gap",
   );
   const error: string | null = missing.error ?? pending.error;
+  const risks: Wire<GapItem>[] = [];
+  for (const item of missing.data?.items ?? []) {
+    if (item.kind === "gap") {
+      risks.push(item);
+    }
+  }
 
   return (
     <section className="panel stack-tight">
-      <div>
-        <h2>{t("brief.missing.title")}</h2>
-        <p className="small muted">{t("brief.missing.sub")}</p>
-      </div>
+      <PanelHead eyebrow={t("brief.panel.risks.eyebrow")} title={t("brief.panel.risks.title")} lead={t("brief.panel.risks.lead")} />
       {error !== null && <p className="error">{t("app.error", { message: error })}</p>}
       {proposals.map(
         (proposal: Wire<Suggestion>): JSX.Element => (
           <ProposedGap key={proposal.id} featureId={props.featureId} proposal={proposal} user={props.user} onChanged={props.onChanged} />
         ),
       )}
-      {missing.data !== null && missing.data.items.length === 0 && <p className="small muted">{t("brief.missing.empty")}</p>}
-      {missing.data !== null && (
+      {missing.data !== null && risks.length === 0 && <p className="small muted">{t("brief.missing.empty")}</p>}
+      {risks.length > 0 && (
         <ol className="missing-list">
-          {missing.data.items.map(
-            (item: Wire<MissingItem>, index: number): JSX.Element => (
-              <MissingRow
-                key={index}
+          {risks.map(
+            (risk: Wire<GapItem>): JSX.Element => (
+              <GapRow
+                key={risk.suggestionId}
                 featureId={props.featureId}
                 initiativeId={props.initiativeId}
                 userName={props.user.name}
-                item={item}
+                item={risk}
                 onChanged={props.onChanged}
               />
             ),
@@ -68,6 +74,7 @@ export function MissingSection(props: MissingSectionProps): JSX.Element {
         </ol>
       )}
       {missing.data !== null && <AssumedSteps steps={missing.data.assumedSteps} />}
+      <AddRisk featureId={props.featureId} onAdded={props.onChanged} />
     </section>
   );
 }
@@ -126,48 +133,6 @@ function ProposedGap(props: ProposedGapProps): JSX.Element | null {
 
 // ---- The list ----
 
-interface MissingRowProps {
-  featureId: string;
-  initiativeId: string;
-  userName: string;
-  item: Wire<MissingItem>;
-  onChanged: () => void;
-}
-
-function MissingRow(props: MissingRowProps): JSX.Element {
-  if (props.item.kind === "check") {
-    return <CheckRow item={props.item} />;
-  }
-  return (
-    <GapRow featureId={props.featureId} initiativeId={props.initiativeId} userName={props.userName} item={props.item} onChanged={props.onChanged} />
-  );
-}
-
-interface CheckRowProps {
-  item: Wire<CheckItem>;
-}
-
-// The app's own check: a core answer still empty, or no bar.
-function CheckRow(props: CheckRowProps): JSX.Element {
-  const { t }: Text = useText();
-  const topic: string = t(`brief.q.${props.item.topic}`);
-  return (
-    <li>
-      <strong>{t("brief.missing.checkTitle", { topic: topic })}</strong>
-      <span className="small muted">{t(`brief.missing.checkWhy.${whyKey(props.item.topic)}`)}</span>
-    </li>
-  );
-}
-
-// Why the app asks: the bar and the justification have their own reason;
-// every other check is a core answer.
-function whyKey(topic: Wire<CheckItem>["topic"]): "bar" | "justification" | "answer" {
-  if (topic === "bar" || topic === "justification") {
-    return topic;
-  }
-  return "answer";
-}
-
 interface GapRowProps {
   featureId: string;
   initiativeId: string;
@@ -183,7 +148,7 @@ type Closing = "none" | "apply" | "note";
 // An accepted gap. Open: the ways to close it. Closed: struck through, with
 // its analysis (what was found, the source, the change to the case).
 function GapRow(props: GapRowProps): JSX.Element {
-  const { t }: Text = useText();
+  const { t, language }: Text = useText();
   const canEdit: boolean = useCanEdit();
   const [closing, setClosing]: State<Closing> = useState<Closing>("none");
   const [error, setError]: State<string> = useState<string>("");
@@ -208,6 +173,7 @@ function GapRow(props: GapRowProps): JSX.Element {
   return (
     <li className={closure === null ? "" : "done"}>
       <GapText gap={gap} />
+      <span className="small muted">{t("brief.missing.addedBy", { name: props.item.acceptedBy, date: formatDate(props.item.acceptedOn, language) })}</span>
       {closure !== null && <Analysis closure={closure} />}
       {closure === null && closing === "none" && (
         <div className="actions" hidden={!canEdit}>
@@ -291,5 +257,71 @@ function AssumedSteps(props: AssumedStepsProps): JSX.Element | null {
         ),
       )}
     </ul>
+  );
+}
+
+// ---- A risk the PM adds ----
+
+interface AddRiskProps {
+  featureId: string;
+  onAdded: () => void;
+}
+
+// A button that opens two fields: the risk, and the facts behind the
+// concern. Both are needed: a risk without its reason can't be weighed.
+function AddRisk(props: AddRiskProps): JSX.Element | null {
+  const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const [open, setOpen]: State<boolean> = useState<boolean>(false);
+  const [title, setTitle]: State<string> = useState<string>("");
+  const [why, setWhy]: State<string> = useState<string>("");
+  const [error, setError]: State<string> = useState<string>("");
+  if (!canEdit) {
+    return null;
+  }
+  if (!open) {
+    return (
+      <div>
+        <button type="button" onClick={(): void => setOpen(true)}>
+          {t("brief.missing.addRisk")}
+        </button>
+      </div>
+    );
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    try {
+      await addRisk(props.featureId, title, why);
+      setTitle("");
+      setWhy("");
+      setError("");
+      setOpen(false);
+      props.onAdded();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  return (
+    <form className="form" onSubmit={(event: FormEvent<HTMLFormElement>): void => void submit(event)}>
+      <label>
+        {t("brief.missing.riskTitle")}
+        <input value={title} placeholder={t("brief.missing.riskTitlePlaceholder")} onChange={(event: ChangeEvent<HTMLInputElement>): void => setTitle(event.target.value)} />
+      </label>
+      <label>
+        {t("brief.missing.riskWhy")}
+        <textarea rows={2} value={why} placeholder={t("brief.missing.riskWhyPlaceholder")} onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => setWhy(event.target.value)} />
+      </label>
+      {error !== "" && <p className="error small">{error}</p>}
+      <div className="actions">
+        <button className="primary" type="submit" disabled={title.trim() === "" || why.trim() === ""}>
+          {t("brief.missing.riskSave")}
+        </button>
+        <button type="button" onClick={(): void => setOpen(false)}>
+          {t("brief.cancel")}
+        </button>
+      </div>
+    </form>
   );
 }

@@ -8,7 +8,7 @@ import type { BriefQuestion } from "../domain/brief.ts";
 import type { StepBlocker } from "../domain/journey.ts";
 import type { User } from "../domain/portfolio.ts";
 import { openDatabase } from "../storage/database.ts";
-import { saveBriefAnswer } from "./brief-service.ts";
+import { saveBriefAnswer, saveTargetMetrics } from "./brief-service.ts";
 import { ConflictError } from "./errors.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { advanceFeature, checkCurrentStep } from "./journey-service.ts";
@@ -36,7 +36,9 @@ afterEach((): void => {
   rmSync(folder, { recursive: true });
 });
 
+// The metric to improve and the four core answers.
 function answerTheCore(): void {
+  saveTargetMetrics(database, PIX, ["churnedUsers"], ANA, TODAY);
   for (const question of CORE) {
     saveBriefAnswer(database, PIX, question, `An answer to ${question}`, ANA, TODAY);
   }
@@ -58,8 +60,9 @@ function proposeLink(lever: "monthlyRetention" | "costToServePerUser"): number {
 }
 
 describe("the brief step", (): void => {
-  it("is blocked by every empty core answer", (): void => {
+  it("is blocked by no metric to improve and every empty core answer", (): void => {
     expect(checkCurrentStep(database, PIX).step).toBe("brief");
+    expect(blockers()).toContainEqual({ kind: "brief-check", topic: "targets" });
     for (const question of CORE) {
       expect(blockers()).toContainEqual({ kind: "brief-check", topic: question });
     }

@@ -123,6 +123,7 @@ describe("demo case", async (): Promise<void> => {
 
   it("starts the Pix brief empty, for Ana to fill live, asking why it's worth it despite the bar", (): void => {
     expect(missing.items).toEqual([
+      { kind: "check", topic: "targets" },
       { kind: "check", topic: "customer" },
       { kind: "check", topic: "need" },
       { kind: "check", topic: "value" },

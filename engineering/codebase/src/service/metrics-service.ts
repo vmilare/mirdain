@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { MetricCardName } from "../domain/portfolio.ts";
 import type { IsoMonth, MetricInput, MetricKey } from "../domain/portfolio.ts";
 import { ModelInputError } from "../model/checks.ts";
 import { decimalFromInteger } from "../model/decimal.ts";
@@ -23,7 +24,9 @@ import { NotFoundError } from "./errors.ts";
 // picks the figures and says which are missing: every number comes from
 // src/model/metrics.ts (core principle 1).
 
-export type MetricCardName = "newUsers" | "churnedUsers" | "nps" | "revenuePerUser" | "ltv" | "cac";
+// Defined in the domain since the brief names them too; exported from here
+// as well, where the screens already import it.
+export type { MetricCardName };
 
 // What a card can say it was computed from: the month's figures, plus the
 // figures derived from them on the way.

@@ -6,7 +6,7 @@ import { readFeature } from "../storage/portfolio.ts";
 import { appendStatusChange, readStatusChanges } from "../storage/status.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 
-// Where each feature is between idea and the CFO's approval (PRD 01, R16).
+// Where each feature is between its brief and the CFO's approval (PRD 01, R16).
 // A feature moves forward one step at a time, once its step is finished
 // (journey-service.ts checks that); it moves back by reopening an earlier
 // step, with a reason (decision log, 2026-11-20). Every move is kept.
@@ -23,9 +23,9 @@ export function stepBeside(step: ImplementationStep, direction: Direction): Impl
   return IMPLEMENTATION_STEPS[besideIndex] ?? null;
 }
 
-// A new feature starts at "idea", signed by whoever proposed it.
+// A new feature starts at its brief, signed by whoever proposed it.
 export function startFeatureStatus(database: DatabaseSync, featureId: string, by: User, today: IsoDate): void {
-  appendStatusChange(database, "feature", featureId, { step: "idea", changedOn: today, changedBy: by.name, reason: null });
+  appendStatusChange(database, "feature", featureId, { step: "brief", changedOn: today, changedBy: by.name, reason: null });
 }
 
 export function getFeatureStatus(database: DatabaseSync, featureId: string): ImplementationStatus {
@@ -35,7 +35,7 @@ export function getFeatureStatus(database: DatabaseSync, featureId: string): Imp
   if (current === undefined) {
     // A feature saved before statuses existed: it is where every feature
     // starts, since the day it was proposed.
-    return { current: { step: "idea", changedOn: feature.createdOn, changedBy: feature.createdBy, reason: null }, history: [] };
+    return { current: { step: "brief", changedOn: feature.createdOn, changedBy: feature.createdBy, reason: null }, history: [] };
   }
   return { current: current, history: changes.slice(0, -1) };
 }

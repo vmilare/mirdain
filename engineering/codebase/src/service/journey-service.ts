@@ -42,9 +42,7 @@ function blockersOf(database: DatabaseSync, featureId: string, step: Implementat
       return leverMapBlockers(database, featureId);
     case "ideation":
       return ideationBlockers(database, featureId);
-    // Idea is finished once the feature exists. Pitch gets its rule with
-    // PRD 06; approved is the last step.
-    case "idea":
+    // Pitch gets its rule with PRD 06; approved is the last step.
     case "pitch":
     case "approved":
       return [];
