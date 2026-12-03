@@ -27,6 +27,7 @@ import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, Valida
 import {
   acceptSuggestion,
   adaptSuggestion,
+  keepSizingDraft,
   listAcceptedInsights,
   listInbox,
   proposeSuggestion,
@@ -88,6 +89,7 @@ import {
   removeCostSchema,
   factorValuesSchema,
   sizingTargetSchema,
+  keepDraftSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -117,6 +119,7 @@ import type {
   CostRequest,
   RemoveCostRequest,
   FactorValuesRequest,
+  KeepDraftRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
@@ -217,6 +220,14 @@ export function createApp(database: DatabaseSync, today: () => IsoDate): Express
     const body: AdaptRequest = adaptSchema.parse(request.body);
     const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
     response.json(adaptSuggestion(database, id, body.values, decision, today()));
+  });
+
+  // The analyst's value sizing draft, kept with the PM's changes.
+  app.post("/api/suggestions/:id/keep-draft", signed, (request: Request, response: SignedResponse): void => {
+    const id: number = idParamSchema.parse(request.params.id);
+    const body: KeepDraftRequest = keepDraftSchema.parse(request.body);
+    const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
+    response.json(keepSizingDraft(database, id, body.overrides, decision, today()));
   });
 
   app.post("/api/suggestions/:id/reject", signed, (request: Request, response: SignedResponse): void => {

@@ -63,7 +63,7 @@ describe("get_journey", (): void => {
     expect(atIdeation.step).toBe("ideation");
     // No driver confirmed in this test, so value sizing has none to size.
     expect(atIdeation.stillNeeded).toEqual([
-      { kind: "waiting-cards", count: 15 },
+      { kind: "waiting-cards", count: 9 },
       { kind: "sizing-rollout" },
       { kind: "no-lever-link" },
       { kind: "sizing-no-costs" },
@@ -73,12 +73,13 @@ describe("get_journey", (): void => {
       "get_sizing",
       "run_sizing",
       "get_lever_map",
-      "propose_rollout",
       "propose_driver_evidence",
+      "propose_sizing_draft",
+      "propose_insight",
       "propose_goal",
       "propose_frame",
       "propose_cost",
-      "propose_insight",
+      "propose_rollout",
     ]);
   });
 });

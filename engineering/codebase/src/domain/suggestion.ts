@@ -174,6 +174,39 @@ export interface RolloutProposal {
   sources: string[];
 }
 
+// The analyst's first draft of value sizing, in one go (founder,
+// 2026-12-02): the rollout, a goal for each confirmed driver and the
+// feature's costs. The screen shows it in place, already running the
+// model; the PM tweaks any value, then keeps the draft (with the tweaks)
+// or dismisses it. Keeping fills only what the PM hasn't set: their own
+// values always win.
+export interface DraftGoal {
+  lever: LeverId;
+  // null: the standard frame (reach × effect).
+  factors: Factor[] | null;
+  values: FactorProposal[];
+  settleMonths: number;
+  cites: number[];
+}
+
+export interface DraftCost {
+  name: string;
+  costKind: CostKind;
+  factors: Factor[];
+  values: FactorProposal[];
+  month: number | null;
+}
+
+export interface SizingDraftProposal {
+  kind: "sizing-draft";
+  rollout: { launchMonth: number; adoptionMonths: number } | null;
+  goals: DraftGoal[];
+  costs: DraftCost[];
+  confidence: Confidence;
+  rationale: string;
+  sources: string[];
+}
+
 export type SuggestionPayload =
   | AssumptionValuesProposal
   | EvidenceProposal
@@ -185,7 +218,8 @@ export type SuggestionPayload =
   | FrameProposal
   | GoalProposal
   | CostProposal
-  | RolloutProposal;
+  | RolloutProposal
+  | SizingDraftProposal;
 
 export type SuggestionStatus = "pending" | "accepted" | "rejected";
 

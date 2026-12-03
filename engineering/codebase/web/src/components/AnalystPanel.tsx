@@ -9,6 +9,7 @@ import type {
   GoalProposal,
   InsightProposal,
   RolloutProposal,
+  SizingDraftProposal,
   Suggestion,
 } from "../../../src/domain/suggestion.ts";
 import type { Factor } from "../../../src/domain/sizing.ts";
@@ -139,6 +140,8 @@ function CardBody(props: CardBodyProps): JSX.Element | null {
       return <CostBody payload={props.payload} t={props.t} language={props.language} />;
     case "sizing-rollout":
       return <RolloutBody payload={props.payload} t={props.t} />;
+    case "sizing-draft":
+      return <DraftBody payload={props.payload} t={props.t} />;
     case "evidence":
     case "gap":
     case "lever-range":
@@ -287,6 +290,23 @@ function CostBody(props: CostBodyProps): JSX.Element {
         {payload.rationale}
       </p>
       {payload.sources.length > 0 && <Sources sources={payload.sources} t={t} />}
+    </>
+  );
+}
+
+interface DraftBodyProps {
+  payload: Wire<SizingDraftProposal>;
+  t: Translate;
+}
+
+// The draft itself shows in place on the left; the card says what's in it.
+function DraftBody(props: DraftBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  return (
+    <>
+      <h3 className="card-title">{t("sizing.draft.cardTitle", { goals: props.payload.goals.length, costs: props.payload.costs.length })}</h3>
+      <p className="small muted">{t("sizing.draft.cardLead")}</p>
+      {props.payload.sources.length > 0 && <Sources sources={props.payload.sources} t={t} />}
     </>
   );
 }

@@ -76,6 +76,7 @@ describe("MCP server", (): void => {
       "propose_lever_link",
       "get_sizing",
       "run_sizing",
+      "propose_sizing_draft",
       "propose_driver_evidence",
       "propose_frame",
       "propose_goal",

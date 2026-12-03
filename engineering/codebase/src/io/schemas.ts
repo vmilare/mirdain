@@ -25,6 +25,9 @@ import type {
   GapProposal,
   GoalProposal,
   RolloutProposal,
+  SizingDraftProposal,
+  DraftGoal,
+  DraftCost,
   InsightCategory,
   LeverLinkProposal,
   LeverRangeProposal,
@@ -259,6 +262,32 @@ const rolloutProposalSchema: z.ZodType<RolloutProposal> = z.object({
   sources: z.array(z.string()),
 });
 
+const draftGoalSchema: z.ZodType<DraftGoal, unknown> = z.object({
+  lever: leverIdSchema,
+  factors: z.array(sizingFactorSchema).nullable(),
+  values: z.array(factorProposalSchema),
+  settleMonths: z.number().int().min(0),
+  cites: z.array(z.number().int()),
+});
+
+const draftCostSchema: z.ZodType<DraftCost, unknown> = z.object({
+  name: requiredTextSchema,
+  costKind: z.enum(["per-customer", "monthly", "one-off"]),
+  factors: z.array(sizingFactorSchema),
+  values: z.array(factorProposalSchema),
+  month: z.number().int().min(1).nullable(),
+});
+
+const sizingDraftProposalSchema: z.ZodType<SizingDraftProposal, unknown> = z.object({
+  kind: z.literal("sizing-draft"),
+  rollout: z.object({ launchMonth: z.number().int().min(1), adoptionMonths: z.number().int().min(0) }).nullable(),
+  goals: z.array(draftGoalSchema),
+  costs: z.array(draftCostSchema),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
 export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   assumptionValuesProposalSchema,
   evidenceProposalSchema,
@@ -271,6 +300,7 @@ export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   goalProposalSchema,
   costProposalSchema,
   rolloutProposalSchema,
+  sizingDraftProposalSchema,
 ]);
 
 export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(

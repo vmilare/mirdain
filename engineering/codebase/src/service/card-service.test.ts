@@ -74,23 +74,7 @@ function benchmark(): AnalystCard {
 describe("the analyst's cards (PRD 05, R2)", (): void => {
   it("show the demo's proposals as cards: analogues, challenges, a risk, and value sizing's", (): void => {
     const kinds: CardKind[] = waiting().map((card: AnalystCard): CardKind => card.kind);
-    expect(kinds.sort()).toEqual([
-      "analogue",
-      "analogue",
-      "analogue",
-      "challenge",
-      "challenge",
-      "cost",
-      "cost",
-      "cost",
-      "cost",
-      "evidence",
-      "evidence",
-      "frame",
-      "goal",
-      "risk",
-      "rollout",
-    ]);
+    expect(kinds.sort()).toEqual(["analogue", "analogue", "analogue", "challenge", "challenge", "draft", "evidence", "evidence", "risk"]);
   });
 
   it("show a benchmark's effect on payback before the PM decides (R8)", (): void => {
@@ -159,7 +143,7 @@ describe("finishing value sizing (R22)", (): void => {
     addDriver(database, PIX, "monthlyRetention", "up", "Paying by chat keeps users", ANA, TODAY);
     appendStatusChange(database, "feature", PIX, { step: "ideation", changedOn: TODAY, changedBy: "Ana Souza", reason: null });
     expect(checkCurrentStep(database, PIX).blockers).toEqual([
-      { kind: "waiting-cards", count: 15 },
+      { kind: "waiting-cards", count: 9 },
       { kind: "sizing-rollout" },
       { kind: "sizing-no-costs" },
       { kind: "sizing-goal", lever: "monthlyRetention" },

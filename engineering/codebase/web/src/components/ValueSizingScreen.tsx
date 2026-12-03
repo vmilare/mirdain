@@ -9,7 +9,12 @@ import type { FeatureOutcome } from "../../../src/model/sizing/feature-case.ts";
 import { costFactorNode } from "../../../src/model/sizing/feature-tree.ts";
 import type { AnalystCard } from "../../../src/service/card-service.ts";
 import type { CostView, DriverSizingView, FactorView, SizingResults, SizingView } from "../../../src/service/sizing-service.ts";
-import { addCost, fetchCards, fetchSizing, fetchSizingResults, removeCost, saveRollout } from "../api.ts";
+import { addCost, fetchCards, fetchSizing, fetchSizingResults, keepDraft, rejectSuggestion, removeCost, saveRollout } from "../api.ts";
+import type { SizingDraftProposal } from "../../../src/domain/suggestion.ts";
+import type { SizingTarget } from "../../../src/domain/sizing.ts";
+import type { NodeId } from "../../../src/model/engine/tree.ts";
+import { applyDraft, withLiveLanding } from "../sizing-draft.ts";
+import type { Drafted } from "../sizing-draft.ts";
 import { formatDate, formatMoneyCompact, formatPercent } from "../format.ts";
 import { ANCHORS } from "../jump.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
@@ -44,13 +49,24 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
   const results: Loaded<Wire<SizingResults> | null> = useLoader((): Promise<Wire<SizingResults> | null> => fetchSizingResults(props.featureId), `sizing-results:${key}`);
   const cards: Loaded<Wire<AnalystCard[]>> = useLoader((): Promise<Wire<AnalystCard[]>> => fetchCards(props.featureId), `cards:${key}`);
 
-  // Reruns the model only when the saved view or the typed values change.
-  const live: Record<ScenarioName, FeatureOutcome> | null = useMemo((): Record<ScenarioName, FeatureOutcome> | null => {
-    if (sizing.data === null) {
+  // The analyst's first draft, if one waits: laid over the saved sizing so
+  // the PM sees it in place and the model runs on it (sizing-draft.ts).
+  const draftCard: Wire<AnalystCard> | null = pendingDraft(cards.data ?? []);
+  const drafted: Drafted | null = useMemo((): Drafted | null => {
+    if (sizing.data === null || draftCard === null || draftCard.suggestion.payload.kind !== "sizing-draft") {
       return null;
     }
-    return runSizingWhatIf(sizing.data, explored);
-  }, [sizing.data, explored]);
+    return applyDraft(sizing.data, draftCard.suggestion.payload);
+  }, [sizing.data, draftCard]);
+  const shown: Wire<SizingView> | null = drafted?.view ?? sizing.data;
+
+  // Reruns the model only when the view on screen or the typed values change.
+  const live: Record<ScenarioName, FeatureOutcome> | null = useMemo((): Record<ScenarioName, FeatureOutcome> | null => {
+    if (shown === null) {
+      return null;
+    }
+    return runSizingWhatIf(shown, explored);
+  }, [shown, explored]);
 
   function changed(): void {
     setExplored(new Map());
@@ -75,33 +91,124 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
   if (sizing.data === null) {
     return <p className="muted">{t("app.loading")}</p>;
   }
-  const view: Wire<SizingView> = sizing.data;
+  const view: Wire<SizingView> = withLiveLanding(shown ?? sizing.data, explored);
   const allCards: Wire<AnalystCard>[] = cards.data ?? [];
   return (
     <div className="ideation">
       <div className="ideation-case stack">
         <SizingStrip live={live} target={view.targetPaybackMonth} horizon={view.horizonMonths} exploring={explored.size > 0} onReset={(): void => setExplored(new Map())} />
+        {draftCard !== null && drafted !== null && (
+          <DraftBanner card={draftCard} drafted={drafted} explored={explored} userName={props.user.name} onDecided={changed} />
+        )}
         <p className="notice small">{t("sizing.lead")}</p>
-        <RolloutPanel featureId={props.featureId} view={view} onSaved={changed} />
+        <RolloutPanel key={`rollout-${round}-${drafted?.rollout === true ? "draft" : "saved"}`} featureId={props.featureId} view={view} drafted={drafted?.rollout === true} onSaved={changed} />
         {view.drivers.map(
           (driver: Wire<DriverSizingView>): JSX.Element => (
             <SizingDriver
-              key={`${driver.lever}-${round}`}
+              key={`${driver.lever}-${round}-${draftCard?.suggestion.id ?? 0}`}
               featureId={props.featureId}
               driver={driver}
               targetPaybackMonth={view.targetPaybackMonth}
               cards={allCards}
               explored={explored}
+              drafted={drafted}
               onExplore={explore}
               onSaved={changed}
             />
           ),
         )}
-        <CostsPanel featureId={props.featureId} view={view} round={round} onExplore={explore} onSaved={changed} />
-        <SizingScenarios live={live} results={results.data} horizon={view.horizonMonths} />
+        <CostsPanel featureId={props.featureId} view={view} round={round} drafted={drafted} onExplore={explore} onSaved={changed} />
+        <SizingScenarios live={live} results={drafted === null ? results.data : null} horizon={view.horizonMonths} />
       </div>
       <AnalystPanel cards={allCards} userName={props.user.name} sizing={view} onDecided={changed} />
     </div>
+  );
+}
+
+// The newest draft still waiting for the PM, if any.
+function pendingDraft(cards: Wire<AnalystCard>[]): Wire<AnalystCard> | null {
+  let found: Wire<AnalystCard> | null = null;
+  for (const card of cards) {
+    if (card.kind === "draft" && card.suggestion.status === "pending" && (found === null || card.suggestion.id > found.suggestion.id)) {
+      found = card;
+    }
+  }
+  return found;
+}
+
+// ---------- The analyst's draft ----------
+
+interface DraftBannerProps {
+  card: Wire<AnalystCard>;
+  drafted: Drafted;
+  explored: SizingExplored;
+  userName: string;
+  onDecided: () => void;
+}
+
+// What the draft is, and the PM's two choices: keep it with what they
+// changed, or dismiss it. Keeping fills only what they haven't set.
+function DraftBanner(props: DraftBannerProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const [error, setError]: State<string> = useState<string>("");
+  const payload: Wire<AnalystCard>["suggestion"]["payload"] = props.card.suggestion.payload;
+  const draft: Wire<SizingDraftProposal> | null = payload.kind === "sizing-draft" ? payload : null;
+
+  async function keep(): Promise<void> {
+    const overrides: { target: SizingTarget; factorId: string; values: Wire<ScenarioValues> }[] = [];
+    for (const [node, values] of props.explored) {
+      const place: { target: SizingTarget; factorId: string } | undefined = props.drafted.factors.get(node);
+      if (place !== undefined) {
+        overrides.push({ target: place.target, factorId: place.factorId, values: values });
+      }
+    }
+    try {
+      await keepDraft(props.card.suggestion.id, props.userName, overrides);
+      setError("");
+      props.onDecided();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  async function dismiss(): Promise<void> {
+    try {
+      await rejectSuggestion(props.card.suggestion.id);
+      props.onDecided();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  return (
+    <section className="panel suggestion draft-banner stack-tight">
+      <p className="eyebrow">
+        <span className="ai-mark" aria-hidden="true">
+          ✦
+        </span>{" "}
+        {t("sizing.draft.eyebrow", { who: props.card.suggestion.proposedBy, date: formatDate(props.card.suggestion.createdOn, language) })}
+      </p>
+      <h2>{t("sizing.draft.title")}</h2>
+      <p className="small">{t("sizing.draft.lead")}</p>
+      {draft !== null && (
+        <p className="small">
+          <span className="muted">{t("ideation.panel.soWhat")}: </span>
+          {draft.rationale}
+        </p>
+      )}
+      {canEdit && (
+        <div className="actions">
+          <button type="button" className="primary" onClick={(): void => void keep()}>
+            {props.explored.size > 0 ? t("sizing.draft.keepChanged") : t("sizing.draft.keep")}
+          </button>
+          <button type="button" className="ghost" onClick={(): void => void dismiss()}>
+            {t("sizing.draft.dismiss")}
+          </button>
+        </div>
+      )}
+      {error !== "" && <p className="error small">{error}</p>}
+    </section>
   );
 }
 
@@ -171,6 +278,8 @@ function barText(month: number | null, target: number, t: Translate): string {
 interface RolloutPanelProps {
   featureId: string;
   view: Wire<SizingView>;
+  // The rollout on screen is the analyst's draft, not yet kept.
+  drafted: boolean;
   onSaved: () => void;
 }
 
@@ -181,6 +290,7 @@ function RolloutPanel(props: RolloutPanelProps): JSX.Element {
   const canEdit: boolean = useCanEdit();
   const rollout: Wire<SizingView>["rollout"] = props.view.rollout;
   const [editing, setEditing]: State<boolean> = useState<boolean>(rollout === null);
+  const draftClass: string = props.drafted ? " is-draft" : "";
   const [launch, setLaunch]: State<string> = useState<string>(rollout === null ? "" : String(rollout.launchMonth));
   const [adoption, setAdoption]: State<string> = useState<string>(rollout === null ? "" : String(rollout.adoptionMonths));
   const [reason, setReason]: State<string> = useState<string>("");
@@ -211,12 +321,11 @@ function RolloutPanel(props: RolloutPanelProps): JSX.Element {
         <p className="small muted">{t("sizing.rollout.lead")}</p>
       </div>
       {rollout !== null && (
-        <p>
+        <p className={`drafted-value${draftClass}`}>
           {t("sizing.rollout.summary", { launch: rollout.launchMonth, adoption: rollout.adoptionMonths })}
           <span className="small muted">
             {" "}
-            · {t("sizing.rollout.by", { name: rollout.changedBy, date: formatDate(rollout.changedOn, language) })}
-            {rollout.reason !== "" && <> · {rollout.reason}</>}
+            · {props.drafted ? t("sizing.draft.mark") : t("sizing.rollout.by", { name: rollout.changedBy, date: formatDate(rollout.changedOn, language) })}
           </span>
         </p>
       )}
@@ -265,6 +374,7 @@ interface CostsPanelProps {
   featureId: string;
   view: Wire<SizingView>;
   round: number;
+  drafted: Drafted | null;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -282,7 +392,15 @@ function CostsPanel(props: CostsPanelProps): JSX.Element {
       {props.view.costs.length === 0 && <p className="small warning">{t("sizing.costs.none")}</p>}
       {props.view.costs.map(
         (cost: Wire<CostView>): JSX.Element => (
-          <CostLineView key={`${cost.line.id}-${props.round}`} featureId={props.featureId} cost={cost} onExplore={props.onExplore} onSaved={props.onSaved} />
+          <CostLineView
+            key={`${cost.line.id}-${props.round}`}
+            featureId={props.featureId}
+            cost={cost}
+            drafted={props.drafted?.costs.has(cost.line.id) === true}
+            draftedFactors={props.drafted?.factors ?? new Map()}
+            onExplore={props.onExplore}
+            onSaved={props.onSaved}
+          />
         ),
       )}
       {canEdit && !adding && (
@@ -308,6 +426,9 @@ function CostsPanel(props: CostsPanelProps): JSX.Element {
 interface CostLineViewProps {
   featureId: string;
   cost: Wire<CostView>;
+  // A line from the analyst's draft, not yet kept.
+  drafted: boolean;
+  draftedFactors: Map<NodeId, { target: SizingTarget; factorId: string }>;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -329,13 +450,14 @@ function CostLineView(props: CostLineViewProps): JSX.Element {
   }
 
   return (
-    <div className="cost-line stack-tight">
+    <div className={`cost-line stack-tight${props.drafted ? " is-draft" : ""}`}>
       <div className="factor-head">
         <h3>
           {line.name} <span className="chip">{t(`sizing.costs.kind.${line.kind}`)}</span>
           {line.month !== null && <span className="small muted"> · {t("sizing.costs.inMonth", { month: line.month })}</span>}
+          {props.drafted && <span className="small suggested-note"> · {t("sizing.draft.mark")}</span>}
         </h3>
-        {canEdit && (
+        {canEdit && !props.drafted && (
           <button type="button" className="ghost small" onClick={(): void => void remove()}>
             {t("sizing.costs.remove")}
           </button>
@@ -348,6 +470,7 @@ function CostLineView(props: CostLineViewProps): JSX.Element {
             featureId={props.featureId}
             target={{ kind: "cost", id: line.id }}
             view={view}
+            drafted={props.draftedFactors.has(costFactorNode(line.id, view.factor.id))}
             citable={none}
             onExplore={(values: Wire<ScenarioValues> | null): void => props.onExplore(costFactorNode(line.id, view.factor.id), values)}
             onSaved={props.onSaved}

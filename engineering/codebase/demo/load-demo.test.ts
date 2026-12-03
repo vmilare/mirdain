@@ -71,9 +71,9 @@ describe("demo case", async (): Promise<void> => {
 
   it("starts with suggestions waiting in the inbox", (): void => {
     // The template hint, three analogues, two challenges, a risk, a piece of
-    // evidence for an assumption, and value sizing's two evidence cards,
-    // frame, goal, rollout and four costs.
-    expect(pendingCount).toBe(17);
+    // evidence for an assumption, and value sizing's two evidence cards and
+    // the analyst's first draft.
+    expect(pendingCount).toBe(11);
   });
 
   it("shows an earlier value in the squad cost's history", (): void => {

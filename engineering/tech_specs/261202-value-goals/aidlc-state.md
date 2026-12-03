@@ -76,3 +76,14 @@ Tick a stage only after the user has approved its artifacts.
   502 tests. Open: the demo script (`docs/demo-script.md`) still tells the
   old ideation beat; the old case (assumptions, `runRetentionCase`, Excel,
   freeze) retires after the demo.
+- 2026-12-02: the founder asked for an AI first draft the PM tweaks with
+  the model (PRD 05, R24; decision log). A `sizing-draft` proposal and
+  `propose_sizing_draft`; `keepDraft` fills only the gaps, with the PM's
+  typed values as overrides (`POST /api/suggestions/:id/keep-draft`);
+  `web/src/sizing-draft.ts` lays the draft over the view by the same rule
+  and recomputes each goal's landing live; draft mode in the panels; the
+  demo's separate sizing cards became one draft. Fixed: the break-even
+  showed 0% with no costs ("needs-costs" now). A screenshot found the
+  keep request expecting URL-style targets; a test now covers it. Checked
+  on a copy: draft in place, a value changed, kept, step finished. 510
+  tests.

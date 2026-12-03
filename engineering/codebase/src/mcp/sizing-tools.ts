@@ -104,6 +104,32 @@ interface CostArgs {
   sources: string[];
 }
 
+interface DraftGoalArgs {
+  lever: string;
+  factors?: Factor[] | undefined;
+  values: FactorValues[];
+  settleMonths: number;
+  cites: number[];
+}
+
+interface DraftCostArgs {
+  name: string;
+  costKind: "per-customer" | "monthly" | "one-off";
+  factors: Factor[];
+  values: FactorValues[];
+  month?: number | undefined;
+}
+
+interface DraftArgs {
+  featureId: string;
+  rollout?: { launchMonth: number; adoptionMonths: number } | undefined;
+  goals: DraftGoalArgs[];
+  costs: DraftCostArgs[];
+  confidence: "low" | "medium" | "high";
+  rationale: string;
+  sources: string[];
+}
+
 interface RolloutArgs {
   featureId: string;
   launchMonth: number;
@@ -138,6 +164,64 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
     },
     function runSizingTool(args: FeatureIdArgs): CallToolResult {
       return respond((): unknown => compactResults(runSizing(database, args.featureId)));
+    },
+  );
+
+  server.registerTool(
+    "propose_sizing_draft",
+    {
+      title: "Propose a first draft of value sizing",
+      description: `The analyst's FIRST PASS of value sizing, in one go, for the PM to tweak with the model: the rollout (launch month, months to full adoption), a goal for EVERY confirmed driver (get_sizing lists them: values for every factor of its frame, the months the behaviour takes to settle, and the evidence cards it rests on; omit "factors" to use the standard frame reach × effect, whose factor ids are "reach" and "effect"), and the feature's costs (the squad monthly with payroll charges, costs per customer reached, one-offs). The screen shows the draft in place and runs the model on it at once; the PM changes any value and keeps it, or dismisses it. Keeping fills only what the PM hasn't set. Send evidence first (propose_driver_evidence) so the goals can cite it. Values in the model's units. ${PROPOSE_NOTE}`,
+      inputSchema: {
+        featureId: featureIdField,
+        rollout: z.object({ launchMonth: z.number().int().min(1).max(36), adoptionMonths: z.number().int().min(0).max(36) }).optional(),
+        goals: z.array(
+          z.object({
+            lever: leverField,
+            factors: z.array(factorField).min(2).max(6).optional().describe("Omit for the standard frame: reach (share) × effect (the driver's unit)"),
+            values: z.array(factorValuesField).min(1),
+            settleMonths: z.number().int().min(0).max(36),
+            cites: z.array(z.number().int()),
+          }),
+        ),
+        costs: z.array(
+          z.object({
+            name: z.string().min(1),
+            costKind: z.enum(["per-customer", "monthly", "one-off"]),
+            factors: z.array(factorField).min(1).max(6),
+            values: z.array(factorValuesField).min(1),
+            month: z.number().int().min(1).max(36).optional(),
+          }),
+        ),
+        confidence: confidenceField,
+        rationale: z.string().min(1).describe("How the draft was built: the evidence behind each goal, where the costs come from"),
+        sources: z.array(z.string()),
+      },
+    },
+    function proposeDraftTool(args: DraftArgs): CallToolResult {
+      return respond((): unknown =>
+        propose(database, caseOf(database, args.featureId), today(), {
+          kind: "sizing-draft",
+          rollout: args.rollout ?? null,
+          goals: args.goals.map((goal: DraftGoalArgs): unknown => ({
+            lever: goal.lever,
+            factors: goal.factors ?? null,
+            values: valuesOf(goal.values),
+            settleMonths: goal.settleMonths,
+            cites: goal.cites,
+          })),
+          costs: args.costs.map((cost: DraftCostArgs): unknown => ({
+            name: cost.name,
+            costKind: cost.costKind,
+            factors: cost.factors,
+            values: valuesOf(cost.values),
+            month: cost.month ?? null,
+          })),
+          confidence: args.confidence,
+          rationale: args.rationale,
+          sources: args.sources,
+        }),
+      );
     },
   );
 

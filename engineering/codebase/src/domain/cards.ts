@@ -16,8 +16,9 @@ import type { InsightCategory, SuggestionPayload } from "./suggestion.ts";
 // - frame: another breakdown of a driver's goal;
 // - goal: three values for each of a goal's factors;
 // - cost: one of the feature's costs;
-// - rollout: when it launches and how fast it reaches its users.
-export type CardKind = "analogue" | "benchmark" | "challenge" | "risk" | "evidence" | "frame" | "goal" | "cost" | "rollout";
+// - rollout: when it launches and how fast it reaches its users;
+// - draft: all of the above in one first pass, shown in place.
+export type CardKind = "analogue" | "benchmark" | "challenge" | "risk" | "evidence" | "frame" | "goal" | "cost" | "rollout" | "draft";
 
 // The card a stored proposal shows as in ideation, or null if it belongs
 // elsewhere (the brief's gaps and evidence, the lever map's ranges and
@@ -38,6 +39,8 @@ export function cardKindOf(payload: SuggestionPayload): CardKind | null {
       return "cost";
     case "sizing-rollout":
       return "rollout";
+    case "sizing-draft":
+      return "draft";
     case "evidence":
     case "gap":
     case "lever-range":

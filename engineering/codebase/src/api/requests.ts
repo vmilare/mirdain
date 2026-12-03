@@ -27,6 +27,7 @@ import type { ActualEntry } from "../model/actuals.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
 import type { AssumptionChange } from "../service/case-service.ts";
 import type { NewFeature } from "../service/portfolio-service.ts";
+import type { DraftOverride } from "../service/sizing-service.ts";
 import type { MoveDirection, NewUpload } from "../service/attachment-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 import type { ValuationChange } from "../service/valuation-service.ts";
@@ -361,5 +362,23 @@ export const sizingTargetSchema: z.ZodType<SizingTarget> = z.string().transform(
   }
   context.addIssue({ code: "custom", message: "Expected driver:<metric> or cost:<id>" });
   return z.NEVER;
+});
+
+// Keeping the analyst's draft with the values the PM typed over it.
+export interface KeepDraftRequest {
+  owner: string;
+  overrides: DraftOverride[];
+}
+
+// In a body, a target is an object ({ kind: "driver", lever } or
+// { kind: "cost", id }), not the "driver:<metric>" text of a URL.
+const sizingTargetObjectSchema: z.ZodType<SizingTarget> = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("driver"), lever: leverIdSchema }),
+  z.object({ kind: z.literal("cost"), id: z.string().min(1) }),
+]);
+
+export const keepDraftSchema: z.ZodType<KeepDraftRequest, unknown> = z.object({
+  owner: requiredTextSchema,
+  overrides: z.array(z.object({ target: sizingTargetObjectSchema, factorId: z.string(), values: scenarioValuesSchema })),
 });
 

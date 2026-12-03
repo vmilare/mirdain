@@ -5,7 +5,7 @@ import { LEVERS } from "../domain/levers.ts";
 import type { Lever, LeverDirection, LeverId, LeverUnit } from "../domain/levers.ts";
 import { factorUnitOfLever } from "../domain/sizing.ts";
 import type { CostKind, CostLineRecord, DriverGoalRecord, Factor, FactorUnit, FactorValuesRecord, Frame, RolloutRecord, SizingSource, SizingTarget } from "../domain/sizing.ts";
-import type { CostProposal, FrameProposal, GoalProposal, RolloutProposal } from "../domain/suggestion.ts";
+import type { CostProposal, DraftCost, DraftGoal, FactorProposal, FrameProposal, GoalProposal, RolloutProposal, SizingDraftProposal } from "../domain/suggestion.ts";
 import type { CompanyValuation } from "../domain/valuation.ts";
 import type { User } from "../domain/portfolio.ts";
 import { ModelInputError } from "../model/checks.ts";
@@ -58,7 +58,9 @@ export interface FactorView {
 }
 
 // The break-even, or why there's none yet.
-export type BreakEvenView = DriverBreakEven | { kind: "needs-rollout" } | { kind: "cannot-run" };
+// "needs-costs": with nothing to pay back, any gain would "pay back", so
+// the break-even means nothing until the feature has its costs.
+export type BreakEvenView = DriverBreakEven | { kind: "needs-rollout" } | { kind: "needs-costs" } | { kind: "cannot-run" };
 
 export interface DriverSizingView {
   lever: LeverId;
@@ -234,7 +236,7 @@ function driverView(loaded: Loaded, item: RankedLever): DriverSizingView {
     landsAt: change === null ? null : landsAt(lever.value, direction, change),
     bandPlaces: change === null ? null : checkAgainstBand(lever.value, direction, band, change),
     breakEven: breakEven,
-    breakEvenAssumesImmediate: breakEven.kind !== "needs-rollout" && goal.settleMonths === null,
+    breakEvenAssumesImmediate: breakEven.kind === "found" && goal.settleMonths === null,
   };
 }
 
@@ -404,6 +406,9 @@ function breakEvenOf(loaded: Loaded, driver: SizedDriver, goal: DriverGoalRecord
   const ready: Ready | null = readyToRun(loaded, true);
   if (ready === null) {
     return loaded.rollout === null ? { kind: "needs-rollout" } : { kind: "cannot-run" };
+  }
+  if (ready.shape.costs.length === 0) {
+    return { kind: "needs-costs" };
   }
   const drivers: SizedDriver[] = [];
   for (const other of ready.shape.drivers) {
@@ -675,8 +680,15 @@ export function applyCostProposal(database: DatabaseSync, featureId: string, pay
 
 // Checks a proposal before it waits for the PM, so a broken frame or an
 // unknown driver is refused when Claude sends it, not when the PM clicks.
-export function checkSizingProposal(database: DatabaseSync, featureId: string, payload: FrameProposal | GoalProposal | CostProposal | RolloutProposal): void {
+export function checkSizingProposal(
+  database: DatabaseSync,
+  featureId: string,
+  payload: FrameProposal | GoalProposal | CostProposal | RolloutProposal | SizingDraftProposal,
+): void {
   switch (payload.kind) {
+    case "sizing-draft":
+      checkDraft(database, featureId, payload);
+      return;
     case "sizing-rollout":
       checkRollout(payload.launchMonth, payload.adoptionMonths);
       return;
@@ -937,3 +949,185 @@ function sameTarget(a: SizingTarget, b: SizingTarget): boolean {
   }
   return false;
 }
+
+// ---------- The analyst's first draft (founder, 2026-12-02) ----------
+
+// The draft's own frame for a goal, or the standard one.
+export function draftFrame(goal: DraftGoal): Frame {
+  if (goal.factors === null) {
+    return defaultDriverFrame(factorUnitOfLever(LEVERS[goal.lever].unit));
+  }
+  return { factors: goal.factors };
+}
+
+// Values the PM typed over the draft before keeping it. A draft cost not
+// yet kept has no id: the browser names it "draft<n>", n its position in
+// the draft.
+export interface DraftOverride {
+  target: SizingTarget;
+  factorId: string;
+  values: ScenarioValues;
+}
+
+export function draftCostId(index: number): string {
+  return `draft${index}`;
+}
+
+// Checked when Claude sends it: every frame valid, every factor valued, in
+// order, and every cited card evidence for this feature.
+function checkDraft(database: DatabaseSync, featureId: string, draft: SizingDraftProposal): void {
+  if (draft.rollout !== null) {
+    checkRollout(draft.rollout.launchMonth, draft.rollout.adoptionMonths);
+  }
+  for (const goal of draft.goals) {
+    const frame: Frame = draftFrame(goal);
+    checkFrame(frame, { kind: "driver", unit: factorUnitOfLever(LEVERS[goal.lever].unit) });
+    checkMonths("The months for the behaviour to settle", goal.settleMonths, 0);
+    checkValuesCoverFrame(frame, goal.values);
+    checkCites(database, featureId, goal.cites, true);
+  }
+  for (const cost of draft.costs) {
+    checkFrame({ factors: cost.factors }, { kind: "cost" });
+    checkValuesCoverFrame({ factors: cost.factors }, cost.values);
+    if (cost.costKind === "one-off") {
+      if (cost.month === null) {
+        throw new ValidationError(`Say in which month the one-off cost "${cost.name}" lands`);
+      }
+      checkMonths("The one-off cost's month", cost.month, 1);
+    }
+  }
+}
+
+function checkValuesCoverFrame(frame: Frame, values: FactorProposal[]): void {
+  for (const factor of frame.factors) {
+    const proposed: FactorProposal | undefined = values.find((item: FactorProposal): boolean => item.factorId === factor.id);
+    if (proposed === undefined) {
+      throw new ValidationError(`The draft has no values for "${factor.id}"`);
+    }
+    checkOrder(proposed.values);
+    checkValueRange(factor, proposed.values);
+  }
+}
+
+// Keeping the draft fills only what the PM hasn't set: the rollout if
+// there's none, each confirmed driver's frame if it's still the standard
+// one with no values, its transition if unset, each factor with no value
+// (the PM's typed values over the draft first), and each cost whose name
+// isn't there yet. Goals for drivers the PM didn't confirm are left out.
+// Called by the inbox inside its transaction.
+export function keepDraft(database: DatabaseSync, featureId: string, draft: SizingDraftProposal, overrides: DraftOverride[], owner: string, today: IsoDate): void {
+  const loaded: Loaded = load(database, featureId);
+  if (draft.rollout !== null && loaded.rollout === null) {
+    appendRollout(database, featureId, {
+      launchMonth: draft.rollout.launchMonth,
+      adoptionMonths: draft.rollout.adoptionMonths,
+      source: "analyst",
+      reason: draft.rationale,
+      changedOn: today,
+      changedBy: owner,
+    });
+  }
+  for (const goal of draft.goals) {
+    keepDraftGoal(database, featureId, loaded, goal, draft, overrides, owner, today);
+  }
+  let index: number = 0;
+  for (const cost of draft.costs) {
+    keepDraftCost(database, featureId, loaded, cost, index, draft, overrides, owner, today);
+    index += 1;
+  }
+}
+
+function keepDraftGoal(
+  database: DatabaseSync,
+  featureId: string,
+  loaded: Loaded,
+  goal: DraftGoal,
+  draft: SizingDraftProposal,
+  overrides: DraftOverride[],
+  owner: string,
+  today: IsoDate,
+): void {
+  const item: RankedLever | undefined = confirmedDrivers(loaded.map).find((ranked: RankedLever): boolean => ranked.lever.id === goal.lever);
+  if (item === undefined) {
+    return;
+  }
+  const target: SizingTarget = { kind: "driver", lever: goal.lever };
+  const current: DriverGoalRecord = loaded.goals.get(goal.lever) ?? defaultGoal(goal.lever, factorUnitOfLever(item.lever.unit));
+  const valued: boolean = hasAnyValue(loaded.values, target);
+  const takeFrame: boolean = goal.factors !== null && current.frameSource === "default" && !valued;
+  const frame: Frame = takeFrame ? draftFrame(goal) : current.frame;
+  if (takeFrame || current.settleMonths === null) {
+    appendDriverGoal(database, featureId, {
+      lever: goal.lever,
+      frame: frame,
+      frameSource: takeFrame ? "analyst" : current.frameSource,
+      settleMonths: current.settleMonths ?? goal.settleMonths,
+      bandReason: current.bandReason,
+      reason: draft.rationale,
+      changedOn: today,
+      changedBy: owner,
+    });
+  }
+  for (const factor of frame.factors) {
+    if (hasValue(loaded.values, target, factor.id)) {
+      continue;
+    }
+    const proposed: FactorProposal | undefined = goal.values.find((value: FactorProposal): boolean => value.factorId === factor.id);
+    const typed: DraftOverride | undefined = findOverride(overrides, target, factor.id);
+    const values: ScenarioValues | null = typed?.values ?? proposed?.values ?? null;
+    if (values === null) {
+      continue;
+    }
+    writeValues(database, featureId, target, factor.id, draftChange(values, typed !== undefined, goal.cites, draft), "AI suggestion", owner, owner, today);
+  }
+}
+
+function keepDraftCost(
+  database: DatabaseSync,
+  featureId: string,
+  loaded: Loaded,
+  cost: DraftCost,
+  index: number,
+  draft: SizingDraftProposal,
+  overrides: DraftOverride[],
+  owner: string,
+  today: IsoDate,
+): void {
+  if (loaded.costs.some((line: CostLineRecord): boolean => line.name.trim().toLowerCase() === cost.name.trim().toLowerCase())) {
+    return;
+  }
+  const id: string = writeCostLine(
+    database,
+    featureId,
+    { id: null, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, reason: draft.rationale },
+    "analyst",
+    owner,
+    today,
+  );
+  for (const factor of cost.factors) {
+    const proposed: FactorProposal | undefined = cost.values.find((value: FactorProposal): boolean => value.factorId === factor.id);
+    const typed: DraftOverride | undefined = findOverride(overrides, { kind: "cost", id: draftCostId(index) }, factor.id);
+    const values: ScenarioValues | null = typed?.values ?? proposed?.values ?? null;
+    if (values !== null) {
+      writeValues(database, featureId, { kind: "cost", id: id }, factor.id, draftChange(values, typed !== undefined, [], draft), "AI suggestion", owner, owner, today);
+    }
+  }
+}
+
+function draftChange(values: ScenarioValues, adapted: boolean, cites: number[], draft: SizingDraftProposal): ValuesChange {
+  const prefix: string = adapted ? "Adapted from the analyst's draft" : "The analyst's draft";
+  return { values: values, confidence: draft.confidence, reason: `${prefix}: ${draft.rationale}`.slice(0, MAX_REASON_LENGTH), cites: cites };
+}
+
+function findOverride(overrides: DraftOverride[], target: SizingTarget, factorId: string): DraftOverride | undefined {
+  return overrides.find((item: DraftOverride): boolean => sameTarget(item.target, target) && item.factorId === factorId);
+}
+
+function hasValue(records: FactorValuesRecord[], target: SizingTarget, factorId: string): boolean {
+  return records.some((record: FactorValuesRecord): boolean => sameTarget(record.target, target) && record.factorId === factorId);
+}
+
+function hasAnyValue(records: FactorValuesRecord[], target: SizingTarget): boolean {
+  return records.some((record: FactorValuesRecord): boolean => sameTarget(record.target, target));
+}
+

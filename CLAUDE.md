@@ -43,9 +43,10 @@ are, and the PM decides.
 3. **Value sizing** (once "Iterate" or "ideation"; renamed 2026-11-30):
    how much each confirmed driver moves. Per driver, the model shows
    what's at stake (break-even), the analyst brings evidence (studies,
-   analogues, the company's data) and the PM sets a goal, by default
-   reach × effect, a frame the analyst can adapt; every goal cites its
-   evidence (decided 2026-12-02, PRD 05 section R). The app takes over
+   analogues, the company's data) and makes a first draft of the goals
+   and costs, shown in place; the PM tweaks it with the model and keeps
+   it. A goal is by default reach × effect, a frame the analyst can
+   adapt, and cites its evidence (decided 2026-12-02, PRD 05 section R). The app takes over
    with sourced analogues, options,
    challenges, questions, conflicts and next steps. Each shows its effect on
    the numbers; the PM adopts, adapts or dismisses. AI is creative about

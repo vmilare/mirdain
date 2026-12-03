@@ -187,7 +187,8 @@
       "frame": "o enquadramento de {{lever}}: {{factors}}",
       "goal": "a meta de {{lever}}",
       "cost": "o custo “{{name}}”",
-      "rollout": "o lançamento: no mês {{launch}}, adoção completa em {{adoption}} meses"
+      "rollout": "o lançamento: no mês {{launch}}, adoção completa em {{adoption}} meses",
+      "draft": "o primeiro rascunho do analista para o dimensionamento"
     },
     "reopen": {
       "title": "Reabrir {{step}}",
@@ -984,7 +985,8 @@
         "frame": "Enquadramento",
         "goal": "Meta",
         "cost": "Custo",
-        "rollout": "Lançamento"
+        "rollout": "Lançamento",
+        "draft": "Rascunho"
       },
       "soWhat": "E daí para o seu caso",
       "noSource": "Sem fonte: uma hipótese, não um fato",
@@ -1052,7 +1054,8 @@
       "outOfReach": "Nenhuma mudança ao alcance se paga até o mês {{month}}.",
       "breakEvenUp": "Se paga até o mês {{month}} se subir pelo menos {{change}} no produto todo.",
       "breakEvenDown": "Se paga até o mês {{month}} se cair pelo menos {{change}} no produto todo.",
-      "assumesImmediate": "(Supondo que o novo comportamento se firme de imediato: defina a transição abaixo para refinar.)"
+      "assumesImmediate": "(Supondo que o novo comportamento se firme de imediato: defina a transição abaixo para refinar.)",
+      "needsCosts": "Adicione os custos da feature (ou mantenha o rascunho) para ver o ponto de equilíbrio: sem nada a pagar, qualquer ganho se pagaria."
     },
     "evidence": {
       "title": "Evidências",
@@ -1177,6 +1180,20 @@
     },
     "scenarios": {
       "sub": "Cada fator no valor pessimista, base ou otimista; o negócio nos valores de hoje nos três."
+    },
+    "draft": {
+      "eyebrow": "Primeiro rascunho do Claude · {{who}} · {{date}}",
+      "title": "Um primeiro rascunho para começar",
+      "lead": "Os valores tracejados são o rascunho do analista: o modelo já roda com eles. Mude qualquer um abaixo; depois mantenha o rascunho com as suas mudanças, ou descarte-o. Manter preenche só o que você ainda não definiu.",
+      "keep": "Manter o rascunho",
+      "keepChanged": "Manter o rascunho com as minhas mudanças",
+      "dismiss": "Descartar o rascunho",
+      "mark": "Rascunho do Claude",
+      "frame": "O enquadramento do analista, no rascunho: vira o enquadramento da meta quando você mantém o rascunho.",
+      "factorHint": "Do rascunho do Claude: mude aqui, depois mantenha o rascunho acima.",
+      "cardTitle_one": "Primeiro rascunho: o lançamento, {{goals}} meta e {{costs}} custos",
+      "cardTitle_other": "Primeiro rascunho: o lançamento, {{goals}} metas e {{costs}} custos",
+      "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter."
     }
   }
 }

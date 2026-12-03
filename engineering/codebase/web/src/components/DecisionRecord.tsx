@@ -298,6 +298,12 @@ function SuggestionText(props: SuggestionTextProps): JSX.Element {
           {verb} {t("journey.record.rollout", { launch: payload.launchMonth, adoption: payload.adoptionMonths })}
         </p>
       );
+    case "sizing-draft":
+      return (
+        <p>
+          {verb} {t("journey.record.draft")}
+        </p>
+      );
   }
 }
 

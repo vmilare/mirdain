@@ -187,7 +187,8 @@
       "frame": "the frame for {{lever}}: {{factors}}",
       "goal": "the goal for {{lever}}",
       "cost": "the cost “{{name}}”",
-      "rollout": "the rollout: launch in month {{launch}}, full adoption in {{adoption}} months"
+      "rollout": "the rollout: launch in month {{launch}}, full adoption in {{adoption}} months",
+      "draft": "the analyst's first draft of value sizing"
     },
     "reopen": {
       "title": "Reopen {{step}}",
@@ -984,7 +985,8 @@
         "frame": "Frame",
         "goal": "Goal",
         "cost": "Cost",
-        "rollout": "Rollout"
+        "rollout": "Rollout",
+        "draft": "Draft"
       },
       "soWhat": "So what for your case",
       "noSource": "No source: a hypothesis, not a fact",
@@ -1052,7 +1054,8 @@
       "outOfReach": "No change within reach pays back by month {{month}}.",
       "breakEvenUp": "Pays back by month {{month}} if it rises by at least {{change}} across the product.",
       "breakEvenDown": "Pays back by month {{month}} if it falls by at least {{change}} across the product.",
-      "assumesImmediate": "(Assuming the new behaviour settles at once: set the transition below to refine it.)"
+      "assumesImmediate": "(Assuming the new behaviour settles at once: set the transition below to refine it.)",
+      "needsCosts": "Add the feature's costs (or keep the draft) to see the break-even: with nothing to pay back, any gain would."
     },
     "evidence": {
       "title": "Evidence",
@@ -1177,6 +1180,20 @@
     },
     "scenarios": {
       "sub": "Each factor at its pessimistic, base or optimistic value; the business at today's values in all three."
+    },
+    "draft": {
+      "eyebrow": "Claude's first draft · {{who}} · {{date}}",
+      "title": "A first draft to start from",
+      "lead": "The values in the dashed style are the analyst's draft: the model already runs on them. Change any of them below; then keep the draft with your changes, or dismiss it. Keeping fills only what you haven't set yourself.",
+      "keep": "Keep the draft",
+      "keepChanged": "Keep the draft with my changes",
+      "dismiss": "Dismiss the draft",
+      "mark": "Claude's draft",
+      "frame": "The analyst's frame, in the draft: it becomes the goal's frame when you keep the draft.",
+      "factorHint": "From Claude's draft: change it here, then keep the draft above.",
+      "cardTitle_one": "First draft: the rollout, {{goals}} goal and {{costs}} costs",
+      "cardTitle_other": "First draft: the rollout, {{goals}} goals and {{costs}} costs",
+      "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it."
     }
   }
 }

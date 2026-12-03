@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import type { Suggestion, SuggestionPayload } from "../src/domain/suggestion.ts";
+import type { DraftGoal, Suggestion, SuggestionPayload } from "../src/domain/suggestion.ts";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { ScenarioValues } from "../src/domain/assumption.ts";
@@ -246,10 +246,17 @@ export async function loadDemo(path: string, baselinePath: string, options: Demo
 }
 
 function citing(payload: SuggestionPayload, evidence: number[]): SuggestionPayload {
-  if (payload.kind !== "sizing-goal") {
-    return payload;
+  if (payload.kind === "sizing-goal") {
+    return { ...payload, cites: evidence.slice() };
   }
-  return { ...payload, cites: evidence.slice() };
+  if (payload.kind === "sizing-draft") {
+    const goals: DraftGoal[] = [];
+    for (const goal of payload.goals) {
+      goals.push({ ...goal, cites: evidence.slice() });
+    }
+    return { ...payload, goals: goals };
+  }
+  return payload;
 }
 
 // Runs only when this file is started directly (`node demo/load-demo.ts`),

@@ -93,4 +93,48 @@ describe("sizing tools", (): void => {
     });
     expect(result.isError).toBe(true);
   });
+
+  it("propose a first draft of the whole sizing, standard frame included", async (): Promise<void> => {
+    const result: CallToolResult = await callTool("propose_sizing_draft", {
+      featureId: PIX,
+      rollout: { launchMonth: 3, adoptionMonths: 6 },
+      goals: [
+        {
+          lever: "monthlyRetention",
+          values: [
+            { factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12" },
+            { factorId: "effect", pessimistic: "0.002", base: "0.004", optimistic: "0.006" },
+          ],
+          settleMonths: 3,
+          cites: [],
+        },
+      ],
+      costs: [
+        {
+          name: "Squad",
+          costKind: "monthly",
+          factors: [{ id: "amount", name: "Squad a month", unit: "brl", why: "Payroll included" }],
+          values: [{ factorId: "amount", pessimistic: "180000", base: "150000", optimistic: "130000" }],
+        },
+      ],
+      confidence: "low",
+      rationale: "A first pass",
+      sources: [],
+    });
+    expect(result.isError ?? false).toBe(false);
+    const pending: Suggestion[] = listInbox(database, "taruma-pix-chatbot", "pending");
+    expect(pending[pending.length - 1]?.payload.kind).toBe("sizing-draft");
+  });
+
+  it("refuse a draft that leaves a factor without values", async (): Promise<void> => {
+    const result: CallToolResult = await callTool("propose_sizing_draft", {
+      featureId: PIX,
+      goals: [{ lever: "monthlyRetention", values: [{ factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12" }], settleMonths: 3, cites: [] }],
+      costs: [],
+      confidence: "low",
+      rationale: "Incomplete",
+      sources: [],
+    });
+    expect(result.isError).toBe(true);
+  });
 });

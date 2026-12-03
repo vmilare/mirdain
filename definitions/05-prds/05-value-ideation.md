@@ -124,6 +124,7 @@ by the PM in their own panel: without them there is no payback.
 | R19 | **The defence:** CFO questions with answers (challenge cards), risks, and the result with each number traced to its goal and evidence | must | The base scenario's payback links back to the retention goal and its studies |
 | R20 | **Costs panel:** squad (with payroll charges), running costs, one-off costs, proposed by the analyst or typed by the PM | must | Pix for seniors has a payback once its costs are in |
 | R23 | **The rollout, defined by the PM:** launch month and months to full adoption (per feature), and months for the behaviour to settle (per driver goal); required before the case runs; proposed by the analyst or typed by the PM, with history | must | Pix for seniors shows no break-even until its rollout is set; changing the adoption months moves payback |
+| R24 | **The analyst's first draft (founder, 2026-12-02).** One proposal with the rollout, a goal for every confirmed driver and the costs, shown in place in the suggested look with the model running on it; the PM changes any value live, then keeps the draft with the changes or dismisses it. Keeping fills only what the PM hasn't set | must | Pix for seniors: a draft appears in place, a value changed before keeping is the one saved, and the step can be finished |
 | R21 | **Ranges can be edited here:** the product's band can be edited from a driver's panel, since this is where a wrong band shows up; the change belongs to the product | should | Editing the band in value sizing updates value drivers |
 | R22 | **Finishing value sizing:** the rollout is set (R23); every confirmed driver has a goal with three values per factor, its behaviour transition, an owner and its defence (R16); costs are in; every flag beyond a band has a reason; every card is adopted or dismissed. Replaces "every feature assumption has an owner" | must | Pix for seniors can be finished once its retention goal and costs are in |
 
@@ -427,3 +428,5 @@ the PM's own data, and the market scan becomes optional.
   comparability), the goal as reach × effect by default, a frame the
   analyst adapts on the fly, every goal defended; one model (the
   product's); costs panel. Replaces the same day's "sizing chains" draft.
+- 2026-12-02: R24, the analyst's first draft, shown in place and tweaked
+  with the model before the PM keeps it.

@@ -34,8 +34,20 @@ const STEP_GUIDES: Record<ImplementationStep, StepGuide> = {
   },
   ideation: {
     purpose:
-      "Value sizing (shown to the PM under that name): with the PM, size how the feature moves each confirmed driver and defend it to Finance. In this order: read what's at stake (get_sizing: the band, the prize and the break-even); propose the rollout if the PM hasn't set it (propose_rollout); bring evidence for each driver: studies, analogues, the company's own data, with strength and comparability (propose_driver_evidence); propose a goal from it, citing the cards (propose_goal); propose another frame only when reach × effect hides something that matters, and before its values (propose_frame); add the CFO's questions and the risks (propose_insight: cfo-question, challenge, risk); and the feature's costs (propose_cost). Never invent a study. The business numbers come from the value drivers and can't be changed here.",
-    tools: ["get_decisions", "get_sizing", "run_sizing", "get_lever_map", "propose_rollout", "propose_driver_evidence", "propose_goal", "propose_frame", "propose_cost", "propose_insight"],
+      "Value sizing (shown to the PM under that name): with the PM, size how the feature moves each confirmed driver and defend it to Finance. As soon as the step opens: read what's at stake (get_sizing: the band, the prize and the break-even); bring evidence for each confirmed driver: studies, analogues, the company's own data, with strength and comparability (propose_driver_evidence); then make ONE first draft of the whole sizing for the PM to tweak with the model (propose_sizing_draft: the rollout, a goal for every driver citing the evidence, and the costs); add the CFO's questions and the risks (propose_insight: cfo-question, challenge, risk). Later, single changes: propose_goal, propose_frame (only when reach × effect hides something that matters), propose_cost, propose_rollout. Never invent a study. The business numbers come from the value drivers and can't be changed here.",
+    tools: [
+      "get_decisions",
+      "get_sizing",
+      "run_sizing",
+      "get_lever_map",
+      "propose_driver_evidence",
+      "propose_sizing_draft",
+      "propose_insight",
+      "propose_goal",
+      "propose_frame",
+      "propose_cost",
+      "propose_rollout",
+    ],
   },
   pitch: {
     purpose: "The case is being turned into the pitch for the CFO. Read and quote it; don't propose new numbers.",

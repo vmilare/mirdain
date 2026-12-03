@@ -154,6 +154,7 @@ function stepOfProposal(payload: SuggestionPayload): ImplementationStep {
     case "sizing-goal":
     case "sizing-cost":
     case "sizing-rollout":
+    case "sizing-draft":
       return "ideation";
   }
 }

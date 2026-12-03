@@ -2494,3 +2494,20 @@ span.kpi-pick {
     grid-column: 2 / 4;
   }
 }
+
+/* The analyst's draft, not yet kept: the suggested look (dashed, the AI's
+   colour), wherever it shows. */
+.draft-banner {
+  border: 1px dashed var(--ai);
+  background: var(--ai-soft);
+}
+
+.factor-values.is-draft,
+.drafted-value.is-draft {
+  color: var(--ai);
+  border-bottom: 1px dashed var(--ai);
+}
+
+.cost-line.is-draft {
+  border-top: 1px dashed var(--ai);
+}

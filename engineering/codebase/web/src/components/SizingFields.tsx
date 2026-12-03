@@ -26,6 +26,9 @@ export interface FactorRowProps {
   featureId: string;
   target: SizingTarget;
   view: Wire<FactorView>;
+  // Values from the analyst's draft, not yet kept: shown in the suggested
+  // look, open to change; the draft's banner keeps them.
+  drafted: boolean;
   // Evidence cards the PM adopted that these values can rest on.
   citable: CitableCard[];
   // Values typed but not kept, for the live result (model units), or null
@@ -43,6 +46,7 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
   const factor: Wire<Factor> = props.view.factor;
   const current: Wire<FactorView>["current"] = props.view.current;
   const [editing, setEditing]: State<boolean> = useState<boolean>(false);
+  const drafted: boolean = props.drafted;
   const [typed, setTyped]: State<Record<Field, string>> = useState<Record<Field, string>>(typedFrom(current?.values ?? null, factor.unit));
   const [confidence, setConfidence]: State<Confidence> = useState<Confidence>(current?.confidence ?? "low");
   const [reason, setReason]: State<string> = useState<string>("");
@@ -97,14 +101,15 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
           {factor.why !== "" && factor.why !== "default" && <p className="small muted">{factor.why}</p>}
         </div>
         {current !== null ? (
-          <p className="num factor-values">
+          <p className={`num factor-values${drafted ? " is-draft" : ""}`}>
             {FIELDS.map((field: Field): string => formatFactor(current.values[field], factor.unit, language)).join(" / ")}
           </p>
         ) : (
           <p className="small warning">{t("sizing.factor.noValues")}</p>
         )}
       </div>
-      {current !== null && (
+      {current !== null && drafted && <p className="small suggested-note">{t("sizing.draft.factorHint")}</p>}
+      {current !== null && !drafted && (
         <p className="small muted">
           {t(current.source === "AI suggestion" ? "sizing.factor.ownerAnalyst" : "sizing.factor.owner", {
             name: current.owner,
@@ -114,12 +119,27 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
           {current.cites.length > 0 && <> · {t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</>}
         </p>
       )}
-      {canEdit && !editing && (
+      {canEdit && drafted && (
+        <div className="adapt-fields">
+          {FIELDS.map(
+            (field: Field): JSX.Element => (
+              <label key={field} className="field">
+                <span>{t(`scenario.${field}`)}</span>
+                <span className="with-suffix">
+                  <input inputMode="decimal" value={typed[field]} onChange={(event: ChangeEvent<HTMLInputElement>): void => change(field, event.target.value)} />
+                  {isPercent(factor.unit) ? "%" : ""}
+                </span>
+              </label>
+            ),
+          )}
+        </div>
+      )}
+      {canEdit && !drafted && !editing && (
         <button type="button" className="link-button small" onClick={(): void => setEditing(true)}>
           {current === null ? t("sizing.factor.set") : t("sizing.factor.change")}
         </button>
       )}
-      {editing && (
+      {editing && !drafted && (
         <div className="form factor-form stack-tight">
           <div className="adapt-fields">
             {FIELDS.map(

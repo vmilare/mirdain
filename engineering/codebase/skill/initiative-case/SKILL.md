@@ -105,17 +105,15 @@ section R). The business numbers (customers, retention, balances, card
 spend, interchange, taxes) come from the value drivers and **can't be
 changed here**: if one looks wrong, say so; the PM can edit its range.
 
-Work in this order:
+As soon as the step opens, make a **first draft** for the PM to tweak
+with the model, in this order:
 
-1. **Read what's at stake:** `get_sizing`. For each driver: today, its
-   band, the prize (net profit at the band's favourable end) and the
-   **break-even** (the smallest change across the product that pays back
-   within the company's bar, computed by the model). Tell the PM how big
-   the goal has to be before any study.
-2. **The rollout**, if the PM hasn't set it: `propose_rollout` (launch
-   month, months to full adoption), with evidence of similar launches
-   where there is some.
-3. **Evidence for each driver:** `propose_driver_evidence`. Studies
+1. **Read what's at stake:** `get_sizing`. For each confirmed driver:
+   today, its band, the prize (net profit at the band's favourable end)
+   and, once there are costs, the **break-even** (the smallest change
+   across the product that pays back within the company's bar, computed
+   by the model). Tell the PM how big the goal has to be.
+2. **Evidence for each driver:** `propose_driver_evidence`. Studies
    (academic or industry), analogues (a company that did something
    similar, and its result) and the company's own data (figures, the
    brief's research). For each: what it found, **how strong** it is
@@ -124,28 +122,31 @@ Work in this order:
    what it means on the driver's scale, **showing the arithmetic**. Never
    invent a study; every fact needs its source and date. Say plainly when
    evidence is observational: users who choose a feature already differ.
-4. **A goal from the evidence:** `propose_goal`, three values for every
-   factor of the driver's current frame (by default **reach** = share of
-   customers the feature affects, × **effect** = how much it moves them,
-   in the driver's unit), the months the new behaviour takes to settle,
-   and the evidence cards it rests on (`cites`). The base sits in the
-   middle of the evidence. Factor values are never negative: the driver's
-   direction gives the sign. Values in the model's units ("0.25" for 25%,
-   "0.004" for 0.4 points).
-5. **Another frame, only when it helps:** `propose_frame` when reach ×
-   effect hides something that matters, e.g. a brief risk that is really
-   a step of reach (customers over 60 × find simple mode × keep using it
-   × effect). 2 to 6 factors; exactly one in the driver's unit. Propose
-   the frame **before** its values, so it isn't built backwards from a
-   number.
-6. **The defence:** `propose_insight` with the CFO's questions
+3. **One first draft of the whole sizing:** `propose_sizing_draft`. The
+   rollout (launch month, months to full adoption); a goal for **every**
+   confirmed driver: values for every factor of its frame (the standard
+   frame is **reach** = share of customers the feature affects × **effect**
+   = how much it moves them, in the driver's unit; give your own factors
+   only when the standard one hides something that matters, e.g. a brief
+   risk that is really a step of reach), the months the new behaviour
+   takes to settle, and the evidence cards it rests on (`cites`, from
+   step 2; the base sits in the middle of the evidence); and the costs:
+   the squad (monthly, payroll charges included), costs per customer
+   reached (e.g. share using it × conversations × cost per conversation),
+   one-offs (security, legal). Factor values are never negative: the
+   driver's direction gives the sign. Values in the model's units ("0.25"
+   for 25%, "0.004" for 0.4 points). The screen shows the draft in place
+   and runs the model on it; the PM changes what they disagree with and
+   keeps it.
+4. **The defence:** `propose_insight` with the CFO's questions
    (`cfo-question`, `challenge`), each answered with the evidence or the
    break-even, starting with the classic trap; and the risks (`risk`),
    each with a mitigation. Analogues of the whole feature go there too
    (`competitor`).
-7. **The costs:** `propose_cost`: the squad (monthly, payroll charges
-   included), costs per customer reached (e.g. share using it ×
-   conversations × cost per conversation), one-offs (security, legal).
+
+Afterwards, for single changes the PM asks for: `propose_goal`,
+`propose_frame` (before its values, so a frame isn't built backwards from
+a number), `propose_cost`, `propose_rollout`.
 
 Don't flood the panel: what matters beats volume. Then read the result
 with the PM (`run_sizing`): payback and the change in net profit in each

@@ -11,7 +11,8 @@ import { decimalFromString } from "../model/decimal.ts";
 import type { Decimal } from "../model/decimal.ts";
 import { openDatabase } from "../storage/database.ts";
 import { NotFoundError, ValidationError } from "./errors.ts";
-import { acceptSuggestion, proposeSuggestion } from "./inbox-service.ts";
+import { acceptSuggestion, keepSizingDraft, proposeSuggestion } from "./inbox-service.ts";
+import { listSuggestions } from "../storage/suggestions.ts";
 import { getSizing, runSizing, setBandReason, setCostLine, setDriverGoal, setFactorValues, setRollout } from "./sizing-service.ts";
 import type { DriverSizingView, SizingResults, SizingView } from "./sizing-service.ts";
 import { addDriver } from "./value-driver-service.ts";
@@ -81,8 +82,15 @@ describe("getSizing", (): void => {
     expect(view.missing).toContainEqual({ kind: "no-costs" });
   });
 
-  it("finds the break-even once the rollout is set, before any goal", (): void => {
+  it("needs the costs for a break-even: with nothing to pay back, any gain would", (): void => {
     setRollout(database, PIX, { launchMonth: 4, adoptionMonths: 0, reason: "" }, ANA, TODAY);
+    expect(retention(getSizing(database, PIX)).breakEven.kind).toBe("needs-costs");
+  });
+
+  it("finds the break-even once the rollout and a cost are set, before any goal", (): void => {
+    setRollout(database, PIX, { launchMonth: 4, adoptionMonths: 0, reason: "" }, ANA, TODAY);
+    setCostLine(database, PIX, { id: null, name: "Squad", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, reason: "" }, ANA, TODAY);
+    setFactorValues(database, PIX, { kind: "cost", id: "squad" }, "amount", { values: three("250000", "216000", "200000"), confidence: "high", reason: "Payroll", cites: [] }, ANA, TODAY);
     const driver: DriverSizingView = retention(getSizing(database, PIX));
     expect(driver.breakEven.kind).toBe("found");
     expect(driver.breakEvenAssumesImmediate).toBe(true);
@@ -236,3 +244,58 @@ describe("the analyst's proposals", (): void => {
     ).toThrow(ValidationError);
   });
 });
+
+describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
+  function draftId(): number {
+    const draft: Suggestion | undefined = listSuggestions(database, CASE, "pending").find((item: Suggestion): boolean => item.payload.kind === "sizing-draft");
+    if (draft === undefined) {
+      throw new Error("The demo has a draft");
+    }
+    return draft.id;
+  }
+
+  it("kept as it is, sizes the whole case: rollout, goal, transition and costs", (): void => {
+    keepSizingDraft(database, draftId(), [], DECIDES, TODAY);
+    const view: SizingView = getSizing(database, PIX);
+    expect(view.rollout?.launchMonth).toBe(4);
+    expect(retention(view).goal.frameSource).toBe("analyst");
+    expect(retention(view).goal.settleMonths).toBe(3);
+    expect(view.costs.map((cost: SizingView["costs"][number]): string => cost.line.name)).toEqual([
+      "Squad (with payroll)",
+      "AI conversations",
+      "Fraud and error losses",
+      "Security and compliance",
+    ]);
+    expect(view.missing).toEqual([]);
+  });
+
+  it("keeps the PM's changes over the draft, and says they were adapted", (): void => {
+    keepSizingDraft(
+      database,
+      draftId(),
+      [{ target: { kind: "driver", lever: "monthlyRetention" }, factorId: "gain", values: three("0.002", "0.005", "0.01") }],
+      DECIDES,
+      TODAY,
+    );
+    const gain: DriverSizingView["factors"][number] | undefined = retention(getSizing(database, PIX)).factors.find(
+      (view: DriverSizingView["factors"][number]): boolean => view.factor.id === "gain",
+    );
+    expect(gain?.current?.values.base.toString()).toBe("0.005");
+    expect(gain?.current?.reason).toMatch(/^Adapted from the analyst's draft/);
+    expect(gain?.current?.source).toBe("AI suggestion");
+  });
+
+  it("fills only the gaps: the PM's own rollout and frame win", (): void => {
+    setRollout(database, PIX, { launchMonth: 7, adoptionMonths: 2, reason: "Our own plan" }, ANA, TODAY);
+    setFactorValues(database, PIX, { kind: "driver", lever: "monthlyRetention" }, "reach", { values: three("0.05", "0.08", "0.12"), confidence: "low", reason: "Mine", cites: [] }, ANA, TODAY);
+    keepSizingDraft(database, draftId(), [], DECIDES, TODAY);
+    const view: SizingView = getSizing(database, PIX);
+    expect(view.rollout?.launchMonth).toBe(7);
+    // The PM had started on the standard frame, so the draft's frame isn't
+    // taken, and neither are its values for factors that frame doesn't have.
+    expect(retention(view).goal.frameSource).toBe("default");
+    expect(retention(view).factors[0]?.current?.owner).toBe("Ana Souza");
+    expect(retention(view).factors[0]?.current?.reason).toBe("Mine");
+  });
+});
+

@@ -15,6 +15,7 @@ import { formatLever } from "../lever-format.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text, Translate } from "../react-helpers.ts";
 import type { SizingExplored } from "../sizing-what-if.ts";
+import type { Drafted } from "../sizing-draft.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 import { BandStrip, FactorRow, FrameEditor, factorName } from "./SizingFields.tsx";
@@ -30,6 +31,8 @@ export interface SizingDriverProps {
   targetPaybackMonth: number;
   cards: Wire<AnalystCard>[];
   explored: SizingExplored;
+  // The analyst's draft laid over the screen, or null.
+  drafted: Drafted | null;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -60,6 +63,7 @@ export function SizingDriver(props: SizingDriverProps): JSX.Element {
         driver={driver}
         citable={citable}
         explored={props.explored}
+        drafted={props.drafted}
         onExplore={props.onExplore}
         onSaved={props.onSaved}
       />
@@ -122,6 +126,8 @@ function breakEvenText(driver: Wire<DriverSizingView>, month: number, t: Transla
   switch (breakEven.kind) {
     case "needs-rollout":
       return t("sizing.stake.needsRollout");
+    case "needs-costs":
+      return t("sizing.stake.needsCosts");
     case "cannot-run":
       return t("sizing.stake.cannotRun");
     case "out-of-reach":
@@ -190,6 +196,7 @@ interface GoalProps {
   driver: Wire<DriverSizingView>;
   citable: CitableCard[];
   explored: SizingExplored;
+  drafted: Drafted | null;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -203,6 +210,8 @@ function Goal(props: GoalProps): JSX.Element {
   const [frame, setFrame]: State<Wire<Frame>> = useState<Wire<Frame>>(goal.frame);
   const [settle, setSettle]: State<string> = useState<string>(goal.settleMonths === null ? "" : String(goal.settleMonths));
   const [error, setError]: State<string> = useState<string>("");
+  const draftFrame: boolean = props.drafted?.frames.has(driver.lever) === true;
+  const draftSettle: boolean = props.drafted?.settle.has(driver.lever) === true;
   function format(value: string): string {
     return formatLever(value, driver.lever, language);
   }
@@ -248,8 +257,10 @@ function Goal(props: GoalProps): JSX.Element {
         <span className="frame-times"> = </span>
         <span className="small">{t("sizing.goal.across", { lever: t(`lever.name.${driver.lever}`) })}</span>
       </p>
-      <p className={`small ${goal.frameSource === "default" ? "suggested-note" : "muted"}`}>{t(`sizing.goal.frameSource.${goal.frameSource}`)}</p>
-      {canEdit && !editingFrame && (
+      <p className={`small ${goal.frameSource === "default" || draftFrame ? "suggested-note" : "muted"}`}>
+        {draftFrame ? t("sizing.draft.frame") : t(`sizing.goal.frameSource.${goal.frameSource}`)}
+      </p>
+      {canEdit && !editingFrame && !draftFrame && (
         <div className="row">
           <button type="button" className="link-button small" onClick={(): void => setEditingFrame(true)}>
             {t("sizing.goal.editFrame")}
@@ -284,7 +295,10 @@ function Goal(props: GoalProps): JSX.Element {
             {t("sizing.goal.saveSettle")}
           </button>
         )}
-        <p className="small muted">{t("sizing.goal.settleHelp")}</p>
+        <p className="small muted">
+          {draftSettle && <span className="suggested-note">{t("sizing.draft.mark")} · </span>}
+          {t("sizing.goal.settleHelp")}
+        </p>
       </div>
       {error !== "" && <p className="error small">{error}</p>}
       {driver.factors.map(
@@ -294,6 +308,7 @@ function Goal(props: GoalProps): JSX.Element {
             featureId={props.featureId}
             target={{ kind: "driver", lever: driver.lever }}
             view={view}
+            drafted={props.drafted?.factors.has(goalFactorNode(driver.lever, view.factor.id)) === true}
             citable={props.citable}
             onExplore={(values: Wire<ScenarioValues> | null): void => props.onExplore(goalFactorNode(driver.lever, view.factor.id), values)}
             onSaved={props.onSaved}

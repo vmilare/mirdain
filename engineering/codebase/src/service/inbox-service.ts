@@ -22,7 +22,8 @@ import { decideSuggestion, insertInsight, insertSuggestion, listInsights, listSu
 import { checkScenarioOrder, requireInitiative } from "./case-service.ts";
 import { refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
-import { applyCostProposal, applyFrameProposal, applyGoalProposal, applyRolloutProposal, checkSizingProposal } from "./sizing-service.ts";
+import { applyCostProposal, applyFrameProposal, applyGoalProposal, applyRolloutProposal, checkSizingProposal, keepDraft } from "./sizing-service.ts";
+import type { DraftOverride } from "./sizing-service.ts";
 
 // The suggestion inbox (F21). AI output enters only through
 // `proposeSuggestion` and reaches the case only through `acceptSuggestion`,
@@ -63,7 +64,7 @@ export function proposeSuggestion(
   if (payload.kind === "driver-evidence") {
     requireFeatureOfCase(database, initiativeId);
   }
-  if (payload.kind === "sizing-frame" || payload.kind === "sizing-goal" || payload.kind === "sizing-cost" || payload.kind === "sizing-rollout") {
+  if (payload.kind === "sizing-frame" || payload.kind === "sizing-goal" || payload.kind === "sizing-cost" || payload.kind === "sizing-rollout" || payload.kind === "sizing-draft") {
     checkSizingProposal(database, requireFeatureOfCase(database, initiativeId).id, payload);
   }
   const id: number = insertSuggestion(database, initiativeId, payload, proposedBy, today);
@@ -130,6 +131,24 @@ export function adaptSuggestion(
   return requireSuggestion(database, suggestionId);
 }
 
+// Keep the analyst's draft with the values the PM typed over it (PRD 05,
+// section R; founder, 2026-12-02). Like adopting it, in one transaction.
+export function keepSizingDraft(database: DatabaseSync, suggestionId: number, overrides: DraftOverride[], decision: Decision, today: IsoDate): Suggestion {
+  if (decision.owner.trim() === "") {
+    throw new ValidationError("A kept draft needs a human owner");
+  }
+  const suggestion: Suggestion = requirePending(database, suggestionId);
+  const payload: SuggestionPayload = suggestion.payload;
+  if (payload.kind !== "sizing-draft") {
+    throw new ConflictError("Only a value sizing draft can be kept with changes");
+  }
+  inTransaction(database, (): void => {
+    keepDraft(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, overrides, decision.owner, today);
+    markDecided(database, suggestionId, "accepted", decision.decidedBy, today);
+  });
+  return requireSuggestion(database, suggestionId);
+}
+
 export function rejectSuggestion(
   database: DatabaseSync,
   suggestionId: number,
@@ -185,6 +204,9 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
       return;
     case "sizing-cost":
       applyCostProposal(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, decision.owner, today);
+      return;
+    case "sizing-draft":
+      keepDraft(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, [], decision.owner, today);
       return;
     default:
       return unknownPayload(payload);
