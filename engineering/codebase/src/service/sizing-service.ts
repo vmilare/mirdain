@@ -1154,7 +1154,7 @@ function keepDraftGoal(
   const valued: boolean = hasAnyValue(loaded.values, target);
   const takeFrame: boolean = goal.factors !== null && current.frameSource === "default" && !valued;
   const frame: Frame = takeFrame ? draftFrame(goal) : current.frame;
-  if (takeFrame || current.settleMonths === null) {
+  if (takeFrame || current.settleMonths === null || current.reason !== draft.rationale) {
     appendDriverGoal(database, featureId, {
       lever: goal.lever,
       frame: frame,
@@ -1213,9 +1213,14 @@ function keepDraftCost(
   }
 }
 
+// A value kept from the draft says only where it came from: the draft's
+// reasoning is kept once, on the goal (and on the draft card), not on every
+// factor (founder, 2026-12-02: the same paragraph showed under each value).
+export const FROM_DRAFT: string = "From the analyst's draft";
+export const ADAPTED_FROM_DRAFT: string = "Adapted from the analyst's draft";
+
 function draftChange(values: ScenarioValues, adapted: boolean, cites: number[], draft: SizingDraftProposal): ValuesChange {
-  const prefix: string = adapted ? "Adapted from the analyst's draft" : "The analyst's draft";
-  return { values: values, confidence: draft.confidence, reason: `${prefix}: ${draft.rationale}`.slice(0, MAX_REASON_LENGTH), cites: cites };
+  return { values: values, confidence: draft.confidence, reason: adapted ? ADAPTED_FROM_DRAFT : FROM_DRAFT, cites: cites };
 }
 
 function findOverride(overrides: DraftOverride[], target: SizingTarget, factorId: string): DraftOverride | undefined {

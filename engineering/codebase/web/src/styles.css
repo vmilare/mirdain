@@ -2571,3 +2571,19 @@ span.kpi-pick {
   color: var(--faint);
   text-decoration: line-through;
 }
+
+/* The analyst's cards, in sections (founder, 2026-12-02). */
+.card-group > summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 0;
+}
+
+.card-group[open] > summary {
+  margin-bottom: 6px;
+}
+
+.draft-reasoning > summary {
+  cursor: pointer;
+  color: var(--ai);
+}

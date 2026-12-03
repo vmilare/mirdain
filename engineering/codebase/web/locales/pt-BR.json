@@ -1003,7 +1003,15 @@
       "dismissed": "Descartado por {{name}} em {{date}}",
       "noLongerApplies": "Este número agora vem dos direcionadores de valor; proponha uma faixa lá. Este card só pode ser descartado.",
       "proposedBy": "{{who}} · {{date}}",
-      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
+      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
+      "group": {
+        "draft": "Primeiro rascunho",
+        "evidence": "Evidências",
+        "questions": "Perguntas do CFO e riscos",
+        "proposals": "Outras propostas",
+        "analogues": "Análogos"
+      },
+      "decided": "Decididos"
     },
     "valuation": {
       "title": "Avaliando um caso",
@@ -1101,7 +1109,8 @@
       "settleNumber": "Use um número inteiro de meses.",
       "changeRow": "Mudança quando estabelecida",
       "landsRow": "Chega a",
-      "beyond": "além da faixa"
+      "beyond": "além da faixa",
+      "whyThese": "Por que estes valores (raciocínio e evidências do analista)"
     },
     "factor": {
       "set": "Definir os valores",
@@ -1121,7 +1130,9 @@
       "default": {
         "reach": "Quem alcança (parcela dos clientes)",
         "effect": "Quanto os move"
-      }
+      },
+      "fromDraft": "Do rascunho do analista",
+      "adaptedFromDraft": "Adaptado do rascunho do analista"
     },
     "unit": {
       "share": "parcela",

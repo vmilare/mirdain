@@ -115,8 +115,14 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
             name: current.owner,
             date: formatDate(current.changedOn, language),
           })}
-          {current.reason !== "" && <> · {current.reason}</>}
-          {current.cites.length > 0 && <> · {t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</>}
+          {fromDraft(current.reason) ? (
+            <> · {t(current.reason.startsWith("Adapted") ? "sizing.factor.adaptedFromDraft" : "sizing.factor.fromDraft")}</>
+          ) : (
+            <>
+              {current.reason !== "" && <> · {current.reason}</>}
+              {current.cites.length > 0 && <> · {t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</>}
+            </>
+          )}
         </p>
       )}
       {canEdit && drafted && (
@@ -201,6 +207,13 @@ export function factorName(factor: Wire<Factor>, t: Text["t"]): string {
     return t(`sizing.factor.default.${factor.id}`);
   }
   return factor.name;
+}
+
+// Values kept from the analyst's draft (including those kept before
+// 2026-12-02, whose reason carried the draft's whole reasoning): the
+// reasoning shows once, on the goal.
+export function fromDraft(reason: string): boolean {
+  return reason.startsWith("The analyst's draft") || reason.startsWith("From the analyst's draft") || reason.startsWith("Adapted from the analyst's draft");
 }
 
 function citedTitles(ids: number[], citable: CitableCard[]): string {

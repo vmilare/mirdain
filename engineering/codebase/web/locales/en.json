@@ -1003,7 +1003,15 @@
       "dismissed": "Dismissed by {{name}} on {{date}}",
       "noLongerApplies": "This number now comes from the value drivers; propose a range there instead. This card can only be dismissed.",
       "proposedBy": "{{who}} · {{date}}",
-      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
+      "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
+      "group": {
+        "draft": "First draft",
+        "evidence": "Evidence",
+        "questions": "The CFO's questions and risks",
+        "proposals": "Other proposals",
+        "analogues": "Analogues"
+      },
+      "decided": "Decided"
     },
     "valuation": {
       "title": "Valuing a case",
@@ -1101,7 +1109,8 @@
       "settleNumber": "Use a whole number of months.",
       "changeRow": "Change once in place",
       "landsRow": "Lands at",
-      "beyond": "beyond the band"
+      "beyond": "beyond the band",
+      "whyThese": "Why these values (the analyst's reasoning and evidence)"
     },
     "factor": {
       "set": "Set the values",
@@ -1121,7 +1130,9 @@
       "default": {
         "reach": "Who it reaches (share of customers)",
         "effect": "How much it moves them"
-      }
+      },
+      "fromDraft": "From the analyst's draft",
+      "adaptedFromDraft": "Adapted from the analyst's draft"
     },
     "unit": {
       "share": "share",

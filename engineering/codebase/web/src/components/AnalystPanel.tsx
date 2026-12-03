@@ -44,36 +44,101 @@ export interface AnalystPanelProps {
 
 export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
   const { t }: Text = useText();
-  let waiting: number = 0;
-  for (const card of props.cards) {
-    if (card.suggestion.status === "pending") {
-      waiting += 1;
-    }
-  }
+  const waiting: Wire<AnalystCard>[] = props.cards.filter((card: Wire<AnalystCard>): boolean => card.suggestion.status === "pending");
+  const decided: Wire<AnalystCard>[] = props.cards.filter((card: Wire<AnalystCard>): boolean => card.suggestion.status !== "pending");
+  // The first waiting card in screen order: the finish panel jumps here.
+  const firstWaiting: number | null = firstInGroups(waiting);
   return (
     <aside className="panel stack-tight analyst-panel">
       <div>
         <h2>{t("ideation.panel.title")}</h2>
         <p className="small muted">{t("ideation.panel.sub")}</p>
-        {waiting > 0 && <p className="small">{t("ideation.panel.waiting", { count: waiting })}</p>}
+        {waiting.length > 0 && <p className="small">{t("ideation.panel.waiting", { count: waiting.length })}</p>}
       </div>
       {props.cards.length === 0 && <p className="muted small">{t("ideation.panel.empty")}</p>}
-      {props.cards.map(
-        (card: Wire<AnalystCard>, index: number): JSX.Element => (
-          <CardView
-            key={card.suggestion.id}
-            card={card}
-            // Waiting cards come first, so the first card is the first waiting
-            // one when any waits: the finish panel jumps here (jump.ts).
-            anchor={index === 0 && card.suggestion.status === "pending" ? ANCHORS.firstWaitingCard : undefined}
-            userName={props.userName}
-            sizing={props.sizing}
-            onDecided={props.onDecided}
-          />
-        ),
+      {GROUPS.map((group: CardGroup): JSX.Element | null => {
+        const cards: Wire<AnalystCard>[] = inGroup(waiting, group);
+        if (cards.length === 0) {
+          return null;
+        }
+        return (
+          <details key={group} className="card-group" open>
+            <summary>
+              {t(`ideation.panel.group.${group}`)} <span className="muted">· {cards.length}</span>
+            </summary>
+            <div className="stack-tight">
+              {cards.map(
+                (card: Wire<AnalystCard>): JSX.Element => (
+                  <CardView
+                    key={card.suggestion.id}
+                    card={card}
+                    anchor={card.suggestion.id === firstWaiting ? ANCHORS.firstWaitingCard : undefined}
+                    userName={props.userName}
+                    sizing={props.sizing}
+                    onDecided={props.onDecided}
+                  />
+                ),
+              )}
+            </div>
+          </details>
+        );
+      })}
+      {decided.length > 0 && (
+        <details className="card-group">
+          <summary>
+            {t("ideation.panel.decided")} <span className="muted">· {decided.length}</span>
+          </summary>
+          <div className="stack-tight">
+            {decided.map(
+              (card: Wire<AnalystCard>): JSX.Element => (
+                <CardView key={card.suggestion.id} card={card} anchor={undefined} userName={props.userName} sizing={props.sizing} onDecided={props.onDecided} />
+              ),
+            )}
+          </div>
+        </details>
       )}
     </aside>
   );
+}
+
+// The panel's sections, in the order the PM works through them (founder,
+// 2026-12-02: one long mixed list was hard to follow).
+type CardGroup = "draft" | "evidence" | "questions" | "proposals" | "analogues";
+
+const GROUPS: CardGroup[] = ["draft", "evidence", "questions", "proposals", "analogues"];
+
+function groupOf(card: Wire<AnalystCard>): CardGroup {
+  switch (card.kind) {
+    case "draft":
+      return "draft";
+    case "evidence":
+      return "evidence";
+    case "challenge":
+    case "risk":
+      return "questions";
+    case "analogue":
+      return "analogues";
+    case "benchmark":
+    case "frame":
+    case "goal":
+    case "cost":
+    case "rollout":
+      return "proposals";
+  }
+}
+
+function inGroup(cards: Wire<AnalystCard>[], group: CardGroup): Wire<AnalystCard>[] {
+  return cards.filter((card: Wire<AnalystCard>): boolean => groupOf(card) === group);
+}
+
+function firstInGroups(waiting: Wire<AnalystCard>[]): number | null {
+  for (const group of GROUPS) {
+    const first: Wire<AnalystCard> | undefined = inGroup(waiting, group)[0];
+    if (first !== undefined) {
+      return first.suggestion.id;
+    }
+  }
+  return null;
 }
 
 interface CardViewProps {

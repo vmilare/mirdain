@@ -19,7 +19,7 @@ import type { SizingExplored } from "../sizing-what-if.ts";
 import type { Drafted } from "../sizing-draft.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
-import { BandStrip, FactorRow, FrameEditor, factorName } from "./SizingFields.tsx";
+import { BandStrip, FactorRow, FrameEditor, factorName, fromDraft } from "./SizingFields.tsx";
 import type { BandMark, CitableCard } from "./SizingFields.tsx";
 
 // One confirmed driver in value sizing (PRD 05, section R), worked in
@@ -322,6 +322,7 @@ function Goal(props: GoalProps): JSX.Element {
           />
         ),
       )}
+      <DraftReasoning driver={driver} citable={props.citable} />
       <Landing driver={driver} explored={props.explored} format={format} />
       <BandReason featureId={props.featureId} driver={driver} onSaved={props.onSaved} />
       <Target featureId={props.featureId} driver={driver} fullMonth={props.fullMonth} format={format} onSaved={props.onSaved} />
@@ -459,6 +460,45 @@ function suggestedTarget(driver: Wire<DriverSizingView>, fullMonth: number | nul
 
 function firstValue(value: string | null, driver: Wire<DriverSizingView>): string {
   return value === null ? "" : toTyped(value, driver.unit);
+}
+
+interface DraftReasoningProps {
+  driver: Wire<DriverSizingView>;
+  citable: CitableCard[];
+}
+
+// Once per goal, folded: why the analyst drafted these values, and the
+// evidence they rest on.
+function DraftReasoning(props: DraftReasoningProps): JSX.Element | null {
+  const { t }: Text = useText();
+  const kept: Wire<FactorView>[] = props.driver.factors.filter((view: Wire<FactorView>): boolean => view.current !== null && fromDraft(view.current.reason));
+  if (kept.length === 0) {
+    return null;
+  }
+  const cites: number[] = [];
+  for (const view of kept) {
+    for (const id of view.current?.cites ?? []) {
+      if (!cites.includes(id)) {
+        cites.push(id);
+      }
+    }
+  }
+  const reasoning: string = props.driver.goal.reason;
+  return (
+    <details className="draft-reasoning small">
+      <summary>{t("sizing.goal.whyThese")}</summary>
+      {reasoning !== "" && reasoning !== "Target set" && <p>{reasoning}</p>}
+      {cites.length > 0 && (
+        <ul className="list-plain">
+          {cites.map(
+            (id: number): JSX.Element => (
+              <li key={id}>· {props.citable.find((card: CitableCard): boolean => card.id === id)?.title ?? `#${id}`}</li>
+            ),
+          )}
+        </ul>
+      )}
+    </details>
+  );
 }
 
 // The frame as the server takes it: the editor's markers cleared.
