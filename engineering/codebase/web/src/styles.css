@@ -2565,3 +2565,9 @@ span.kpi-pick {
 .analyst-ask textarea {
   width: 100%;
 }
+
+/* A drafted cost the PM left out: still there, not counted. */
+.cost-line.is-left-out h3 {
+  color: var(--faint);
+  text-decoration: line-through;
+}

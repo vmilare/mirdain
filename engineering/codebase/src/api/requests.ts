@@ -318,14 +318,16 @@ export interface CostRequest {
   kind: CostKind;
   frame: Frame;
   month: number | null;
+  endMonth: number | null;
   reason: string;
 }
 
-export const costSchema: z.ZodType<CostRequest> = z.object({
+export const costSchema: z.ZodType<CostRequest, unknown> = z.object({
   name: z.string(),
   kind: z.enum(["per-customer", "monthly", "one-off"]),
   frame: z.object({ factors: z.array(factorRequestSchema) }),
   month: z.number().int().nullable(),
+  endMonth: z.number().int().nullable().default(null),
   reason: z.string(),
 });
 
@@ -368,6 +370,8 @@ export const sizingTargetSchema: z.ZodType<SizingTarget> = z.string().transform(
 export interface KeepDraftRequest {
   owner: string;
   overrides: DraftOverride[];
+  // The draft's costs the PM left out, by position.
+  skippedCosts: number[];
 }
 
 // In a body, a target is an object ({ kind: "driver", lever } or
@@ -380,6 +384,7 @@ const sizingTargetObjectSchema: z.ZodType<SizingTarget> = z.discriminatedUnion("
 export const keepDraftSchema: z.ZodType<KeepDraftRequest, unknown> = z.object({
   owner: requiredTextSchema,
   overrides: z.array(z.object({ target: sizingTargetObjectSchema, factorId: z.string(), values: scenarioValuesSchema })),
+  skippedCosts: z.array(z.number().int().min(0)).default([]),
 });
 
 // The target the PM sets for one driver (founder, 2026-12-02).

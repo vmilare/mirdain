@@ -1081,7 +1081,8 @@
         "same": "same",
         "similar": "similar",
         "different": "different"
-      }
+      },
+      "quote": "Source says: “{{quote}}”"
     },
     "goal": {
       "title": "The goal",
@@ -1164,14 +1165,22 @@
       "kindLabel": "Kind",
       "month": "Month",
       "help": {
-        "monthly": "One amount, every month of the case, from month 1 (a squad builds before launch).",
+        "monthly": "One line for the team: people × time on this feature × hours a month × cost per hour, from its first month to its last (empty: to the end).",
         "per-customer": "Factors multiplied give R$ a month for each active customer; the model multiplies by the product's customers and adoption.",
         "one-off": "One amount, in one month of the case (1 to {{months}})."
       },
       "save": "Add this cost",
       "defaultUsers": "Customers who use it",
       "defaultCostPerUser": "Cost per user a month",
-      "defaultAmount": "Amount"
+      "defaultAmount": "Amount",
+      "months": "months {{from}} to {{until}}",
+      "firstMonth": "First month",
+      "lastMonth": "Last month",
+      "toTheEnd": "to the end",
+      "defaultPeople": "People",
+      "defaultDedication": "Time on this feature",
+      "defaultHours": "Hours a month",
+      "defaultCostPerHour": "Cost per hour, payroll charges included"
     },
     "cards": {
       "frame": "Another frame for {{lever}}",
@@ -1194,7 +1203,8 @@
       "factorHint": "From Claude's draft: change it here, then keep the draft above.",
       "cardTitle_one": "First draft: the rollout, {{goals}} goal and {{costs}} costs",
       "cardTitle_other": "First draft: the rollout, {{goals}} goals and {{costs}} costs",
-      "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it."
+      "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it.",
+      "include": "Include this cost"
     },
     "newProposals": "The analyst sent new proposals.",
     "showProposals": "Show them (your unsaved changes will be cleared)",

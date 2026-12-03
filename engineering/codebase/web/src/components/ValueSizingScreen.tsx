@@ -53,12 +53,24 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
   // The analyst's first draft, if one waits: laid over the saved sizing so
   // the PM sees it in place and the model runs on it (sizing-draft.ts).
   const draftCard: Wire<AnalystCard> | null = pendingDraft(cards.data ?? []);
+  // The draft's costs the PM unticked (by position in the draft).
+  const [skippedCosts, setSkippedCosts]: State<Set<number>> = useState<Set<number>>(new Set());
   const drafted: Drafted | null = useMemo((): Drafted | null => {
     if (sizing.data === null || draftCard === null || draftCard.suggestion.payload.kind !== "sizing-draft") {
       return null;
     }
-    return applyDraft(sizing.data, draftCard.suggestion.payload);
-  }, [sizing.data, draftCard]);
+    return applyDraft(sizing.data, draftCard.suggestion.payload, skippedCosts);
+  }, [sizing.data, draftCard, skippedCosts]);
+
+  function toggleDraftCost(index: number): void {
+    const next: Set<number> = new Set(skippedCosts);
+    if (next.has(index)) {
+      next.delete(index);
+    } else {
+      next.add(index);
+    }
+    setSkippedCosts(next);
+  }
   const shown: Wire<SizingView> | null = drafted?.view ?? sizing.data;
 
   // Reruns the model only when the view on screen or the typed values change.
@@ -66,8 +78,8 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
     if (shown === null) {
       return null;
     }
-    return runSizingWhatIf(shown, explored);
-  }, [shown, explored]);
+    return runSizingWhatIf(shown, explored, drafted?.skipped ?? new Set<string>());
+  }, [shown, explored, drafted]);
 
   // Claude proposes from the PM's own Claude, outside this page, so the page
   // checks for new proposals every few seconds and shows them. While the PM
@@ -143,7 +155,7 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
           </p>
         )}
         {draftCard !== null && drafted !== null && (
-          <DraftBanner card={draftCard} drafted={drafted} explored={explored} userName={props.user.name} onDecided={changed} />
+          <DraftBanner card={draftCard} drafted={drafted} explored={explored} skippedCosts={skippedCosts} userName={props.user.name} onDecided={changed} />
         )}
         <p className="notice small">{t("sizing.lead")}</p>
         <RolloutPanel key={`rollout-${round}-${drafted?.rollout === true ? "draft" : "saved"}`} featureId={props.featureId} view={view} drafted={drafted?.rollout === true} onSaved={changed} />
@@ -163,7 +175,7 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
             />
           ),
         )}
-        <CostsPanel featureId={props.featureId} view={view} round={round} drafted={drafted} onExplore={explore} onSaved={changed} />
+        <CostsPanel featureId={props.featureId} view={view} round={round} drafted={drafted} onToggleDraftCost={toggleDraftCost} onExplore={explore} onSaved={changed} />
         <SizingScenarios live={live} results={drafted === null ? results.data : null} horizon={view.horizonMonths} />
       </div>
       <div className="ideation-side stack">
@@ -175,6 +187,11 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
 }
 
 const POLL_MS: number = 5000;
+
+// "draft3" → 3: a drafted cost's position in the draft.
+function draftIndexOf(costId: string): number {
+  return Number(costId.slice("draft".length));
+}
 
 // The case month by which a driver's goal is fully in place: launch, then
 // adoption and the new behaviour's transition both complete (a ramp of n
@@ -216,6 +233,7 @@ interface DraftBannerProps {
   card: Wire<AnalystCard>;
   drafted: Drafted;
   explored: SizingExplored;
+  skippedCosts: Set<number>;
   userName: string;
   onDecided: () => void;
 }
@@ -238,7 +256,7 @@ function DraftBanner(props: DraftBannerProps): JSX.Element {
       }
     }
     try {
-      await keepDraft(props.card.suggestion.id, props.userName, overrides);
+      await keepDraft(props.card.suggestion.id, props.userName, overrides, Array.from(props.skippedCosts));
       setError("");
       props.onDecided();
     } catch (caught: unknown) {
@@ -449,6 +467,7 @@ interface CostsPanelProps {
   view: Wire<SizingView>;
   round: number;
   drafted: Drafted | null;
+  onToggleDraftCost: (index: number) => void;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -471,6 +490,8 @@ function CostsPanel(props: CostsPanelProps): JSX.Element {
             featureId={props.featureId}
             cost={cost}
             drafted={props.drafted?.costs.has(cost.line.id) === true}
+            included={props.drafted?.skipped.has(cost.line.id) !== true}
+            onToggleInclude={(): void => props.onToggleDraftCost(draftIndexOf(cost.line.id))}
             draftedFactors={props.drafted?.factors ?? new Map()}
             onExplore={props.onExplore}
             onSaved={props.onSaved}
@@ -500,8 +521,11 @@ function CostsPanel(props: CostsPanelProps): JSX.Element {
 interface CostLineViewProps {
   featureId: string;
   cost: Wire<CostView>;
-  // A line from the analyst's draft, not yet kept.
+  // A line from the analyst's draft, not yet kept; the PM decides whether
+  // it's in.
   drafted: boolean;
+  included: boolean;
+  onToggleInclude: () => void;
   draftedFactors: Map<NodeId, { target: SizingTarget; factorId: string }>;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
@@ -524,20 +548,29 @@ function CostLineView(props: CostLineViewProps): JSX.Element {
   }
 
   return (
-    <div className={`cost-line stack-tight${props.drafted ? " is-draft" : ""}`}>
+    <div className={`cost-line stack-tight${props.drafted ? " is-draft" : ""}${props.included ? "" : " is-left-out"}`}>
       <div className="factor-head">
         <h3>
           {line.name} <span className="chip">{t(`sizing.costs.kind.${line.kind}`)}</span>
           {line.month !== null && <span className="small muted"> · {t("sizing.costs.inMonth", { month: line.month })}</span>}
           {props.drafted && <span className="small suggested-note"> · {t("sizing.draft.mark")}</span>}
+          {line.kind === "monthly" && (line.month !== null || line.endMonth !== null) && (
+            <span className="small muted"> · {t("sizing.costs.months", { from: line.month ?? 1, until: line.endMonth ?? 36 })}</span>
+          )}
         </h3>
+        {props.drafted && canEdit && (
+          <label className="small check">
+            <input type="checkbox" checked={props.included} onChange={props.onToggleInclude} /> {t("sizing.draft.include")}
+          </label>
+        )}
         {canEdit && !props.drafted && (
           <button type="button" className="ghost small" onClick={(): void => void remove()}>
             {t("sizing.costs.remove")}
           </button>
         )}
       </div>
-      {props.cost.factors.map(
+      {props.included &&
+        props.cost.factors.map(
         (view: Wire<FactorView>): JSX.Element => (
           <FactorRow
             key={`${view.factor.id}-${view.history.length}`}
@@ -572,6 +605,7 @@ function NewCost(props: NewCostProps): JSX.Element {
   const [name, setName]: State<string> = useState<string>("");
   const [kind, setKind]: State<CostKind> = useState<CostKind>("monthly");
   const [month, setMonth]: State<string> = useState<string>("1");
+  const [endMonth, setEndMonth]: State<string> = useState<string>("");
   const [frame, setFrame]: State<Wire<Frame>> = useState<Wire<Frame>>(frameFor("monthly", t));
   const [error, setError]: State<string> = useState<string>("");
 
@@ -583,7 +617,14 @@ function NewCost(props: NewCostProps): JSX.Element {
 
   async function save(): Promise<void> {
     try {
-      await addCost(props.featureId, { name: name, kind: kind, frame: cleanFrame(frame), month: kind === "one-off" ? Number(month) : null, reason: "" });
+      await addCost(props.featureId, {
+        name: name,
+        kind: kind,
+        frame: cleanFrame(frame),
+        month: kind === "per-customer" ? null : Number(month),
+        endMonth: kind === "monthly" && endMonth.trim() !== "" ? Number(endMonth) : null,
+        reason: "",
+      });
       setError("");
       props.onDone();
     } catch (caught: unknown) {
@@ -610,15 +651,21 @@ function NewCost(props: NewCostProps): JSX.Element {
             )}
           </select>
         </label>
-        {kind === "one-off" && (
+        {kind !== "per-customer" && (
           <label className="field">
-            <span>{t("sizing.costs.month")}</span>
+            <span>{kind === "monthly" ? t("sizing.costs.firstMonth") : t("sizing.costs.month")}</span>
             <input inputMode="numeric" value={month} onChange={(event: ChangeEvent<HTMLInputElement>): void => setMonth(event.target.value)} />
+          </label>
+        )}
+        {kind === "monthly" && (
+          <label className="field">
+            <span>{t("sizing.costs.lastMonth")}</span>
+            <input inputMode="numeric" value={endMonth} placeholder={t("sizing.costs.toTheEnd")} onChange={(event: ChangeEvent<HTMLInputElement>): void => setEndMonth(event.target.value)} />
           </label>
         )}
       </div>
       <p className="small muted">{t(`sizing.costs.help.${kind}`, { months: props.horizon })}</p>
-      {kind === "per-customer" && <FrameEditor frame={frame} resultUnit="brl" onChange={setFrame} />}
+      {kind !== "one-off" && <FrameEditor frame={frame} resultUnit="brl" onChange={setFrame} />}
       <div className="row">
         <button type="button" className="primary" onClick={(): void => void save()}>
           {t("sizing.costs.save")}
@@ -635,6 +682,16 @@ function NewCost(props: NewCostProps): JSX.Element {
 // One amount for a monthly or one-off cost; for a cost per customer, who
 // uses it × what each costs a month, to adapt.
 function frameFor(kind: CostKind, t: Translate): Wire<Frame> {
+  if (kind === "monthly") {
+    return {
+      factors: [
+        { id: "people", name: t("sizing.costs.defaultPeople"), unit: "count", why: "" },
+        { id: "dedication", name: t("sizing.costs.defaultDedication"), unit: "share", why: "" },
+        { id: "hours", name: t("sizing.costs.defaultHours"), unit: "count", why: "" },
+        { id: "costPerHour", name: t("sizing.costs.defaultCostPerHour"), unit: "brl", why: "" },
+      ],
+    };
+  }
   if (kind === "per-customer") {
     return {
       factors: [

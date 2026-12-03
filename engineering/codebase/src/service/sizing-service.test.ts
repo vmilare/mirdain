@@ -64,7 +64,7 @@ function sizeIt(): void {
   const target: { kind: "driver"; lever: "monthlyRetention" } = { kind: "driver", lever: "monthlyRetention" };
   setFactorValues(database, PIX, target, "reach", { values: three("0.06", "0.105", "0.16"), confidence: "medium", reason: "Chatbot users × Pix adoption", cites: [] }, ANA, TODAY);
   setFactorValues(database, PIX, target, "effect", { values: three("0.004", "0.01", "0.012"), confidence: "low", reason: "Survey", cites: [] }, ANA, TODAY);
-  setCostLine(database, PIX, { id: null, name: "Squad (with payroll)", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, reason: "" }, ANA, TODAY);
+  setCostLine(database, PIX, { id: null, name: "Squad (with payroll)", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, endMonth: null, reason: "" }, ANA, TODAY);
   setFactorValues(database, PIX, { kind: "cost", id: "squadWithPayroll" }, "amount", { values: three("252000", "216000", "198000"), confidence: "high", reason: "Payroll", cites: [] }, ANA, TODAY);
   setDriverTarget(database, PIX, "monthlyRetention", { value: d("0.986"), byMonth: 9 }, ANA, TODAY);
 }
@@ -90,7 +90,7 @@ describe("getSizing", (): void => {
 
   it("finds the break-even once the rollout and a cost are set, before any goal", (): void => {
     setRollout(database, PIX, { launchMonth: 4, adoptionMonths: 0, reason: "" }, ANA, TODAY);
-    setCostLine(database, PIX, { id: null, name: "Squad", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, reason: "" }, ANA, TODAY);
+    setCostLine(database, PIX, { id: null, name: "Squad", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, endMonth: null, reason: "" }, ANA, TODAY);
     setFactorValues(database, PIX, { kind: "cost", id: "squad" }, "amount", { values: three("250000", "216000", "200000"), confidence: "high", reason: "Payroll", cites: [] }, ANA, TODAY);
     const driver: DriverSizingView = retention(getSizing(database, PIX));
     expect(driver.breakEven.kind).toBe("found");
@@ -174,6 +174,7 @@ describe("the analyst's proposals", (): void => {
         customers: "similar",
         product: "similar",
         onDriverScale: "≈ +0.4 pt a month among users",
+        quote: "",
         sources: ["https://example.org/study"],
         date: "2024",
       },
@@ -262,7 +263,7 @@ describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
     expect(retention(view).goal.frameSource).toBe("analyst");
     expect(retention(view).goal.settleMonths).toBe(3);
     expect(view.costs.map((cost: SizingView["costs"][number]): string => cost.line.name)).toEqual([
-      "Squad (with payroll)",
+      "Squad",
       "AI conversations",
       "Fraud and error losses",
       "Security and compliance",
@@ -271,6 +272,12 @@ describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
     expect(retention(view).goal.target).toBeNull();
     expect(retention(view).suggestedTarget?.value.toString()).toBe("0.9857");
     expect(view.missing).toEqual([{ kind: "target", lever: "monthlyRetention" }]);
+  });
+
+  it("leaves out the costs the PM unticked", (): void => {
+    keepSizingDraft(database, draftId(), [], DECIDES, TODAY, [1, 2]);
+    const names: string[] = getSizing(database, PIX).costs.map((cost: SizingView["costs"][number]): string => cost.line.name);
+    expect(names).toEqual(["Squad", "Security and compliance"]);
   });
 
   it("keeps the PM's changes over the draft, and says they were adapted", (): void => {

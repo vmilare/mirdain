@@ -16,7 +16,7 @@ import {
   goalChange,
   runFeatureCase,
 } from "./feature-case.ts";
-import type { DriverBreakEven, FeatureInputs, FeatureOutcome, ScenarioValues } from "./feature-case.ts";
+import type { CostMonths, DriverBreakEven, FeatureInputs, FeatureOutcome, ScenarioValues } from "./feature-case.ts";
 import { costFactorNode, goalFactorNode, NET_IMPACT, withNode } from "./feature-tree.ts";
 import type { CostLine, FeatureShape, SizedDriver } from "./feature-tree.ts";
 import { defaultDriverFrame } from "./frame.ts";
@@ -49,7 +49,7 @@ function taruma(): ProductInputs {
 
 const RETENTION: SizedDriver = { input: "monthlyRetention", unit: "rate", direction: "up", frame: defaultDriverFrame("rate") };
 const CAC: SizedDriver = { input: "customerAcquisitionCost", unit: "brl", direction: "down", frame: defaultDriverFrame("brl") };
-const SQUAD: CostLine = { id: "squad", kind: "monthly", frame: { factors: [{ id: "amount", name: "squad", unit: "brl", why: "test" }] } };
+const SQUAD: CostLine = { id: "squad", kind: "monthly", endsEarly: false, frame: { factors: [{ id: "amount", name: "squad", unit: "brl", why: "test" }] } };
 
 interface Setup {
   launch?: number;
@@ -65,9 +65,18 @@ function inputs(setup: Setup): FeatureInputs {
     product: taruma(),
     rollout: { launchMonth: setup.launch ?? 1, adoptionMonths: setup.adoption ?? 0, settleMonths: setup.settle ?? new Map<NodeId, number>() },
     factors: new Map<NodeId, ScenarioValues>(setup.factors ?? []),
-    oneOffMonths: new Map<string, number>(setup.oneOff ?? []),
+    costMonths: costMonthsOf(setup.oneOff ?? []),
     horizonMonths: setup.horizon ?? 12,
   };
+}
+
+// Monthly costs run from month 1; a one-off lands in its month.
+function costMonthsOf(oneOff: [string, number][]): Map<string, CostMonths> {
+  const months: Map<string, CostMonths> = new Map<string, CostMonths>([["squad", { from: 1, until: null }]]);
+  for (const [id, month] of oneOff) {
+    months.set(id, { from: month, until: null });
+  }
+  return months;
 }
 
 function run(shape: FeatureShape, given: FeatureInputs, scenario: ScenarioName = "base"): TreeResult {
@@ -159,6 +168,7 @@ describe("the composed tree", (): void => {
     const perCustomer: CostLine = {
       id: "ai",
       kind: "per-customer",
+      endsEarly: false,
       frame: {
         factors: [
           { id: "users", name: "users", unit: "share", why: "test" },
@@ -184,8 +194,16 @@ describe("the composed tree", (): void => {
     expect(costs[2]).toBe(users[2]?.times(d("0.05")).toString());
   });
 
+  it("a monthly cost runs from its first month to its last only", (): void => {
+    const team: CostLine = { id: "team", kind: "monthly", endsEarly: true, frame: { factors: [{ id: "amount", name: "team", unit: "brl", why: "test" }] } };
+    const given: FeatureInputs = inputs({ factors: [[costFactorNode("team", "amount"), same("100")]], horizon: 6 });
+    given.costMonths.set("team", { from: 2, until: 4 });
+    const result: TreeResult = run({ drivers: [], costs: [team] }, given);
+    expect(texts(seriesOf(result, "feature.costs"))).toEqual(["0", "100", "100", "100", "0", "0"]);
+  });
+
   it("a one-off cost lands in its month only", (): void => {
-    const oneOff: CostLine = { id: "security", kind: "one-off", frame: { factors: [{ id: "amount", name: "security", unit: "brl", why: "test" }] } };
+    const oneOff: CostLine = { id: "security", kind: "one-off", endsEarly: false, frame: { factors: [{ id: "amount", name: "security", unit: "brl", why: "test" }] } };
     const given: FeatureInputs = inputs({ factors: [[costFactorNode("security", "amount"), same("500000")]], oneOff: [["security", 2]], horizon: 3 });
     const result: TreeResult = run({ drivers: [], costs: [oneOff] }, given);
     expect(texts(seriesOf(result, "feature.costs"))).toEqual(["0", "500000", "0"]);

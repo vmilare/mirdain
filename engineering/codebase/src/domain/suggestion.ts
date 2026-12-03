@@ -122,6 +122,10 @@ export interface DriverEvidenceProposal {
   // What it means on the driver's scale, as a proposal with its
   // arithmetic: text, never a model input (core principle 3).
   onDriverScale: string;
+  // The source's own words supporting the finding, copied after opening it
+  // (founder, 2026-12-02: double-check the sources). Empty on cards made
+  // before.
+  quote: string;
   sources: string[];
   date: string;
 }
@@ -159,7 +163,10 @@ export interface CostProposal {
   costKind: CostKind;
   factors: Factor[];
   values: FactorProposal[];
+  // A one-off's month, or a monthly cost's first month.
   month: number | null;
+  // A monthly cost's last month (null: to the end of the case).
+  endMonth: number | null;
   confidence: Confidence;
   rationale: string;
   sources: string[];
@@ -198,6 +205,7 @@ export interface DraftCost {
   factors: Factor[];
   values: FactorProposal[];
   month: number | null;
+  endMonth: number | null;
 }
 
 export interface SizingDraftProposal {

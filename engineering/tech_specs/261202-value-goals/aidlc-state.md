@@ -100,3 +100,15 @@ Tick a stage only after the user has approved its artifacts.
   month would fit better (open). The first web check crashed the page:
   the API was still the old process (no target fields); restarted. 517
   tests.
+- 2026-12-02: the founder's review of the analyst's first run: the costs
+  were deep and incoherent (a squad split into monthly one-offs), the text
+  long, the sources unchecked. Changes: a monthly cost can end early
+  (`endMonth`; the composer's `$started`/`$running` switches), a team is
+  one line (people × time on the feature × hours × cost per hour), customer
+  support as its own line; at most 4 evidence cards, 4 costs and 4
+  questions or risks, length limits on every text, a 3-point answer; every
+  evidence card quotes its source (`quote`), opened before sending;
+  drafted costs can be left out ("Include this cost", `skippedCosts`).
+  Same test on a reset copy: 1 min 43 s, 4 quoted evidence cards, 4
+  structured costs, 3 questions and risks, a 50-word answer; unticking a
+  cost moved the result live. 519 tests.

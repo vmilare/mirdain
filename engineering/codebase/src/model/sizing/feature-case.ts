@@ -16,6 +16,7 @@ import { VALUATION_NODES, withValuation } from "../engine/valuation.ts";
 import type { ScenarioName } from "../scenarios.ts";
 import {
   composeFeatureTree,
+  costEndNode,
   costFactorNode,
   costMonthNode,
   CUMULATIVE_NET_IMPACT,
@@ -60,9 +61,15 @@ export interface FeatureInputs {
   // Every goal and cost factor's three values, by node id
   // (goalFactorNode, costFactorNode).
   factors: Map<NodeId, ScenarioValues>;
-  // Each one-off cost's month, by cost id.
-  oneOffMonths: Map<string, number>;
+  // Each monthly or one-off cost's months, by cost id: a one-off lands in
+  // `from`; a monthly cost runs from `from` to `until` (null: to the end).
+  costMonths: Map<string, CostMonths>;
   horizonMonths: number;
+}
+
+export interface CostMonths {
+  from: number;
+  until: number | null;
 }
 
 export interface FeatureMonth {
@@ -155,8 +162,15 @@ export function featureInputValues(
     for (const factor of cost.frame.factors) {
       setFactor(values, inputs, costFactorNode(cost.id, factor.id), scenario);
     }
-    if (cost.kind === "one-off") {
-      values.set(costMonthNode(cost.id), everyMonth(decimalFromInteger(oneOffMonthOf(inputs, cost.id))));
+    if (cost.kind === "one-off" || cost.kind === "monthly") {
+      const months: CostMonths = costMonthsOf(inputs, cost.id);
+      values.set(costMonthNode(cost.id), everyMonth(decimalFromInteger(months.from)));
+      if (cost.kind === "monthly" && cost.endsEarly) {
+        if (months.until === null) {
+          throw new Error(`The monthly cost "${cost.id}" ends early but has no last month`);
+        }
+        values.set(costEndNode(cost.id), everyMonth(decimalFromInteger(months.until + 1)));
+      }
     }
   }
   values.set(VALUATION_NODES.discountRate, everyMonth(valuation === null ? ZERO : monthlyRateFromAnnual(valuation.annualDiscountRate)));
@@ -233,7 +247,7 @@ function withSingleFactor(shape: FeatureShape, driverInput: NodeId): FeatureShap
 function withPlaceholder(inputs: FeatureInputs, node: NodeId): FeatureInputs {
   const factors: Map<NodeId, ScenarioValues> = new Map(inputs.factors);
   factors.set(node, { pessimistic: ZERO, base: ZERO, optimistic: ZERO });
-  return { product: inputs.product, rollout: inputs.rollout, factors: factors, oneOffMonths: inputs.oneOffMonths, horizonMonths: inputs.horizonMonths };
+  return { product: inputs.product, rollout: inputs.rollout, factors: factors, costMonths: inputs.costMonths, horizonMonths: inputs.horizonMonths };
 }
 
 // ---------- A goal's size and the band check (FR8) ----------
@@ -316,12 +330,12 @@ function settleMonthsOf(rollout: Rollout, driverInput: NodeId): number {
   return months;
 }
 
-function oneOffMonthOf(inputs: FeatureInputs, costId: string): number {
-  const month: number | undefined = inputs.oneOffMonths.get(costId);
-  if (month === undefined) {
-    throw new Error(`No month for the one-off cost "${costId}"`);
+function costMonthsOf(inputs: FeatureInputs, costId: string): CostMonths {
+  const months: CostMonths | undefined = inputs.costMonths.get(costId);
+  if (months === undefined) {
+    throw new Error(`No months for the cost "${costId}"`);
   }
-  return month;
+  return months;
 }
 
 function unreachableResult(result: never): never {

@@ -4,8 +4,8 @@ import type { ProductInputs } from "../../src/model/engine/standard-product-tree
 import type { NodeId } from "../../src/model/engine/tree.ts";
 import type { ScenarioName } from "../../src/model/scenarios.ts";
 import { runFeatureCase } from "../../src/model/sizing/feature-case.ts";
-import type { FeatureInputs, FeatureOutcome } from "../../src/model/sizing/feature-case.ts";
-import { costFactorNode, goalFactorNode } from "../../src/model/sizing/feature-tree.ts";
+import type { CostMonths, FeatureInputs, FeatureOutcome } from "../../src/model/sizing/feature-case.ts";
+import { costFactorNode, costLineOf, goalFactorNode } from "../../src/model/sizing/feature-tree.ts";
 import type { CostLine, FeatureShape, SizedDriver } from "../../src/model/sizing/feature-tree.ts";
 import type { CostView, DriverSizingView, FactorView, SizingView } from "../../src/service/sizing-service.ts";
 import type { Wire } from "./wire.ts";
@@ -20,7 +20,8 @@ import type { Wire } from "./wire.ts";
 export type SizingExplored = Map<NodeId, Wire<ScenarioValues>>;
 
 // Null while the case can't run (no rollout, a value missing).
-export function runSizingWhatIf(view: Wire<SizingView>, explored: SizingExplored): Record<ScenarioName, FeatureOutcome> | null {
+// `left out`: cost ids not to count (drafted costs the PM unticked).
+export function runSizingWhatIf(view: Wire<SizingView>, explored: SizingExplored, leftOut: Set<string> = new Set<string>()): Record<ScenarioName, FeatureOutcome> | null {
   if (view.rollout === null || view.product === null) {
     return null;
   }
@@ -35,22 +36,23 @@ export function runSizingWhatIf(view: Wire<SizingView>, explored: SizingExplored
     settle.set(driver.lever, driver.goal.settleMonths);
   }
   const costs: CostLine[] = [];
-  const oneOffMonths: Map<string, number> = new Map<string, number>();
+  const costMonths: Map<string, CostMonths> = new Map<string, CostMonths>();
   for (const cost of view.costs) {
+    if (leftOut.has(cost.line.id)) {
+      continue;
+    }
     if (!collect(cost.factors, (id: string): NodeId => costFactorNode(cost.line.id, id), explored, factors)) {
       return null;
     }
-    costs.push(costLine(cost));
-    if (cost.line.month !== null) {
-      oneOffMonths.set(cost.line.id, cost.line.month);
-    }
+    costs.push(costLineOf(cost.line, view.horizonMonths));
+    costMonths.set(cost.line.id, { from: cost.line.month ?? 1, until: cost.line.endMonth });
   }
   const shape: FeatureShape = { drivers: drivers, costs: costs };
   const inputs: FeatureInputs = {
     product: productOf(view.product),
     rollout: { launchMonth: view.rollout.launchMonth, adoptionMonths: view.rollout.adoptionMonths, settleMonths: settle },
     factors: factors,
-    oneOffMonths: oneOffMonths,
+    costMonths: costMonths,
     horizonMonths: view.horizonMonths,
   };
   try {
@@ -82,10 +84,6 @@ function collect(views: Wire<FactorView>[], nodeOf: (factorId: string) => NodeId
 
 function sizedDriver(driver: Wire<DriverSizingView>): SizedDriver {
   return { input: driver.lever, unit: driver.unit, direction: driver.direction, frame: driver.goal.frame };
-}
-
-function costLine(cost: Wire<CostView>): CostLine {
-  return { id: cost.line.id, kind: cost.line.kind, frame: cost.line.frame };
 }
 
 // Spelled out field by field: the browser gets text, the model needs

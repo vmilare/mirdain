@@ -15,8 +15,8 @@ import { PRODUCT_HORIZON_MONTHS } from "../model/engine/standard-product-tree.ts
 import type { ProductInputs } from "../model/engine/standard-product-tree.ts";
 import type { NodeId } from "../model/engine/tree.ts";
 import { checkAgainstBand, findDriverBreakEven, goalChange, runFeatureCase } from "../model/sizing/feature-case.ts";
-import type { BandPlace, DriverBreakEven, FeatureInputs, FeatureOutcome } from "../model/sizing/feature-case.ts";
-import { costFactorNode, goalFactorNode } from "../model/sizing/feature-tree.ts";
+import type { BandPlace, CostMonths, DriverBreakEven, FeatureInputs, FeatureOutcome } from "../model/sizing/feature-case.ts";
+import { costFactorNode, costLineOf, goalFactorNode } from "../model/sizing/feature-tree.ts";
 import type { CostLine, FeatureShape, SizedDriver } from "../model/sizing/feature-tree.ts";
 import { defaultDriverFrame, frameProblems } from "../model/sizing/frame.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
@@ -399,17 +399,15 @@ function readyToRun(loaded: Loaded, partial: boolean): Ready | null {
     }
   }
   const costs: CostLine[] = [];
-  const oneOffMonths: Map<string, number> = new Map<string, number>();
+  const costMonths: Map<string, CostMonths> = new Map<string, CostMonths>();
   for (const line of loaded.costs) {
     const complete: boolean = allValued(line, values) && (line.kind !== "one-off" || line.month !== null);
     if (!complete && !partial) {
       return null;
     }
     if (complete) {
-      costs.push({ id: line.id, kind: line.kind, frame: line.frame });
-      if (line.month !== null) {
-        oneOffMonths.set(line.id, line.month);
-      }
+      costs.push(costLineOf(line, SIZING_HORIZON_MONTHS));
+      costMonths.set(line.id, { from: line.month ?? 1, until: line.endMonth });
     }
   }
   return {
@@ -418,7 +416,7 @@ function readyToRun(loaded: Loaded, partial: boolean): Ready | null {
       product: loaded.today,
       rollout: { launchMonth: loaded.rollout.launchMonth, adoptionMonths: loaded.rollout.adoptionMonths, settleMonths: settle },
       factors: values,
-      oneOffMonths: oneOffMonths,
+      costMonths: costMonths,
       horizonMonths: SIZING_HORIZON_MONTHS,
     },
   };
@@ -457,7 +455,7 @@ function breakEvenOf(loaded: Loaded, driver: SizedDriver, goal: DriverGoalRecord
     product: ready.inputs.product,
     rollout: { launchMonth: ready.inputs.rollout.launchMonth, adoptionMonths: ready.inputs.rollout.adoptionMonths, settleMonths: settle },
     factors: ready.inputs.factors,
-    oneOffMonths: ready.inputs.oneOffMonths,
+    costMonths: ready.inputs.costMonths,
     horizonMonths: ready.inputs.horizonMonths,
   };
   try {
@@ -609,7 +607,10 @@ export interface CostChange {
   name: string;
   kind: CostKind;
   frame: Frame;
+  // A one-off's month, or a monthly cost's first month (null: month 1).
   month: number | null;
+  // A monthly cost's last month (null: to the end of the case).
+  endMonth: number | null;
   reason: string;
 }
 
@@ -626,6 +627,7 @@ export function removeCostLine(database: DatabaseSync, featureId: string, id: st
     kind: line.kind,
     frame: line.frame,
     month: line.month,
+    endMonth: line.endMonth,
     removed: true,
     source: "pm",
     reason: cleanReason(reason),
@@ -731,7 +733,7 @@ export function applyCostProposal(database: DatabaseSync, featureId: string, pay
   const id: string = writeCostLine(
     database,
     featureId,
-    { id: null, name: payload.name, kind: payload.costKind, frame: { factors: payload.factors }, month: payload.month, reason: payload.rationale },
+    { id: null, name: payload.name, kind: payload.costKind, frame: { factors: payload.factors }, month: payload.month, endMonth: payload.endMonth, reason: payload.rationale },
     "analyst",
     owner,
     today,
@@ -800,6 +802,17 @@ function writeCostLine(database: DatabaseSync, featureId: string, change: CostCh
     }
     checkMonths("The one-off cost's month", change.month, 1);
   }
+  if (change.kind === "monthly") {
+    if (change.month !== null) {
+      checkMonths("The monthly cost's first month", change.month, 1);
+    }
+    if (change.endMonth !== null) {
+      checkMonths("The monthly cost's last month", change.endMonth, 1);
+      if (change.endMonth < (change.month ?? 1)) {
+        throw new ValidationError("A monthly cost's last month can't come before its first");
+      }
+    }
+  }
   const lines: CostLineRecord[] = readCostLines(database, featureId);
   if (change.id !== null) {
     requireCost(lines, change.id);
@@ -810,7 +823,8 @@ function writeCostLine(database: DatabaseSync, featureId: string, change: CostCh
     name: name,
     kind: change.kind,
     frame: change.frame,
-    month: change.kind === "one-off" ? change.month : null,
+    month: change.kind === "per-customer" ? null : change.month,
+    endMonth: change.kind === "monthly" ? change.endMonth : null,
     removed: false,
     source: source,
     reason: cleanReason(change.reason),
@@ -1088,7 +1102,16 @@ function checkValuesCoverFrame(frame: Frame, values: FactorProposal[]): void {
 // (the PM's typed values over the draft first), and each cost whose name
 // isn't there yet. Goals for drivers the PM didn't confirm are left out.
 // Called by the inbox inside its transaction.
-export function keepDraft(database: DatabaseSync, featureId: string, draft: SizingDraftProposal, overrides: DraftOverride[], owner: string, today: IsoDate): void {
+export function keepDraft(
+  database: DatabaseSync,
+  featureId: string,
+  draft: SizingDraftProposal,
+  overrides: DraftOverride[],
+  owner: string,
+  today: IsoDate,
+  // The draft's costs the PM left out, by position (founder, 2026-12-02).
+  skippedCosts: number[] = [],
+): void {
   const loaded: Loaded = load(database, featureId);
   if (draft.rollout !== null && loaded.rollout === null) {
     appendRollout(database, featureId, {
@@ -1105,7 +1128,9 @@ export function keepDraft(database: DatabaseSync, featureId: string, draft: Sizi
   }
   let index: number = 0;
   for (const cost of draft.costs) {
-    keepDraftCost(database, featureId, loaded, cost, index, draft, overrides, owner, today);
+    if (!skippedCosts.includes(index)) {
+      keepDraftCost(database, featureId, loaded, cost, index, draft, overrides, owner, today);
+    }
     index += 1;
   }
 }
@@ -1173,7 +1198,7 @@ function keepDraftCost(
   const id: string = writeCostLine(
     database,
     featureId,
-    { id: null, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, reason: draft.rationale },
+    { id: null, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, endMonth: cost.endMonth, reason: draft.rationale },
     "analyst",
     owner,
     today,

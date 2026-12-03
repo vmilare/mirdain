@@ -30,12 +30,27 @@ export type CostKind = "per-customer" | "monthly" | "one-off";
 // A cost of the feature. Per customer: the frame (BRL a month for each
 // customer, e.g. share using it × conversations × cost per conversation) ×
 // the product's active customers × adoption so far. Monthly: the frame
-// every month of the case (a squad builds before launch). One-off: the
-// frame once, in its own month.
+// every month from its first month, until its last if it has one (a squad
+// that builds for six months: people × dedication × hours × cost per hour,
+// months 1 to 6). One-off: the frame once, in its own month.
 export interface CostLine {
   id: string;
   kind: CostKind;
   frame: Frame;
+  // A monthly cost that stops before the case ends; its last month is an
+  // input (FeatureInputs.costMonths).
+  endsEarly: boolean;
+}
+
+// A stored cost line as the model reads it: a monthly cost "ends early"
+// when its last month comes before the case's last.
+export function costLineOf(line: { id: string; kind: CostKind; frame: Frame; endMonth: number | null }, horizonMonths: number): CostLine {
+  return {
+    id: line.id,
+    kind: line.kind,
+    frame: line.frame,
+    endsEarly: line.kind === "monthly" && line.endMonth !== null && line.endMonth < horizonMonths,
+  };
 }
 
 export interface FeatureShape {
@@ -92,6 +107,11 @@ export function costFactorNode(costId: string, factorId: string): NodeId {
 
 export function costMonthNode(costId: string): NodeId {
   return `cost.${costId}.$month`;
+}
+
+// The month after a monthly cost's last one.
+export function costEndNode(costId: string): NodeId {
+  return `cost.${costId}.$afterLast`;
 }
 
 function costNode(costId: string): NodeId {
@@ -189,7 +209,7 @@ function costLineNodes(cost: CostLine, amount: NodeId, anchors: ProductAnchors):
     case "per-customer":
       return [formulaNode(costNode(cost.id), "brl", { kind: "product", factors: [amount, withNode(anchors.activeUsers), ROLLOUT_ADOPTION] })];
     case "monthly":
-      return [formulaNode(costNode(cost.id), "brl", { kind: "product", factors: [amount] })];
+      return monthlyNodes(cost, amount);
     case "one-off":
       return [
         inputNode(costMonthNode(cost.id), "month", "none"),
@@ -198,6 +218,29 @@ function costLineNodes(cost: CostLine, amount: NodeId, anchors: ProductAnchors):
     default:
       return unreachableKind(cost.kind);
   }
+}
+
+// The amount from its first month on (0 before), and 0 again after its last
+// month when it ends early.
+function monthlyNodes(cost: CostLine, amount: NodeId): TreeNode[] {
+  const zero: NodeId = `cost.${cost.id}.$zero`;
+  const one: NodeId = `cost.${cost.id}.$one`;
+  const started: NodeId = `cost.${cost.id}.$started`;
+  const nodes: TreeNode[] = [
+    formulaNode(zero, "count", { kind: "constant", value: "0" }),
+    formulaNode(one, "count", { kind: "constant", value: "1" }),
+    inputNode(costMonthNode(cost.id), "month", "none"),
+    formulaNode(started, "count", { kind: "switch-at", month: costMonthNode(cost.id), before: zero, after: one }),
+  ];
+  const factors: NodeId[] = [amount, started];
+  if (cost.endsEarly) {
+    const running: NodeId = `cost.${cost.id}.$running`;
+    nodes.push(inputNode(costEndNode(cost.id), "month", "none"));
+    nodes.push(formulaNode(running, "count", { kind: "switch-at", month: costEndNode(cost.id), before: one, after: zero }));
+    factors.push(running);
+  }
+  nodes.push(formulaNode(costNode(cost.id), "brl", { kind: "product", factors: factors }));
+  return nodes;
 }
 
 // with's node that the costs come off becomes "…beforeFeature", and a new

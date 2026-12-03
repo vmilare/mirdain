@@ -209,13 +209,13 @@ function parseResult(output: string): ClaudeResult | null {
 // first draft with suggested targets.
 export function firstPassPrompt(featureId: string, featureName: string): string {
   return [
-    `The feature "${featureName}" (feature id: ${featureId}) has just entered value sizing in Mírdain. You are its analyst. Make the first pass now, without asking the PM anything:`,
+    `The feature "${featureName}" (feature id: ${featureId}) has just entered value sizing in Mírdain. You are its analyst. Make the first pass now, without asking the PM anything. Be brief: the PM reads cards, not essays.`,
     "1. Read it: get_journey, get_brief, get_lever_map, get_sizing (its confirmed value drivers, their bands, the rollout if set, the costs).",
     "2. The business structure: for each confirmed driver, decide how the feature moves it: the standard frame (reach × effect) or your own factors when a step of reach or a brief risk matters.",
-    "3. Research: search the web for past implementations that work as proxies (studies, analogues at other companies, published results) and use the brief's own data. Send each useful finding with propose_driver_evidence (strength, comparability, what it means on the driver's scale, sources). Never invent a study.",
-    "4. One first draft with propose_sizing_draft: the rollout (if the PM hasn't set one), a goal for every confirmed driver citing the evidence, with values, the months to settle and a suggested target (value and month), and the feature's costs (squad with payroll charges, costs per customer reached, one-offs).",
-    "5. The CFO's questions and the risks with propose_insight.",
-    "Finish with a short summary for the PM (5 lines at most): what you drafted, what it rests on, and what you'd check next.",
+    "3. Research past implementations that work as proxies (studies, analogues at other companies, published results) and the brief's own data. Send at most 4 evidence cards, the strongest (propose_driver_evidence). Double-check every source: open it with WebFetch and copy the sentence that supports the finding into quote; drop anything you can't confirm. Never invent a study.",
+    "4. One first draft (propose_sizing_draft): the rollout if the PM hasn't set one; a goal for every confirmed driver citing the evidence, with values, the months to settle and a suggested target; and at most 4 structured costs: the team as ONE monthly line over the months it works (people × time on this feature × hours a month × cost per hour with payroll charges), customer support for the customers reached (share reached × contacts a month × cost per contact), running costs per customer, and one-offs. The PM decides which costs to keep.",
+    "5. At most 4 CFO questions and risks (propose_insight), one or two sentences each.",
+    "Finish with at most 3 short bullet points for the PM (under 60 words in all, no links): what you drafted, what it rests on, what to check next.",
   ].join("\n");
 }
 
@@ -224,6 +224,6 @@ export function questionPrompt(featureId: string, featureName: string, question:
   return [
     `The PM asks about the value sizing of "${featureName}" (feature id: ${featureId}):`,
     question,
-    "Research as needed. Send what you find through the tools (propose_driver_evidence, propose_goal, propose_cost, propose_frame, propose_insight); call get_sizing first if you need the current state. Then answer the PM in a few lines.",
+    "Research as needed; open every source you cite and quote it. Send what you find through the tools (propose_driver_evidence, propose_goal, propose_cost, propose_frame, propose_insight); call get_sizing first if you need the current state. Then answer the PM in at most 3 short bullet points, no links.",
   ].join("\n");
 }

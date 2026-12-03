@@ -55,14 +55,17 @@ export interface DriverTarget {
   setOn: IsoDate;
 }
 
-// One of the feature's costs (R20). `month` is the one-off cost's month.
-// A removed line stays in the history.
+// One of the feature's costs (R20). `month` is the one-off cost's month,
+// or a monthly cost's first month (null: from month 1); `endMonth` a
+// monthly cost's last month (null: to the end of the case). A removed line
+// stays in the history.
 export interface CostLineRecord {
   id: string;
   name: string;
   kind: CostKind;
   frame: Frame;
   month: number | null;
+  endMonth: number | null;
   removed: boolean;
   source: SizingSource;
   reason: string;

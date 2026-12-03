@@ -374,6 +374,7 @@ export interface CostBody {
   kind: CostKind;
   frame: Frame;
   month: number | null;
+  endMonth: number | null;
   reason: string;
 }
 
@@ -405,8 +406,13 @@ export function saveFactorValues(
 
 // Keep the analyst's value sizing draft, with the values the PM typed over
 // it (each: where it hangs, which factor, the three values).
-export function keepDraft(suggestionId: number, owner: string, overrides: { target: SizingTarget; factorId: string; values: Wire<ScenarioValues> }[]): Promise<Wire<Suggestion>> {
-  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/keep-draft`, { owner: owner, overrides: overrides });
+export function keepDraft(
+  suggestionId: number,
+  owner: string,
+  overrides: { target: SizingTarget; factorId: string; values: Wire<ScenarioValues> }[],
+  skippedCosts: number[],
+): Promise<Wire<Suggestion>> {
+  return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/keep-draft`, { owner: owner, overrides: overrides, skippedCosts: skippedCosts });
 }
 
 // The PM sets the target the feature commits to for one driver.

@@ -42,7 +42,7 @@ interface StoredTarget {
 
 type TargetDetails =
   | { kind: "driver"; frame: Frame; frameSource: SizingSource; settleMonths: number | null; bandReason: string | null; target: StoredTarget | null }
-  | { kind: "cost"; name: string; costKind: CostKind; frame: Frame; month: number | null; removed: boolean; source: SizingSource };
+  | { kind: "cost"; name: string; costKind: CostKind; frame: Frame; month: number | null; endMonth: number | null; removed: boolean; source: SizingSource };
 
 const targetDetailsSchema: z.ZodType<TargetDetails, unknown> = z.discriminatedUnion("kind", [
   z.object({
@@ -60,6 +60,8 @@ const targetDetailsSchema: z.ZodType<TargetDetails, unknown> = z.discriminatedUn
     costKind: costKindSchema,
     frame: frameSchema,
     month: z.number().int().nullable(),
+    // Rows written before monthly costs could end have none.
+    endMonth: z.number().int().nullable().default(null),
     removed: z.boolean(),
     source: sourceSchema,
   }),
@@ -148,6 +150,7 @@ export function appendCostLine(database: DatabaseSync, featureId: string, cost: 
     costKind: cost.kind,
     frame: cost.frame,
     month: cost.month,
+    endMonth: cost.endMonth,
     removed: cost.removed,
     source: cost.source,
   };
@@ -194,6 +197,7 @@ export function readCostLines(database: DatabaseSync, featureId: string): CostLi
       kind: details.costKind,
       frame: details.frame,
       month: details.month,
+      endMonth: details.endMonth,
       removed: details.removed,
       source: details.source,
       reason: row.reason,

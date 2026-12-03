@@ -133,7 +133,14 @@ export function adaptSuggestion(
 
 // Keep the analyst's draft with the values the PM typed over it (PRD 05,
 // section R; founder, 2026-12-02). Like adopting it, in one transaction.
-export function keepSizingDraft(database: DatabaseSync, suggestionId: number, overrides: DraftOverride[], decision: Decision, today: IsoDate): Suggestion {
+export function keepSizingDraft(
+  database: DatabaseSync,
+  suggestionId: number,
+  overrides: DraftOverride[],
+  decision: Decision,
+  today: IsoDate,
+  skippedCosts: number[] = [],
+): Suggestion {
   if (decision.owner.trim() === "") {
     throw new ValidationError("A kept draft needs a human owner");
   }
@@ -143,7 +150,7 @@ export function keepSizingDraft(database: DatabaseSync, suggestionId: number, ov
     throw new ConflictError("Only a value sizing draft can be kept with changes");
   }
   inTransaction(database, (): void => {
-    keepDraft(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, overrides, decision.owner, today);
+    keepDraft(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, overrides, decision.owner, today, skippedCosts);
     markDecided(database, suggestionId, "accepted", decision.decidedBy, today);
   });
   return requireSuggestion(database, suggestionId);

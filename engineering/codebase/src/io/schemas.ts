@@ -210,7 +210,7 @@ const factorProposalSchema: z.ZodType<FactorProposal, unknown> = z.object({
 
 const comparabilitySchema: z.ZodType<Comparability> = z.enum(["same", "similar", "different"]);
 
-const driverEvidenceProposalSchema: z.ZodType<DriverEvidenceProposal> = z.object({
+const driverEvidenceProposalSchema: z.ZodType<DriverEvidenceProposal, unknown> = z.object({
   kind: z.literal("driver-evidence"),
   lever: leverIdSchema,
   evidenceKind: z.enum(["study", "analogue", "own-data"]),
@@ -221,6 +221,7 @@ const driverEvidenceProposalSchema: z.ZodType<DriverEvidenceProposal> = z.object
   customers: comparabilitySchema,
   product: comparabilitySchema,
   onDriverScale: requiredTextSchema,
+  quote: z.string().default(""),
   sources: z.array(z.string()),
   date: requiredTextSchema,
 });
@@ -249,6 +250,7 @@ const costProposalSchema: z.ZodType<CostProposal, unknown> = z.object({
   factors: z.array(sizingFactorSchema),
   values: z.array(factorProposalSchema),
   month: z.number().int().min(1).nullable(),
+  endMonth: z.number().int().min(1).nullable().default(null),
   confidence: confidenceSchema,
   rationale: requiredTextSchema,
   sources: z.array(z.string()),
@@ -277,6 +279,7 @@ const draftCostSchema: z.ZodType<DraftCost, unknown> = z.object({
   factors: z.array(sizingFactorSchema),
   values: z.array(factorProposalSchema),
   month: z.number().int().min(1).nullable(),
+  endMonth: z.number().int().min(1).nullable().default(null),
 });
 
 const sizingDraftProposalSchema: z.ZodType<SizingDraftProposal, unknown> = z.object({

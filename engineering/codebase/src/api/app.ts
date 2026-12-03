@@ -233,7 +233,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate, analyst:
     const id: number = idParamSchema.parse(request.params.id);
     const body: KeepDraftRequest = keepDraftSchema.parse(request.body);
     const decision: Decision = { owner: body.owner, decidedBy: response.locals.user.name };
-    response.json(keepSizingDraft(database, id, body.overrides, decision, today()));
+    response.json(keepSizingDraft(database, id, body.overrides, decision, today(), body.skippedCosts));
   });
 
   app.post("/api/suggestions/:id/reject", signed, (request: Request, response: SignedResponse): void => {
@@ -485,13 +485,13 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
 
   app.post("/api/features/:id/sizing/costs", signed, (request: Request, response: SignedResponse): void => {
     const body: CostRequest = costSchema.parse(request.body);
-    response.json(setCostLine(database, String(request.params.id), { id: null, name: body.name, kind: body.kind, frame: body.frame, month: body.month, reason: body.reason }, response.locals.user, today()));
+    response.json(setCostLine(database, String(request.params.id), { id: null, name: body.name, kind: body.kind, frame: body.frame, month: body.month, endMonth: body.endMonth, reason: body.reason }, response.locals.user, today()));
   });
 
   app.put("/api/features/:id/sizing/costs/:cost", signed, (request: Request, response: SignedResponse): void => {
     const body: CostRequest = costSchema.parse(request.body);
     const id: string = String(request.params.cost);
-    response.json(setCostLine(database, String(request.params.id), { id: id, name: body.name, kind: body.kind, frame: body.frame, month: body.month, reason: body.reason }, response.locals.user, today()));
+    response.json(setCostLine(database, String(request.params.id), { id: id, name: body.name, kind: body.kind, frame: body.frame, month: body.month, endMonth: body.endMonth, reason: body.reason }, response.locals.user, today()));
   });
 
   app.delete("/api/features/:id/sizing/costs/:cost", signed, (request: Request, response: SignedResponse): void => {

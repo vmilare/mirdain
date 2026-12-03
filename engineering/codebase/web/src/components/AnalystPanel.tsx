@@ -171,6 +171,7 @@ function EvidenceBody(props: EvidenceBodyProps): JSX.Element {
         <span className="muted">{t("sizing.evidence.for", { lever: t(`lever.name.${payload.lever}`) })}</span>
       </p>
       <p className="small">{payload.finding}</p>
+      {payload.quote !== "" && <blockquote className="decision-quote small">{t("sizing.evidence.quote", { quote: payload.quote })}</blockquote>}
       <p className="small">
         <span className="muted">{t("sizing.evidence.onScale")}: </span>
         {payload.onDriverScale}

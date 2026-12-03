@@ -120,8 +120,11 @@ with the model, in this order:
    (controlled-test, before-after, observational = users vs non-users,
    survey, expert), **how comparable** (country, customers, product), and
    what it means on the driver's scale, **showing the arithmetic**. Never
-   invent a study; every fact needs its source and date. Say plainly when
-   evidence is observational: users who choose a feature already differ.
+   invent a study; every fact needs its source and date. **Double-check
+   each source**: open it and copy the sentence that supports the finding
+   into `quote`; drop what you can't confirm. At most four cards, the
+   strongest. Say plainly when evidence is observational: users who choose
+   a feature already differ.
 3. **One first draft of the whole sizing:** `propose_sizing_draft`. The
    rollout (launch month, months to full adoption); a goal for **every**
    confirmed driver: values for every factor of its frame (the standard
@@ -130,9 +133,13 @@ with the model, in this order:
    only when the standard one hides something that matters, e.g. a brief
    risk that is really a step of reach), the months the new behaviour
    takes to settle, and the evidence cards it rests on (`cites`, from
-   step 2; the base sits in the middle of the evidence); and the costs:
-   the squad (monthly, payroll charges included), costs per customer
-   reached (e.g. share using it × conversations × cost per conversation),
+   step 2; the base sits in the middle of the evidence); and at most four
+   **structured** costs, which the PM may keep or leave out: the team as
+   **one** monthly line over the months it works (first and last month):
+   people × time on this feature × hours a month × cost per hour with
+   payroll charges; **customer support** for the customers reached: share
+   reached × contacts a month × cost per contact; running costs per
+   customer (e.g. share using it × conversations × cost per conversation);
    one-offs (security, legal). Factor values are never negative: the
    driver's direction gives the sign. Values in the model's units ("0.25"
    for 25%, "0.004" for 0.4 points). The screen shows the draft in place
@@ -148,7 +155,9 @@ Afterwards, for single changes the PM asks for: `propose_goal`,
 `propose_frame` (before its values, so a frame isn't built backwards from
 a number), `propose_cost`, `propose_rollout`.
 
-Don't flood the panel: what matters beats volume. Then read the result
+Be brief: the PM reads cards, not essays. Short titles, one-sentence
+findings, and a final answer of at most three short points. Don't flood the
+panel: what matters beats volume. Then read the result
 with the PM (`run_sizing`): payback and the change in net profit in each
 scenario, exactly as returned; whether a goal lands beyond its band; and
 how to turn the weakest factor into evidence (a **pilot with a control

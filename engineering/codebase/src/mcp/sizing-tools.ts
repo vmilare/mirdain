@@ -71,6 +71,7 @@ interface EvidenceArgs {
   customers: "same" | "similar" | "different";
   product: "same" | "similar" | "different";
   onDriverScale: string;
+  quote: string;
   sources: string[];
   date: string;
 }
@@ -99,6 +100,7 @@ interface CostArgs {
   factors: Factor[];
   values: FactorValues[];
   month?: number | undefined;
+  endMonth?: number | undefined;
   confidence: "low" | "medium" | "high";
   rationale: string;
   sources: string[];
@@ -119,6 +121,7 @@ interface DraftCostArgs {
   factors: Factor[];
   values: FactorValues[];
   month?: number | undefined;
+  endMonth?: number | undefined;
 }
 
 interface DraftArgs {
@@ -172,7 +175,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
     "propose_sizing_draft",
     {
       title: "Propose a first draft of value sizing",
-      description: `The analyst's FIRST PASS of value sizing, in one go, for the PM to tweak with the model: the rollout (launch month, months to full adoption), a goal for EVERY confirmed driver (get_sizing lists them: values for every factor of its frame, the months the behaviour takes to settle, and the evidence cards it rests on; omit "factors" to use the standard frame reach × effect, whose factor ids are "reach" and "effect"), and the feature's costs (the squad monthly with payroll charges, costs per customer reached, one-offs). Suggest a target for each driver (the value it reaches and by which month), which the PM then sets. The screen shows the draft in place and runs the model on it at once; the PM changes any value and keeps it, or dismisses it. Keeping fills only what the PM hasn't set. Send evidence first (propose_driver_evidence) so the goals can cite it. Values in the model's units. ${PROPOSE_NOTE}`,
+      description: `The analyst's FIRST PASS of value sizing, in one go, for the PM to tweak with the model: the rollout (launch month, months to full adoption), a goal for EVERY confirmed driver (get_sizing lists them: values for every factor of its frame, the months the behaviour takes to settle, and the evidence cards it rests on; omit "factors" to use the standard frame reach × effect, whose factor ids are "reach" and "effect"), and the feature's costs (the squad monthly with payroll charges, costs per customer reached, one-offs). Suggest a target for each driver (the value it reaches and by which month), which the PM then sets. The screen shows the draft in place and runs the model on it at once; the PM changes any value and keeps it, or dismisses it. Keeping fills only what the PM hasn't set. Keep costs few and structured (at most 4 lines): the team as ONE monthly line over the months it works (first and last month), factors people (count) × time on this feature (share) × hours a month (count) × cost per hour with payroll charges (brl); customer support as a per-customer line: share of customers reached × contacts a month (count) × cost per contact (brl); running costs per customer reached; one-offs (security, legal). The PM decides which costs to keep. Send evidence first (propose_driver_evidence) so the goals can cite it. Values in the model's units. ${PROPOSE_NOTE}`,
       inputSchema: {
         featureId: featureIdField,
         rollout: z.object({ launchMonth: z.number().int().min(1).max(36), adoptionMonths: z.number().int().min(0).max(36) }).optional(),
@@ -195,11 +198,12 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
             costKind: z.enum(["per-customer", "monthly", "one-off"]),
             factors: z.array(factorField).min(1).max(6),
             values: z.array(factorValuesField).min(1),
-            month: z.number().int().min(1).max(36).optional(),
+            month: z.number().int().min(1).max(36).optional().describe("A one-off's month, or a monthly cost's first month (default 1)"),
+            endMonth: z.number().int().min(1).max(36).optional().describe("A monthly cost's last month (omit: to the end of the case)"),
           }),
-        ),
+        ).max(4),
         confidence: confidenceField,
-        rationale: z.string().min(1).describe("How the draft was built: the evidence behind each goal, where the costs come from"),
+        rationale: z.string().min(1).max(400).describe("In two or three short sentences: what each goal rests on and where the costs come from"),
         sources: z.array(z.string()),
       },
     },
@@ -222,6 +226,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
             factors: cost.factors,
             values: valuesOf(cost.values),
             month: cost.month ?? null,
+            endMonth: cost.endMonth ?? null,
           })),
           confidence: args.confidence,
           rationale: args.rationale,
@@ -235,19 +240,20 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
     "propose_driver_evidence",
     {
       title: "Propose evidence for a driver",
-      description: `Proposes one piece of evidence for how the feature can move one confirmed driver: a study (academic or industry research), an analogue (a company that did something similar, and its result) or the company's own data. Say what it found, how strong it is (controlled-test, before-after, observational: users vs non-users, survey, expert), how comparable it is to this company (country, customers, product), and what the finding means on the driver's scale, showing the arithmetic. Every fact needs its source and date; never invent a study. Say plainly when evidence is observational. ${PROPOSE_NOTE}`,
+      description: `Proposes one piece of evidence for how the feature can move one confirmed driver: a study (academic or industry research), an analogue (a company that did something similar, and its result) or the company's own data. Say what it found, how strong it is (controlled-test, before-after, observational: users vs non-users, survey, expert), how comparable it is to this company (country, customers, product), and what the finding means on the driver's scale, showing the arithmetic. Every fact needs its source and date; never invent a study. Say plainly when evidence is observational. Double-check: open every source (WebFetch) and copy the sentence that supports the finding into "quote"; drop what you can't confirm. Send at most four cards, the strongest. ${PROPOSE_NOTE}`,
       inputSchema: {
         featureId: featureIdField,
         lever: leverField,
         evidenceKind: z.enum(["study", "analogue", "own-data"]),
-        title: z.string().min(1).describe("The finding in a few words"),
-        finding: z.string().min(1).describe("What it found, in its own terms"),
+        title: z.string().min(1).max(100).describe("The finding in a few words"),
+        finding: z.string().min(1).max(240).describe("What it found, in its own terms, in one sentence"),
         strength: z.enum(["controlled-test", "before-after", "observational", "survey", "expert"]),
         country: comparabilityField,
         customers: comparabilityField,
         product: comparabilityField,
-        onDriverScale: z.string().min(1).describe("What it means for this driver, with the arithmetic, e.g. '+5% 12-month retention ≈ +0.4 pt monthly among users'"),
-        sources: z.array(z.string()).min(1).describe("Links or references"),
+        onDriverScale: z.string().min(1).max(200).describe("What it means for this driver, with the arithmetic, in one sentence, e.g. '+5% 12-month retention ≈ +0.4 pt monthly among users'"),
+        quote: z.string().min(1).max(300).describe("The source's own words supporting the finding, copied from the page you opened with WebFetch (or from the brief). If you can't open the source and find such a sentence, don't send the card."),
+        sources: z.array(z.string()).min(1).max(2).describe("Links you opened, or the brief's file and page"),
         date: z.string().min(1).describe("When the data is from"),
       },
     },
@@ -264,6 +270,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
           customers: args.customers,
           product: args.product,
           onDriverScale: args.onDriverScale,
+          quote: args.quote,
           sources: args.sources,
           date: args.date,
         }),
@@ -331,7 +338,8 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
         costKind: z.enum(["per-customer", "monthly", "one-off"]),
         factors: z.array(factorField).min(1).max(6),
         values: z.array(factorValuesField).min(1),
-        month: z.number().int().min(1).max(36).optional().describe("For a one-off cost: the month it lands"),
+        month: z.number().int().min(1).max(36).optional().describe("A one-off's month, or a monthly cost's first month (default 1)"),
+        endMonth: z.number().int().min(1).max(36).optional().describe("A monthly cost's last month (omit: to the end of the case)"),
         confidence: confidenceField,
         rationale: z.string().min(1),
         sources: z.array(z.string()),
@@ -346,6 +354,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
           factors: args.factors,
           values: valuesOf(args.values),
           month: args.month ?? null,
+          endMonth: args.endMonth ?? null,
           confidence: args.confidence,
           rationale: args.rationale,
           sources: args.sources,

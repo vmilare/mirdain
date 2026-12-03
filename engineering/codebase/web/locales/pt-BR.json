@@ -1081,7 +1081,8 @@
         "same": "igual",
         "similar": "parecido",
         "different": "diferente"
-      }
+      },
+      "quote": "A fonte diz: “{{quote}}”"
     },
     "goal": {
       "title": "A meta",
@@ -1164,14 +1165,22 @@
       "kindLabel": "Tipo",
       "month": "Mês",
       "help": {
-        "monthly": "Um valor, todo mês do caso, desde o mês 1 (o squad constrói antes do lançamento).",
+        "monthly": "Uma linha para o time: pessoas × tempo nesta feature × horas por mês × custo por hora, do primeiro ao último mês (vazio: até o fim).",
         "per-customer": "Os fatores multiplicados dão R$ por mês para cada cliente ativo; o modelo multiplica pelos clientes do produto e pela adoção.",
         "one-off": "Um valor, em um mês do caso (1 a {{months}})."
       },
       "save": "Adicionar este custo",
       "defaultUsers": "Clientes que usam",
       "defaultCostPerUser": "Custo por usuário ao mês",
-      "defaultAmount": "Valor"
+      "defaultAmount": "Valor",
+      "months": "meses {{from}} a {{until}}",
+      "firstMonth": "Primeiro mês",
+      "lastMonth": "Último mês",
+      "toTheEnd": "até o fim",
+      "defaultPeople": "Pessoas",
+      "defaultDedication": "Tempo nesta feature",
+      "defaultHours": "Horas por mês",
+      "defaultCostPerHour": "Custo por hora, com encargos"
     },
     "cards": {
       "frame": "Outro enquadramento para {{lever}}",
@@ -1194,7 +1203,8 @@
       "factorHint": "Do rascunho do Claude: mude aqui, depois mantenha o rascunho acima.",
       "cardTitle_one": "Primeiro rascunho: o lançamento, {{goals}} meta e {{costs}} custos",
       "cardTitle_other": "Primeiro rascunho: o lançamento, {{goals}} metas e {{costs}} custos",
-      "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter."
+      "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter.",
+      "include": "Incluir este custo"
     },
     "newProposals": "O analista enviou novas propostas.",
     "showProposals": "Mostrar (suas mudanças não salvas serão descartadas)",

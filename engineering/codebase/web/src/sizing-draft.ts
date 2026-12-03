@@ -30,14 +30,18 @@ export interface Drafted {
   // Every drafted factor by node id, with where it hangs.
   factors: Map<NodeId, { target: SizingTarget; factorId: string }>;
   costs: Set<string>;
+  // Drafted costs the PM left out ("draft<n>" ids): shown, not counted.
+  skipped: Set<string>;
 }
 
 export function draftCostId(index: number): string {
   return `draft${index}`;
 }
 
-export function applyDraft(view: Wire<SizingView>, draft: Wire<SizingDraftProposal>): Drafted {
-  const drafted: Drafted = { view: view, rollout: false, frames: new Set(), settle: new Set(), factors: new Map(), costs: new Set() };
+// `skipped`: positions of the draft's costs the PM left out; they stay on
+// screen (to be ticked back in) but out of the result.
+export function applyDraft(view: Wire<SizingView>, draft: Wire<SizingDraftProposal>, skipped: Set<number>): Drafted {
+  const drafted: Drafted = { view: view, rollout: false, frames: new Set(), settle: new Set(), factors: new Map(), costs: new Set(), skipped: new Set() };
   let rollout: Wire<SizingView>["rollout"] = view.rollout;
   if (rollout === null && draft.rollout !== null) {
     rollout = { launchMonth: draft.rollout.launchMonth, adoptionMonths: draft.rollout.adoptionMonths, source: "analyst", reason: draft.rationale, changedOn: "", changedBy: "" };
@@ -54,6 +58,9 @@ export function applyDraft(view: Wire<SizingView>, draft: Wire<SizingDraftPropos
     const taken: boolean = view.costs.some((line: Wire<CostView>): boolean => line.line.name.trim().toLowerCase() === cost.name.trim().toLowerCase());
     if (!taken) {
       costs.push(draftedCost(cost, index, draft, drafted));
+      if (skipped.has(index)) {
+        drafted.skipped.add(draftCostId(index));
+      }
     }
     index += 1;
   }
@@ -143,7 +150,7 @@ function draftedCost(cost: Wire<DraftCost>, index: number, draft: Wire<SizingDra
     factors.push({ factor: factor, current: proposed === undefined ? null : draftRecord(target, factor.id, proposed.values, [], draft), history: [] });
   }
   return {
-    line: { id: id, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, removed: false, source: "analyst", reason: draft.rationale, changedOn: "", changedBy: "" },
+    line: { id: id, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, endMonth: cost.endMonth, removed: false, source: "analyst", reason: draft.rationale, changedOn: "", changedBy: "" },
     factors: factors,
   };
 }

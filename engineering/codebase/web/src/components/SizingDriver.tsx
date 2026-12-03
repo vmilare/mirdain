@@ -186,6 +186,7 @@ function Evidence(props: EvidenceProps): JSX.Element {
                 {item.status === "pending" && <span className="muted"> · {t("sizing.evidence.waiting")}</span>}
               </p>
               <p className="small">{item.payload.onDriverScale}</p>
+              {item.payload.quote !== "" && <p className="small muted">{t("sizing.evidence.quote", { quote: item.payload.quote })}</p>}
             </li>
           ),
         )}
