@@ -2,12 +2,14 @@ import { describe, expect, it } from "vitest";
 import { decimalFromString, ONE } from "../decimal.ts";
 import type { Decimal } from "../decimal.ts";
 import { evaluateTree, seriesOf, valueIn } from "./evaluate.ts";
+import { inputsFeeding } from "./results.ts";
 import type { TreeResult } from "./evaluate.ts";
 import {
   CHECKED_PRODUCT_TREE,
   PRODUCT_HORIZON_MONTHS,
   PRODUCT_INPUT_IDS,
   PRODUCT_RESULT_NODE,
+  PRODUCT_NET_PROFIT_NODE,
   STANDARD_PRODUCT_TREE,
   productInputValues,
 } from "./standard-product-tree.ts";
@@ -31,6 +33,8 @@ function taruma(): ProductInputs {
     costToServePerUser: d("4.8"),
     customerAcquisitionCost: d("53"),
     revenueTaxRate: d("0.1125"),
+    fixedCostsPerMonth: d("28000000"),
+    incomeTaxRate: d("0.34"),
   };
 }
 
@@ -87,6 +91,31 @@ describe("the product tree", (): void => {
     expect(reported.equals(total)).toBe(true);
     expect(reported.greaterThan(d("2200000000"))).toBe(true);
     expect(reported.lessThan(d("2500000000"))).toBe(true);
+  });
+
+  it("takes net profit from the contribution, less fixed costs and the tax on what's left", (): void => {
+    const result: TreeResult = run(taruma(), 1);
+    const contribution: Decimal = valueIn(result, "contribution", 1);
+    const beforeTax: Decimal = contribution.minus(d("28000000"));
+    expect(valueIn(result, "netProfit", 1).equals(beforeTax.minus(beforeTax.times(d("0.34"))))).toBe(true);
+    let total: Decimal = d("0");
+    for (const month of seriesOf(run(taruma(), PRODUCT_HORIZON_MONTHS), "netProfit")) {
+      total = total.plus(month);
+    }
+    expect(valueIn(run(taruma(), PRODUCT_HORIZON_MONTHS), PRODUCT_NET_PROFIT_NODE, PRODUCT_HORIZON_MONTHS).equals(total)).toBe(true);
+  });
+
+  it("knows from its structure which levers can move each result", (): void => {
+    const contribution: Set<string> = inputsFeeding(CHECKED_PRODUCT_TREE, PRODUCT_RESULT_NODE);
+    const netProfit: Set<string> = inputsFeeding(CHECKED_PRODUCT_TREE, PRODUCT_NET_PROFIT_NODE);
+    expect(contribution.has("revenueTaxRate")).toBe(true);
+    expect(contribution.has("fixedCostsPerMonth")).toBe(false);
+    expect(contribution.has("incomeTaxRate")).toBe(false);
+    expect([...netProfit].sort()).toEqual([...PRODUCT_INPUT_IDS].sort());
+    // Revenue never reads a cost or the tax on profit.
+    const revenue: Set<string> = inputsFeeding(CHECKED_PRODUCT_TREE, "grossRevenue");
+    expect(revenue.has("costToServePerUser")).toBe(false);
+    expect(revenue.has("revenueTaxRate")).toBe(false);
   });
 
   it("loses customers faster when the trend erodes retention", (): void => {

@@ -118,8 +118,8 @@
     "journey": "Jornada",
     "step": {
       "brief": "Briefing",
-      "lever-map": "Mapa de alavancas",
-      "ideation": "Ideação",
+      "lever-map": "Direcionadores de valor",
+      "ideation": "Dimensionamento de valor",
       "pitch": "Pitch",
       "approved": "Aprovado"
     },
@@ -138,9 +138,9 @@
     "blocker": {
       "answer": "Responda “{{question}}”",
       "bar": "Defina a barra: a da empresa, ou uma estimativa para esta funcionalidade",
-      "proposals_one": "Aceite ou recuse a proposta de alavanca do analista",
-      "proposals_other": "Aceite ou recuse as {{count}} propostas de alavanca do analista",
-      "noLink": "Ligue pelo menos uma alavanca a esta funcionalidade",
+      "proposals_one": "Confirme ou rejeite a proposta nos direcionadores de valor",
+      "proposals_other": "Confirme ou rejeite as {{count}} propostas nos direcionadores de valor",
+      "noLink": "Confirme pelo menos uma métrica-chave que a funcionalidade melhora",
       "cards_one": "Adote ou descarte o card do analista",
       "cards_other": "Adote ou descarte os {{count}} cards do analista",
       "caseMissing_one": "Preencha a premissa que falta no caso",
@@ -148,7 +148,7 @@
       "targets": "Escolha pelo menos uma métrica que esta funcionalidade quer melhorar"
     },
     "coming": {
-      "pitch": "O pitch vem depois da ideação: a página do caso e a planilha Excel para o CFO (PRD 06).",
+      "pitch": "O pitch vem depois do dimensionamento de valor: a página do caso e a planilha Excel para o CFO (PRD 06).",
       "approved": "A aprovação do CFO é registrada com o pitch (PRD 06)."
     },
     "record": {
@@ -174,7 +174,7 @@
       "evidence": "descoberta, como evidência para {{assumption}}",
       "gap": "risco: {{title}}",
       "range": "faixa para {{lever}}: {{low}} a {{high}}",
-      "link": "ligação com {{lever}}",
+      "link": "{{lever}} {{direction}}",
       "insight": "card do analista: {{title}}",
       "values": "valores para {{assumption}}",
       "gapClosed": "Lacuna fechada: “{{title}}”",
@@ -329,8 +329,8 @@
     "manual": "digitado",
     "AI suggestion": "sugestão da IA",
     "import": "importado",
-    "lever map": "do mapa de alavancas",
-    "ideation": "mantido na ideação"
+    "lever map": "dos direcionadores de valor",
+    "ideation": "mantido no dimensionamento de valor"
   },
   "evidenceType": {
     "guess": "Palpite nosso",
@@ -360,8 +360,8 @@
       "evidence": "Evidência para uma premissa",
       "insight": "Item para o caso",
       "gap": "Algo que ainda falta",
-      "lever-range": "Uma faixa para uma alavanca",
-      "lever-link": "Uma alavanca que a funcionalidade move"
+      "lever-range": "Uma faixa para uma métrica-chave",
+      "lever-link": "Uma métrica-chave que a funcionalidade move"
     },
     "why": "Por que importa",
     "screenRequest": "Pede mais uma tela: {{step}}. Mudaria: {{assumption}}.",
@@ -503,12 +503,12 @@
         "body": "O PM responde poucas perguntas: cliente, necessidade, proposta de valor, o pedido e a régua. Respostas aproximadas valem."
       },
       "map": {
-        "title": "Mapa de alavancas",
-        "body": "As alavancas de valor do produto, ordenadas pelo quanto movem o resultado, com as que a funcionalidade toca em destaque."
+        "title": "Direcionadores de valor",
+        "body": "As métricas-chave do produto, ordenadas por quanto movem o resultado, e as que a funcionalidade move, para cima ou para baixo, confirmadas pelo PM."
       },
       "iterate": {
-        "title": "Iterar",
-        "body": "Um analista de IA traz análogos, faixas, riscos e perguntas do CFO. O PM adota, adapta ou descarta cada um, vendo antes o efeito nos números."
+        "title": "Dimensionamento de valor",
+        "body": "Um analista de IA traz análogos, faixas e riscos para cada direcionador. O PM adota, adapta ou descarta cada um, vendo antes o efeito nos números."
       },
       "defend": {
         "title": "Defender",
@@ -754,7 +754,7 @@
       "riskSave": "Adicionar o risco"
     },
     "cancel": "Cancelar",
-    "tabLevers": "Mapa de alavancas",
+    "tabLevers": "Direcionadores de valor",
     "saving": "Salvando…"
   },
   "goals": {
@@ -779,17 +779,15 @@
       "interchangeRate": "Taxa de intercâmbio",
       "costToServePerUser": "Custo de servir por usuário (mensal)",
       "customerAcquisitionCost": "Custo de aquisição de cliente (CAC)",
-      "revenueTaxRate": "Imposto sobre a receita"
+      "revenueTaxRate": "Imposto sobre a receita",
+      "fixedCostsPerMonth": "Custos fixos (mensais)",
+      "incomeTaxRate": "Imposto sobre o lucro (IRPJ, CSLL)"
     }
   },
   "levers": {
-    "title": "De onde vem o valor de {{product}}",
-    "subtitle": "Cada alavanca movida pela sua faixa plausível, as outras no valor de hoje: a mudança na contribuição do produto nos próximos {{months}} meses (hoje {{today}}). Calculado pelo modelo.",
     "cantRun": "O mapa ainda não pode rodar: algumas alavancas não têm valor.",
     "noProfile": "Os valores vêm dos números do produto informados no app. A configuração da empresa vai trocá-los por um perfil assinado.",
     "missing": "Ainda sem valor: {{levers}}.",
-    "listTitle": "As alavancas, em ordem",
-    "listSub": "Abra uma alavanca para ver fonte, responsável e confiança. Uma faixa sem fonte é um palpite: peça ao analista um benchmark antes de confiar na ordem.",
     "label": {
       "company": "Empresa",
       "domain": "Setor",
@@ -797,6 +795,7 @@
     },
     "origin": {
       "benchmark": "Benchmark",
+      "estimate": "Estimativa do PM",
       "history": "Histórico de 12 meses",
       "default": "Sem fonte (±10%)"
     },
@@ -812,10 +811,98 @@
       "ends": "Contribuição em cada ponta"
     },
     "moves": "Esta funcionalidade a move: {{why}}",
-    "proposalsTitle": "O analista sugere",
-    "proposalsSub": "Faixas de benchmark e as alavancas que esta funcionalidade move. Nada muda no mapa até você aceitar.",
     "accept": "Aceitar",
-    "reject": "Rejeitar"
+    "reject": "Rejeitar",
+    "panel": {
+      "metrics": {
+        "eyebrow": "Direcionadores de valor",
+        "title": "O que faz {{product}} ter sucesso?",
+        "lead": "Cada métrica-chave movida do extremo baixo ao alto da sua faixa plausível, com as demais no valor de hoje. Cada linha é a faixa em que o resultado pode cair, somada em {{months}} meses. Quanto mais larga a linha, mais a métrica importa. Calculado pelo modelo."
+      },
+      "impact": {
+        "eyebrow": "O impacto da funcionalidade",
+        "title": "Quais destas a funcionalidade vai mover, e em que direção?",
+        "lead": "Confirme ou rejeite cada hipótese: do seu objetivo, do analista ou sua. Pelo menos uma precisa ajudar o resultado; as que o prejudicam também entram no caso."
+      },
+      "ranges": {
+        "eyebrow": "As faixas",
+        "title": "Estas faixas estão certas?",
+        "lead": "Faixas com fonte que o analista encontrou. Aceitas, substituem a faixa no mapa."
+      },
+      "list": {
+        "eyebrow": "Todas as métricas-chave",
+        "title": "De onde vêm estes números?",
+        "lead": "Abra uma métrica para ver fonte, responsável e confiança. Uma faixa sem fonte é um palpite: edite-a com o que você sabe ou peça um benchmark ao analista."
+      }
+    },
+    "direction": {
+      "up": "sobe",
+      "down": "cai"
+    },
+    "effect": {
+      "helps": "ajuda o resultado",
+      "hurts": "prejudica o resultado",
+      "neutral": "não muda o resultado"
+    },
+    "proposedBy": "Proposto por {{who}}",
+    "confirmedBy": "Confirmado por {{name}} em {{date}}",
+    "noHypotheses": "Nenhuma hipótese ainda. Peça ao seu Claude para ler o brief, ou adicione uma abaixo.",
+    "confirm": "Confirmar",
+    "add": {
+      "button": "Adicionar um direcionador",
+      "metric": "Métrica-chave",
+      "direction": "Em que direção",
+      "why": "Por quê",
+      "whyPlaceholder": "Ex.: uma confirmação mais clara faz menos idosos desistirem e saírem.",
+      "save": "Adicionar o direcionador",
+      "preview": "Isso {{effect}}."
+    },
+    "chart": {
+      "contribution": {
+        "title": "Margem de contribuição",
+        "lead": "Receita líquida menos custo de servir e de aquisição, em {{months}} meses. Hoje {{today}}."
+      },
+      "low": "Extremo baixo da faixa",
+      "high": "Extremo alto da faixa",
+      "readout": "{{lever}}: em {{low}} dá {{atLow}}; em {{high}}, {{atHigh}}. Aponte para outra barra para lê-la.",
+      "today": "Hoje",
+      "netProfit": {
+        "title": "Lucro líquido",
+        "lead": "A contribuição menos os custos fixos do produto e o imposto sobre o lucro, em {{months}} meses. Hoje {{today}}."
+      },
+      "notIn": "Não fazem parte dele, por isso não aparecem: {{levers}}."
+    },
+    "horizon": {
+      "label": "Período",
+      "option": "{{months}} meses"
+    },
+    "column": {
+      "metric": "Métrica",
+      "label": "Tipo",
+      "today": "Hoje",
+      "low": "Extremo baixo",
+      "high": "Extremo alto",
+      "rangeFrom": "Origem da faixa",
+      "contribution": "Contribuição, {{months}} meses",
+      "netProfit": "Lucro líquido, {{months}} meses",
+      "notPart": "Não faz parte"
+    },
+    "range": {
+      "edit": "Editar faixa",
+      "help": "Hoje é {{today}}; a faixa precisa incluí-lo. Digite taxas em porcentagem.",
+      "why": "De onde vem esta faixa?",
+      "whyPlaceholder": "ex.: Nossas duas últimas campanhas de retenção a moveram entre 98,2% e 99%",
+      "save": "Salvar faixa",
+      "cancel": "Cancelar",
+      "notNumber": "Digite cada extremo como um número."
+    },
+    "suggested": {
+      "tag": "Sugerida",
+      "notInFigures": "Não está nos números do produto: um valor padrão até a configuração da empresa."
+    },
+    "figures": {
+      "from": "Dos números: {{figures}}"
+    }
   },
   "ideation": {
     "strip": {
@@ -839,9 +926,9 @@
     "template": "O P&L usa as linhas do modelo padrão até a configuração da empresa assinar as da própria empresa.",
     "bet": {
       "title": "A aposta da funcionalidade",
-      "sub": "Arraste um valor para ver o caso se mover. Cada premissa fica sob a alavanca do negócio que ela move.",
+      "sub": "Arraste um valor para ver o caso se mover. Cada premissa fica sob o direcionador de valor que ela move.",
       "investment": "O investimento da funcionalidade",
-      "linked": "ligada no mapa de alavancas",
+      "linked": "um direcionador de valor confirmado",
       "fixed": "o mesmo em todos os cenários",
       "keep": "Manter este valor",
       "keepReason": "Por que manter {{value}}?",
@@ -852,8 +939,8 @@
       "was": "salvo: {{value}}"
     },
     "business": {
-      "title": "O negócio, do mapa de alavancas",
-      "sub": "Somente leitura aqui. Para mudar um, reabra o mapa de alavancas."
+      "title": "O negócio, dos direcionadores de valor",
+      "sub": "Somente leitura aqui. Para mudar um, reabra os direcionadores de valor."
     },
     "scenarios": {
       "title": "Três cenários",
@@ -898,7 +985,7 @@
       "adoptAdapted": "Adotar com estes valores",
       "adopted": "Adotado por {{name}} em {{date}}",
       "dismissed": "Descartado por {{name}} em {{date}}",
-      "noLongerApplies": "Este número agora vem do mapa de alavancas; proponha uma faixa lá. Este card só pode ser descartado.",
+      "noLongerApplies": "Este número agora vem dos direcionadores de valor; proponha uma faixa lá. Este card só pode ser descartado.",
       "proposedBy": "{{who}} · {{date}}",
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
     },

@@ -21,6 +21,9 @@
   --accent-ink: #ffffff;
   --accent-soft: #f8e9ec;
   --data: #3d3033;
+  /* A tornado band: pale at the low end, through the middle, to --data at the high end. */
+  --data-soft: #94868a;
+  --data-mid: #695b5e;
   --ai: #5b4fc4;
   --ai-soft: #efedfb;
   --warn: #8a5a00;
@@ -50,6 +53,8 @@
     --accent-ink: #1e0a0e;
     --accent-soft: #3a1b22;
     --data: #ddd5d8;
+    --data-soft: #8a7c80;
+    --data-mid: #b4a8ac;
     --ai: #aaa2f5;
     --ai-soft: #27243f;
     --warn: #f0c870;
@@ -76,6 +81,8 @@
   --accent-ink: #1e0a0e;
   --accent-soft: #3a1b22;
   --data: #ddd5d8;
+  --data-soft: #8a7c80;
+  --data-mid: #b4a8ac;
   --ai: #aaa2f5;
   --ai-soft: #27243f;
   --warn: #f0c870;
@@ -1747,12 +1754,19 @@ span.kpi-pick {
 
 /* Bars in the data colour; ruby stays on controls, never on numbers. A CSS
    rule beats the fill attribute Recharts writes. */
-.lever-chart .recharts-bar-rectangle path {
-  fill: var(--data);
+/* Value drivers: two tornado charts, side by side when there's room. */
+.tornadoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr));
+  gap: 24px;
 }
 
-.lever-chart .recharts-cartesian-axis-tick-value {
+.tornado .recharts-cartesian-axis-tick-value {
   fill: var(--muted);
+}
+
+.tornado-readout {
+  margin: 0;
 }
 
 .lever-list {
@@ -1774,9 +1788,15 @@ span.kpi-pick {
   padding-left: 8px;
 }
 
-.lever summary {
+/* The list's columns, shared by its header and every row so they line up:
+   rank, metric, label, today, low end, high end, where the range comes
+   from, change in contribution, change in net profit. */
+.lever summary,
+.lever-head {
   display: grid;
-  grid-template-columns: 24px minmax(160px, 1.6fr) auto minmax(80px, 0.7fr) minmax(170px, 1.4fr) minmax(90px, 0.6fr);
+  grid-template-columns:
+    24px minmax(150px, 1.6fr) 96px minmax(72px, 0.6fr) minmax(72px, 0.6fr) minmax(72px, 0.6fr)
+    minmax(130px, 1fr) minmax(110px, 0.8fr) minmax(110px, 0.8fr);
   gap: 8px;
   align-items: center;
   cursor: pointer;
@@ -1803,8 +1823,59 @@ span.kpi-pick {
   font-weight: 500;
 }
 
-.lever-today {
+.lever-today,
+.lever-low,
+.lever-high {
   font-variant-numeric: tabular-nums;
+}
+
+.lever-head {
+  align-items: end;
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* The time frame every number on the value drivers screen adds up over. */
+.horizon-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+
+/* The tornado's bands: pale at the low end, dark at the high end. */
+.tornado .tornado-center line {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.tornado-end {
+  fill: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.band-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted);
+}
+
+.band-strip {
+  display: inline-block;
+  width: 96px;
+  height: 10px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--data-soft), var(--data-mid), var(--data));
+}
+
+.band-today {
+  border-left: 1.5px solid var(--ink);
+  padding-left: 6px;
+  margin-left: 8px;
 }
 
 .lever .dl {
@@ -1815,6 +1886,50 @@ span.kpi-pick {
   margin: 4px 0 0 32px;
 }
 
+.lever-link p {
+  margin: 2px 0;
+}
+
+/* A value driver (decision log, 2026-11-30): the metric, which way it
+   moves, and whether that helps or hurts the result. The effect is always
+   written; the colour only repeats it. */
+.driver-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0;
+}
+
+.driver-direction {
+  color: var(--muted);
+}
+
+.chip.effect-helps {
+  border-color: var(--good);
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.chip.effect-hurts {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.driver-list {
+  display: grid;
+  gap: 10px;
+}
+
+.driver-confirmed {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
 /* A range with no source: written out, and marked in the warning colour so
    it isn't trusted by mistake. */
 .warn-chip {
@@ -1823,15 +1938,17 @@ span.kpi-pick {
   border-color: transparent;
 }
 
-/* On a phone each lever reads in three lines: name and label; today's
-   value and the change; the range. */
+/* On a phone each lever reads in four lines: name and label; today's
+   value and the change; the low and high ends; where the range comes from. */
 @media (max-width: 720px) {
   .lever summary {
-    grid-template-columns: 24px 1fr auto;
+    grid-template-columns: 24px 1fr 1fr;
     grid-template-areas:
       "rank name label"
-      "rank today change"
-      "rank range range";
+      "rank today today"
+      "rank low high"
+      "rank change profit"
+      "rank origin origin";
     row-gap: 2px;
   }
   .lever-rank {
@@ -1842,6 +1959,28 @@ span.kpi-pick {
   }
   .lever summary > .chip {
     grid-area: label;
+    justify-self: end;
+  }
+  .lever-head {
+    display: none;
+  }
+  .lever-low {
+    grid-area: low;
+  }
+
+  .lever-high {
+    grid-area: high;
+  }
+  .lever-origin {
+    grid-area: origin;
+  }
+  /* Without the header, each end says which it is. */
+  .lever-low::before,
+  .lever-high::before,
+  .lever-change::before {
+    content: attr(data-label) " ";
+    color: var(--muted);
+    font-size: 12px;
   }
   .lever-today {
     grid-area: today;
@@ -1849,8 +1988,8 @@ span.kpi-pick {
   .lever-change {
     grid-area: change;
   }
-  .lever-range {
-    grid-area: range;
+  .lever-change.lever-profit {
+    grid-area: profit;
   }
 }
 
@@ -2122,4 +2261,37 @@ span.kpi-pick {
     outline: 3px solid var(--accent);
     outline-offset: 4px;
   }
+}
+
+/* Value drivers' key metrics (founder, 2026-12-02): the figures each one
+   is computed from, under its name; a dashed "Suggested" tag when none
+   gives it, the look of anything not yet confirmed; the range editor. */
+.lever-name .suggested-chip {
+  margin-left: 6px;
+  border-style: dashed;
+  font-weight: 400;
+}
+
+.lever-figures {
+  display: block;
+  font-weight: 400;
+}
+
+.range-editor {
+  margin: 4px 0 8px 32px;
+  max-width: 520px;
+}
+
+.with-suffix {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.with-suffix input {
+  width: 120px;
+}
+
+.lever > .link-button {
+  margin: 2px 0 0 32px;
 }

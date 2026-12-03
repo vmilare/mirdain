@@ -3,7 +3,8 @@ import type { Decimal } from "../decimal.ts";
 import type { CheckedTree } from "./check-tree.ts";
 import { evaluateTree, everyMonth, seriesOf, valueIn } from "./evaluate.ts";
 import type { InputValues, TreeResult } from "./evaluate.ts";
-import type { NodeId } from "./tree.ts";
+import { dependenciesOf } from "./tree.ts";
+import type { NodeId, TreeNode } from "./tree.ts";
 
 // Results that work on any tree and any node (PRD 04: break-even for every
 // lever, and the levers ranked by how much they move the result).
@@ -151,6 +152,38 @@ function resultWith(
 ): Decimal {
   const result: TreeResult = evaluateTree(checked, withInput(baseInputs, input, value), horizonMonths);
   return valueIn(result, resultNode, resultMonth);
+}
+
+// ---------- Which inputs can move a result ----------
+
+// The inputs a node reads, directly or through other nodes (founder,
+// 2026-12-02). Read from the tree's structure, not from the numbers: an
+// input outside this set can never move the node, whatever its value, so a
+// chart of the node shows only these. (A swing of zero could also mean a
+// range with equal ends.)
+export function inputsFeeding(checked: CheckedTree, node: NodeId): Set<NodeId> {
+  const byId: Map<NodeId, TreeNode> = new Map<NodeId, TreeNode>();
+  for (const item of checked.tree.nodes) {
+    byId.set(item.id, item);
+  }
+  const inputs: Set<NodeId> = new Set<NodeId>();
+  const seen: Set<NodeId> = new Set<NodeId>();
+  const waiting: NodeId[] = [node];
+  while (waiting.length > 0) {
+    const id: NodeId | undefined = waiting.pop();
+    const current: TreeNode | undefined = id === undefined ? undefined : byId.get(id);
+    if (current === undefined || seen.has(current.id)) {
+      continue;
+    }
+    seen.add(current.id);
+    if (current.operation.kind === "input") {
+      inputs.add(current.id);
+    }
+    for (const read of dependenciesOf(current.operation)) {
+      waiting.push(read);
+    }
+  }
+  return inputs;
 }
 
 // A copy of the inputs with one value replaced; the original is untouched.

@@ -52,11 +52,13 @@ export const FALLBACK_LEVER_LINKS: LeverLinkProposal[] = [
   {
     kind: "lever-link",
     lever: "monthlyRetention",
+    direction: "up",
     why: "Paying by chat is the reason the case expects feature users to stay longer.",
   },
   {
     kind: "lever-link",
     lever: "costToServePerUser",
+    direction: "up",
     why: "AI conversations and fraud and error losses add to what each Pix-by-chat user costs.",
   },
 ];

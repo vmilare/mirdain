@@ -118,8 +118,8 @@
     "journey": "Journey",
     "step": {
       "brief": "Brief",
-      "lever-map": "Lever map",
-      "ideation": "Ideation",
+      "lever-map": "Value drivers",
+      "ideation": "Value sizing",
       "pitch": "Pitch",
       "approved": "Approved"
     },
@@ -138,9 +138,9 @@
     "blocker": {
       "answer": "Answer “{{question}}”",
       "bar": "Set the bar: the company's, or an estimate for this feature",
-      "proposals_one": "Accept or reject the analyst's lever proposal",
-      "proposals_other": "Accept or reject the analyst's {{count}} lever proposals",
-      "noLink": "Link at least one lever to this feature",
+      "proposals_one": "Confirm or reject the proposal on the value drivers",
+      "proposals_other": "Confirm or reject the {{count}} proposals on the value drivers",
+      "noLink": "Confirm at least one key metric this feature improves",
       "cards_one": "Adopt or dismiss the analyst's card",
       "cards_other": "Adopt or dismiss the analyst's {{count}} cards",
       "caseMissing_one": "Give the case its missing assumption",
@@ -148,7 +148,7 @@
       "targets": "Pick at least one metric this feature aims to improve"
     },
     "coming": {
-      "pitch": "The pitch comes after ideation: the case page and the Excel sheet for the CFO (PRD 06).",
+      "pitch": "The pitch comes after value sizing: the case page and the Excel sheet for the CFO (PRD 06).",
       "approved": "The CFO's approval is recorded with the pitch (PRD 06)."
     },
     "record": {
@@ -174,7 +174,7 @@
       "evidence": "finding, as evidence for {{assumption}}",
       "gap": "risk: {{title}}",
       "range": "range for {{lever}}: {{low}} to {{high}}",
-      "link": "link to {{lever}}",
+      "link": "{{lever}} {{direction}}",
       "insight": "analyst card: {{title}}",
       "values": "values for {{assumption}}",
       "gapClosed": "Closed the gap “{{title}}”",
@@ -329,8 +329,8 @@
     "manual": "entered by hand",
     "AI suggestion": "AI suggestion",
     "import": "imported",
-    "lever map": "from the lever map",
-    "ideation": "kept in ideation"
+    "lever map": "from the value drivers",
+    "ideation": "kept in value sizing"
   },
   "evidenceType": {
     "guess": "Our guess",
@@ -360,8 +360,8 @@
       "evidence": "Evidence for an assumption",
       "insight": "Item for the case",
       "gap": "Something still missing",
-      "lever-range": "A range for a lever",
-      "lever-link": "A lever the feature moves"
+      "lever-range": "A range for a key metric",
+      "lever-link": "A key metric the feature moves"
     },
     "why": "Why it matters",
     "screenRequest": "Asks for one more screen: {{step}}. It would change: {{assumption}}.",
@@ -503,12 +503,12 @@
         "body": "The PM answers a few short questions: customer, need, value proposition, the ask and the bar. Rough answers are fine."
       },
       "map": {
-        "title": "Lever map",
-        "body": "The product's value levers, ranked by how much they move the result, with the ones the feature touches highlighted."
+        "title": "Value drivers",
+        "body": "The product's key metrics, ranked by how much they move the result, and the ones the feature moves, up or down, confirmed by the PM."
       },
       "iterate": {
-        "title": "Iterate",
-        "body": "An AI analyst brings analogues, ranges, risks and CFO questions. The PM adopts, adapts or dismisses each one, seeing its effect on the numbers first."
+        "title": "Value sizing",
+        "body": "An AI analyst brings analogues, ranges and risks for each driver. The PM adopts, adapts or dismisses each one, seeing its effect on the numbers first."
       },
       "defend": {
         "title": "Defend",
@@ -754,7 +754,7 @@
       "riskSave": "Add the risk"
     },
     "cancel": "Cancel",
-    "tabLevers": "Lever map",
+    "tabLevers": "Value drivers",
     "saving": "Saving…"
   },
   "goals": {
@@ -779,17 +779,15 @@
       "interchangeRate": "Interchange rate",
       "costToServePerUser": "Cost to serve per user (monthly)",
       "customerAcquisitionCost": "Customer acquisition cost (CAC)",
-      "revenueTaxRate": "Tax on revenue"
+      "revenueTaxRate": "Tax on revenue",
+      "fixedCostsPerMonth": "Fixed costs (monthly)",
+      "incomeTaxRate": "Tax on profit (IRPJ, CSLL)"
     }
   },
   "levers": {
-    "title": "Where {{product}}'s value comes from",
-    "subtitle": "Each lever moved across its plausible range, the others held at today's value: the change in the product's contribution over the next {{months}} months (today {{today}}). Computed by the model.",
     "cantRun": "The map can't run yet: some levers have no value.",
     "noProfile": "Values come from the product's figures entered in the app. Company setup will replace them with a signed profile.",
     "missing": "No value yet for: {{levers}}.",
-    "listTitle": "The levers, ranked",
-    "listSub": "Open a lever for its source, owner and confidence. A range with no source is a guess: ask the analyst for a benchmark before trusting the order.",
     "label": {
       "company": "Company",
       "domain": "Domain",
@@ -797,6 +795,7 @@
     },
     "origin": {
       "benchmark": "Benchmark",
+      "estimate": "PM's estimate",
       "history": "12-month history",
       "default": "No source (±10%)"
     },
@@ -812,10 +811,98 @@
       "ends": "Contribution at each end"
     },
     "moves": "This feature moves it: {{why}}",
-    "proposalsTitle": "The analyst proposes",
-    "proposalsSub": "Benchmark ranges and the levers this feature moves. Nothing changes on the map until you accept.",
     "accept": "Accept",
-    "reject": "Reject"
+    "reject": "Reject",
+    "panel": {
+      "metrics": {
+        "eyebrow": "Value drivers",
+        "title": "What makes {{product}} succeed?",
+        "lead": "Each key metric moved from the low to the high end of its plausible range, the others held at today's value. Each row is the band the result can land in, added up over {{months}} months. The wider a row, the more that metric matters. Computed by the model."
+      },
+      "impact": {
+        "eyebrow": "The feature's impact",
+        "title": "Which of these will this feature move, and which way?",
+        "lead": "Confirm or reject each hypothesis: from your goal, from the analyst, or your own. At least one must help the result; the ones that hurt it belong in the case too."
+      },
+      "ranges": {
+        "eyebrow": "The ranges",
+        "title": "Are these ranges right?",
+        "lead": "Sourced ranges the analyst found. Accepted, they replace the range on the map."
+      },
+      "list": {
+        "eyebrow": "All key metrics",
+        "title": "Where do these numbers come from?",
+        "lead": "Open a metric for its source, owner and confidence. A range with no source is a guess: edit it with what you know, or ask the analyst for a benchmark."
+      }
+    },
+    "direction": {
+      "up": "goes up",
+      "down": "goes down"
+    },
+    "effect": {
+      "helps": "helps the result",
+      "hurts": "hurts the result",
+      "neutral": "doesn't change the result"
+    },
+    "proposedBy": "Proposed by {{who}}",
+    "confirmedBy": "Confirmed by {{name}} on {{date}}",
+    "noHypotheses": "No hypotheses yet. Ask your Claude to read the brief, or add one below.",
+    "confirm": "Confirm",
+    "add": {
+      "button": "Add a driver",
+      "metric": "Key metric",
+      "direction": "Which way",
+      "why": "Why",
+      "whyPlaceholder": "e.g. A clearer confirmation means fewer seniors give up and leave.",
+      "save": "Add the driver",
+      "preview": "That {{effect}}."
+    },
+    "chart": {
+      "contribution": {
+        "title": "Contribution margin",
+        "lead": "Net revenue minus cost to serve and acquisition, over {{months}} months. Today {{today}}."
+      },
+      "low": "Low end of the range",
+      "high": "High end of the range",
+      "readout": "{{lever}}: at {{low}} it gives {{atLow}}; at {{high}}, {{atHigh}}. Point at a bar to read another.",
+      "today": "Today",
+      "netProfit": {
+        "title": "Net profit",
+        "lead": "The contribution minus the product's fixed costs and the tax on profit, over {{months}} months. Today {{today}}."
+      },
+      "notIn": "Not part of it, so not shown: {{levers}}."
+    },
+    "horizon": {
+      "label": "Time frame",
+      "option": "{{months}} months"
+    },
+    "column": {
+      "metric": "Metric",
+      "label": "Type",
+      "today": "Today",
+      "low": "Low end",
+      "high": "High end",
+      "rangeFrom": "Range from",
+      "contribution": "Contribution, {{months}} months",
+      "netProfit": "Net profit, {{months}} months",
+      "notPart": "Not part of it"
+    },
+    "range": {
+      "edit": "Edit range",
+      "help": "Today it's {{today}}; the range must include it. Type rates as percentages.",
+      "why": "Where does this range come from?",
+      "whyPlaceholder": "e.g. Our last two retention campaigns moved it between 98.2% and 99%",
+      "save": "Save range",
+      "cancel": "Cancel",
+      "notNumber": "Type each end as a number."
+    },
+    "suggested": {
+      "tag": "Suggested",
+      "notInFigures": "Not in the product's figures: a standard value until company setup."
+    },
+    "figures": {
+      "from": "From the figures: {{figures}}"
+    }
   },
   "ideation": {
     "strip": {
@@ -839,9 +926,9 @@
     "template": "The P&L uses the standard template's lines until company setup signs the company's own.",
     "bet": {
       "title": "The feature's bet",
-      "sub": "Drag a value to see the case move. Each assumption sits under the lever of the business it moves.",
+      "sub": "Drag a value to see the case move. Each assumption sits under the value driver it moves.",
       "investment": "The feature's investment",
-      "linked": "linked on the lever map",
+      "linked": "a confirmed value driver",
       "fixed": "the same in every scenario",
       "keep": "Keep this value",
       "keepReason": "Why keep {{value}}?",
@@ -852,8 +939,8 @@
       "was": "saved: {{value}}"
     },
     "business": {
-      "title": "The business, from the lever map",
-      "sub": "Read-only here. To change one, reopen the lever map."
+      "title": "The business, from the value drivers",
+      "sub": "Read-only here. To change one, reopen the value drivers."
     },
     "scenarios": {
       "title": "Three scenarios",
@@ -898,7 +985,7 @@
       "adoptAdapted": "Adopt with these values",
       "adopted": "Adopted by {{name}} on {{date}}",
       "dismissed": "Dismissed by {{name}} on {{date}}",
-      "noLongerApplies": "This number now comes from the lever map; propose a range there instead. This card can only be dismissed.",
+      "noLongerApplies": "This number now comes from the value drivers; propose a range there instead. This card can only be dismissed.",
       "proposedBy": "{{who}} · {{date}}",
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}"
     },

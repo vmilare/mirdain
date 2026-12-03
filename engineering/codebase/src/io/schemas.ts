@@ -11,7 +11,7 @@ import type { ImplementationStep, IsoMonth, MetricCardName, MetricKey, ProductKi
 import { IMPLEMENTATION_STEPS, METRIC_CARD_NAMES } from "../domain/portfolio.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import { isLeverId } from "../domain/levers.ts";
-import type { LeverId } from "../domain/levers.ts";
+import type { LeverDirection, LeverId } from "../domain/levers.ts";
 import type { BriefQuestion } from "../domain/brief.ts";
 import type {
   AssumptionValuesProposal,
@@ -176,9 +176,12 @@ const leverRangeProposalSchema: z.ZodType<LeverRangeProposal, unknown> = z.objec
   why: requiredTextSchema,
 });
 
+export const leverDirectionSchema: z.ZodType<LeverDirection> = z.enum(["up", "down"]);
+
 const leverLinkProposalSchema: z.ZodType<LeverLinkProposal> = z.object({
   kind: z.literal("lever-link"),
   lever: leverIdSchema,
+  direction: leverDirectionSchema,
   why: requiredTextSchema,
 });
 

@@ -7,7 +7,7 @@ import type { ProductDetails, User } from "../domain/portfolio.ts";
 import type { SuggestionStatus } from "../domain/suggestion.ts";
 import { actualsTemplate, assumptionsTemplate, exportCaseWorkbook, parseActualsImport, parseAssumptionsImport } from "../io/excel.ts";
 import type { ImportedAssumption, ReportLanguage } from "../io/excel.ts";
-import { assumptionKeySchema, briefQuestionSchema } from "../io/schemas.ts";
+import { assumptionKeySchema, briefQuestionSchema, leverIdSchema } from "../io/schemas.ts";
 import type { BriefQuestion } from "../domain/brief.ts";
 import type { ActualEntry } from "../model/actuals.ts";
 import { ModelInputError } from "../model/checks.ts";
@@ -47,6 +47,8 @@ import {
 import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts";
 import { getBrief, saveBriefAnswer, saveTargetMetrics } from "../service/brief-service.ts";
 import { getLeverMap } from "../service/lever-map-service.ts";
+import { addDriver, setRange } from "../service/value-driver-service.ts";
+import type { LeverId } from "../domain/levers.ts";
 import { addRisk, answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
 import { advanceFeature, checkCurrentStep } from "../service/journey-service.ts";
@@ -73,6 +75,8 @@ import {
   newUserSchema,
   noteGapSchema,
   addRiskSchema,
+  addDriverSchema,
+  setRangeSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -81,6 +85,7 @@ import {
   saveAnswerSchema,
   saveTargetsSchema,
   uploadQuerySchema,
+  monthsQuerySchema,
   statusQuerySchema,
   valuationSchema,
 } from "./requests.ts";
@@ -93,6 +98,8 @@ import type {
   MoveAttachmentRequest,
   NoteGapRequest,
   AddRiskRequest,
+  AddDriverRequest,
+  SetRangeRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
@@ -339,7 +346,8 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
 
   // PRD 04: the feature's lever map, ranked by the model.
   app.get("/api/features/:id/levers", (request: Request, response: Response): void => {
-    response.json(getLeverMap(database, String(request.params.id)));
+    const months: number = monthsQuerySchema.parse(request.query.months);
+    response.json(getLeverMap(database, String(request.params.id), months));
   });
 
   // R7, R9: what's still missing, and closing an accepted gap.
@@ -353,6 +361,24 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     const suggestionId: number = idParamSchema.parse(request.params.suggestionId);
     const found: AppliedFinding = applyGapSchema.parse(request.body);
     response.json(applyGapToCase(database, String(request.params.id), suggestionId, found, response.locals.user, today()));
+  });
+
+  // A value driver the PM already sees, confirmed at once.
+  app.post("/api/features/:id/drivers", signed, (request: Request, response: SignedResponse): void => {
+    const body: AddDriverRequest = addDriverSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    addDriver(database, id, body.lever, body.direction, body.why, response.locals.user, today());
+    response.json(getLeverMap(database, id));
+  });
+
+  // The PM's own range for one of the product's key metrics (founder,
+  // 2026-12-02).
+  app.put("/api/features/:id/ranges/:lever", signed, (request: Request, response: SignedResponse): void => {
+    const lever: LeverId = leverIdSchema.parse(request.params.lever);
+    const body: SetRangeRequest = setRangeSchema.parse(request.body);
+    const id: string = String(request.params.id);
+    setRange(database, id, lever, body.low, body.high, body.why, response.locals.user, today());
+    response.json(getLeverMap(database, id));
   });
 
   // A risk the PM already sees, straight onto the brief's list of risks.

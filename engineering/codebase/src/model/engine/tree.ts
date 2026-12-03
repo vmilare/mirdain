@@ -113,6 +113,17 @@ export interface TrailingTwelveOperation {
   of: NodeId;
 }
 
+// 0 before `start`; from it on, the share of the way to 1 after a
+// `months`-long ramp: month start gives 1/months, month start + months − 1
+// gives 1, and it stays 1 after. A ramp of 0 months is 1 from `start` on (a
+// step). How a feature reaches its users and how a new behaviour settles
+// (PRD 05, R23).
+export interface RampOperation {
+  kind: "ramp";
+  start: NodeId;
+  months: NodeId;
+}
+
 export type Operation =
   | InputOperation
   | ConstantOperation
@@ -127,7 +138,8 @@ export type Operation =
   | InMonthOperation
   | CumulativeOperation
   | PresentValueOperation
-  | TrailingTwelveOperation;
+  | TrailingTwelveOperation
+  | RampOperation;
 
 export type OperationKind = Operation["kind"];
 
@@ -177,13 +189,55 @@ export function dependenciesOf(operation: Operation): NodeId[] {
       return [operation.of];
     case "present-value":
       return [operation.of, operation.ratePerMonth];
+    case "ramp":
+      return [operation.start, operation.months];
+    default:
+      return unreachableOperation(operation);
+  }
+}
+
+// The same operation reading other nodes: every node id it reads goes
+// through `rename`. Used to copy a tree under new names (a feature's case
+// holds the product's tree twice, "without" and "with"; PRD 05, R17).
+// Constants and inputs read nothing, so they come back as they were.
+export function renameReads(operation: Operation, rename: (id: NodeId) => NodeId): Operation {
+  switch (operation.kind) {
+    case "input":
+    case "constant":
+      return operation;
+    case "sum":
+      return { kind: "sum", terms: operation.terms.map(rename) };
+    case "product":
+      return { kind: "product", factors: operation.factors.map(rename) };
+    case "difference":
+      return { kind: "difference", from: rename(operation.from), subtract: rename(operation.subtract) };
+    case "quotient":
+      return { kind: "quotient", dividend: rename(operation.dividend), divisor: rename(operation.divisor) };
+    case "trend":
+      return { kind: "trend", start: rename(operation.start), slopePerMonth: rename(operation.slopePerMonth) };
+    case "compound":
+      return { kind: "compound", startValue: rename(operation.startValue), rate: rename(operation.rate) };
+    case "stock":
+      return { kind: "stock", startValue: rename(operation.startValue), rate: rename(operation.rate), inflow: rename(operation.inflow) };
+    case "switch-at":
+      return { kind: "switch-at", month: rename(operation.month), before: rename(operation.before), after: rename(operation.after) };
+    case "in-month":
+      return { kind: "in-month", month: rename(operation.month), value: rename(operation.value) };
+    case "cumulative":
+      return { kind: "cumulative", of: rename(operation.of) };
+    case "trailing-12":
+      return { kind: "trailing-12", of: rename(operation.of) };
+    case "present-value":
+      return { kind: "present-value", of: rename(operation.of), ratePerMonth: rename(operation.ratePerMonth) };
+    case "ramp":
+      return { kind: "ramp", start: rename(operation.start), months: rename(operation.months) };
     default:
       return unreachableOperation(operation);
   }
 }
 
 // If every kind above has its case, `operation` can't be anything here, and
-// TypeScript gives it the type `never`. Add a fourteenth operation without a
+// TypeScript gives it the type `never`. Add an operation without a
 // case, and this call stops compiling: the checker points at the switch we
 // forgot. The throw only runs if bad data slips past the types at runtime.
 function unreachableOperation(operation: never): never {

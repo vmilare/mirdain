@@ -368,6 +368,48 @@ describe("the brief (PRD 03)", (): void => {
   });
 });
 
+describe("value drivers the PM adds (decision log, 2026-11-30)", (): void => {
+  it("refuses Finance, nobody, an unknown metric and a direction that isn't up or down", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const fromCarla: Response = await sendAs(CARLA, "POST", "/api/features/pix/drivers", { lever: "monthlyRetention", direction: "up", why: "x" });
+    const fromNobody: Response = await sendAs(null, "POST", "/api/features/pix/drivers", { lever: "monthlyRetention", direction: "up", why: "x" });
+    const unknown: Response = await send("POST", "/api/features/pix/drivers", { lever: "happiness", direction: "up", why: "x" });
+    const sideways: Response = await send("POST", "/api/features/pix/drivers", { lever: "monthlyRetention", direction: "sideways", why: "x" });
+
+    expect([fromCarla.status, fromNobody.status, unknown.status, sideways.status]).toEqual([403, 401, 400, 400]);
+  });
+});
+
+describe("the value drivers' time frame (decision log, 2026-12-02)", (): void => {
+  it("reads 6, 12, 24 or 36 months, 36 by default, and refuses any other", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const plain: Response = await send("GET", "/api/features/pix/levers", undefined);
+    const year: Response = await send("GET", "/api/features/pix/levers?months=12", undefined);
+    const seven: Response = await send("GET", "/api/features/pix/levers?months=7", undefined);
+    const words: Response = await send("GET", "/api/features/pix/levers?months=lots", undefined);
+
+    expect(await plain.json()).toMatchObject({ horizonMonths: 36 });
+    expect(await year.json()).toMatchObject({ horizonMonths: 12 });
+    expect([seven.status, words.status]).toEqual([400, 400]);
+  });
+});
+
+describe("a range the PM sets (decision log, 2026-12-02)", (): void => {
+  it("refuses Finance, nobody, an unknown metric and words for numbers", async (): Promise<void> => {
+    await send("POST", "/api/products", { name: "Digital account", description: "" });
+    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
+    const range: { low: string; high: string; why: string } = { low: "0.006", high: "0.008", why: "Card schedule" };
+    const fromCarla: Response = await sendAs(CARLA, "PUT", "/api/features/pix/ranges/interchangeRate", range);
+    const fromNobody: Response = await sendAs(null, "PUT", "/api/features/pix/ranges/interchangeRate", range);
+    const unknown: Response = await send("PUT", "/api/features/pix/ranges/happiness", range);
+    const words: Response = await send("PUT", "/api/features/pix/ranges/interchangeRate", { low: "low", high: "0.008", why: "Card schedule" });
+
+    expect([fromCarla.status, fromNobody.status, unknown.status, words.status]).toEqual([403, 401, 400, 400]);
+  });
+});
+
 describe("risks the PM adds (decision log, 2026-11-30)", (): void => {
   it("adds a risk signed by the PM, and refuses Finance, nobody and an empty why", async (): Promise<void> => {
     await send("POST", "/api/products", { name: "Digital account", description: "" });

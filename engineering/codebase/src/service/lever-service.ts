@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
-import { isLeverId, LEVERS } from "../domain/levers.ts";
+import { isLeverId, LEVER_FIGURES, LEVERS } from "../domain/levers.ts";
 import type { AcceptedRange, Lever, LeverId, LeverRange } from "../domain/levers.ts";
+import type { Confidence } from "../domain/assumption.ts";
 import type { IsoMonth, MetricInput, MetricKey } from "../domain/portfolio.ts";
 import { decimalFromString, ONE, ZERO } from "../model/decimal.ts";
 import type { Decimal } from "../model/decimal.ts";
@@ -14,10 +15,46 @@ import { NotFoundError } from "./errors.ts";
 // is derived from the product's stored figures and the ranges the PM
 // accepted; nothing about the levers is saved.
 
-// Until company setup (PRD 02) signs a profile, the tax on revenue comes
-// from the standard template: PIS/COFINS and ISS on a payment institution's
-// revenue (R7).
-const STANDARD_TAX_RATE: Decimal = decimalFromString("0.1125");
+// Levers the product's figures don't record. Until company setup (PRD 02)
+// signs a profile, each takes a standard value (R7): the taxes from the
+// standard template for a payment institution; the fixed costs, which only
+// the company knows, a fictional demo figure (founder, 2026-12-02).
+interface StandardValue {
+  value: Decimal;
+  source: string;
+  owner: string;
+  confidence: Confidence;
+}
+
+const STANDARD_VALUES: Map<LeverId, StandardValue> = new Map<LeverId, StandardValue>([
+  [
+    "revenueTaxRate",
+    {
+      value: decimalFromString("0.1125"),
+      source: "Standard template: PIS/COFINS and ISS on revenue, until company setup",
+      owner: "Standard template",
+      confidence: "medium",
+    },
+  ],
+  [
+    "incomeTaxRate",
+    {
+      value: decimalFromString("0.34"),
+      source: "Standard template: IRPJ (25%) and CSLL (9%) on profit, until company setup",
+      owner: "Standard template",
+      confidence: "medium",
+    },
+  ],
+  [
+    "fixedCostsPerMonth",
+    {
+      value: decimalFromString("28000000"),
+      source: "Demo figure (fictional): the product's people, platform and overhead, until company setup",
+      owner: "Standard template",
+      confidence: "low",
+    },
+  ],
+]);
 
 // When the history never moved (interchange, capped by regulation), it says
 // nothing about what's plausible, so the default ±10% takes over (PRD 04,
@@ -100,7 +137,9 @@ function seriesOf(id: LeverId, months: [IsoMonth, Month][]): Point[] {
     case "customerAcquisitionCost":
       return cacSeries(months);
     case "revenueTaxRate":
-      // No figure: the standard template's (buildLever).
+    case "incomeTaxRate":
+    case "fixedCostsPerMonth":
+      // No figure: a standard value (buildLever).
       return [];
   }
 }
@@ -190,18 +229,21 @@ function cacSeries(months: [IsoMonth, Month][]): Point[] {
 
 function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null): Lever | null {
   const fraction: boolean = LEVERS[id].unit === "fraction";
-  if (id === "revenueTaxRate") {
+  const standard: StandardValue | undefined = STANDARD_VALUES.get(id);
+  if (standard !== undefined) {
     return {
       id: id,
       label: LEVERS[id].label,
       unit: LEVERS[id].unit,
-      value: STANDARD_TAX_RATE,
-      source: "Standard template: PIS/COFINS and ISS on revenue, until company setup",
-      owner: "Standard template",
-      confidence: "medium",
+      value: standard.value,
+      source: standard.source,
+      owner: standard.owner,
+      confidence: standard.confidence,
       asOf: null,
       enteredOn: null,
-      range: rangeFor(STANDARD_TAX_RATE, [], accepted, fraction),
+      range: rangeFor(standard.value, [], accepted, fraction),
+      figures: [],
+      suggested: true,
     };
   }
   const today: Point | undefined = series[series.length - 1];
@@ -220,10 +262,13 @@ function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null
     asOf: today.month,
     enteredOn: today.from.enteredOn,
     range: rangeFor(today.value, series, accepted, fraction),
+    figures: LEVER_FIGURES[id],
+    suggested: false,
   };
 }
 
-// R2b, in order: an accepted benchmark; else the history's low and high,
+// R2b, in order: a range the PM set (an accepted benchmark, or their own
+// estimate, which is only as sure as a guess); else the history's low and high,
 // when it moved; else ±10%, unsourced, kept between 0 and 1 for a fraction
 // (a retention can't pass 100%).
 export function rangeFor(today: Decimal, series: Point[], accepted: AcceptedRange | null, fraction: boolean): LeverRange {
@@ -231,9 +276,9 @@ export function rangeFor(today: Decimal, series: Point[], accepted: AcceptedRang
     return {
       low: accepted.low,
       high: accepted.high,
-      origin: "benchmark",
+      origin: accepted.origin,
       source: accepted.source,
-      confidence: "medium",
+      confidence: accepted.origin === "benchmark" ? "medium" : "low",
       acceptedBy: accepted.acceptedBy,
       acceptedOn: accepted.acceptedOn,
     };

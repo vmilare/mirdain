@@ -117,14 +117,17 @@ first, so the original journey stays whole:
 3. Named scenarios (05 R9), market levers (04 R5), the dashboard (06 R3),
    freeze in the pitch (06 R8).
 4. The logic level of the company profile (02), current projects (01).
+   Then the rest of company setup (02): cash burn and runway (R11),
+   the profile's structure and parameters with reconciliation, then
+   registration and goals (moved
+   here on 2026-12-02 to make room for value sizing's goals with evidence; until then
+   the standard template and the product figures stand in).
 5. Effect preview on cards (05 R8), the "what's missing" list (03 R7),
    login (01 R1, back to today's name picker).
 
 Never cut: the marketing website, access management (01 R15),
-implementation status (01 R16), cash burn and runway (02 R11), the
-registration and goals, structure and parameters of the
-profile with reconciliation, the brief's core, the ranked lever map, the
-analyst cards with live what-if, the case page and the Excel sheet.
+implementation status (01 R16), the brief's core, the ranked lever map, the
+analyst cards with live what-if, value sizing's goals with evidence (05 R12-R20), the case page and the Excel sheet.
 
 ## 7. How we iterate
 

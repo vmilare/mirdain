@@ -255,6 +255,8 @@ const SCHEMA: string = `
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     product_id    TEXT NOT NULL REFERENCES products(id),
     lever         TEXT NOT NULL,
+    -- benchmark (the analyst's, accepted) or estimate (the PM's own).
+    origin        TEXT NOT NULL,
     low           TEXT NOT NULL,
     high          TEXT NOT NULL,
     source        TEXT NOT NULL,
@@ -267,6 +269,8 @@ const SCHEMA: string = `
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     feature_id    TEXT NOT NULL REFERENCES features(id),
     lever         TEXT NOT NULL,
+    -- "up" or "down": which way the feature moves the metric.
+    direction     TEXT NOT NULL,
     why           TEXT NOT NULL,
     accepted_on   TEXT NOT NULL,
     accepted_by   TEXT NOT NULL
@@ -290,7 +294,9 @@ const SCHEMA: string = `
 // (status_changes.reason).
 // Version 7 (2026-11-30): the idea step merged into the brief, so a file
 // holding a move to "idea" must be rebuilt.
-export const SCHEMA_VERSION: number = 7;
+// Version 8 (2026-11-30): a value driver says which way the feature moves
+// its metric (lever_links.direction, and the proposals' payload).
+export const SCHEMA_VERSION: number = 9;
 
 // Thrown when a database file doesn't match this version of the code.
 export class OutdatedDatabaseError extends Error {

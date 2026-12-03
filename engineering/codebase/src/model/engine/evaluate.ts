@@ -12,6 +12,7 @@ import {
   computePresentValue,
   computeProduct,
   computeQuotient,
+  computeRamp,
   computeSum,
   computeSwitchAt,
   computeTrailingTwelve,
@@ -113,6 +114,8 @@ function computeNode(node: TreeNode, inputs: InputValues, read: ReadSeries, mont
       return computePresentValue(operation, read, months);
     case "trailing-12":
       return computeTrailingTwelve(operation, read, months);
+    case "ramp":
+      return computeRamp(operation, read, months);
     default:
       return unreachableOperation(operation);
   }

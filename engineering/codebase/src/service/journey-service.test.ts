@@ -13,6 +13,9 @@ import { ConflictError } from "./errors.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { advanceFeature, checkCurrentStep } from "./journey-service.ts";
 import { getFeatureStatus } from "./status-service.ts";
+import type { Suggestion } from "../domain/suggestion.ts";
+import { listSuggestions } from "../storage/suggestions.ts";
+import { FROM_THE_GOAL, addDriver } from "./value-driver-service.ts";
 
 const PIX: string = "pix-through-the-chatbot";
 const CASE: string = "taruma-pix-chatbot";
@@ -56,7 +59,7 @@ function blockers(): StepBlocker[] {
 }
 
 function proposeLink(lever: "monthlyRetention" | "costToServePerUser"): number {
-  return proposeSuggestion(database, CASE, { kind: "lever-link", lever: lever, why: "Paying by chat keeps users" }, "Claude (MCP)", TODAY).id;
+  return proposeSuggestion(database, CASE, { kind: "lever-link", lever: lever, direction: "up", why: "Paying by chat keeps users" }, "Claude (MCP)", TODAY).id;
 }
 
 describe("the brief step", (): void => {
@@ -87,25 +90,49 @@ describe("the brief step", (): void => {
   });
 });
 
-describe("the lever map step", (): void => {
+describe("the value drivers step (the lever map; decision log, 2026-11-30)", (): void => {
   beforeEach((): void => {
     finishTheBrief();
     advanceFeature(database, PIX, ANA, TODAY);
   });
 
-  it("needs at least one lever linked to the feature", (): void => {
+  // The brief's goal (churned users) proposes monthly retention, going up.
+  function goalProposal(): Suggestion {
+    const found: Suggestion | undefined = listSuggestions(database, CASE, "pending").find(
+      (suggestion: Suggestion): boolean => suggestion.payload.kind === "lever-link",
+    );
+    if (found === undefined) {
+      throw new Error("The goal proposed nothing");
+    }
+    return found;
+  }
+
+  it("starts with the drivers the brief's goal points to, signed by the app and waiting for the PM", (): void => {
+    expect(goalProposal()).toMatchObject({
+      proposedBy: FROM_THE_GOAL,
+      payload: { kind: "lever-link", lever: "monthlyRetention", direction: "up" },
+    });
+    expect(blockers()).toEqual([{ kind: "pending-lever-proposals", count: 1 }, { kind: "no-lever-link" }]);
+  });
+
+  it("needs a confirmed driver that helps the result: one that only hurts isn't enough", (): void => {
+    rejectSuggestion(database, goalProposal().id, "Ana Souza", TODAY);
+    const hurts: number = proposeLink("costToServePerUser");
+    acceptSuggestion(database, hurts, { owner: "Ana Souza", decidedBy: "Ana Souza" }, TODAY);
     expect(blockers()).toEqual([{ kind: "no-lever-link" }]);
     expect((): void => {
       advanceFeature(database, PIX, ANA, TODAY);
     }).toThrow(ConflictError);
+
+    addDriver(database, PIX, "monthlyRetention", "up", "Seniors who send Pix alone stay", ANA, TODAY);
+    expect(blockers()).toEqual([]);
   });
 
-  it("waits until every lever proposal is accepted or rejected", (): void => {
-    const kept: number = proposeLink("monthlyRetention");
+  it("waits until every proposal is confirmed or rejected", (): void => {
     const dropped: number = proposeLink("costToServePerUser");
     expect(blockers()).toEqual([{ kind: "pending-lever-proposals", count: 2 }, { kind: "no-lever-link" }]);
 
-    acceptSuggestion(database, kept, { owner: "Ana Souza", decidedBy: "Ana Souza" }, TODAY);
+    acceptSuggestion(database, goalProposal().id, { owner: "Ana Souza", decidedBy: "Ana Souza" }, TODAY);
     expect(blockers()).toEqual([{ kind: "pending-lever-proposals", count: 1 }]);
 
     rejectSuggestion(database, dropped, "Ana Souza", TODAY);

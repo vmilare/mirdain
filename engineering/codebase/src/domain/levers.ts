@@ -1,6 +1,6 @@
 import type { Confidence, IsoDate } from "./assumption.ts";
 import type { Decimal } from "../model/decimal.ts";
-import type { IsoMonth } from "./portfolio.ts";
+import type { IsoMonth, MetricKey } from "./portfolio.ts";
 
 // ---- The value levers of a product (PRD 04) ----
 //
@@ -38,7 +38,30 @@ export const LEVERS = {
   costToServePerUser: { label: "company", unit: "brl" },
   customerAcquisitionCost: { label: "company", unit: "brl" },
   revenueTaxRate: { label: "domain", unit: "fraction" },
+  // Below the contribution, for net profit (founder, 2026-12-02): the
+  // product's fixed costs (people, platform, overhead) and the tax on profit.
+  fixedCostsPerMonth: { label: "company", unit: "brl" },
+  incomeTaxRate: { label: "domain", unit: "fraction" },
 } as const satisfies Record<string, LeverDefinition>;
+
+// The product figures each lever is computed from (founder, 2026-12-02), so
+// the PM can relate every key metric to the financial information entered
+// for the product. A lever no figure records has none: its value is
+// suggested (a standard template or a demo figure) until company setup.
+export const LEVER_FIGURES: Record<keyof typeof LEVERS, MetricKey[]> = {
+  monthlyRetention: ["activeUsers", "churnedUsers"],
+  retentionTrendPerMonth: ["activeUsers", "churnedUsers"],
+  newUsersPerMonth: ["newUsers"],
+  averageBalancePerUser: ["averageBalance"],
+  monthlyYieldKeptOnBalances: ["yieldKept"],
+  cardSpendPerUser: ["cardSpend"],
+  interchangeRate: ["interchangeRate"],
+  costToServePerUser: ["costToServe", "activeUsers"],
+  customerAcquisitionCost: ["acquisitionSpend", "newUsers"],
+  revenueTaxRate: [],
+  fixedCostsPerMonth: [],
+  incomeTaxRate: [],
+};
 
 // `keyof typeof LEVERS`: `typeof` turns the object into its type, `keyof`
 // takes that type's keys. So the union of lever ids is read from the
@@ -51,8 +74,14 @@ export function isLeverId(text: string): text is LeverId {
   return Object.hasOwn(LEVERS, text);
 }
 
-// Where a lever's range comes from, in order of preference (PRD 04, R2b).
-export type RangeOrigin = "benchmark" | "history" | "default";
+// Where a lever's range comes from, in order of preference (PRD 04, R2b):
+// a range the PM set (a benchmark the analyst found, or the PM's own
+// estimate, founder 2026-12-02), else the product's history, else ±10%.
+export type RangeOrigin = "benchmark" | "estimate" | "history" | "default";
+
+// The two kinds of range the PM sets: one the analyst sourced and the PM
+// accepted, or the PM's own, typed on the value drivers screen.
+export type SetRangeOrigin = "benchmark" | "estimate";
 
 export interface LeverRange {
   low: Decimal;
@@ -81,15 +110,46 @@ export interface Lever {
   asOf: IsoMonth | null;
   enteredOn: IsoDate | null;
   range: LeverRange;
+  // The product figures it's computed from (LEVER_FIGURES); empty for a
+  // suggested lever, whose value no figure entered for the product gives.
+  figures: MetricKey[];
+  suggested: boolean;
 }
 
-// A benchmark range the PM accepted for a product's lever. Only ever added;
-// the newest is current (core principle 2).
+// A range the PM set for a product's lever: an analyst's benchmark they
+// accepted, or their own estimate. Only ever added; the newest is current
+// (core principle 2).
 export interface AcceptedRange {
   lever: LeverId;
+  origin: SetRangeOrigin;
   low: Decimal;
   high: Decimal;
   source: string;
   acceptedOn: IsoDate;
   acceptedBy: string;
+}
+
+// ---- Value drivers: what a feature moves (decision log, 2026-11-30) ----
+//
+// The step once called the lever map is "Value drivers" on screen: the
+// product's key metrics (its levers), and the feature's hypotheses about
+// which of them it moves, and which way. Each hypothesis waits for the PM.
+
+// Which way the feature moves the metric: up or down.
+export type LeverDirection = "up" | "down";
+
+// What that does to the product's result. Not a guess: the model knows
+// whether the result rises or falls when the metric rises (the sign of its
+// swing on the map), so "cost to serve up" hurts and "retention up" helps.
+export type LeverEffect = "helps" | "hurts" | "neutral";
+
+// `swing` is the result with the metric at the high end of its range minus
+// the result at the low end: positive when more of the metric is better.
+export function effectOf(direction: LeverDirection, swing: Decimal): LeverEffect {
+  if (swing.isZero()) {
+    return "neutral";
+  }
+  const moreIsBetter: boolean = swing.isPositive();
+  const goesUp: boolean = direction === "up";
+  return moreIsBetter === goesUp ? "helps" : "hurts";
 }

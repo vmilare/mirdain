@@ -38,6 +38,7 @@ describe("Tarumã's digital account (demo data)", async (): Promise<void> => {
   const credit: ProductLevers = getProductLevers(database, "partner-credit");
   appendLeverRange(database, "digital-account", {
     lever: "monthlyRetention",
+    origin: "benchmark",
     low: d("0.980"),
     high: d("0.990"),
     source: "Central Bank digital accounts survey, 2026",

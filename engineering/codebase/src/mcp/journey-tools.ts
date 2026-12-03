@@ -29,11 +29,11 @@ const STEP_GUIDES: Record<ImplementationStep, StepGuide> = {
     tools: ["get_brief", "get_attachment", "propose_evidence", "propose_gap"],
   },
   "lever-map": {
-    purpose: "The product's levers, ranked by their effect on its 36-month contribution. Propose sourced ranges for the levers and which levers this feature moves.",
+    purpose: "Value drivers (shown to the PM under that name): what makes the product succeed, its key metrics (levers) ranked by their effect on its 36-month contribution, and which of them this feature moves, up or down. The app already proposed the drivers the brief's goal points to. Propose sourced ranges, and the other drivers with their direction, including the ones the feature hurts.",
     tools: ["get_decisions", "get_lever_map", "propose_lever_range", "propose_lever_link"],
   },
   ideation: {
-    purpose: "The feature's bet on top of the business. Propose analyst cards: analogues, challenges and risks (propose_insight), and benchmark ranges for the feature's own assumptions (propose_assumption_values, with source and date). The business numbers come from the lever map and can't be changed here.",
+    purpose: "Value sizing (shown to the PM under that name): how much each confirmed driver moves, the feature's bet on top of the business. Propose analyst cards: analogues, challenges and risks (propose_insight), and benchmark ranges for the feature's own assumptions (propose_assumption_values, with source and date). The business numbers come from the value drivers and can't be changed here.",
     tools: ["get_decisions", "get_case", "run_case", "get_lever_map", "propose_insight", "propose_assumption_values"],
   },
   pitch: {

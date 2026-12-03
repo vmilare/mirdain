@@ -6,6 +6,9 @@ import type { MissingItem } from "../domain/missing.ts";
 import type { ImplementationStatus, ImplementationStep, User } from "../domain/portfolio.ts";
 import type { Suggestion } from "../domain/suggestion.ts";
 import { readLeverLinks } from "../storage/lever-links.ts";
+import { getLeverMap } from "./lever-map-service.ts";
+import { proposeGoalDrivers } from "./value-driver-service.ts";
+import type { LeverMap } from "./lever-map-service.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
 import { countWaitingCards } from "./card-service.ts";
 import { getCaseView } from "./case-service.ts";
@@ -31,7 +34,13 @@ export function advanceFeature(database: DatabaseSync, featureId: string, by: Us
     const kinds: string[] = check.blockers.map((blocker: StepBlocker): string => blocker.kind);
     throw new ConflictError(`The ${check.step} step isn't finished yet: ${kinds.join(", ")}`);
   }
-  return moveToNextStep(database, featureId, by, today);
+  const status: ImplementationStatus = moveToNextStep(database, featureId, by, today);
+  // A finished brief hands its goal to the value drivers: the metrics it
+  // points to arrive as the first hypotheses (decision log, 2026-11-30).
+  if (check.step === "brief") {
+    proposeGoalDrivers(database, featureId, today);
+  }
+  return status;
 }
 
 function blockersOf(database: DatabaseSync, featureId: string, step: ImplementationStep): StepBlocker[] {
@@ -76,8 +85,10 @@ function ideationBlockers(database: DatabaseSync, featureId: string): StepBlocke
   return blockers;
 }
 
-// Every lever proposal decided, and at least one lever linked to the
-// feature (PRD 04, R2b and R4).
+// Every proposal decided, and at least one confirmed value driver that helps
+// the result (PRD 04, R2b and R4; decision log, 2026-11-30). A feature that
+// only hurts the product has no case to make. When the map can't run yet,
+// any confirmed driver counts, since its effect can't be known.
 function leverMapBlockers(database: DatabaseSync, featureId: string): StepBlocker[] {
   const blockers: StepBlocker[] = [];
   const initiativeId: string = getFeature(database, featureId).feature.initiativeId;
@@ -87,8 +98,21 @@ function leverMapBlockers(database: DatabaseSync, featureId: string): StepBlocke
   if (pending.length > 0) {
     blockers.push({ kind: "pending-lever-proposals", count: pending.length });
   }
-  if (readLeverLinks(database, featureId).size === 0) {
+  if (!hasHelpingDriver(database, featureId)) {
     blockers.push({ kind: "no-lever-link" });
   }
   return blockers;
+}
+
+function hasHelpingDriver(database: DatabaseSync, featureId: string): boolean {
+  const map: LeverMap = getLeverMap(database, featureId);
+  if (map.ranked.length === 0) {
+    return readLeverLinks(database, featureId).size > 0;
+  }
+  for (const item of map.ranked) {
+    if (item.effect === "helps") {
+      return true;
+    }
+  }
+  return false;
 }

@@ -1,12 +1,192 @@
-# PRD 05: Value ideation
+# PRD 05: Value sizing (once "Value ideation")
 
-- **Status:** built (2026-11-20); the founder tested it. Open: a run with a real Claude on skill v2
+> **Renamed 2026-11-30 (decision log):** on screen the step is **Value
+> sizing**, how much each confirmed value driver moves. Nothing else
+> changes.
+
+> **Revision 2026-12-02: goals with evidence (decision log).** Value
+> sizing is where the PM and the analyst ideate how the feature moves each
+> confirmed driver: the model shows what's at stake, the analyst brings
+> studies, analogues and the company's own data, the PM sets a goal (by
+> default who it reaches × how much it moves them, a frame the analyst can
+> adapt) and its defence. Section R holds the new requirements. Where it
+> and the sections after it disagree, section R wins.
+
+- **Status:** built (2026-11-20); the founder tested it. **Revision of 2026-12-02 (section R) approved by the founder the same day.** Open: a run with a real Claude on skill v2
 - **Feature:** F27, F3, F14, F20, F24 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N1, N2, N4 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 3 iterate
 - **Demo plan:** stage 5 in `../02-workplan/demo-plan.md`
 - **Mock:** none; built directly in the app (founder, 2026-11-20)
-- **Last updated:** 2026-11-20
+- **Last updated:** 2026-12-02
+
+---
+
+# Section R: Revision 2026-12-02, sizing goals with evidence
+
+## R.1 Why
+
+- **Value sizing is where the PM and the analyst ideate together** how
+  the feature moves each confirmed value driver, settle on a **goal** for
+  it, and gather what defends that goal to Finance (founder, 2026-12-02).
+- **The template doesn't fit any feature but the demo's.** Value sizing
+  runs the chatbot case's fixed template, so "Pix for seniors" is asked
+  for a chatbot user share, Pix adoption in the chatbot and an AI cost per
+  conversation. Only Claude's cards can create those assumptions, so
+  without Claude the step is stuck with an empty "feature's bet".
+- **Two models.** Value drivers runs on the product's model (contribution,
+  net profit, each metric's band); value sizing on the older retention
+  model. The band the PM just agreed on plays no part in sizing.
+
+## R.2 The experience
+
+Value sizing shows one panel per confirmed driver ("How Pix for seniors
+moves monthly retention ↑"), worked in four parts, plus a panel for the
+feature's costs.
+
+1. **What's at stake (the model).** Today's value and the band from value
+   drivers; what each step of improvement is worth ("+0.1 pt of retention
+   = R$ X of net profit over 36 months"); the **break-even** ("to pay back
+   within the company's bar, retention must rise at least 0.05 pt across
+   the product"). Before any study, the PM knows how big the goal must be.
+2. **Evidence (the analyst).** Claude brings cards for this driver, each
+   with source, date and what it found:
+   - **Study:** academic or industry research ("simplified interfaces
+     raised 12-month retention of users over 60 by 4 to 7%").
+   - **Analogue:** a company that did something similar, and its result.
+   - **Your own data:** from the product's figures or the brief's
+     research ("customers over 60 churn at 2.1% a month, against 1.5%").
+
+   Each card says **how strong** the evidence is (a test with a control
+   group, a before-and-after comparison, a survey, expert opinion) and
+   **how comparable** (same country, same customers, same product), and
+   what the finding means on the driver's scale, as a proposal. Strength
+   suggests the goal's confidence.
+3. **The goal (the PM decides).** By default every driver's goal has two
+   factors, each with pessimistic, base and optimistic values:
+   - **Who it reaches:** the share of customers the feature affects.
+   - **How much it moves them:** the effect among those reached, in the
+     driver's unit.
+
+   The model multiplies them into the driver's change across the product.
+   Studies report effects among users; Finance reads the product; the
+   split connects the two. The analyst proposes a goal from the evidence;
+   the PM adopts or adapts it and becomes its owner. Every goal cites the
+   evidence cards it rests on, or the PM's written reason. The model draws
+   the goal's three scenarios on the driver's band and flags any beyond it.
+4. **The defence (both).** Claude adds what the CFO will ask, each with an
+   answer pointing at the evidence or the break-even, always starting with
+   the classic trap: users who choose a feature already stay longer, so
+   only a test with a control group shows the effect. The model shows the
+   result (net profit, payback, the three scenarios side by side), each
+   number traceable to a goal and its evidence, ready for the pitch.
+
+**The analyst can adapt the frame on the fly.** When reach × effect hides
+something that matters for this driver, the brief or the product, Claude
+proposes a different breakdown for that driver, with why. Examples:
+- reach split into its steps, so a brief risk becomes a factor: customers
+  over 60 × find simple mode × keep using it × effect among users ("seniors
+  may never find simple mode" is now a number the PM sizes);
+- a different shape for a different driver: new users a month =
+  invitations sent × acceptance rate.
+
+A breakdown is 2 to 6 factors multiplied together, each with a name, a
+unit and why it's there. The **model checks** the units end in the
+driver's unit and refuses one that doesn't. The PM accepts or dismisses it;
+the default stays until they accept, and they can go back to it. Values of
+factors that carry over are kept; history keeps every frame.
+
+**The rollout comes first, and the PM defines it** (founder,
+2026-12-02). Before any goal, the PM says **when the feature launches**
+and **how fast it reaches its users**: the share of the target users it
+has reached by each month after launch (adoption, once per feature).
+Each driver's goal adds **how long the new behaviour takes to settle**
+(the transition, per driver). The model applies a goal month by month as
+reach × adoption so far × effect × transition so far, and the costs per
+customer follow adoption. The analyst can propose both curves with
+evidence; the PM decides them. No default stands in for them.
+
+**Costs** (the squad with payroll charges, running costs such as a cost
+per user a month, one-off costs) are proposed by the analyst and decided
+by the PM in their own panel: without them there is no payback.
+
+## R.3 Requirements
+
+| # | Requirement | Priority | Done when |
+|---|---|---|---|
+| R12 | **What's at stake, per confirmed driver:** today's value, its band, the net profit each step of improvement is worth, and the break-even change that pays back within the company's bar, all computed by the model | must | Pix for seniors' retention panel shows the break-even before any goal exists |
+| R13 | **Evidence cards per driver:** study, analogue, your own data; each with source, date, finding, strength (control-group test, before-and-after, survey, expert) and comparability (country, customers, product), and the finding on the driver's scale as a proposal. Adopted or dismissed like any card; dismissed ones stay visible | must | Three kinds of evidence card on Pix for seniors' retention, each with its strength |
+| R14 | **The goal, by default reach × effect,** three values per factor; the analyst proposes it, the PM adopts or adapts it and becomes its owner. Works with no analyst: the PM types the values | must | With Claude off, the PM sizes Pix for seniors' retention by hand |
+| R15 | **The analyst adapts the frame on the fly:** a breakdown of 2 to 6 factors for one driver, each with unit and why; the model checks the units; the PM accepts or dismisses it; the default stays until then and can come back; history keeps every frame | must | Claude's "over 60 × find simple mode × keep using it × effect" is accepted, and the brief's risk shows as a factor |
+| R16 | **Every goal is defended:** it cites at least one evidence card or carries the PM's written reason | must | A goal with neither can't be kept |
+| R17 | **One model.** The case runs on the product's model: with each driver moved by its goal from launch month, ramped up, minus without, less the feature's costs. The result is the change in **net profit**. The scenarios vary only the goals and costs, never the business (decision 2026-11-20). The chatbot template retires | must | Pix for seniors asks for no chatbot assumption; the demo case's chatbot figures become goals and costs |
+| R18 | **The band check:** each scenario drawn on the driver's band; beyond its end it's flagged and kept only with the PM's reason | must | Pushing the optimistic goal past the band shows the flag and asks why |
+| R19 | **The defence:** CFO questions with answers (challenge cards), risks, and the result with each number traced to its goal and evidence | must | The base scenario's payback links back to the retention goal and its studies |
+| R20 | **Costs panel:** squad (with payroll charges), running costs, one-off costs, proposed by the analyst or typed by the PM | must | Pix for seniors has a payback once its costs are in |
+| R23 | **The rollout, defined by the PM:** launch month and months to full adoption (per feature), and months for the behaviour to settle (per driver goal); required before the case runs; proposed by the analyst or typed by the PM, with history | must | Pix for seniors shows no break-even until its rollout is set; changing the adoption months moves payback |
+| R21 | **Ranges can be edited here:** the product's band can be edited from a driver's panel, since this is where a wrong band shows up; the change belongs to the product | should | Editing the band in value sizing updates value drivers |
+| R22 | **Finishing value sizing:** the rollout is set (R23); every confirmed driver has a goal with three values per factor, its behaviour transition, an owner and its defence (R16); costs are in; every flag beyond a band has a reason; every card is adopted or dismissed. Replaces "every feature assumption has an owner" | must | Pix for seniors can be finished once its retention goal and costs are in |
+
+R9's three scenarios now hold three values per goal factor and cost.
+R11's case progress counts goals resting on evidence.
+
+## R.4 The analyst (skill and MCP)
+
+- **Order of the conversation:** read what's at stake (`get_case` returns
+  the break-even per driver); bring evidence (`propose_evidence`); propose
+  a goal from it (`propose_goal`, values per factor, citing the cards);
+  adapt the frame only when it helps (`propose_frame`); challenges and
+  risks (`propose_insight`); costs (`propose_goal` on the costs panel).
+- **Rules in the skill:** never invent a study; give every finding its
+  source and date; say plainly when evidence is observational; show the
+  arithmetic from a study's finding to the driver's scale; propose a new
+  frame only when the default hides a real risk or doesn't fit the driver,
+  and before proposing its values, so a frame isn't built backwards from a
+  wanted number; never put a business number (today's retention, balances)
+  in a goal: those come from value drivers.
+
+## R.5 What we're choosing not to do
+
+- **Frames with sums and branches.** A product of factors reads as one
+  line; branches come after the demo, on the same engine.
+- **Varying the business in the scenarios:** unchanged (2026-11-20).
+- **A simplification to record:** a goal changes the product's average
+  for the driver; the old template followed feature users and other
+  customers as two groups. The tech spec measures the difference on the
+  demo case before any screen is built.
+
+## R.6 Demo
+
+Pix for seniors, live: the retention panel shows the break-even; Claude
+brings a study, an analogue and Tarumã's own churn by age; it proposes
+reach × effect, then adapts the frame so "find simple mode" becomes a
+factor; Ana adopts the goal citing two cards; the optimistic case sits
+near the band's edge; the CFO's first question is answered with the
+pilot. The demo case is rebuilt on goals and costs, so its figures change
+and the press release's numbers are rechecked. Fallback: Ana types the
+goal by hand (R14), with pre-seeded evidence cards.
+
+## R.7 Questions answered (founder, 2026-12-02)
+
+1. **The case's result is net profit**, the right-hand tornado's line.
+2. **The demo case moves onto goals and costs**: one model. Its payback
+   and value change; the press release's numbers are rechecked after the
+   build.
+3. **Company setup moves down the cut order, cash burn and runway with
+   it** (02 R11 needs the company's financials).
+
+## R.8 Cost and schedule
+
+About 3 days: the model (goals, frames and their unit check, with minus
+without, break-even per driver) with the equivalence measurement; storage,
+API and MCP; the screen; the skill and demo data; a click-through. Company
+setup (PRD 02) moves down the demo plan's cut order to make room.
+
+---
+
+# The PRD as approved on 2026-11-20
+
+(Section R above wins where they disagree.)
 
 > **Revision, 2026-11-20 (founder's review; decision log).**
 > - **One source for every number.** The case's baseline numbers (active
@@ -242,3 +422,8 @@ the PM's own data, and the market scan becomes optional.
   log, 2026-11-12).
 - 2026-11-20: approved with the founder's revision: one source for every
   number, four card kinds, adoption by kind, the ideation gate, no mock.
+- 2026-12-02: section R, goals with evidence: per driver, what's at
+  stake, evidence cards (study, analogue, own data, with strength and
+  comparability), the goal as reach × effect by default, a frame the
+  analyst adapts on the fly, every goal defended; one model (the
+  product's); costs panel. Replaces the same day's "sizing chains" draft.

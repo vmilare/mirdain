@@ -30,14 +30,23 @@ are, and the PM decides.
    customer, need, value proposition, the ask and the bar (rough answers
    are fine). Optional at any point: the change (Figma, screens) and
    research; when missing, the analysis goes on.
-2. **Map:** the product's value levers (domain, market, company), ranked
-   by how much they move its result and traced to their sources, with the
-   ones the feature touches highlighted. The feature's own assumptions
-   attach to them in Iterate (decided 2026-11-04). During Map and Iterate the app is a visual thinking
+2. **Value drivers** (once "Map"; renamed 2026-11-30): what makes the
+   product succeed, its key metrics (domain, market, company) ranked by how
+   much they move its result and traced to their sources; then which of
+   them the feature moves, up or down, as hypotheses from the brief's goal,
+   the analyst or the PM, each confirmed by the PM. The model says whether
+   each helps or hurts the result. The feature's own assumptions attach to
+   them in Value sizing (decided 2026-11-04). During Value drivers and Value sizing the app is a visual thinking
    partner: a mini analyst that researches the web and shows distilled
    briefs, charts and implementation examples beside the case, easy to chat
    with. Computed, found and suggested content look different.
-3. **Iterate:** the app takes over with sourced analogues, options,
+3. **Value sizing** (once "Iterate" or "ideation"; renamed 2026-11-30):
+   how much each confirmed driver moves. Per driver, the model shows
+   what's at stake (break-even), the analyst brings evidence (studies,
+   analogues, the company's data) and the PM sets a goal, by default
+   reach × effect, a frame the analyst can adapt; every goal cites its
+   evidence (decided 2026-12-02, PRD 05 section R). The app takes over
+   with sourced analogues, options,
    challenges, questions, conflicts and next steps. Each shows its effect on
    the numbers; the PM adopts, adapts or dismisses. AI is creative about
    ideas, never about numbers.
@@ -59,14 +68,15 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   2026-11-18: core answers with history, the company's bar with the PM's
   justification when a case misses it, screens and research read by Claude,
   and "what's still missing", whose closed gaps record the analysis) and the
-  lever map (PRD 04, 2026-11-20: the product's levers ranked by their
-  36-month contribution, the analyst's ranges and links) and value
-  ideation (PRD 05, 2026-11-20: one source for every number, the analyst's
+  value drivers (PRD 04, "lever map" until 2026-11-30: the product's key
+  metrics ranked by their 36-month contribution, the analyst's ranges, and
+  the feature's drivers with their direction) and value sizing (PRD 05,
+  "value ideation" until 2026-11-30: one source for every number, the analyst's
   four card kinds, live what-if with the model in the browser, three
   scenarios with value). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
-  journey (app structure, company setup, product brief, lever map, value
-  ideation, product pitch), plus a marketing website (07) and new products
+  journey (app structure, company setup, product brief, value drivers,
+  value sizing, product pitch), plus a marketing website (07) and new products
   (08). Scope, build order and cut order:
   `definitions/02-workplan/demo-plan.md`. Since 2026-11-18 the plan is an
   ordered list of steps with no dates, only the demo's: the build tracker

@@ -138,6 +138,30 @@ describe("evaluateTree: each operation", (): void => {
     expect(texts(result, "once")).toEqual(["5000", "0", "0"]);
   });
 
+  it("ramp: zero before the start, then a straight line up to 1, then 1", (): void => {
+    const result: TreeResult = run(
+      [input("start"), input("length"), node("r", { kind: "ramp", start: "start", months: "length" })],
+      values([["start", "2"], ["length", "4"]]),
+      7,
+    );
+    expect(texts(result, "r")).toEqual(["0", "0.25", "0.5", "0.75", "1", "1", "1"]);
+  });
+
+  it("ramp of 0 months: a step at the start", (): void => {
+    const result: TreeResult = run(
+      [input("start"), input("length"), node("r", { kind: "ramp", start: "start", months: "length" })],
+      values([["start", "2"], ["length", "0"]]),
+      3,
+    );
+    expect(texts(result, "r")).toEqual(["0", "1", "1"]);
+  });
+
+  it("ramp: refuses a length that isn't a whole number of months", (): void => {
+    const nodes: TreeNode[] = [input("start"), input("length"), node("r", { kind: "ramp", start: "start", months: "length" })];
+    expect((): TreeResult => run(nodes, values([["start", "1"], ["length", "2.5"]]), 3)).toThrow(ModelInputError);
+    expect((): TreeResult => run(nodes, values([["start", "1"], ["length", "-1"]]), 3)).toThrow(ModelInputError);
+  });
+
   it("cumulative: a running total", (): void => {
     const inputs: InputValues = new Map();
     inputs.set("x", { kind: "by-month", values: [d("-100"), d("30"), d("80")] });

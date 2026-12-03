@@ -14,6 +14,8 @@ import { appendEvidence, appendRevision, readAssumption } from "../storage/assum
 import { inTransaction } from "../storage/database.ts";
 import { appendLeverLink } from "../storage/lever-links.ts";
 import { appendLeverRange } from "../storage/lever-ranges.ts";
+import type { Lever } from "../domain/levers.ts";
+import { getProductLevers } from "./lever-service.ts";
 import { readFeatureByInitiative } from "../storage/portfolio.ts";
 import type { Feature } from "../domain/portfolio.ts";
 import { decideSuggestion, insertInsight, insertSuggestion, listInsights, listSuggestions, readSuggestion } from "../storage/suggestions.ts";
@@ -53,6 +55,9 @@ export function proposeSuggestion(
   }
   if (payload.kind === "lever-range" || payload.kind === "lever-link") {
     requireFeatureOfCase(database, initiativeId);
+  }
+  if (payload.kind === "lever-range") {
+    requireToday(database, requireFeatureOfCase(database, initiativeId).productId, payload);
   }
   const id: number = insertSuggestion(database, initiativeId, payload, proposedBy, today);
   return requireSuggestion(database, id);
@@ -147,6 +152,7 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
     case "lever-link":
       appendLeverLink(database, requireFeatureOfCase(database, suggestion.initiativeId).id, {
         lever: payload.lever,
+        direction: payload.direction,
         why: payload.why,
         acceptedOn: today,
         acceptedBy: decision.decidedBy,
@@ -168,6 +174,7 @@ function applyLeverRange(database: DatabaseSync, suggestion: Suggestion, payload
   const feature: Feature = requireFeatureOfCase(database, suggestion.initiativeId);
   appendLeverRange(database, feature.productId, {
     lever: payload.lever,
+    origin: "benchmark",
     low: payload.low,
     high: payload.high,
     source: `${payload.source} (${payload.date})`,
@@ -178,6 +185,17 @@ function applyLeverRange(database: DatabaseSync, suggestion: Suggestion, payload
 
 // Levers belong to a product, and a case to a feature: a lever proposal
 // only makes sense on a feature's case.
+// A range must hold the lever's value today: the value drivers' tornado
+// charts are centred on today, with one end of the range on each side
+// (founder, 2026-12-02). A lever with no value yet can't be checked, so its
+// range passes.
+function requireToday(database: DatabaseSync, productId: string, payload: LeverRangeProposal): void {
+  const lever: Lever | undefined = getProductLevers(database, productId).levers.find((item: Lever): boolean => item.id === payload.lever);
+  if (lever !== undefined && (lever.value.lessThan(payload.low) || lever.value.greaterThan(payload.high))) {
+    throw new ValidationError(`The range must include today's value (${lever.value.toString()})`);
+  }
+}
+
 function requireFeatureOfCase(database: DatabaseSync, initiativeId: string): Feature {
   const feature: Feature | null = readFeatureByInitiative(database, initiativeId);
   if (feature === null) {

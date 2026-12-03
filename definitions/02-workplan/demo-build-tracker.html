@@ -299,6 +299,18 @@ const STAGES = [
     ],
     checkpoint: { id: "cp-1128", text: "Click-through: brief → lever map → Claude's cards land → drag and keep a value; a hypothetical product has its own case",
       cut: "If it fails: PRD 02 drops pro forma and export (R12, R14) and shows the whole company only; PRD 06 keeps the case page, the Excel sheet and the stamp." } },
+  { key: "p05r", title: "PRD 05 · Goals with evidence (revision)",
+    doneWhen: "Pix for seniors is sized end to end: the retention panel shows the break-even, Claude brings evidence and proposes a goal, adapts the frame, Ana adopts it citing the evidence, and the band shows where the three scenarios land.",
+    steps: [
+      s("d-1202-chains", "decide", "p05", "Decide how value sizing works: per driver, what's at stake, evidence, a goal (reach × effect by default, adapted by the analyst), its defence; on the product's model", "Decision log, 2026-12-02"),
+      s("r-1202-r05", "review", "p05", "Review PRD 05's revision (section R: goals with evidence) and answer its two open questions", "Revision approved"),
+      s("sp-1202-chains", "spec", "p05", "Spec for goals with evidence, with the old and new models measured on the demo case", "Spec approved"),
+      s("b-1202-model", "build", "p05", "The model: goals and frames with their unit check, with minus without in net profit, costs, break-even per driver, band check", "Model tests pass"),
+      s("b-1202-store", "build", "p05", "Goals, frames, evidence cards and costs stored with history; the API; propose_evidence, propose_goal, propose_frame", "Through the API and MCP"),
+      s("b-1202-screen", "build", "p05", "Value sizing screen: a panel per driver (stake, evidence, goal, defence) and the costs panel", "Pix for seniors sized on screen"),
+      s("b-1202-skill", "build", "p05", "The skill's new conversation; the demo case rebuilt on goals and costs; pre-seeded evidence cards", "Skill and demo data"),
+      s("g-1202-chains", "gate", "p05", "PRD 05 section R musts done (R12–R20, R22)", "Musts done"),
+    ] },
   { key: "p02", title: "PRD 02 · Company setup and financials",
     doneWhen: "Tarumã's profile is signed after the replay of its past months; the three statements, split by product, and the runway are on screen.",
     steps: [

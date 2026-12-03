@@ -5,6 +5,7 @@ import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts"
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
 import type { DecisionEntry, StepCheck } from "../../src/domain/journey.ts";
+import type { LeverDirection, LeverId } from "../../src/domain/levers.ts";
 import type { MissingList } from "../../src/domain/missing.ts";
 import type { ImplementationStep, MetricCardName, Product, ProductDetails, User, UserRole } from "../../src/domain/portfolio.ts";
 import type { Suggestion, SuggestionStatus } from "../../src/domain/suggestion.ts";
@@ -184,8 +185,21 @@ export function setBarEstimate(featureId: string, paybackMonths: number): Promis
 }
 
 // PRD 04: the feature's lever map, ranked by the model.
-export function fetchLeverMap(featureId: string): Promise<Wire<LeverMap>> {
-  return call<LeverMap>("GET", `${featureUrl(featureId)}/levers`, undefined);
+// Totals added up over 6, 12, 24 or 36 months (decision log, 2026-12-02).
+export function fetchLeverMap(featureId: string, months: number): Promise<Wire<LeverMap>> {
+  return call<LeverMap>("GET", `${featureUrl(featureId)}/levers?months=${months}`, undefined);
+}
+
+// A value driver the PM already sees, confirmed at once (decision log,
+// 2026-11-30).
+export function addDriver(featureId: string, lever: LeverId, direction: LeverDirection, why: string): Promise<Wire<LeverMap>> {
+  return call<LeverMap>("POST", `${featureUrl(featureId)}/drivers`, { lever: lever, direction: direction, why: why });
+}
+
+// The PM's own range for a key metric, in the model's units (founder,
+// 2026-12-02).
+export function setRange(featureId: string, lever: LeverId, low: string, high: string, why: string): Promise<Wire<LeverMap>> {
+  return call<LeverMap>("PUT", `${featureUrl(featureId)}/ranges/${lever}`, { low: low, high: high, why: why });
 }
 
 // R7, R9: what's still missing.

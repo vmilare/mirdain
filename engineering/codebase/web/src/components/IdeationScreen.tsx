@@ -6,6 +6,7 @@ import type { User } from "../../../src/domain/portfolio.ts";
 import type { AnalystCard } from "../../../src/service/card-service.ts";
 import type { AssumptionView, CaseResults, CaseView, ScenarioOutcome } from "../../../src/service/case-service.ts";
 import type { LeverMap } from "../../../src/service/lever-map-service.ts";
+import { PRODUCT_HORIZON_MONTHS } from "../../../src/model/engine/standard-product-tree.ts";
 import { SCENARIO_NAMES } from "../../../src/model/scenarios.ts";
 import type { ScenarioName } from "../../../src/model/scenarios.ts";
 import type { YearSummary } from "../../../src/model/summary.ts";
@@ -41,7 +42,7 @@ export function IdeationScreen(props: IdeationScreenProps): JSX.Element {
   const caseView: Loaded<Wire<CaseView>> = useLoader((): Promise<Wire<CaseView>> => fetchCase(props.initiativeId), `case:${key}`);
   const results: Loaded<Wire<CaseResults>> = useLoader((): Promise<Wire<CaseResults>> => fetchResults(props.initiativeId), `results:${key}`);
   const cards: Loaded<Wire<AnalystCard[]>> = useLoader((): Promise<Wire<AnalystCard[]>> => fetchCards(props.featureId), `cards:${key}`);
-  const levers: Loaded<Wire<LeverMap>> = useLoader((): Promise<Wire<LeverMap>> => fetchLeverMap(props.featureId), `ideation-levers:${props.featureId}`);
+  const levers: Loaded<Wire<LeverMap>> = useLoader((): Promise<Wire<LeverMap>> => fetchLeverMap(props.featureId, PRODUCT_HORIZON_MONTHS), `ideation-levers:${props.featureId}`);
   const target: number = results.data?.targetPaybackMonth ?? 12;
 
   // useMemo keeps the last result and reruns the model only when the case,

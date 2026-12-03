@@ -40,9 +40,9 @@ function accept(id: number): Suggestion {
 }
 
 describe("the lever map", (): void => {
-  it("ranks every lever by the size of its change in the 36-month contribution", (): void => {
+  it("ranks every lever by the size of its change in the 36-month contribution, the ones after it last", (): void => {
     const map: LeverMap = getLeverMap(database, PIX);
-    expect(map.ranked).toHaveLength(10);
+    expect(map.ranked).toHaveLength(12);
     expect(map.result?.greaterThan(decimalFromString("2000000000"))).toBe(true);
     for (let index: number = 1; index < map.ranked.length; index++) {
       const before: RankedLever | undefined = map.ranked[index - 1];
@@ -52,6 +52,33 @@ describe("the lever map", (): void => {
     for (const item of map.ranked) {
       expect(item.swing.equals(item.resultAtHigh.minus(item.resultAtLow))).toBe(true);
     }
+  });
+
+  it("reads each lever on net profit too, and says which results it can move", (): void => {
+    const map: LeverMap = getLeverMap(database, PIX);
+    expect(map.netProfit?.lessThan(map.result ?? decimalFromString("0"))).toBe(true);
+    for (const item of map.ranked) {
+      expect(item.netProfitSwing.equals(item.netProfitAtHigh.minus(item.netProfitAtLow))).toBe(true);
+      expect(item.inNetProfit).toBe(true);
+    }
+    const byId: Map<LeverId, RankedLever> = new Map<LeverId, RankedLever>();
+    for (const item of map.ranked) {
+      byId.set(item.lever.id, item);
+    }
+    expect(byId.get("fixedCostsPerMonth")).toMatchObject({ inContribution: false, effect: null, whenUp: "hurts" });
+    expect(byId.get("incomeTaxRate")).toMatchObject({ inContribution: false, whenUp: "hurts" });
+    expect(byId.get("fixedCostsPerMonth")?.swing.isZero()).toBe(true);
+    expect(byId.get("revenueTaxRate")).toMatchObject({ inContribution: true, whenUp: "hurts" });
+    expect(byId.get("interchangeRate")).toMatchObject({ inContribution: true, whenUp: "helps" });
+  });
+
+  it("adds each result up over the time frame the PM picks", (): void => {
+    const year: LeverMap = getLeverMap(database, PIX, 12);
+    const full: LeverMap = getLeverMap(database, PIX);
+    expect([year.horizonMonths, full.horizonMonths]).toEqual([12, 36]);
+    expect(year.result?.lessThan(full.result ?? decimalFromString("0"))).toBe(true);
+    expect(year.netProfit?.lessThan(full.netProfit ?? decimalFromString("0"))).toBe(true);
+    expect((): LeverMap => getLeverMap(database, PIX, 18)).toThrow(ValidationError);
   });
 
   it("shows a cost as a negative change", (): void => {
@@ -74,8 +101,8 @@ describe("the lever map", (): void => {
   });
 
   it("highlights the levers the PM accepted the feature moves, and not the rejected ones", (): void => {
-    const kept: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "monthlyRetention", why: "Paying by chat keeps users" }, "Claude (MCP)", TODAY).id;
-    const dropped: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "cardSpendPerUser", why: "Not really" }, "Claude (MCP)", TODAY).id;
+    const kept: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "monthlyRetention", direction: "up", why: "Paying by chat keeps users" }, "Claude (MCP)", TODAY).id;
+    const dropped: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "cardSpendPerUser", direction: "up", why: "Not really" }, "Claude (MCP)", TODAY).id;
     accept(kept);
     rejectSuggestion(database, dropped, "Ana Souza", TODAY);
     const linked: RankedLever[] = getLeverMap(database, PIX).ranked.filter((item: RankedLever): boolean => item.link !== null);
@@ -109,6 +136,6 @@ describe("the lever map", (): void => {
 describe("lever proposals", (): void => {
   it("need a feature behind the case", (): void => {
     database.prepare("INSERT INTO initiatives (id, name, question, template, horizon_months, launch_month, target_payback_month, created_on) VALUES ('alone', 'x', 'x', 'retention', 36, 4, 24, '2026-11-01')").run();
-    expect((): Suggestion => proposeSuggestion(database, "alone", { kind: "lever-link", lever: "monthlyRetention", why: "x" }, "Claude (MCP)", TODAY)).toThrow(ConflictError);
+    expect((): Suggestion => proposeSuggestion(database, "alone", { kind: "lever-link", lever: "monthlyRetention", direction: "up", why: "x" }, "Claude (MCP)", TODAY)).toThrow(ConflictError);
   });
 });

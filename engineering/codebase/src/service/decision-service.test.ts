@@ -14,6 +14,7 @@ import { getDecisions } from "./decision-service.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { advanceFeature } from "./journey-service.ts";
 import { reopenStep } from "./status-service.ts";
+import { listSuggestions } from "../storage/suggestions.ts";
 
 const PIX: string = "pix-through-the-chatbot";
 const CASE: string = "taruma-pix-chatbot";
@@ -46,6 +47,16 @@ function kindsIn(step: ImplementationStep, moves: boolean): Decision["kind"][] {
   return kinds;
 }
 
+function pendingLinkIds(): number[] {
+  const ids: number[] = [];
+  for (const suggestion of listSuggestions(database, CASE, "pending")) {
+    if (suggestion.payload.kind === "lever-link") {
+      ids.push(suggestion.id);
+    }
+  }
+  return ids;
+}
+
 // Brief finished, lever map with one link kept and one dropped, on to
 // ideation, then the brief reopened.
 function walkTheJourney(): void {
@@ -54,8 +65,9 @@ function walkTheJourney(): void {
     saveBriefAnswer(database, PIX, question, `About ${question}`, ANA, TODAY);
   }
   advanceFeature(database, PIX, ANA, TODAY);
-  const kept: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "monthlyRetention", why: "Keeps users" }, "Claude (MCP)", TODAY).id;
-  const dropped: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "cardSpendPerUser", why: "Not really" }, "Claude (MCP)", TODAY).id;
+  // Finishing the brief proposed the goal's driver: monthly retention, up.
+  const kept: number = pendingLinkIds()[0] ?? -1;
+  const dropped: number = proposeSuggestion(database, CASE, { kind: "lever-link", lever: "cardSpendPerUser", direction: "up", why: "Not really" }, "Claude (MCP)", TODAY).id;
   acceptSuggestion(database, kept, { owner: "Ana Souza", decidedBy: "Ana Souza" }, TODAY);
   rejectSuggestion(database, dropped, "Ana Souza", TODAY);
   advanceFeature(database, PIX, ANA, TODAY);

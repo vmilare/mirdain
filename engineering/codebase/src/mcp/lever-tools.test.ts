@@ -44,7 +44,7 @@ function textOf(result: CallToolResult): string {
 describe("lever tools", (): void => {
   it("give Claude the ranked levers with their ranges and changes", async (): Promise<void> => {
     const map: { levers: { lever: string; range: { origin: string } }[] } = JSON.parse(textOf(await callTool("get_lever_map", { featureId: "pix-through-the-chatbot" })));
-    expect(map.levers).toHaveLength(10);
+    expect(map.levers).toHaveLength(12);
     expect(map.levers.find((item: { lever: string }): boolean => item.lever === "monthlyRetention")?.range.origin).toBe("history");
   });
 
@@ -58,7 +58,7 @@ describe("lever tools", (): void => {
       date: "2025",
       why: "Comparable churn",
     });
-    await callTool("propose_lever_link", { featureId: "pix-through-the-chatbot", lever: "costToServePerUser", why: "AI and fraud costs per user" });
+    await callTool("propose_lever_link", { featureId: "pix-through-the-chatbot", lever: "costToServePerUser", direction: "up", why: "AI and fraud costs per user" });
     const kinds: string[] = listInbox(database, "taruma-pix-chatbot", "pending").map((item: Suggestion): string => item.payload.kind);
     expect(kinds).toContain("lever-range");
     expect(kinds).toContain("lever-link");

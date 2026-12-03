@@ -1,4 +1,4 @@
-import type { LeverId } from "./levers.ts";
+import type { LeverDirection, LeverId } from "./levers.ts";
 import type { Decimal } from "../model/decimal.ts";
 import type { AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "./assumption.ts";
 
@@ -81,11 +81,13 @@ export interface LeverRangeProposal {
   why: string;
 }
 
-// PRD 04, R4: a lever the feature moves, and why. Accepted, it's
-// highlighted on the feature's map.
+// PRD 04, R4: a key metric the feature moves, which way, and why (a value
+// driver; decision log, 2026-11-30). Accepted, it's one of the feature's
+// confirmed drivers.
 export interface LeverLinkProposal {
   kind: "lever-link";
   lever: LeverId;
+  direction: LeverDirection;
   why: string;
 }
 

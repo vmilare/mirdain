@@ -1,6 +1,8 @@
 import { z } from "zod";
 import type { EvidenceType, ScenarioValues } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
+import type { LeverDirection, LeverId } from "../domain/levers.ts";
+import type { Decimal } from "../model/decimal.ts";
 import type { ImplementationStep, MetricCardName, ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
@@ -8,6 +10,8 @@ import {
   decimalTextSchema,
   evidenceTypeSchema,
   implementationStepSchema,
+  leverDirectionSchema,
+  leverIdSchema,
   metricCardNameSchema,
   pnlLineSchema,
   requiredTextSchema,
@@ -195,6 +199,26 @@ export interface NoteGapRequest {
 
 export const noteGapSchema: z.ZodType<NoteGapRequest> = z.object({ finding: z.string(), source: z.string() });
 
+// A value driver the PM adds (decision log, 2026-11-30): a key metric, which
+// way the feature moves it, and why.
+export interface AddDriverRequest {
+  lever: LeverId;
+  direction: LeverDirection;
+  why: string;
+}
+
+export const addDriverSchema: z.ZodType<AddDriverRequest> = z.object({ lever: leverIdSchema, direction: leverDirectionSchema, why: z.string() });
+
+// The PM's own range for a key metric (founder, 2026-12-02), in the model's
+// units ("0.985" for 98.5%), with where it comes from.
+export interface SetRangeRequest {
+  low: Decimal;
+  high: Decimal;
+  why: string;
+}
+
+export const setRangeSchema: z.ZodType<SetRangeRequest, unknown> = z.object({ low: decimalTextSchema, high: decimalTextSchema, why: z.string() });
+
 // A risk the PM adds to the brief (decision log, 2026-11-30). Both texts are
 // required; the service says so, with its own message.
 export interface AddRiskRequest {
@@ -233,6 +257,15 @@ export const newFeatureSchema: z.ZodType<NewFeature> = z.object({
 
 // "?status=pending" in a URL; anything else means "all".
 export const statusQuerySchema: z.ZodType<SuggestionStatus | null> = suggestionStatusSchema.nullable().catch(null);
+
+// The value drivers' time frame, e.g. ?months=12; 36 when it's left out. The
+// service refuses any other number than 6, 12, 24 or 36.
+export const monthsQuerySchema: z.ZodType<number> = z
+  .string()
+  .regex(/^\d+$/, "Expected a number of months")
+  .transform(Number)
+  .optional()
+  .transform((months: number | undefined): number => months ?? 36);
 
 // A number in a URL path, e.g. /api/suggestions/12/accept.
 export const idParamSchema: z.ZodType<number, string> = z.string().regex(/^\d+$/, "Expected a number").transform(Number);

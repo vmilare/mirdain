@@ -1,7 +1,7 @@
 import { ModelInputError } from "../checks.ts";
 import { decimalFromInteger, decimalFromString, ONE, ZERO } from "../decimal.ts";
 import type { Decimal } from "../decimal.ts";
-import type { CompoundOperation, ConstantOperation, CumulativeOperation, DifferenceOperation, InMonthOperation, NodeId, PresentValueOperation, ProductOperation, QuotientOperation, StockOperation, SumOperation, SwitchAtOperation, TrailingTwelveOperation, TrendOperation } from "./tree.ts";
+import type { CompoundOperation, ConstantOperation, CumulativeOperation, DifferenceOperation, InMonthOperation, NodeId, PresentValueOperation, ProductOperation, QuotientOperation, RampOperation, StockOperation, SumOperation, SwitchAtOperation, TrailingTwelveOperation, TrendOperation } from "./tree.ts";
 
 // The twelve operations, one small function each. Every function returns a
 // series: one value per month, index 0 for month 1. They read the series of
@@ -155,6 +155,28 @@ export function computeTrailingTwelve(operation: TrailingTwelveOperation, read: 
       total = total.plus(at(of, past));
     }
     values.push(total);
+  }
+  return values;
+}
+
+// 0 before the start month, then (months since start + 1) ÷ ramp length,
+// capped at 1. Read once, like a launch month: the start and the length are
+// whole numbers fixed for the case.
+export function computeRamp(operation: RampOperation, read: ReadSeries, months: number): Decimal[] {
+  const start: number = readMonth(operation.start, read, months);
+  const length: Decimal = at(read(operation.months), 0);
+  if (!length.isInteger() || length.lessThan(ZERO)) {
+    throw new ModelInputError(`"${operation.months}" must be a whole number of months, 0 or more, got ${length.toString()}`);
+  }
+  const values: Decimal[] = [];
+  for (let index: number = 0; index < months; index++) {
+    const month: number = index + 1;
+    if (month < start) {
+      values.push(ZERO);
+      continue;
+    }
+    const share: Decimal = length.isZero() ? ONE : decimalFromInteger(month - start + 1).dividedBy(length);
+    values.push(share.greaterThan(ONE) ? ONE : share);
   }
   return values;
 }

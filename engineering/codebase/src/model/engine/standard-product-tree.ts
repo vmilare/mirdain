@@ -39,6 +39,8 @@ export const STANDARD_PRODUCT_TREE: DriverTree = {
     input("costToServePerUser", "brl", "non-negative"),
     input("customerAcquisitionCost", "brl", "non-negative"),
     input("revenueTaxRate", "rate", "fraction"),
+    input("fixedCostsPerMonth", "brl", "non-negative"),
+    input("incomeTaxRate", "rate", "fraction"),
 
     // ---------- Customers ----------
     // Competition can erode retention a little every month (the trend).
@@ -60,6 +62,15 @@ export const STANDARD_PRODUCT_TREE: DriverTree = {
     // ---------- Result ----------
     formula("contribution", "brl", { kind: "difference", from: "netRevenue", subtract: "totalCosts" }),
     formula("cumulativeContribution", "brl", { kind: "cumulative", of: "contribution" }),
+
+    // ---------- Net profit (founder, 2026-12-02) ----------
+    // The contribution pays the product's fixed costs; tax is due on what's
+    // left. Simplification: a month with a loss gets a tax credit, as if
+    // the loss offset profit elsewhere in the company right away.
+    formula("profitBeforeTax", "brl", { kind: "difference", from: "contribution", subtract: "fixedCostsPerMonth" }),
+    formula("incomeTax", "brl", { kind: "product", factors: ["profitBeforeTax", "incomeTaxRate"] }),
+    formula("netProfit", "brl", { kind: "difference", from: "profitBeforeTax", subtract: "incomeTax" }),
+    formula("cumulativeNetProfit", "brl", { kind: "cumulative", of: "netProfit" }),
   ],
 };
 
@@ -69,6 +80,14 @@ export const CHECKED_PRODUCT_TREE: CheckedTree = checkTree(STANDARD_PRODUCT_TREE
 // contribution added up over the case's horizon, read in its last month.
 export const PRODUCT_RESULT_NODE: NodeId = "cumulativeContribution";
 export const PRODUCT_HORIZON_MONTHS: number = 36;
+
+// The time frames the value drivers can be read over (founder, 2026-12-02).
+// Each result is added up over the chosen months, never read in one month.
+export const PRODUCT_HORIZONS: number[] = [6, 12, 24, 36];
+
+// The value drivers' second view (founder, 2026-12-02): how each lever moves
+// the product's net profit over the same time frame.
+export const PRODUCT_NET_PROFIT_NODE: NodeId = "cumulativeNetProfit";
 
 // One value per lever: today's, or one end of its range.
 export interface ProductInputs {
@@ -83,6 +102,8 @@ export interface ProductInputs {
   costToServePerUser: Decimal;
   customerAcquisitionCost: Decimal;
   revenueTaxRate: Decimal;
+  fixedCostsPerMonth: Decimal;
+  incomeTaxRate: Decimal;
 }
 
 // The product tree's input ids, in the order the tree lists them. The type
@@ -100,6 +121,8 @@ export const PRODUCT_INPUT_IDS: (keyof ProductInputs)[] = [
   "costToServePerUser",
   "customerAcquisitionCost",
   "revenueTaxRate",
+  "fixedCostsPerMonth",
+  "incomeTaxRate",
 ];
 
 // The levers' values as the tree's input values: the same every month.

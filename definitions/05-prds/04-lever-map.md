@@ -1,4 +1,28 @@
-# PRD 04: Lever map
+# PRD 04: Value drivers (once "Lever map")
+
+> **Revision 2026-11-30 (decision log).** On screen the step is **Value
+> drivers**: what makes the product succeed (its key metrics, ranked), then
+> which of them the feature moves, up or down. Each driver hypothesis (from
+> the brief's goal, the analyst or the PM) waits for the PM; the model says
+> whether it helps or hurts the result. R4 now reads: the drivers the feature
+> moves, with their direction and effect; the step needs at least one
+> confirmed driver that helps. Where this box and the sections below
+> disagree, this box wins.
+
+> **Revision 2026-12-02 (decision log).** R3's chart becomes two tornado
+> charts, contribution margin on the left and net profit on the right (after
+> the product's fixed costs and the tax on profit, two new key metrics with
+> standard values until company setup). Each chart shows only the metrics
+> the model's tree says can move it. Each is centred on today's total and shows the result with
+> the metric at each end of its range, drawn as a band (a gradient from the
+> low end to the high end) with the metric's value at each end. The PM picks
+> the time frame, 6, 12, 24 or 36 months (default 36); every total is added
+> up over it. The list, with column headers for the low and high ends, stays
+> ranked by contribution over the chosen time frame. The PM can set any
+> metric's range on the screen (the PM's estimate, with where it comes
+> from); Claude proposes sourced ranges first for the unsourced and
+> suggested ones; each metric names the product figures it comes from, or
+> is tagged "Suggested".
 
 - **Status:** approved (2026-11-18), with the founder's answers to section 10
 - **Feature:** F23, F15 in `../03-ideation/4-feature-set.md`

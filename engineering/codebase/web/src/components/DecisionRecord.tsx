@@ -232,7 +232,7 @@ function SuggestionText(props: SuggestionTextProps): JSX.Element {
       return (
         <>
           <p>
-            {verb} {t("journey.record.link", { lever: t(`lever.name.${payload.lever}`) })}
+            {verb} {t("journey.record.link", { lever: t(`lever.name.${payload.lever}`), direction: t(`levers.direction.${payload.direction}`) })}
           </p>
           <blockquote className="decision-quote">{payload.why}</blockquote>
         </>
