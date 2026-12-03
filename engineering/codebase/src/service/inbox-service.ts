@@ -22,6 +22,7 @@ import { decideSuggestion, insertInsight, insertSuggestion, listInsights, listSu
 import { checkScenarioOrder, requireInitiative } from "./case-service.ts";
 import { refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
+import { applyCostProposal, applyFrameProposal, applyGoalProposal, applyRolloutProposal, checkSizingProposal } from "./sizing-service.ts";
 
 // The suggestion inbox (F21). AI output enters only through
 // `proposeSuggestion` and reaches the case only through `acceptSuggestion`,
@@ -58,6 +59,12 @@ export function proposeSuggestion(
   }
   if (payload.kind === "lever-range") {
     requireToday(database, requireFeatureOfCase(database, initiativeId).productId, payload);
+  }
+  if (payload.kind === "driver-evidence") {
+    requireFeatureOfCase(database, initiativeId);
+  }
+  if (payload.kind === "sizing-frame" || payload.kind === "sizing-goal" || payload.kind === "sizing-cost" || payload.kind === "sizing-rollout") {
+    checkSizingProposal(database, requireFeatureOfCase(database, initiativeId).id, payload);
   }
   const id: number = insertSuggestion(database, initiativeId, payload, proposedBy, today);
   return requireSuggestion(database, id);
@@ -162,6 +169,22 @@ function applyPayload(database: DatabaseSync, suggestion: Suggestion, decision: 
       // Nothing to copy into the case: an accepted gap is read straight
       // from the accepted suggestions, for the brief's "what's still
       // missing" list (PRD 03, R7).
+      return;
+    case "driver-evidence":
+      // Nothing to copy either: accepted, it's evidence a goal can cite
+      // (PRD 05, R13), read from the accepted suggestions.
+      return;
+    case "sizing-rollout":
+      applyRolloutProposal(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, decision.owner, today);
+      return;
+    case "sizing-frame":
+      applyFrameProposal(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, decision.owner, today);
+      return;
+    case "sizing-goal":
+      applyGoalProposal(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, decision.owner, today);
+      return;
+    case "sizing-cost":
+      applyCostProposal(database, requireFeatureOfCase(database, suggestion.initiativeId).id, payload, decision.owner, today);
       return;
     default:
       return unknownPayload(payload);

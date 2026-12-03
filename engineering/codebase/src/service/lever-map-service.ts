@@ -115,8 +115,8 @@ function swingsOn(today: ProductInputs, levers: Lever[], resultNode: NodeId, hor
 }
 
 // The product tree's inputs at today's values, or null if a lever or the
-// starting customers are missing.
-function todaysInputs(levers: ProductLevers): ProductInputs | null {
+// starting customers are missing. Value sizing runs on the same values.
+export function todaysInputs(levers: ProductLevers): ProductInputs | null {
   if (levers.startingUsers === null || levers.missing.length > 0) {
     return null;
   }

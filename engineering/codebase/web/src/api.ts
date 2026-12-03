@@ -1,6 +1,6 @@
 import type { FieldIssue } from "../../src/api/app.ts";
 import type { AddEvidenceRequest } from "../../src/api/requests.ts";
-import type { Assumption, AssumptionKey, ScenarioValues } from "../../src/domain/assumption.ts";
+import type { Assumption, AssumptionKey, Confidence, ScenarioValues } from "../../src/domain/assumption.ts";
 import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts";
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
@@ -14,6 +14,8 @@ import type { AppliedFinding } from "../../src/service/missing-service.ts";
 import type { AnalystCard } from "../../src/service/card-service.ts";
 import type { AssumptionChange, CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { LeverMap } from "../../src/service/lever-map-service.ts";
+import type { CostKind, Frame, SizingTarget } from "../../src/domain/sizing.ts";
+import type { SizingResults, SizingView } from "../../src/service/sizing-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { ValuationChange, ValuationHistory } from "../../src/service/valuation-service.ts";
 import type { FeatureView, NewFeature, Portfolio, ProductSummary } from "../../src/service/portfolio-service.ts";
@@ -340,4 +342,62 @@ async function upload(path: string, file: File): Promise<ImportResult> {
     throw toApiError(json, response.status);
   }
   return json as ImportResult;
+}
+
+// ---- Value sizing, goals with evidence (PRD 05, section R) ----
+
+export function fetchSizing(featureId: string): Promise<Wire<SizingView>> {
+  return call<SizingView>("GET", `${featureUrl(featureId)}/sizing`, undefined);
+}
+
+// null while the case can't run yet.
+export function fetchSizingResults(featureId: string): Promise<Wire<SizingResults> | null> {
+  return call<SizingResults | null>("GET", `${featureUrl(featureId)}/sizing/results`, undefined);
+}
+
+export function saveRollout(featureId: string, launchMonth: number, adoptionMonths: number, reason: string): Promise<Wire<SizingView>> {
+  return call<SizingView>("PUT", `${featureUrl(featureId)}/sizing/rollout`, { launchMonth: launchMonth, adoptionMonths: adoptionMonths, reason: reason });
+}
+
+// frame null: back to the default (reach × effect).
+export function saveGoal(featureId: string, lever: LeverId, frame: Frame | null, settleMonths: number | null, reason: string): Promise<Wire<SizingView>> {
+  return call<SizingView>("PUT", `${featureUrl(featureId)}/sizing/goals/${lever}`, { frame: frame, settleMonths: settleMonths, reason: reason });
+}
+
+export function saveBandReason(featureId: string, lever: LeverId, reason: string): Promise<Wire<SizingView>> {
+  return call<SizingView>("PUT", `${featureUrl(featureId)}/sizing/goals/${lever}/band-reason`, { reason: reason });
+}
+
+export interface CostBody {
+  name: string;
+  kind: CostKind;
+  frame: Frame;
+  month: number | null;
+  reason: string;
+}
+
+export function addCost(featureId: string, cost: CostBody): Promise<Wire<SizingView>> {
+  return call<SizingView>("POST", `${featureUrl(featureId)}/sizing/costs`, cost);
+}
+
+export function removeCost(featureId: string, costId: string, reason: string): Promise<Wire<SizingView>> {
+  return call<SizingView>("DELETE", `${featureUrl(featureId)}/sizing/costs/${encodeURIComponent(costId)}`, { reason: reason });
+}
+
+export function saveFactorValues(
+  featureId: string,
+  target: SizingTarget,
+  factorId: string,
+  values: Wire<ScenarioValues>,
+  confidence: Confidence,
+  reason: string,
+  cites: number[],
+): Promise<Wire<SizingView>> {
+  const key: string = target.kind === "driver" ? `driver:${target.lever}` : `cost:${target.id}`;
+  return call<SizingView>("PUT", `${featureUrl(featureId)}/sizing/values/${encodeURIComponent(key)}/${encodeURIComponent(factorId)}`, {
+    values: values,
+    confidence: confidence,
+    reason: reason,
+    cites: cites,
+  });
 }

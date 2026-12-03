@@ -16,11 +16,14 @@ import { requireAssumption } from "./case-service.ts";
 import { ConflictError } from "./errors.ts";
 import { acceptSuggestion, adaptSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { checkCurrentStep } from "./journey-service.ts";
+import { addDriver } from "./value-driver-service.ts";
+import type { User } from "../domain/portfolio.ts";
 
 const PIX: string = "pix-through-the-chatbot";
 const CASE: string = "taruma-pix-chatbot";
 const TODAY: string = "2026-11-20";
 const ANA_DECIDES: { owner: string; decidedBy: string } = { owner: "Ana Souza", decidedBy: "Ana Souza" };
+const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Rafael Costa", removedOn: null, removedBy: null };
 
 let folder: string;
 let database: DatabaseSync;
@@ -40,18 +43,54 @@ function waiting(): AnalystCard[] {
   return listCards(database, PIX).filter((card: AnalystCard): boolean => card.suggestion.status === "pending");
 }
 
+// The old case's benchmark card (value ideation, 2026-11-20). The demo no
+// longer proposes one since goals with evidence (PRD 05, section R); the
+// old case still runs, so its cards still work.
 function benchmark(): AnalystCard {
-  const found: AnalystCard | undefined = waiting().find((card: AnalystCard): boolean => card.kind === "benchmark");
+  const id: number = insertSuggestion(
+    database,
+    CASE,
+    {
+      kind: "assumption-values",
+      key: "retentionGainAmongFeatureUsers",
+      customer: "Chatbot users who send Pix by chat",
+      need: "Pay someone in one sentence",
+      values: { pessimistic: decimalFromString("0.003"), base: decimalFromString("0.007"), optimistic: decimalFromString("0.012") },
+      confidence: "low",
+      rationale: "Halved: the internal gap is observational",
+      source: "Tarumã retention by chatbot use (fictional)",
+      date: "2026",
+    },
+    "Claude (MCP)",
+    TODAY,
+  );
+  const found: AnalystCard | undefined = waiting().find((card: AnalystCard): boolean => card.suggestion.id === id);
   if (found === undefined) {
-    throw new Error("The demo has a benchmark card");
+    throw new Error("The benchmark card is listed");
   }
   return found;
 }
 
 describe("the analyst's cards (PRD 05, R2)", (): void => {
-  it("show the demo's proposals as the four kinds, and nothing else", (): void => {
+  it("show the demo's proposals as cards: analogues, challenges, a risk, and value sizing's", (): void => {
     const kinds: CardKind[] = waiting().map((card: AnalystCard): CardKind => card.kind);
-    expect(kinds.sort()).toEqual(["analogue", "analogue", "analogue", "benchmark", "challenge", "challenge", "risk"]);
+    expect(kinds.sort()).toEqual([
+      "analogue",
+      "analogue",
+      "analogue",
+      "challenge",
+      "challenge",
+      "cost",
+      "cost",
+      "cost",
+      "cost",
+      "evidence",
+      "evidence",
+      "frame",
+      "goal",
+      "risk",
+      "rollout",
+    ]);
   });
 
   it("show a benchmark's effect on payback before the PM decides (R8)", (): void => {
@@ -115,10 +154,16 @@ describe("the analyst's cards (PRD 05, R2)", (): void => {
   });
 });
 
-describe("finishing ideation", (): void => {
-  it("waits until every card is adopted or dismissed", (): void => {
+describe("finishing value sizing (R22)", (): void => {
+  it("waits for every card, the rollout, each goal and the costs; the demo's cards cover them all", (): void => {
+    addDriver(database, PIX, "monthlyRetention", "up", "Paying by chat keeps users", ANA, TODAY);
     appendStatusChange(database, "feature", PIX, { step: "ideation", changedOn: TODAY, changedBy: "Ana Souza", reason: null });
-    expect(checkCurrentStep(database, PIX).blockers).toEqual([{ kind: "waiting-cards", count: 7 }]);
+    expect(checkCurrentStep(database, PIX).blockers).toEqual([
+      { kind: "waiting-cards", count: 15 },
+      { kind: "sizing-rollout" },
+      { kind: "sizing-no-costs" },
+      { kind: "sizing-goal", lever: "monthlyRetention" },
+    ]);
     for (const card of waiting()) {
       acceptSuggestion(database, card.suggestion.id, ANA_DECIDES, TODAY);
     }

@@ -17,6 +17,7 @@ import { listInitiatives } from "../storage/initiatives.ts";
 import { registerBriefTools } from "./brief-tools.ts";
 import { registerJourneyTools } from "./journey-tools.ts";
 import { registerLeverTools } from "./lever-tools.ts";
+import { registerSizingTools } from "./sizing-tools.ts";
 import { PROPOSE_NOTE, propose } from "./proposals.ts";
 import { respond } from "./respond.ts";
 
@@ -247,6 +248,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
   registerBriefTools(server, database, today);
   // PRD 04: the lever map.
   registerLeverTools(server, database, today);
+  registerSizingTools(server, database, today);
   // PRD 05: where the feature is on its journey, and which tools fit.
   registerJourneyTools(server, database);
 

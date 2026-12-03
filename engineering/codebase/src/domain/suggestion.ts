@@ -1,6 +1,7 @@
 import type { LeverDirection, LeverId } from "./levers.ts";
 import type { Decimal } from "../model/decimal.ts";
 import type { AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "./assumption.ts";
+import type { CostKind, Factor } from "./sizing.ts";
 
 // F21: everything the AI proposes lands here first. Nothing reaches the case
 // until a person accepts it and becomes its owner (core principle 3).
@@ -91,13 +92,100 @@ export interface LeverLinkProposal {
   why: string;
 }
 
+// ---- Value sizing (PRD 05, section R) ----
+
+// Evidence for how the feature moves one driver (R13): a study, an
+// analogue (a company that did something similar) or the company's own
+// data. Accepted, a goal can cite it.
+export type DriverEvidenceKind = "study" | "analogue" | "own-data";
+
+// How strong the evidence is, strongest first. "observational": users
+// compared with non-users, which can't separate the feature from who
+// chooses it (the classic trap, F10).
+export type EvidenceStrength = "controlled-test" | "before-after" | "observational" | "survey" | "expert";
+
+export type Comparability = "same" | "similar" | "different";
+
+export interface DriverEvidenceProposal {
+  kind: "driver-evidence";
+  lever: LeverId;
+  evidenceKind: DriverEvidenceKind;
+  title: string;
+  // What it found, in its own terms (e.g. "+4 to 7% 12-month retention
+  // among users over 60").
+  finding: string;
+  strength: EvidenceStrength;
+  // Compared with this company: country, customers, product.
+  country: Comparability;
+  customers: Comparability;
+  product: Comparability;
+  // What it means on the driver's scale, as a proposal with its
+  // arithmetic: text, never a model input (core principle 3).
+  onDriverScale: string;
+  sources: string[];
+  date: string;
+}
+
+// A frame for one driver's goal, other than reach × effect (R15).
+export interface FrameProposal {
+  kind: "sizing-frame";
+  lever: LeverId;
+  factors: Factor[];
+  // Why the default doesn't fit this driver, brief or product.
+  why: string;
+}
+
+export interface FactorProposal {
+  factorId: string;
+  values: ScenarioValues;
+}
+
+// Three values for every factor of a driver's goal (R14), the months the
+// new behaviour takes to settle, and the evidence cards it rests on.
+export interface GoalProposal {
+  kind: "sizing-goal";
+  lever: LeverId;
+  factors: FactorProposal[];
+  settleMonths: number | null;
+  cites: number[];
+  confidence: Confidence;
+  rationale: string;
+}
+
+// One of the feature's costs, with its values (R20).
+export interface CostProposal {
+  kind: "sizing-cost";
+  name: string;
+  costKind: CostKind;
+  factors: Factor[];
+  values: FactorProposal[];
+  month: number | null;
+  confidence: Confidence;
+  rationale: string;
+  sources: string[];
+}
+
+// When the feature launches and how fast it reaches its users (R23).
+export interface RolloutProposal {
+  kind: "sizing-rollout";
+  launchMonth: number;
+  adoptionMonths: number;
+  rationale: string;
+  sources: string[];
+}
+
 export type SuggestionPayload =
   | AssumptionValuesProposal
   | EvidenceProposal
   | InsightProposal
   | GapProposal
   | LeverRangeProposal
-  | LeverLinkProposal;
+  | LeverLinkProposal
+  | DriverEvidenceProposal
+  | FrameProposal
+  | GoalProposal
+  | CostProposal
+  | RolloutProposal;
 
 export type SuggestionStatus = "pending" | "accepted" | "rejected";
 

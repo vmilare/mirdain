@@ -149,6 +149,11 @@ function stepOfProposal(payload: SuggestionPayload): ImplementationStep {
       return "lever-map";
     case "insight":
     case "assumption-values":
+    case "driver-evidence":
+    case "sizing-frame":
+    case "sizing-goal":
+    case "sizing-cost":
+    case "sizing-rollout":
       return "ideation";
   }
 }

@@ -1,7 +1,9 @@
 import { z } from "zod";
-import type { EvidenceType, ScenarioValues } from "../domain/assumption.ts";
+import type { Confidence, EvidenceType, ScenarioValues } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
+import { isLeverId } from "../domain/levers.ts";
 import type { LeverDirection, LeverId } from "../domain/levers.ts";
+import type { CostKind, Factor, Frame, SizingTarget } from "../domain/sizing.ts";
 import type { Decimal } from "../model/decimal.ts";
 import type { ImplementationStep, MetricCardName, ProductDetails, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
@@ -269,3 +271,95 @@ export const monthsQuerySchema: z.ZodType<number> = z
 
 // A number in a URL path, e.g. /api/suggestions/12/accept.
 export const idParamSchema: z.ZodType<number, string> = z.string().regex(/^\d+$/, "Expected a number").transform(Number);
+
+// ---- Value sizing, goals with evidence (PRD 05, section R) ----
+
+export interface RolloutRequest {
+  launchMonth: number;
+  adoptionMonths: number;
+  reason: string;
+}
+
+export const rolloutSchema: z.ZodType<RolloutRequest> = z.object({
+  launchMonth: z.number().int(),
+  adoptionMonths: z.number().int(),
+  reason: z.string(),
+});
+
+const factorRequestSchema: z.ZodType<Factor> = z.object({
+  id: z.string(),
+  name: z.string(),
+  unit: z.enum(["share", "count", "brl", "rate", "customers"]),
+  why: z.string(),
+});
+
+export interface GoalRequest {
+  // null: back to the default frame.
+  frame: Frame | null;
+  settleMonths: number | null;
+  reason: string;
+}
+
+export const goalSchema: z.ZodType<GoalRequest> = z.object({
+  frame: z.object({ factors: z.array(factorRequestSchema) }).nullable(),
+  settleMonths: z.number().int().nullable(),
+  reason: z.string(),
+});
+
+export interface BandReasonRequest {
+  reason: string;
+}
+
+export const bandReasonSchema: z.ZodType<BandReasonRequest> = z.object({ reason: z.string() });
+
+export interface CostRequest {
+  name: string;
+  kind: CostKind;
+  frame: Frame;
+  month: number | null;
+  reason: string;
+}
+
+export const costSchema: z.ZodType<CostRequest> = z.object({
+  name: z.string(),
+  kind: z.enum(["per-customer", "monthly", "one-off"]),
+  frame: z.object({ factors: z.array(factorRequestSchema) }),
+  month: z.number().int().nullable(),
+  reason: z.string(),
+});
+
+export interface RemoveCostRequest {
+  reason: string;
+}
+
+export const removeCostSchema: z.ZodType<RemoveCostRequest> = z.object({ reason: z.string() });
+
+export interface FactorValuesRequest {
+  values: ScenarioValues;
+  confidence: Confidence;
+  reason: string;
+  cites: number[];
+}
+
+export const factorValuesSchema: z.ZodType<FactorValuesRequest, unknown> = z.object({
+  values: scenarioValuesSchema,
+  confidence: confidenceSchema,
+  reason: z.string(),
+  cites: z.array(z.number().int()),
+});
+
+// "driver:monthlyRetention" or "cost:squad", as the URL carries it.
+export const sizingTargetSchema: z.ZodType<SizingTarget> = z.string().transform((text: string, context: z.RefinementCtx): SizingTarget => {
+  if (text.startsWith("driver:")) {
+    const lever: string = text.slice("driver:".length);
+    if (isLeverId(lever)) {
+      return { kind: "driver", lever: lever };
+    }
+  }
+  if (text.startsWith("cost:") && text.length > "cost:".length) {
+    return { kind: "cost", id: text.slice("cost:".length) };
+  }
+  context.addIssue({ code: "custom", message: "Expected driver:<metric> or cost:<id>" });
+  return z.NEVER;
+});
+

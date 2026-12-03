@@ -11,7 +11,8 @@ import { proposeGoalDrivers } from "./value-driver-service.ts";
 import type { LeverMap } from "./lever-map-service.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
 import { countWaitingCards } from "./card-service.ts";
-import { getCaseView } from "./case-service.ts";
+import { sizingGaps } from "./sizing-service.ts";
+import type { LeverId } from "../domain/levers.ts";
 import { ConflictError } from "./errors.ts";
 import { getMissing } from "./missing-service.ts";
 import { getFeature } from "./portfolio-service.ts";
@@ -71,16 +72,51 @@ function briefBlockers(database: DatabaseSync, featureId: string): StepBlocker[]
   return blockers;
 }
 
-// Every analyst card decided, and a case the model can run (PRD 05).
+// Every analyst card decided, and every goal and cost sized and defended
+// (PRD 05, R22). One line per driver, not per factor, so the list stays
+// short.
 function ideationBlockers(database: DatabaseSync, featureId: string): StepBlocker[] {
   const blockers: StepBlocker[] = [];
   const waiting: number = countWaitingCards(database, featureId);
   if (waiting > 0) {
     blockers.push({ kind: "waiting-cards", count: waiting });
   }
-  const missing: number = getCaseView(database, getFeature(database, featureId).feature.initiativeId).missing.length;
-  if (missing > 0) {
-    blockers.push({ kind: "case-missing", count: missing });
+  const goals: Set<LeverId> = new Set<LeverId>();
+  let costValues: boolean = false;
+  for (const gap of sizingGaps(database, featureId)) {
+    switch (gap.kind) {
+      case "rollout":
+        blockers.push({ kind: "sizing-rollout" });
+        break;
+      case "no-drivers":
+        blockers.push({ kind: "no-lever-link" });
+        break;
+      case "settle":
+        goals.add(gap.lever);
+        break;
+      case "factor":
+        if (gap.target.kind === "driver") {
+          goals.add(gap.target.lever);
+        } else {
+          costValues = true;
+        }
+        break;
+      case "cost-month":
+        costValues = true;
+        break;
+      case "no-costs":
+        blockers.push({ kind: "sizing-no-costs" });
+        break;
+      case "band-reason":
+        blockers.push({ kind: "sizing-band", lever: gap.lever });
+        break;
+    }
+  }
+  for (const lever of goals) {
+    blockers.push({ kind: "sizing-goal", lever: lever });
+  }
+  if (costValues) {
+    blockers.push({ kind: "sizing-cost-values" });
   }
   return blockers;
 }

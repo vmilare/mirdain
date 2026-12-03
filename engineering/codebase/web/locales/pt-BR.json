@@ -143,9 +143,12 @@
       "noLink": "Confirme pelo menos uma métrica-chave que a funcionalidade melhora",
       "cards_one": "Adote ou descarte o card do analista",
       "cards_other": "Adote ou descarte os {{count}} cards do analista",
-      "caseMissing_one": "Preencha a premissa que falta no caso",
-      "caseMissing_other": "Preencha as {{count}} premissas que faltam no caso",
-      "targets": "Escolha pelo menos uma métrica que esta funcionalidade quer melhorar"
+      "targets": "Escolha pelo menos uma métrica que esta funcionalidade quer melhorar",
+      "rollout": "Defina o lançamento: quando sai e com que velocidade chega aos usuários",
+      "goal": "Dimensione a meta de {{lever}}: os valores e em quanto tempo o novo comportamento se firma",
+      "band": "Diga por que a meta de {{lever}} pode ir além da faixa",
+      "noCosts": "Adicione os custos da feature",
+      "costValues": "Dê valores a cada custo"
     },
     "coming": {
       "pitch": "O pitch vem depois do dimensionamento de valor: a página do caso e a planilha Excel para o CFO (PRD 06).",
@@ -179,7 +182,12 @@
       "values": "valores para {{assumption}}",
       "gapClosed": "Lacuna fechada: “{{title}}”",
       "kept": "Manteve {{assumption}} em {{value}}",
-      "targets": "Quer melhorar"
+      "targets": "Quer melhorar",
+      "driverEvidence": "a evidência para {{lever}}: “{{title}}”",
+      "frame": "o enquadramento de {{lever}}: {{factors}}",
+      "goal": "a meta de {{lever}}",
+      "cost": "o custo “{{name}}”",
+      "rollout": "o lançamento: no mês {{launch}}, adoção completa em {{adoption}} meses"
     },
     "reopen": {
       "title": "Reabrir {{step}}",
@@ -971,7 +979,12 @@
         "analogue": "Análogo",
         "benchmark": "Faixa de referência",
         "challenge": "Desafio",
-        "risk": "Risco"
+        "risk": "Risco",
+        "evidence": "Evidência",
+        "frame": "Enquadramento",
+        "goal": "Meta",
+        "cost": "Custo",
+        "rollout": "Lançamento"
       },
       "soWhat": "E daí para o seu caso",
       "noSource": "Sem fonte: uma hipótese, não um fato",
@@ -1000,6 +1013,170 @@
       "current": "{{rate}} ao ano e {{multiple}}×, definidos por {{name}} em {{date}}: {{source}}",
       "none": "Ainda não definidos.",
       "onlyHead": "Só o Head of Product define estes valores."
+    }
+  },
+  "sizing": {
+    "lead": "Dimensione como esta feature move cada direcionador de valor, com as evidências do analista, e defenda isso para Finanças. Os números do negócio vêm dos direcionadores de valor; aqui você define a meta da feature para cada um.",
+    "cancel": "Cancelar",
+    "strip": {
+      "notYet": "O resultado aparece quando o lançamento estiver definido e cada meta e custo tiver seus valores.",
+      "netProfit": "Variação do lucro líquido em {{months}} meses"
+    },
+    "rollout": {
+      "title": "Lançamento",
+      "lead": "Quando a feature é lançada e com que velocidade chega aos usuários. Cada meta e cada custo por cliente seguem esse ritmo.",
+      "summary": "Lança no mês {{launch}}; chega a todos os usuários em {{adoption}} meses",
+      "by": "definido por {{name}} em {{date}}",
+      "change": "Mudar o lançamento",
+      "launch": "Mês de lançamento",
+      "adoption": "Meses até a adoção completa",
+      "help": "O mês 1 é o primeiro mês do caso (até {{months}}). A adoção cresce por igual a partir do lançamento: 0 mês significa todos de uma vez.",
+      "reason": "Por que este lançamento (opcional)",
+      "save": "Manter este lançamento",
+      "wholeMonths": "Use meses inteiros."
+    },
+    "driver": {
+      "eyebrow": "Direcionador de valor",
+      "title": "Como esta feature move {{lever}}"
+    },
+    "stake": {
+      "title": "O que está em jogo",
+      "today": "Hoje",
+      "band": "Faixa (dos direcionadores de valor)",
+      "prize": "O prêmio",
+      "prizeUp": "Em {{value}} desde o mês 1, o lucro líquido muda {{money}} em 36 meses",
+      "prizeDown": "Em {{value}} desde o mês 1, o lucro líquido muda {{money}} em 36 meses",
+      "breakEven": "Ponto de equilíbrio",
+      "needsRollout": "Defina o lançamento para ver o ponto de equilíbrio.",
+      "cannotRun": "O modelo ainda não roda: faltam métricas-chave do produto.",
+      "outOfReach": "Nenhuma mudança ao alcance se paga até o mês {{month}}.",
+      "breakEvenUp": "Se paga até o mês {{month}} se subir pelo menos {{change}} no produto todo.",
+      "breakEvenDown": "Se paga até o mês {{month}} se cair pelo menos {{change}} no produto todo.",
+      "assumesImmediate": "(Supondo que o novo comportamento se firme de imediato: defina a transição abaixo para refinar.)"
+    },
+    "evidence": {
+      "title": "Evidências",
+      "none": "Nenhuma evidência ainda. Peça ao seu Claude estudos, análogos e os seus próprios dados sobre este direcionador.",
+      "waiting": "aguardando no painel do analista",
+      "kind": {
+        "study": "Estudo",
+        "analogue": "Análogo",
+        "own-data": "Nossos dados"
+      },
+      "strength": {
+        "controlled-test": "Teste com grupo de controle",
+        "before-after": "Antes e depois",
+        "observational": "Usuários x não usuários",
+        "survey": "Pesquisa",
+        "expert": "Opinião de especialista"
+      },
+      "for": "para {{lever}}",
+      "onScale": "Neste direcionador",
+      "comparable": "Comparado conosco: país {{country}}, clientes {{customers}}, produto {{product}}",
+      "comparability": {
+        "same": "igual",
+        "similar": "parecido",
+        "different": "diferente"
+      }
+    },
+    "goal": {
+      "title": "A meta",
+      "across": "mudança em {{lever}} no produto todo",
+      "frameSource": {
+        "default": "O enquadramento padrão: quem a feature alcança × quanto ela os move. O analista pode propor outro.",
+        "pm": "O seu enquadramento.",
+        "analyst": "O enquadramento do analista, aceito."
+      },
+      "editFrame": "Mudar o enquadramento",
+      "backToDefault": "Voltar ao enquadramento padrão",
+      "saveFrame": "Manter este enquadramento",
+      "settle": "Meses para o novo comportamento se firmar",
+      "saveSettle": "Manter",
+      "settleHelp": "Depois do lançamento, quanto tempo as pessoas levam para adotar o novo comportamento. 0 significa de imediato.",
+      "settleNumber": "Use um número inteiro de meses.",
+      "changeRow": "Mudança quando estabelecida",
+      "landsRow": "Chega a",
+      "beyond": "além da faixa"
+    },
+    "factor": {
+      "set": "Definir os valores",
+      "change": "Mudar os valores",
+      "noValues": "Sem valores ainda",
+      "owner": "{{name}}, {{date}}",
+      "ownerAnalyst": "{{name}}, do analista, {{date}}",
+      "cites": "apoiado em {{cards}}",
+      "confidence": "Confiança",
+      "hintPercent": "Em porcentagem: 25 para 25%, 0,4 para 0,4 ponto. Vírgula também funciona.",
+      "hint": "Como número; vírgula também funciona.",
+      "restsOn": "Apoiado nesta evidência",
+      "reason": "Em que estes valores se apoiam",
+      "reasonPlaceholder": "Uma fonte, um teste ou o seu raciocínio. Obrigatório, a menos que você marque uma evidência acima.",
+      "keep": "Manter estes valores",
+      "notNumbers": "Digite um número em cada cenário.",
+      "default": {
+        "reach": "Quem alcança (parcela dos clientes)",
+        "effect": "Quanto os move"
+      }
+    },
+    "unit": {
+      "share": "parcela",
+      "count": "quantidade",
+      "brl": "R$",
+      "rate": "taxa",
+      "customers": "clientes"
+    },
+    "frame": {
+      "help": "Fatores multiplicados. Exatamente um deve estar em {{unit}}; os demais são parcelas ou quantidades.",
+      "name": "Fator",
+      "unit": "Unidade",
+      "why": "Por que está aqui",
+      "remove": "Remover",
+      "add": "Adicionar um fator"
+    },
+    "band": {
+      "aria": "Faixa de {{low}} a {{high}}; hoje {{today}}",
+      "today": "Hoje",
+      "low": "Ponta baixa {{value}}",
+      "high": "Ponta alta {{value}}",
+      "todayIs": "Hoje {{value}}",
+      "beyond": "Um cenário vai além de tudo o que o produto já mostrou (a faixa dos direcionadores de valor). Diga por que isso é possível, ou traga a meta de volta para dentro.",
+      "why": "Por que a meta pode ir além da faixa",
+      "save": "Manter esta justificativa"
+    },
+    "costs": {
+      "title": "Os custos da feature",
+      "lead": "Quanto a feature custa: um valor mensal (o squad), um custo por cliente que segue a adoção, ou um custo único.",
+      "none": "Nenhum custo ainda: sem eles não há payback.",
+      "add": "Adicionar um custo",
+      "kind": {
+        "monthly": "Todo mês",
+        "per-customer": "Por cliente",
+        "one-off": "Único"
+      },
+      "inMonth": "no mês {{month}}",
+      "remove": "Remover",
+      "name": "Nome",
+      "namePlaceholder": "ex.: Squad (com encargos)",
+      "kindLabel": "Tipo",
+      "month": "Mês",
+      "help": {
+        "monthly": "Um valor, todo mês do caso, desde o mês 1 (o squad constrói antes do lançamento).",
+        "per-customer": "Os fatores multiplicados dão R$ por mês para cada cliente ativo; o modelo multiplica pelos clientes do produto e pela adoção.",
+        "one-off": "Um valor, em um mês do caso (1 a {{months}})."
+      },
+      "save": "Adicionar este custo",
+      "defaultUsers": "Clientes que usam",
+      "defaultCostPerUser": "Custo por usuário ao mês",
+      "defaultAmount": "Valor"
+    },
+    "cards": {
+      "frame": "Outro enquadramento para {{lever}}",
+      "goal": "Uma meta para {{lever}}",
+      "settle": "Se firma em {{months}} meses",
+      "cites": "Apoiado em {{ids}}"
+    },
+    "scenarios": {
+      "sub": "Cada fator no valor pessimista, base ou otimista; o negócio nos valores de hoje nos três."
     }
   }
 }

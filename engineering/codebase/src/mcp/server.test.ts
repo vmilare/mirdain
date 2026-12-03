@@ -74,6 +74,13 @@ describe("MCP server", (): void => {
       "get_lever_map",
       "propose_lever_range",
       "propose_lever_link",
+      "get_sizing",
+      "run_sizing",
+      "propose_driver_evidence",
+      "propose_frame",
+      "propose_goal",
+      "propose_cost",
+      "propose_rollout",
       "get_journey",
       "get_decisions",
     ]);

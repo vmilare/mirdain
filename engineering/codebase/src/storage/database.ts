@@ -275,6 +275,47 @@ const SCHEMA: string = `
     accepted_on   TEXT NOT NULL,
     accepted_by   TEXT NOT NULL
   );
+
+  -- PRD 05, section R: value sizing. Only ever added; the newest row is
+  -- current. The PM's rollout: launch month and months to full adoption.
+  CREATE TABLE IF NOT EXISTS sizing_rollout (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id       TEXT NOT NULL REFERENCES features(id),
+    launch_month     INTEGER NOT NULL,
+    adoption_months  INTEGER NOT NULL,
+    source           TEXT NOT NULL,
+    reason           TEXT NOT NULL,
+    changed_on       TEXT NOT NULL,
+    changed_by       TEXT NOT NULL
+  );
+
+  -- A driver's goal ("driver:<lever>") or a cost line ("cost:<id>"): its
+  -- frame and details as JSON, checked by zod when read.
+  CREATE TABLE IF NOT EXISTS sizing_targets (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id  TEXT NOT NULL REFERENCES features(id),
+    target      TEXT NOT NULL,
+    details     TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    changed_on  TEXT NOT NULL,
+    changed_by  TEXT NOT NULL
+  );
+
+  -- Each factor's three values, owner, reason and the evidence it cites.
+  CREATE TABLE IF NOT EXISTS sizing_values (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id  TEXT NOT NULL REFERENCES features(id),
+    target      TEXT NOT NULL,
+    factor_id   TEXT NOT NULL,
+    "values"    TEXT NOT NULL,
+    confidence  TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    owner       TEXT NOT NULL,
+    reason      TEXT NOT NULL,
+    cites       TEXT NOT NULL,
+    changed_on  TEXT NOT NULL,
+    changed_by  TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

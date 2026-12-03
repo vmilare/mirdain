@@ -1,0 +1,567 @@
+import { useMemo, useState } from "react";
+import type { ChangeEvent, JSX } from "react";
+import type { ScenarioValues } from "../../../src/domain/assumption.ts";
+import type { CostKind, Frame } from "../../../src/domain/sizing.ts";
+import type { User } from "../../../src/domain/portfolio.ts";
+import { SCENARIO_NAMES } from "../../../src/model/scenarios.ts";
+import type { ScenarioName } from "../../../src/model/scenarios.ts";
+import type { FeatureOutcome } from "../../../src/model/sizing/feature-case.ts";
+import { costFactorNode } from "../../../src/model/sizing/feature-tree.ts";
+import type { AnalystCard } from "../../../src/service/card-service.ts";
+import type { CostView, DriverSizingView, FactorView, SizingResults, SizingView } from "../../../src/service/sizing-service.ts";
+import { addCost, fetchCards, fetchSizing, fetchSizingResults, removeCost, saveRollout } from "../api.ts";
+import { formatDate, formatMoneyCompact, formatPercent } from "../format.ts";
+import { ANCHORS } from "../jump.ts";
+import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
+import type { Loaded, State, Text, Translate } from "../react-helpers.ts";
+import { runSizingWhatIf } from "../sizing-what-if.ts";
+import type { SizingExplored } from "../sizing-what-if.ts";
+import type { Wire } from "../wire.ts";
+import { AnalystPanel } from "./AnalystPanel.tsx";
+import { describeError } from "./form-helpers.tsx";
+import { FactorRow, FrameEditor } from "./SizingFields.tsx";
+import type { CitableCard } from "./SizingFields.tsx";
+import { SizingDriver } from "./SizingDriver.tsx";
+
+// Value sizing, goals with evidence (PRD 05, section R). Left: the result
+// strip, the rollout, one panel per confirmed driver, the costs and the
+// three scenarios. Right: the analyst's cards. Typing a value reruns the
+// model in the browser (sizing-what-if.ts); every number is the model's.
+
+export interface ValueSizingScreenProps {
+  featureId: string;
+  user: Wire<User>;
+  // Something was kept or decided: the journey checks again.
+  onChanged: () => void;
+}
+
+export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
+  const { t }: Text = useText();
+  const [round, setRound]: State<number> = useState<number>(0);
+  const [explored, setExplored]: State<SizingExplored> = useState<SizingExplored>(new Map());
+  const key: string = `${props.featureId}:${round}`;
+  const sizing: Loaded<Wire<SizingView>> = useLoader((): Promise<Wire<SizingView>> => fetchSizing(props.featureId), `sizing:${key}`);
+  const results: Loaded<Wire<SizingResults> | null> = useLoader((): Promise<Wire<SizingResults> | null> => fetchSizingResults(props.featureId), `sizing-results:${key}`);
+  const cards: Loaded<Wire<AnalystCard[]>> = useLoader((): Promise<Wire<AnalystCard[]>> => fetchCards(props.featureId), `cards:${key}`);
+
+  // Reruns the model only when the saved view or the typed values change.
+  const live: Record<ScenarioName, FeatureOutcome> | null = useMemo((): Record<ScenarioName, FeatureOutcome> | null => {
+    if (sizing.data === null) {
+      return null;
+    }
+    return runSizingWhatIf(sizing.data, explored);
+  }, [sizing.data, explored]);
+
+  function changed(): void {
+    setExplored(new Map());
+    setRound((previous: number): number => previous + 1);
+    props.onChanged();
+  }
+
+  // A new Map each time: React compares state by identity.
+  function explore(node: string, values: Wire<ScenarioValues> | null): void {
+    const next: SizingExplored = new Map(explored);
+    if (values === null) {
+      next.delete(node);
+    } else {
+      next.set(node, values);
+    }
+    setExplored(next);
+  }
+
+  if (sizing.error !== null) {
+    return <p className="error">{t("app.error", { message: sizing.error })}</p>;
+  }
+  if (sizing.data === null) {
+    return <p className="muted">{t("app.loading")}</p>;
+  }
+  const view: Wire<SizingView> = sizing.data;
+  const allCards: Wire<AnalystCard>[] = cards.data ?? [];
+  return (
+    <div className="ideation">
+      <div className="ideation-case stack">
+        <SizingStrip live={live} target={view.targetPaybackMonth} horizon={view.horizonMonths} exploring={explored.size > 0} onReset={(): void => setExplored(new Map())} />
+        <p className="notice small">{t("sizing.lead")}</p>
+        <RolloutPanel featureId={props.featureId} view={view} onSaved={changed} />
+        {view.drivers.map(
+          (driver: Wire<DriverSizingView>): JSX.Element => (
+            <SizingDriver
+              key={`${driver.lever}-${round}`}
+              featureId={props.featureId}
+              driver={driver}
+              targetPaybackMonth={view.targetPaybackMonth}
+              cards={allCards}
+              explored={explored}
+              onExplore={explore}
+              onSaved={changed}
+            />
+          ),
+        )}
+        <CostsPanel featureId={props.featureId} view={view} round={round} onExplore={explore} onSaved={changed} />
+        <SizingScenarios live={live} results={results.data} horizon={view.horizonMonths} />
+      </div>
+      <AnalystPanel cards={allCards} userName={props.user.name} sizing={view} onDecided={changed} />
+    </div>
+  );
+}
+
+// ---------- The result strip ----------
+
+interface SizingStripProps {
+  live: Record<ScenarioName, FeatureOutcome> | null;
+  target: number;
+  horizon: number;
+  exploring: boolean;
+  onReset: () => void;
+}
+
+// Always in view: the base scenario's change in net profit and its payback
+// against the bar.
+function SizingStrip(props: SizingStripProps): JSX.Element {
+  const { t, language }: Text = useText();
+  if (props.live === null) {
+    return (
+      <section className="result-strip">
+        <p className="small">{t("sizing.strip.notYet")}</p>
+      </section>
+    );
+  }
+  const base: FeatureOutcome = props.live.base;
+  return (
+    <section className={`result-strip${props.exploring ? " is-exploring" : ""}`} aria-live="polite">
+      <div className="strip-item">
+        <span className="eyebrow">{t("sizing.strip.netProfit", { months: props.horizon })}</span>
+        <strong className="num">{formatMoneyCompact(base.netImpactAtHorizon.toString(), language)}</strong>
+      </div>
+      <div className="strip-item">
+        <span className="eyebrow">{t("ideation.strip.payback")}</span>
+        <strong>{paybackText(base.paybackMonth, props.horizon, t)}</strong>
+        <span className="small">{barText(base.paybackMonth, props.target, t)}</span>
+      </div>
+      {props.exploring && (
+        <div className="strip-item strip-exploring">
+          <span className="small">{t("ideation.strip.exploring")}</span>
+          <button type="button" className="ghost" onClick={props.onReset}>
+            {t("ideation.strip.reset")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function paybackText(month: number | null, horizon: number, t: Translate): string {
+  return month === null ? t("ideation.strip.noPayback", { months: horizon }) : t("ideation.strip.paybackMonth", { month: month });
+}
+
+// Written, not only coloured.
+function barText(month: number | null, target: number, t: Translate): string {
+  const bar: string = t("ideation.strip.bar", { month: target });
+  if (month === null) {
+    return `${bar} · ${t("ideation.strip.missesNever")}`;
+  }
+  if (month <= target) {
+    return `${bar} · ${t("ideation.strip.meets")}`;
+  }
+  return `${bar} · ${t("ideation.strip.misses", { count: month - target })}`;
+}
+
+// ---------- The rollout ----------
+
+interface RolloutPanelProps {
+  featureId: string;
+  view: Wire<SizingView>;
+  onSaved: () => void;
+}
+
+// When the feature launches and how fast it reaches its users: the PM's
+// call, no default (founder, 2026-12-02).
+function RolloutPanel(props: RolloutPanelProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const rollout: Wire<SizingView>["rollout"] = props.view.rollout;
+  const [editing, setEditing]: State<boolean> = useState<boolean>(rollout === null);
+  const [launch, setLaunch]: State<string> = useState<string>(rollout === null ? "" : String(rollout.launchMonth));
+  const [adoption, setAdoption]: State<string> = useState<string>(rollout === null ? "" : String(rollout.adoptionMonths));
+  const [reason, setReason]: State<string> = useState<string>("");
+  const [error, setError]: State<string> = useState<string>("");
+
+  async function save(): Promise<void> {
+    const launchMonth: number = Number(launch);
+    const adoptionMonths: number = Number(adoption);
+    if (launch.trim() === "" || adoption.trim() === "" || !Number.isInteger(launchMonth) || !Number.isInteger(adoptionMonths)) {
+      setError(t("sizing.rollout.wholeMonths"));
+      return;
+    }
+    try {
+      await saveRollout(props.featureId, launchMonth, adoptionMonths, reason);
+      setError("");
+      setReason("");
+      setEditing(false);
+      props.onSaved();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  return (
+    <section id={ANCHORS.rollout} className="panel stack-tight">
+      <div>
+        <h2>{t("sizing.rollout.title")}</h2>
+        <p className="small muted">{t("sizing.rollout.lead")}</p>
+      </div>
+      {rollout !== null && (
+        <p>
+          {t("sizing.rollout.summary", { launch: rollout.launchMonth, adoption: rollout.adoptionMonths })}
+          <span className="small muted">
+            {" "}
+            · {t("sizing.rollout.by", { name: rollout.changedBy, date: formatDate(rollout.changedOn, language) })}
+            {rollout.reason !== "" && <> · {rollout.reason}</>}
+          </span>
+        </p>
+      )}
+      {canEdit && !editing && (
+        <button type="button" className="link-button small" onClick={(): void => setEditing(true)}>
+          {t("sizing.rollout.change")}
+        </button>
+      )}
+      {canEdit && editing && (
+        <div className="form stack-tight">
+          <div className="adapt-fields">
+            <label className="field">
+              <span>{t("sizing.rollout.launch")}</span>
+              <input inputMode="numeric" value={launch} onChange={(event: ChangeEvent<HTMLInputElement>): void => setLaunch(event.target.value)} />
+            </label>
+            <label className="field">
+              <span>{t("sizing.rollout.adoption")}</span>
+              <input inputMode="numeric" value={adoption} onChange={(event: ChangeEvent<HTMLInputElement>): void => setAdoption(event.target.value)} />
+            </label>
+          </div>
+          <p className="small muted">{t("sizing.rollout.help", { months: props.view.horizonMonths })}</p>
+          <label>
+            {t("sizing.rollout.reason")}
+            <textarea rows={2} value={reason} onChange={(event: ChangeEvent<HTMLTextAreaElement>): void => setReason(event.target.value)} />
+          </label>
+          <div className="row">
+            <button type="button" className="primary" onClick={(): void => void save()}>
+              {t("sizing.rollout.save")}
+            </button>
+            {rollout !== null && (
+              <button type="button" className="ghost" onClick={(): void => setEditing(false)}>
+                {t("sizing.cancel")}
+              </button>
+            )}
+          </div>
+          {error !== "" && <p className="error small">{error}</p>}
+        </div>
+      )}
+    </section>
+  );
+}
+
+// ---------- The costs ----------
+
+interface CostsPanelProps {
+  featureId: string;
+  view: Wire<SizingView>;
+  round: number;
+  onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
+  onSaved: () => void;
+}
+
+function CostsPanel(props: CostsPanelProps): JSX.Element {
+  const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const [adding, setAdding]: State<boolean> = useState<boolean>(false);
+  return (
+    <section id={ANCHORS.costs} className="panel stack">
+      <div>
+        <h2>{t("sizing.costs.title")}</h2>
+        <p className="small muted">{t("sizing.costs.lead")}</p>
+      </div>
+      {props.view.costs.length === 0 && <p className="small warning">{t("sizing.costs.none")}</p>}
+      {props.view.costs.map(
+        (cost: Wire<CostView>): JSX.Element => (
+          <CostLineView key={`${cost.line.id}-${props.round}`} featureId={props.featureId} cost={cost} onExplore={props.onExplore} onSaved={props.onSaved} />
+        ),
+      )}
+      {canEdit && !adding && (
+        <button type="button" onClick={(): void => setAdding(true)}>
+          {t("sizing.costs.add")}
+        </button>
+      )}
+      {adding && (
+        <NewCost
+          featureId={props.featureId}
+          horizon={props.view.horizonMonths}
+          onDone={(): void => {
+            setAdding(false);
+            props.onSaved();
+          }}
+          onCancel={(): void => setAdding(false)}
+        />
+      )}
+    </section>
+  );
+}
+
+interface CostLineViewProps {
+  featureId: string;
+  cost: Wire<CostView>;
+  onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
+  onSaved: () => void;
+}
+
+function CostLineView(props: CostLineViewProps): JSX.Element {
+  const { t }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const [error, setError]: State<string> = useState<string>("");
+  const line: Wire<CostView>["line"] = props.cost.line;
+  const none: CitableCard[] = [];
+
+  async function remove(): Promise<void> {
+    try {
+      await removeCost(props.featureId, line.id, "");
+      props.onSaved();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  return (
+    <div className="cost-line stack-tight">
+      <div className="factor-head">
+        <h3>
+          {line.name} <span className="chip">{t(`sizing.costs.kind.${line.kind}`)}</span>
+          {line.month !== null && <span className="small muted"> · {t("sizing.costs.inMonth", { month: line.month })}</span>}
+        </h3>
+        {canEdit && (
+          <button type="button" className="ghost small" onClick={(): void => void remove()}>
+            {t("sizing.costs.remove")}
+          </button>
+        )}
+      </div>
+      {props.cost.factors.map(
+        (view: Wire<FactorView>): JSX.Element => (
+          <FactorRow
+            key={`${view.factor.id}-${view.history.length}`}
+            featureId={props.featureId}
+            target={{ kind: "cost", id: line.id }}
+            view={view}
+            citable={none}
+            onExplore={(values: Wire<ScenarioValues> | null): void => props.onExplore(costFactorNode(line.id, view.factor.id), values)}
+            onSaved={props.onSaved}
+          />
+        ),
+      )}
+      {error !== "" && <p className="error small">{error}</p>}
+    </div>
+  );
+}
+
+interface NewCostProps {
+  featureId: string;
+  horizon: number;
+  onDone: () => void;
+  onCancel: () => void;
+}
+
+const COST_KINDS: CostKind[] = ["monthly", "per-customer", "one-off"];
+
+// A cost line's name, kind and frame; its values are set on the line once
+// it's there.
+function NewCost(props: NewCostProps): JSX.Element {
+  const { t }: Text = useText();
+  const [name, setName]: State<string> = useState<string>("");
+  const [kind, setKind]: State<CostKind> = useState<CostKind>("monthly");
+  const [month, setMonth]: State<string> = useState<string>("1");
+  const [frame, setFrame]: State<Wire<Frame>> = useState<Wire<Frame>>(frameFor("monthly", t));
+  const [error, setError]: State<string> = useState<string>("");
+
+  function pickKind(text: string): void {
+    const next: CostKind = costKindOf(text);
+    setKind(next);
+    setFrame(frameFor(next, t));
+  }
+
+  async function save(): Promise<void> {
+    try {
+      await addCost(props.featureId, { name: name, kind: kind, frame: cleanFrame(frame), month: kind === "one-off" ? Number(month) : null, reason: "" });
+      setError("");
+      props.onDone();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  return (
+    <div className="form stack-tight">
+      <div className="adapt-fields">
+        <label className="field">
+          <span>{t("sizing.costs.name")}</span>
+          <input value={name} placeholder={t("sizing.costs.namePlaceholder")} onChange={(event: ChangeEvent<HTMLInputElement>): void => setName(event.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t("sizing.costs.kindLabel")}</span>
+          <select value={kind} onChange={(event: ChangeEvent<HTMLSelectElement>): void => pickKind(event.target.value)}>
+            {COST_KINDS.map(
+              (option: CostKind): JSX.Element => (
+                <option key={option} value={option}>
+                  {t(`sizing.costs.kind.${option}`)}
+                </option>
+              ),
+            )}
+          </select>
+        </label>
+        {kind === "one-off" && (
+          <label className="field">
+            <span>{t("sizing.costs.month")}</span>
+            <input inputMode="numeric" value={month} onChange={(event: ChangeEvent<HTMLInputElement>): void => setMonth(event.target.value)} />
+          </label>
+        )}
+      </div>
+      <p className="small muted">{t(`sizing.costs.help.${kind}`, { months: props.horizon })}</p>
+      {kind === "per-customer" && <FrameEditor frame={frame} resultUnit="brl" onChange={setFrame} />}
+      <div className="row">
+        <button type="button" className="primary" onClick={(): void => void save()}>
+          {t("sizing.costs.save")}
+        </button>
+        <button type="button" className="ghost" onClick={props.onCancel}>
+          {t("sizing.cancel")}
+        </button>
+      </div>
+      {error !== "" && <p className="error small">{error}</p>}
+    </div>
+  );
+}
+
+// One amount for a monthly or one-off cost; for a cost per customer, who
+// uses it × what each costs a month, to adapt.
+function frameFor(kind: CostKind, t: Translate): Wire<Frame> {
+  if (kind === "per-customer") {
+    return {
+      factors: [
+        { id: "users", name: t("sizing.costs.defaultUsers"), unit: "share", why: "" },
+        { id: "costPerUser", name: t("sizing.costs.defaultCostPerUser"), unit: "brl", why: "" },
+      ],
+    };
+  }
+  return { factors: [{ id: "amount", name: t("sizing.costs.defaultAmount"), unit: "brl", why: "" }] };
+}
+
+function costKindOf(text: string): CostKind {
+  for (const kind of COST_KINDS) {
+    if (kind === text) {
+      return kind;
+    }
+  }
+  return "monthly";
+}
+
+function cleanFrame(frame: Wire<Frame>): Frame {
+  const factors: Frame["factors"] = [];
+  for (const factor of frame.factors) {
+    factors.push({ id: factor.id, name: factor.name.trim(), unit: factor.unit, why: factor.why === "new" ? "" : factor.why });
+  }
+  return { factors: factors };
+}
+
+// ---------- The three scenarios ----------
+
+interface SizingScenariosProps {
+  live: Record<ScenarioName, FeatureOutcome> | null;
+  results: Wire<SizingResults> | null;
+  horizon: number;
+}
+
+// Payback and the change in net profit, live; the value (DCF, EV/Sales)
+// from the saved case, when the company has its valuation settings.
+function SizingScenarios(props: SizingScenariosProps): JSX.Element | null {
+  const { t, language }: Text = useText();
+  const live: Record<ScenarioName, FeatureOutcome> | null = props.live;
+  if (live === null) {
+    return null;
+  }
+  const valuation: Wire<SizingResults>["valuation"] | null = props.results?.valuation ?? null;
+  return (
+    <section className="panel stack-tight">
+      <div>
+        <h2>{t("ideation.scenarios.title")}</h2>
+        <p className="small muted">{t("sizing.scenarios.sub")}</p>
+      </div>
+      <div className="table-scroll">
+        <table className="scenarios-table">
+          <thead>
+            <tr>
+              <th scope="col" />
+              {SCENARIO_NAMES.map(
+                (name: ScenarioName): JSX.Element => (
+                  <th key={name} scope="col" className="num">
+                    {t(`scenario.${name}`)}
+                  </th>
+                ),
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">{t("ideation.scenarios.payback")}</th>
+              {SCENARIO_NAMES.map(
+                (name: ScenarioName): JSX.Element => (
+                  <td key={name} className="num">
+                    {paybackText(live[name].paybackMonth, props.horizon, t)}
+                  </td>
+                ),
+              )}
+            </tr>
+            <tr>
+              <th scope="row">{t("sizing.strip.netProfit", { months: props.horizon })}</th>
+              {SCENARIO_NAMES.map(
+                (name: ScenarioName): JSX.Element => (
+                  <td key={name} className="num">
+                    {formatMoneyCompact(live[name].netImpactAtHorizon.toString(), language)}
+                  </td>
+                ),
+              )}
+            </tr>
+            {props.results !== null && valuation !== null && (
+              <>
+                <tr>
+                  <th scope="row">{t("ideation.scenarios.dcf")}</th>
+                  {SCENARIO_NAMES.map(
+                    (name: ScenarioName): JSX.Element => (
+                      <td key={name} className="num">
+                        {formatMoneyCompact(props.results?.scenarios[name].value?.presentValue ?? "0", language)}
+                      </td>
+                    ),
+                  )}
+                </tr>
+                <tr>
+                  <th scope="row">{t("ideation.scenarios.evSales")}</th>
+                  {SCENARIO_NAMES.map(
+                    (name: ScenarioName): JSX.Element => (
+                      <td key={name} className="num">
+                        {formatMoneyCompact(props.results?.scenarios[name].value?.evSalesValue ?? "0", language)}
+                      </td>
+                    ),
+                  )}
+                </tr>
+              </>
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p className="small muted">
+        {valuation === null
+          ? t("ideation.scenarios.noValuation")
+          : t("ideation.scenarios.valuation", {
+              rate: formatPercent(valuation.annualDiscountRate, language),
+              multiple: valuation.evSalesMultiple,
+              name: valuation.setBy,
+              date: formatDate(valuation.setOn, language),
+              source: valuation.source,
+            })}
+      </p>
+    </section>
+  );
+}

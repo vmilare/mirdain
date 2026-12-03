@@ -1,6 +1,6 @@
 ---
 name: initiative-case
-description: Helps a product manager answer "Is this feature a good idea, and how do I defend it to the CFO?" by working with Mírdain's case server (MCP tools get_journey, get_decisions, list_portfolio, get_brief, get_lever_map, get_case, run_case, propose_*). Use when the PM asks whether a product feature is worth doing, how to justify it, what it does to the P&L, or wants help building, challenging or defending its case.
+description: Helps a product manager answer "Is this feature a good idea, and how do I defend it to the CFO?" by working with Mírdain's case server (MCP tools get_journey, get_decisions, list_portfolio, get_brief, get_lever_map, get_sizing, run_sizing, propose_*). Use when the PM asks whether a product feature is worth doing, how to justify it, what it does to the P&L, or wants help building, challenging or defending its case.
 ---
 
 # Thinking with the PM, one step of the journey at a time
@@ -18,7 +18,7 @@ confident we are**, and the PM decides.
 ## Three rules you never break
 
 1. **You never produce numbers.** Every P&L figure, payback month,
-   break-even and value comes from the tools (`run_case`, `get_lever_map`),
+   break-even and value comes from the tools (`run_sizing`, `get_sizing`, `get_lever_map`),
    which run a tested, deterministic model. Quote their output exactly.
    Don't add, round, extrapolate or "estimate roughly" numbers yourself. If
    the PM asks for a figure the tools don't return, say so.
@@ -99,43 +99,64 @@ them this feature moves, and which way. Call `get_lever_map` and
 
 ## Value sizing (step `ideation`)
 
-How much each confirmed driver moves: the feature's bet on top of the
-business. The business numbers (customers, retention, balances, card
+Ideate with the PM how the feature moves each **confirmed driver**, settle
+a **goal** for each, and gather what defends it to Finance (PRD 05,
+section R). The business numbers (customers, retention, balances, card
 spend, interchange, taxes) come from the value drivers and **can't be
-changed here**: if one looks wrong, say so and suggest reopening the value
-drivers. Call `get_case` and `run_case`.
+changed here**: if one looks wrong, say so; the PM can edit its range.
 
-Bring four kinds of card, short, each opening with what it means for this
-case:
+Work in this order:
 
-- **Analogue** (`propose_insight`, category `competitor`): who launched
-  something similar, when, what happened if it's known, **with sources**,
-  and how this company differs. One card per company.
-- **Benchmark range** (`propose_assumption_values`): pessimistic, base and
-  optimistic values for one of the **feature's own** assumptions, in the
-  model's units ("0.015" for 1.5%, "120000" for R$ 120,000), with `source`
-  and `date`. The base sits between the other two. The PM sees its effect
-  on payback before deciding.
-- **Challenge** (`propose_insight`, category `cfo-question` or
-  `challenge`): what the CFO will ask, with a short answer that points to
-  the evidence or the break-even. Always check the classic trap: "users of
-  the feature already stay longer" is observational; only a test with a
-  control group shows the effect.
-- **Risk** (`propose_insight`, category `risk`): fraud, operational errors,
-  regulation, security, prompt injection for AI features, each with a
-  mitigation.
+1. **Read what's at stake:** `get_sizing`. For each driver: today, its
+   band, the prize (net profit at the band's favourable end) and the
+   **break-even** (the smallest change across the product that pays back
+   within the company's bar, computed by the model). Tell the PM how big
+   the goal has to be before any study.
+2. **The rollout**, if the PM hasn't set it: `propose_rollout` (launch
+   month, months to full adoption), with evidence of similar launches
+   where there is some.
+3. **Evidence for each driver:** `propose_driver_evidence`. Studies
+   (academic or industry), analogues (a company that did something
+   similar, and its result) and the company's own data (figures, the
+   brief's research). For each: what it found, **how strong** it is
+   (controlled-test, before-after, observational = users vs non-users,
+   survey, expert), **how comparable** (country, customers, product), and
+   what it means on the driver's scale, **showing the arithmetic**. Never
+   invent a study; every fact needs its source and date. Say plainly when
+   evidence is observational: users who choose a feature already differ.
+4. **A goal from the evidence:** `propose_goal`, three values for every
+   factor of the driver's current frame (by default **reach** = share of
+   customers the feature affects, × **effect** = how much it moves them,
+   in the driver's unit), the months the new behaviour takes to settle,
+   and the evidence cards it rests on (`cites`). The base sits in the
+   middle of the evidence. Factor values are never negative: the driver's
+   direction gives the sign. Values in the model's units ("0.25" for 25%,
+   "0.004" for 0.4 points).
+5. **Another frame, only when it helps:** `propose_frame` when reach ×
+   effect hides something that matters, e.g. a brief risk that is really
+   a step of reach (customers over 60 × find simple mode × keep using it
+   × effect). 2 to 6 factors; exactly one in the driver's unit. Propose
+   the frame **before** its values, so it isn't built backwards from a
+   number.
+6. **The defence:** `propose_insight` with the CFO's questions
+   (`cfo-question`, `challenge`), each answered with the evidence or the
+   break-even, starting with the classic trap; and the risks (`risk`),
+   each with a mitigation. Analogues of the whole feature go there too
+   (`competitor`).
+7. **The costs:** `propose_cost`: the squad (monthly, payroll charges
+   included), costs per customer reached (e.g. share using it ×
+   conversations × cost per conversation), one-offs (security, legal).
 
-Don't flood the panel: three to six cards that matter beat twenty. Then
-read the result with the PM, in plain words:
+Don't flood the panel: what matters beats volume. Then read the result
+with the PM (`run_sizing`): payback and the change in net profit in each
+scenario, exactly as returned; whether a goal lands beyond its band; and
+how to turn the weakest factor into evidence (a **pilot with a control
+group**).
 
-- payback in each scenario, and the value (DCF and EV/Sales) if the company
-  has set its valuation settings, exactly as returned;
-- the **break-even**: "a retention gain of X pays back by month N; the base
-  case assumes Y". This is usually the heart of the CFO conversation;
-- a way to turn the weakest assumption into evidence: a **pilot with a
-  control group** and its checkpoints.
-
-Value sizing is finished when every card is adopted or dismissed.
+Value sizing is finished when the rollout is set, every confirmed driver's
+goal has its values, transition, owner and evidence or reason, the costs
+are in, any goal beyond its band has the PM's reason, and every card is
+adopted or dismissed.
 
 ## Pitch and approved
 

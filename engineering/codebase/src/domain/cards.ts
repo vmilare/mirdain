@@ -11,7 +11,13 @@ import type { InsightCategory, SuggestionPayload } from "./suggestion.ts";
 // - risk: what can go wrong.
 // Adopting a benchmark changes the case; adopting the others files them as
 // considered, for the pitch to cite.
-export type CardKind = "analogue" | "benchmark" | "challenge" | "risk";
+// Value sizing, goals with evidence (PRD 05, section R) adds:
+// - evidence: a study, analogue or the company's own data for one driver;
+// - frame: another breakdown of a driver's goal;
+// - goal: three values for each of a goal's factors;
+// - cost: one of the feature's costs;
+// - rollout: when it launches and how fast it reaches its users.
+export type CardKind = "analogue" | "benchmark" | "challenge" | "risk" | "evidence" | "frame" | "goal" | "cost" | "rollout";
 
 // The card a stored proposal shows as in ideation, or null if it belongs
 // elsewhere (the brief's gaps and evidence, the lever map's ranges and
@@ -22,6 +28,16 @@ export function cardKindOf(payload: SuggestionPayload): CardKind | null {
       return "benchmark";
     case "insight":
       return kindOfInsight(payload.category);
+    case "driver-evidence":
+      return "evidence";
+    case "sizing-frame":
+      return "frame";
+    case "sizing-goal":
+      return "goal";
+    case "sizing-cost":
+      return "cost";
+    case "sizing-rollout":
+      return "rollout";
     case "evidence":
     case "gap":
     case "lever-range":

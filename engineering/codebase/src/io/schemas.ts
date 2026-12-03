@@ -13,10 +13,18 @@ import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import { isLeverId } from "../domain/levers.ts";
 import type { LeverDirection, LeverId } from "../domain/levers.ts";
 import type { BriefQuestion } from "../domain/brief.ts";
+import type { Factor } from "../domain/sizing.ts";
 import type {
   AssumptionValuesProposal,
+  Comparability,
+  CostProposal,
+  DriverEvidenceProposal,
   EvidenceProposal,
+  FactorProposal,
+  FrameProposal,
   GapProposal,
+  GoalProposal,
+  RolloutProposal,
   InsightCategory,
   LeverLinkProposal,
   LeverRangeProposal,
@@ -185,6 +193,72 @@ const leverLinkProposalSchema: z.ZodType<LeverLinkProposal> = z.object({
   why: requiredTextSchema,
 });
 
+const sizingFactorSchema: z.ZodType<Factor> = z.object({
+  id: requiredTextSchema,
+  name: requiredTextSchema,
+  unit: z.enum(["share", "count", "brl", "rate", "customers"]),
+  why: z.string(),
+});
+
+const factorProposalSchema: z.ZodType<FactorProposal, unknown> = z.object({
+  factorId: requiredTextSchema,
+  values: scenarioValuesSchema,
+});
+
+const comparabilitySchema: z.ZodType<Comparability> = z.enum(["same", "similar", "different"]);
+
+const driverEvidenceProposalSchema: z.ZodType<DriverEvidenceProposal> = z.object({
+  kind: z.literal("driver-evidence"),
+  lever: leverIdSchema,
+  evidenceKind: z.enum(["study", "analogue", "own-data"]),
+  title: requiredTextSchema,
+  finding: requiredTextSchema,
+  strength: z.enum(["controlled-test", "before-after", "observational", "survey", "expert"]),
+  country: comparabilitySchema,
+  customers: comparabilitySchema,
+  product: comparabilitySchema,
+  onDriverScale: requiredTextSchema,
+  sources: z.array(z.string()),
+  date: requiredTextSchema,
+});
+
+const frameProposalSchema: z.ZodType<FrameProposal> = z.object({
+  kind: z.literal("sizing-frame"),
+  lever: leverIdSchema,
+  factors: z.array(sizingFactorSchema),
+  why: requiredTextSchema,
+});
+
+const goalProposalSchema: z.ZodType<GoalProposal, unknown> = z.object({
+  kind: z.literal("sizing-goal"),
+  lever: leverIdSchema,
+  factors: z.array(factorProposalSchema),
+  settleMonths: z.number().int().min(0).nullable(),
+  cites: z.array(z.number().int()),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+});
+
+const costProposalSchema: z.ZodType<CostProposal, unknown> = z.object({
+  kind: z.literal("sizing-cost"),
+  name: requiredTextSchema,
+  costKind: z.enum(["per-customer", "monthly", "one-off"]),
+  factors: z.array(sizingFactorSchema),
+  values: z.array(factorProposalSchema),
+  month: z.number().int().min(1).nullable(),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
+const rolloutProposalSchema: z.ZodType<RolloutProposal> = z.object({
+  kind: z.literal("sizing-rollout"),
+  launchMonth: z.number().int().min(1),
+  adoptionMonths: z.number().int().min(0),
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
 export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   assumptionValuesProposalSchema,
   evidenceProposalSchema,
@@ -192,6 +266,11 @@ export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   gapProposalSchema,
   leverRangeProposalSchema,
   leverLinkProposalSchema,
+  driverEvidenceProposalSchema,
+  frameProposalSchema,
+  goalProposalSchema,
+  costProposalSchema,
+  rolloutProposalSchema,
 ]);
 
 export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(

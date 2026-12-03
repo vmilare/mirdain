@@ -1,6 +1,7 @@
 import type { AssumptionKey, IsoDate } from "./assumption.ts";
 import type { Decimal } from "../model/decimal.ts";
 import type { BriefQuestion } from "./brief.ts";
+import type { LeverId } from "./levers.ts";
 import type { ClosedReason } from "./missing.ts";
 import type { ImplementationStep, MetricCardName } from "./portfolio.ts";
 import type { SuggestionPayload } from "./suggestion.ts";
@@ -28,7 +29,12 @@ export type StepBlocker =
   | { kind: "pending-lever-proposals"; count: number }
   | { kind: "no-lever-link" }
   | { kind: "waiting-cards"; count: number }
-  | { kind: "case-missing"; count: number };
+  // Value sizing, goals with evidence (PRD 05, R22).
+  | { kind: "sizing-rollout" }
+  | { kind: "sizing-goal"; lever: LeverId }
+  | { kind: "sizing-band"; lever: LeverId }
+  | { kind: "sizing-no-costs" }
+  | { kind: "sizing-cost-values" };
 
 export interface StepCheck {
   step: ImplementationStep;

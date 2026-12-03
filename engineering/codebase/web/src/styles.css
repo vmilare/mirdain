@@ -2295,3 +2295,202 @@ span.kpi-pick {
 .lever > .link-button {
   margin: 2px 0 0 32px;
 }
+
+/* ---- Value sizing, goals with evidence (PRD 05, section R) ---- */
+
+.sizing-driver h2 .chip {
+  vertical-align: middle;
+}
+
+.stake-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.stake-list dt {
+  color: var(--muted);
+}
+
+.stake-list dd {
+  margin: 0;
+}
+
+.stake-list > div {
+  display: grid;
+  grid-template-columns: minmax(120px, 0.35fr) 1fr;
+  gap: 12px;
+}
+
+.evidence-list {
+  display: grid;
+  gap: 8px;
+}
+
+.evidence-item {
+  border-left: 3px solid var(--data-mid);
+  padding: 4px 0 4px 10px;
+}
+
+/* Waiting for the PM: the suggested look (dashed, the AI's colour). */
+.evidence-item.is-pending {
+  border-left: 3px dashed var(--ai);
+}
+
+.frame-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.frame-times {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.suggested-note {
+  color: var(--ai);
+}
+
+.settle-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.settle-row .field input {
+  width: 6em;
+}
+
+.settle-row p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.factor-row {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.factor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.factor-head h3 {
+  margin: 0;
+}
+
+.factor-values {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cites {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+  display: grid;
+  gap: 4px;
+}
+
+.check {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.frame-editor .frame-row {
+  display: grid;
+  grid-template-columns: 16px minmax(120px, 1.2fr) minmax(90px, 0.6fr) minmax(120px, 1.2fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+/* The band strip: the range from value drivers, today, and the scenarios. */
+.band-strip-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.band-track {
+  position: relative;
+  height: 28px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+
+.band-range {
+  position: absolute;
+  top: 9px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--data-soft), var(--data-mid), var(--data));
+}
+
+.band-mark {
+  position: absolute;
+  top: 2px;
+  width: 2px;
+  height: 24px;
+  transform: translateX(-1px);
+}
+
+.band-mark-today {
+  background: var(--ink);
+}
+
+.band-mark-scenario {
+  background: var(--accent);
+}
+
+.band-mark-label {
+  position: absolute;
+  top: -14px;
+  left: -4px;
+  font-size: 10px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.band-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.beyond-band {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.warning-notice {
+  background: var(--warn-soft);
+  color: var(--ink);
+}
+
+.cost-line {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+@media (max-width: 720px) {
+  .stake-list > div {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+
+  .frame-editor .frame-row {
+    grid-template-columns: 16px 1fr 1fr;
+  }
+
+  .frame-editor .frame-row > input:nth-of-type(2) {
+    grid-column: 2 / 4;
+  }
+}

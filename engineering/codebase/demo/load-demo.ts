@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import type { Suggestion, SuggestionPayload } from "../src/domain/suggestion.ts";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { ScenarioValues } from "../src/domain/assumption.ts";
@@ -230,12 +231,25 @@ export async function loadDemo(path: string, baselinePath: string, options: Demo
       loadAssumption(database, item);
     }
   }
+  // A goal cites the evidence proposed before it, by the ids the inbox
+  // gives (PRD 05, R16).
+  const evidence: number[] = [];
   for (const payload of DEMO_SUGGESTIONS) {
-    proposeSuggestion(database, DEMO_INITIATIVE.id, payload, "Claude (MCP)", PROPOSED_ON);
+    const stored: Suggestion = proposeSuggestion(database, DEMO_INITIATIVE.id, citing(payload, evidence), "Claude (MCP)", PROPOSED_ON);
+    if (payload.kind === "driver-evidence") {
+      evidence.push(stored.id);
+    }
   }
   loadBrief(database, options);
   writeFileSync(baselinePath, await assumptionsTemplate(getCaseView(database, DEMO_INITIATIVE.id), "en"));
   database.close();
+}
+
+function citing(payload: SuggestionPayload, evidence: number[]): SuggestionPayload {
+  if (payload.kind !== "sizing-goal") {
+    return payload;
+  }
+  return { ...payload, cites: evidence.slice() };
 }
 
 // Runs only when this file is started directly (`node demo/load-demo.ts`),

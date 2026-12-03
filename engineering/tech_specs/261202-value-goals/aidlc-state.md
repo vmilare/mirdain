@@ -2,7 +2,7 @@
 
 - **PRD:** `definitions/05-prds/05-value-ideation.md`, section R (approved 2026-12-02)
 - **Started:** 2026-12-02
-- **Current stage:** Construction, B1 done; waiting for the founder on FR9 (average vs groups) before B2
+- **Current stage:** Construction done (B1–B4, 2026-12-02); waiting for the founder's click-through and a run with a real Claude
 
 ## Stages and approval gates
 
@@ -18,11 +18,11 @@ Tick a stage only after the user has approved its artifacts.
 | Unit | Functional design | Code-generation plan | Unit tests | Code summary |
 |---|---|---|---|---|
 | U1 the feature tree | [x] | [x] | [x] | [x] |
-| U2 sizing storage and service | [ ] | [ ] | [ ] | [ ] |
-| U3 the analyst's cards | [ ] | [ ] | [ ] | [ ] |
-| U4 what-if on the feature tree | [ ] | [ ] | [ ] | [ ] |
-| U5 the value sizing screen | [ ] | [ ] | [ ] | [ ] |
-| U6 Claude and demo data | [ ] | [ ] | [ ] | [ ] |
+| U2 sizing storage and service | [x] | [x] | [x] | [x] |
+| U3 the analyst's cards | [x] | [x] | [x] | [x] |
+| U4 what-if on the feature tree | [x] | [x] | [x] | [x] |
+| U5 the value sizing screen | [x] | [x] | [x] | [x] |
+| U6 Claude and demo data | [x] | [x] | [x] | [x] |
 
 - [ ] Build and test: `construction/build-and-test.md`
 
@@ -46,3 +46,33 @@ Tick a stage only after the user has approved its artifacts.
   (step) or 23 (6 months to adopt, 3 to settle); lower because of the tax
   on profit, cost to serve, the product average and costs on new users.
   Tracker: "The model…" ticked.
+- 2026-12-02: the founder asked to finish every layer and commit; the
+  product average stays for the demo (Claude's recommendation, recorded in
+  PRD 05, R.5). B2–B4 in one sitting:
+  - U2: `domain/sizing.ts`, `storage/sizing.ts` (three append-only tables,
+    no schema version bump: CREATE TABLE IF NOT EXISTS adds them),
+    `service/sizing-service.ts`, routes under `/api/features/:id/sizing`;
+    the value sizing gate (journey) now reads the sizing gaps.
+  - U3: five suggestion kinds (driver-evidence, sizing-frame, sizing-goal,
+    sizing-cost, sizing-rollout) and their cards; `mcp/sizing-tools.ts`
+    (get_sizing, run_sizing, propose_driver_evidence, propose_frame,
+    propose_goal, propose_cost, propose_rollout); `get_journey` lists them.
+    Deviations: a frame or goal may be proposed for a driver not yet
+    confirmed (accepting still needs it), so the demo can pre-load them;
+    evidence strength gains "observational" (users vs non-users), the
+    demo's own evidence and the classic trap.
+  - U4: `web/src/sizing-what-if.ts`; a test checks the browser equals the
+    server.
+  - U5: `ValueSizingScreen.tsx`, `SizingDriver.tsx`, `SizingFields.tsx`;
+    the old `IdeationScreen.tsx` and `FeatureBet.tsx` removed. Checked by
+    screenshot at 1440 and 390 px on a copy of the founder's data: Pix for
+    seniors sized by hand (rollout, reach × effect, a squad), +R$ 1.9M net
+    profit over 36 months, payback month 26, step finished. FR27 (edit the
+    band here) not built: the `should` cut first.
+  - U6: skill's value sizing section rewritten; the demo's old benchmark
+    card replaced by the chatbot case's evidence (2), frame, goal (citing
+    the evidence), rollout and four costs. No fallback cards for Pix for
+    seniors: it isn't in the demo loader (the founder created it).
+  502 tests. Open: the demo script (`docs/demo-script.md`) still tells the
+  old ideation beat; the old case (assumptions, `runRetentionCase`, Excel,
+  freeze) retires after the demo.

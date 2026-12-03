@@ -15,7 +15,14 @@ export const ANCHORS = {
   leverList: "lever-list",
   firstWaitingCard: "first-waiting-card",
   featureBet: "feature-bet",
+  rollout: "sizing-rollout",
+  costs: "sizing-costs",
 } as const;
+
+// Each driver's panel on value sizing.
+export function driverAnchor(lever: string): string {
+  return `sizing-driver-${lever}`;
+}
 
 export function targetsOf(blocker: Wire<StepBlocker>): string[] {
   switch (blocker.kind) {
@@ -36,8 +43,14 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
       return [ANCHORS.leverProposals, ANCHORS.leverList];
     case "waiting-cards":
       return [ANCHORS.firstWaitingCard];
-    case "case-missing":
-      return [ANCHORS.featureBet];
+    case "sizing-rollout":
+      return [ANCHORS.rollout];
+    case "sizing-goal":
+    case "sizing-band":
+      return [driverAnchor(blocker.lever)];
+    case "sizing-no-costs":
+    case "sizing-cost-values":
+      return [ANCHORS.costs];
   }
 }
 

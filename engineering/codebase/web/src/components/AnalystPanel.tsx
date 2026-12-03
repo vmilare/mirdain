@@ -1,7 +1,20 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import type { ScenarioValues } from "../../../src/domain/assumption.ts";
-import type { AssumptionValuesProposal, InsightProposal, Suggestion } from "../../../src/domain/suggestion.ts";
+import type {
+  AssumptionValuesProposal,
+  CostProposal,
+  DriverEvidenceProposal,
+  FrameProposal,
+  GoalProposal,
+  InsightProposal,
+  RolloutProposal,
+  Suggestion,
+} from "../../../src/domain/suggestion.ts";
+import type { Factor } from "../../../src/domain/sizing.ts";
+import type { DriverSizingView, SizingView } from "../../../src/service/sizing-service.ts";
+import { formatFactor } from "../sizing-format.ts";
+import { factorName } from "./SizingFields.tsx";
 import { RETENTION_TEMPLATE } from "../../../src/ledger/retention-template.ts";
 import type { AnalystCard, CardEffect } from "../../../src/service/card-service.ts";
 import { acceptSuggestion, adaptSuggestion, rejectSuggestion } from "../api.ts";
@@ -22,6 +35,8 @@ import { describeError } from "./form-helpers.tsx";
 export interface AnalystPanelProps {
   cards: Wire<AnalystCard>[];
   userName: string;
+  // Value sizing's view, to name a goal's factors; null elsewhere.
+  sizing: Wire<SizingView> | null;
   // A card was decided: the case and the panel reload.
   onDecided: () => void;
 }
@@ -51,6 +66,7 @@ export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
             // one when any waits: the finish panel jumps here (jump.ts).
             anchor={index === 0 && card.suggestion.status === "pending" ? ANCHORS.firstWaitingCard : undefined}
             userName={props.userName}
+            sizing={props.sizing}
             onDecided={props.onDecided}
           />
         ),
@@ -63,6 +79,7 @@ interface CardViewProps {
   card: Wire<AnalystCard>;
   anchor: string | undefined;
   userName: string;
+  sizing: Wire<SizingView> | null;
   onDecided: () => void;
 }
 
@@ -78,7 +95,13 @@ function CardView(props: CardViewProps): JSX.Element {
         </span>{" "}
         {t(`ideation.panel.kind.${props.card.kind}`)} · {t("ideation.panel.proposedBy", { who: suggestion.proposedBy, date: formatDate(suggestion.createdOn, language) })}
       </p>
-      <CardBody payload={suggestion.payload} factual={props.card.kind === "analogue" || props.card.kind === "benchmark"} t={t} language={language} />
+      <CardBody
+        payload={suggestion.payload}
+        factual={props.card.kind === "analogue" || props.card.kind === "benchmark" || props.card.kind === "evidence"}
+        sizing={props.sizing}
+        t={t}
+        language={language}
+      />
       {props.card.effect !== null && <EffectLine effect={props.card.effect} t={t} />}
       {!props.card.applies && <p className="warning small">{t("ideation.panel.noLongerApplies")}</p>}
       {suggestion.status === "pending" ? (
@@ -95,6 +118,7 @@ interface CardBodyProps {
   // Analogues and benchmarks state facts, which need a source (R3);
   // challenges and risks are the analyst's questions.
   factual: boolean;
+  sizing: Wire<SizingView> | null;
   t: Translate;
   language: Language;
 }
@@ -105,12 +129,185 @@ function CardBody(props: CardBodyProps): JSX.Element | null {
       return <InsightBody payload={props.payload} factual={props.factual} t={props.t} />;
     case "assumption-values":
       return <BenchmarkBody payload={props.payload} t={props.t} language={props.language} />;
+    case "driver-evidence":
+      return <EvidenceBody payload={props.payload} t={props.t} />;
+    case "sizing-frame":
+      return <FrameBody payload={props.payload} t={props.t} />;
+    case "sizing-goal":
+      return <GoalBody payload={props.payload} sizing={props.sizing} t={props.t} language={props.language} />;
+    case "sizing-cost":
+      return <CostBody payload={props.payload} t={props.t} language={props.language} />;
+    case "sizing-rollout":
+      return <RolloutBody payload={props.payload} t={props.t} />;
     case "evidence":
     case "gap":
     case "lever-range":
     case "lever-link":
       return null;
   }
+}
+
+// ---- Value sizing's cards (PRD 05, section R) ----
+
+interface EvidenceBodyProps {
+  payload: Wire<DriverEvidenceProposal>;
+  t: Translate;
+}
+
+// A study, analogue or the company's own data: the finding, how strong and
+// how comparable it is, what it means for the driver, and its sources.
+function EvidenceBody(props: EvidenceBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  const payload: Wire<DriverEvidenceProposal> = props.payload;
+  return (
+    <>
+      <h3 className="card-title">{payload.title}</h3>
+      <p className="small">
+        <span className="chip">{t(`sizing.evidence.kind.${payload.evidenceKind}`)}</span>{" "}
+        <span className="chip">{t(`sizing.evidence.strength.${payload.strength}`)}</span>{" "}
+        <span className="muted">{t("sizing.evidence.for", { lever: t(`lever.name.${payload.lever}`) })}</span>
+      </p>
+      <p className="small">{payload.finding}</p>
+      <p className="small">
+        <span className="muted">{t("sizing.evidence.onScale")}: </span>
+        {payload.onDriverScale}
+      </p>
+      <p className="small muted">
+        {t("sizing.evidence.comparable", {
+          country: t(`sizing.evidence.comparability.${payload.country}`),
+          customers: t(`sizing.evidence.comparability.${payload.customers}`),
+          product: t(`sizing.evidence.comparability.${payload.product}`),
+        })}
+      </p>
+      <Sources sources={payload.sources.map((source: string): string => `${source} (${payload.date})`)} t={t} />
+    </>
+  );
+}
+
+interface FrameBodyProps {
+  payload: Wire<FrameProposal>;
+  t: Translate;
+}
+
+function FrameBody(props: FrameBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  const names: string[] = props.payload.factors.map((factor: Wire<Factor>): string => factor.name);
+  return (
+    <>
+      <h3 className="card-title">{t("sizing.cards.frame", { lever: t(`lever.name.${props.payload.lever}`) })}</h3>
+      <p className="frame-line small">{names.join(" × ")}</p>
+      <p className="small">
+        <span className="muted">{t("ideation.panel.soWhat")}: </span>
+        {props.payload.why}
+      </p>
+    </>
+  );
+}
+
+interface GoalBodyProps {
+  payload: Wire<GoalProposal>;
+  sizing: Wire<SizingView> | null;
+  t: Translate;
+  language: Language;
+}
+
+// Each factor's three values, named and formatted from the driver's
+// current frame.
+function GoalBody(props: GoalBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  const payload: Wire<GoalProposal> = props.payload;
+  const driver: Wire<DriverSizingView> | undefined = props.sizing?.drivers.find((item: Wire<DriverSizingView>): boolean => item.lever === payload.lever);
+  return (
+    <>
+      <h3 className="card-title">{t("sizing.cards.goal", { lever: t(`lever.name.${payload.lever}`) })}</h3>
+      <ul className="list-plain small">
+        {payload.factors.map(
+          (proposed: Wire<GoalProposal>["factors"][number]): JSX.Element => {
+            const factor: Wire<Factor> | undefined = driver?.goal.frame.factors.find((item: Wire<Factor>): boolean => item.id === proposed.factorId);
+            const unit: Factor["unit"] = factor?.unit ?? "count";
+            return (
+              <li key={proposed.factorId}>
+                {factor === undefined ? proposed.factorId : factorName(factor, t)}:{" "}
+                <span className="num">
+                  {formatFactor(proposed.values.pessimistic, unit, props.language)} / {formatFactor(proposed.values.base, unit, props.language)} /{" "}
+                  {formatFactor(proposed.values.optimistic, unit, props.language)}
+                </span>
+              </li>
+            );
+          },
+        )}
+      </ul>
+      {payload.settleMonths !== null && <p className="small">{t("sizing.cards.settle", { months: payload.settleMonths })}</p>}
+      <p className="small">
+        <span className="muted">{t("ideation.panel.soWhat")}: </span>
+        {payload.rationale}
+      </p>
+      {payload.cites.length > 0 && <p className="small muted">{t("sizing.cards.cites", { ids: payload.cites.map((id: number): string => `#${id}`).join(", ") })}</p>}
+    </>
+  );
+}
+
+interface CostBodyProps {
+  payload: Wire<CostProposal>;
+  t: Translate;
+  language: Language;
+}
+
+function CostBody(props: CostBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  const payload: Wire<CostProposal> = props.payload;
+  return (
+    <>
+      <h3 className="card-title">
+        {payload.name} <span className="chip">{t(`sizing.costs.kind.${payload.costKind}`)}</span>
+      </h3>
+      <ul className="list-plain small">
+        {payload.factors.map(
+          (factor: Wire<Factor>): JSX.Element => {
+            const values: Wire<CostProposal>["values"][number] | undefined = payload.values.find((item: Wire<CostProposal>["values"][number]): boolean => item.factorId === factor.id);
+            return (
+              <li key={factor.id}>
+                {factor.name}:{" "}
+                {values === undefined ? (
+                  "—"
+                ) : (
+                  <span className="num">
+                    {formatFactor(values.values.pessimistic, factor.unit, props.language)} / {formatFactor(values.values.base, factor.unit, props.language)} /{" "}
+                    {formatFactor(values.values.optimistic, factor.unit, props.language)}
+                  </span>
+                )}
+              </li>
+            );
+          },
+        )}
+      </ul>
+      {payload.month !== null && <p className="small">{t("sizing.costs.inMonth", { month: payload.month })}</p>}
+      <p className="small">
+        <span className="muted">{t("ideation.panel.soWhat")}: </span>
+        {payload.rationale}
+      </p>
+      {payload.sources.length > 0 && <Sources sources={payload.sources} t={t} />}
+    </>
+  );
+}
+
+interface RolloutBodyProps {
+  payload: Wire<RolloutProposal>;
+  t: Translate;
+}
+
+function RolloutBody(props: RolloutBodyProps): JSX.Element {
+  const t: Translate = props.t;
+  return (
+    <>
+      <h3 className="card-title">{t("sizing.rollout.summary", { launch: props.payload.launchMonth, adoption: props.payload.adoptionMonths })}</h3>
+      <p className="small">
+        <span className="muted">{t("ideation.panel.soWhat")}: </span>
+        {props.payload.rationale}
+      </p>
+      {props.payload.sources.length > 0 && <Sources sources={props.payload.sources} t={t} />}
+    </>
+  );
 }
 
 interface InsightBodyProps {

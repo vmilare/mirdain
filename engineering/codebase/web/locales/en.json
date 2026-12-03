@@ -143,9 +143,12 @@
       "noLink": "Confirm at least one key metric this feature improves",
       "cards_one": "Adopt or dismiss the analyst's card",
       "cards_other": "Adopt or dismiss the analyst's {{count}} cards",
-      "caseMissing_one": "Give the case its missing assumption",
-      "caseMissing_other": "Give the case its {{count}} missing assumptions",
-      "targets": "Pick at least one metric this feature aims to improve"
+      "targets": "Pick at least one metric this feature aims to improve",
+      "rollout": "Set the rollout: when it launches and how fast it reaches its users",
+      "goal": "Size the goal for {{lever}}: its values and how long the new behaviour takes to settle",
+      "band": "Say why the goal for {{lever}} can go beyond its band",
+      "noCosts": "Add the feature's costs",
+      "costValues": "Give every cost its values"
     },
     "coming": {
       "pitch": "The pitch comes after value sizing: the case page and the Excel sheet for the CFO (PRD 06).",
@@ -179,7 +182,12 @@
       "values": "values for {{assumption}}",
       "gapClosed": "Closed the gap “{{title}}”",
       "kept": "Kept {{assumption}} at {{value}}",
-      "targets": "Aims to improve"
+      "targets": "Aims to improve",
+      "driverEvidence": "evidence for {{lever}}: “{{title}}”",
+      "frame": "the frame for {{lever}}: {{factors}}",
+      "goal": "the goal for {{lever}}",
+      "cost": "the cost “{{name}}”",
+      "rollout": "the rollout: launch in month {{launch}}, full adoption in {{adoption}} months"
     },
     "reopen": {
       "title": "Reopen {{step}}",
@@ -971,7 +979,12 @@
         "analogue": "Analogue",
         "benchmark": "Benchmark range",
         "challenge": "Challenge",
-        "risk": "Risk"
+        "risk": "Risk",
+        "evidence": "Evidence",
+        "frame": "Frame",
+        "goal": "Goal",
+        "cost": "Cost",
+        "rollout": "Rollout"
       },
       "soWhat": "So what for your case",
       "noSource": "No source: a hypothesis, not a fact",
@@ -1000,6 +1013,170 @@
       "current": "{{rate}} a year and {{multiple}}×, set by {{name}} on {{date}}: {{source}}",
       "none": "Not set yet.",
       "onlyHead": "Only the Head of Product sets these."
+    }
+  },
+  "sizing": {
+    "lead": "Size how this feature moves each value driver, with the analyst's evidence, and defend it to Finance. The business numbers come from the value drivers; here you set the feature's goal for each of them.",
+    "cancel": "Cancel",
+    "strip": {
+      "notYet": "The result appears once the rollout is set and every goal and cost has its values.",
+      "netProfit": "Change in net profit over {{months}} months"
+    },
+    "rollout": {
+      "title": "Rollout",
+      "lead": "When the feature launches and how fast it reaches its users. Every goal and every cost per customer follows it.",
+      "summary": "Launches in month {{launch}}; reaches all its users in {{adoption}} months",
+      "by": "set by {{name}} on {{date}}",
+      "change": "Change the rollout",
+      "launch": "Launch month",
+      "adoption": "Months to full adoption",
+      "help": "Month 1 is the first month of the case (up to {{months}}). Adoption grows evenly from launch: 0 months means everyone at once.",
+      "reason": "Why this rollout (optional)",
+      "save": "Keep this rollout",
+      "wholeMonths": "Use whole months."
+    },
+    "driver": {
+      "eyebrow": "Value driver",
+      "title": "How this feature moves {{lever}}"
+    },
+    "stake": {
+      "title": "What's at stake",
+      "today": "Today",
+      "band": "Band (from value drivers)",
+      "prize": "The prize",
+      "prizeUp": "At {{value}} from month 1, net profit changes by {{money}} over 36 months",
+      "prizeDown": "At {{value}} from month 1, net profit changes by {{money}} over 36 months",
+      "breakEven": "Break-even",
+      "needsRollout": "Set the rollout to see the break-even.",
+      "cannotRun": "The model can't run yet: the product's key metrics are incomplete.",
+      "outOfReach": "No change within reach pays back by month {{month}}.",
+      "breakEvenUp": "Pays back by month {{month}} if it rises by at least {{change}} across the product.",
+      "breakEvenDown": "Pays back by month {{month}} if it falls by at least {{change}} across the product.",
+      "assumesImmediate": "(Assuming the new behaviour settles at once: set the transition below to refine it.)"
+    },
+    "evidence": {
+      "title": "Evidence",
+      "none": "No evidence yet. Ask your Claude for studies, analogues and your own data on this driver.",
+      "waiting": "waiting in the analyst's panel",
+      "kind": {
+        "study": "Study",
+        "analogue": "Analogue",
+        "own-data": "Our data"
+      },
+      "strength": {
+        "controlled-test": "Control-group test",
+        "before-after": "Before and after",
+        "observational": "Users vs non-users",
+        "survey": "Survey",
+        "expert": "Expert view"
+      },
+      "for": "for {{lever}}",
+      "onScale": "On this driver",
+      "comparable": "Compared with us: country {{country}}, customers {{customers}}, product {{product}}",
+      "comparability": {
+        "same": "same",
+        "similar": "similar",
+        "different": "different"
+      }
+    },
+    "goal": {
+      "title": "The goal",
+      "across": "change in {{lever}} across the product",
+      "frameSource": {
+        "default": "The standard frame: who it reaches × how much it moves them. The analyst can propose another.",
+        "pm": "Your frame.",
+        "analyst": "The analyst's frame, accepted."
+      },
+      "editFrame": "Change the frame",
+      "backToDefault": "Back to the standard frame",
+      "saveFrame": "Keep this frame",
+      "settle": "Months for the new behaviour to settle",
+      "saveSettle": "Keep",
+      "settleHelp": "After launch, how long people take to settle into the new behaviour. 0 means at once.",
+      "settleNumber": "Use a whole number of months.",
+      "changeRow": "Change once in place",
+      "landsRow": "Lands at",
+      "beyond": "beyond the band"
+    },
+    "factor": {
+      "set": "Set the values",
+      "change": "Change the values",
+      "noValues": "No values yet",
+      "owner": "{{name}}, {{date}}",
+      "ownerAnalyst": "{{name}}, from the analyst, {{date}}",
+      "cites": "rests on {{cards}}",
+      "confidence": "Confidence",
+      "hintPercent": "In percent: 25 for 25%, 0.4 for 0.4 points. A comma works too.",
+      "hint": "As a number; a comma works too.",
+      "restsOn": "Rests on this evidence",
+      "reason": "What these values rest on",
+      "reasonPlaceholder": "A source, a test, or your reasoning. Required unless you tick evidence above.",
+      "keep": "Keep these values",
+      "notNumbers": "Type a number in each scenario.",
+      "default": {
+        "reach": "Who it reaches (share of customers)",
+        "effect": "How much it moves them"
+      }
+    },
+    "unit": {
+      "share": "share",
+      "count": "count",
+      "brl": "R$",
+      "rate": "rate",
+      "customers": "customers"
+    },
+    "frame": {
+      "help": "Factors multiplied together. Exactly one must be in {{unit}}; the others are shares or counts.",
+      "name": "Factor",
+      "unit": "Unit",
+      "why": "Why it's there",
+      "remove": "Remove",
+      "add": "Add a factor"
+    },
+    "band": {
+      "aria": "Band from {{low}} to {{high}}; today {{today}}",
+      "today": "Today",
+      "low": "Low end {{value}}",
+      "high": "High end {{value}}",
+      "todayIs": "Today {{value}}",
+      "beyond": "A scenario goes beyond anything the product has shown (the band from value drivers). Say why it can, or bring the goal back inside.",
+      "why": "Why the goal can go beyond the band",
+      "save": "Keep this reason"
+    },
+    "costs": {
+      "title": "The feature's costs",
+      "lead": "What the feature costs: a monthly amount (the squad), a cost per customer that follows adoption, or a one-off.",
+      "none": "No costs yet: without them there's no payback.",
+      "add": "Add a cost",
+      "kind": {
+        "monthly": "Every month",
+        "per-customer": "Per customer",
+        "one-off": "One-off"
+      },
+      "inMonth": "in month {{month}}",
+      "remove": "Remove",
+      "name": "Name",
+      "namePlaceholder": "e.g. Squad (with payroll)",
+      "kindLabel": "Kind",
+      "month": "Month",
+      "help": {
+        "monthly": "One amount, every month of the case, from month 1 (a squad builds before launch).",
+        "per-customer": "Factors multiplied give R$ a month for each active customer; the model multiplies by the product's customers and adoption.",
+        "one-off": "One amount, in one month of the case (1 to {{months}})."
+      },
+      "save": "Add this cost",
+      "defaultUsers": "Customers who use it",
+      "defaultCostPerUser": "Cost per user a month",
+      "defaultAmount": "Amount"
+    },
+    "cards": {
+      "frame": "Another frame for {{lever}}",
+      "goal": "A goal for {{lever}}",
+      "settle": "Settles in {{months}} months",
+      "cites": "Rests on {{ids}}"
+    },
+    "scenarios": {
+      "sub": "Each factor at its pessimistic, base or optimistic value; the business at today's values in all three."
     }
   }
 }

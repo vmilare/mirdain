@@ -14,6 +14,7 @@ import type { Language } from "../i18n.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
 import type { State, Text, Translate } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
+import type { Factor } from "../../../src/domain/sizing.ts";
 import { describeError } from "./form-helpers.tsx";
 
 // Every decision made on a feature's journey, step by step, with who and
@@ -262,6 +263,39 @@ function SuggestionText(props: SuggestionTextProps): JSX.Element {
       return (
         <p>
           {verb} {t("journey.record.values", { assumption: t(`assumption.label.${payload.key}`) })}
+        </p>
+      );
+    case "driver-evidence":
+      return (
+        <p>
+          {verb} {t("journey.record.driverEvidence", { title: payload.title, lever: t(`lever.name.${payload.lever}`) })}
+        </p>
+      );
+    case "sizing-frame":
+      return (
+        <p>
+          {verb} {t("journey.record.frame", { lever: t(`lever.name.${payload.lever}`), factors: payload.factors.map((factor: Wire<Factor>): string => factor.name).join(" × ") })}
+        </p>
+      );
+    case "sizing-goal":
+      return (
+        <>
+          <p>
+            {verb} {t("journey.record.goal", { lever: t(`lever.name.${payload.lever}`) })}
+          </p>
+          <blockquote className="decision-quote">{payload.rationale}</blockquote>
+        </>
+      );
+    case "sizing-cost":
+      return (
+        <p>
+          {verb} {t("journey.record.cost", { name: payload.name })}
+        </p>
+      );
+    case "sizing-rollout":
+      return (
+        <p>
+          {verb} {t("journey.record.rollout", { launch: payload.launchMonth, adoption: payload.adoptionMonths })}
         </p>
       );
   }

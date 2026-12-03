@@ -71,8 +71,10 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   value drivers (PRD 04, "lever map" until 2026-11-30: the product's key
   metrics ranked by their 36-month contribution, the analyst's ranges, and
   the feature's drivers with their direction) and value sizing (PRD 05,
-  "value ideation" until 2026-11-30: one source for every number, the analyst's
-  four card kinds, live what-if with the model in the browser, three
+  "value ideation" until 2026-11-30; rebuilt on 2026-12-02 as goals with
+  evidence: the PM's rollout, a goal per confirmed driver as reach × effect
+  or the analyst's frame, evidence cards, costs, the band check and
+  break-even, on the product's model; live what-if in the browser, three
   scenarios with value). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, value drivers,

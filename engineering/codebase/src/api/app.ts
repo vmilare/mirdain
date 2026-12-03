@@ -48,6 +48,10 @@ import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts
 import { getBrief, saveBriefAnswer, saveTargetMetrics } from "../service/brief-service.ts";
 import { getLeverMap } from "../service/lever-map-service.ts";
 import { addDriver, setRange } from "../service/value-driver-service.ts";
+import { getSizing, removeCostLine, runSizing, setBandReason, setCostLine, setDriverGoal, setFactorValues, setRollout } from "../service/sizing-service.ts";
+import type { SizingTarget } from "../domain/sizing.ts";
+import type { SizingGap } from "../service/sizing-service.ts";
+
 import type { LeverId } from "../domain/levers.ts";
 import { addRisk, answerNotDesigned, applyGapToCase, closeGapWithNote, getMissing } from "../service/missing-service.ts";
 import type { AppliedFinding } from "../service/missing-service.ts";
@@ -77,6 +81,13 @@ import {
   addRiskSchema,
   addDriverSchema,
   setRangeSchema,
+  rolloutSchema,
+  goalSchema,
+  bandReasonSchema,
+  costSchema,
+  removeCostSchema,
+  factorValuesSchema,
+  sizingTargetSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -100,6 +111,12 @@ import type {
   AddRiskRequest,
   AddDriverRequest,
   SetRangeRequest,
+  RolloutRequest,
+  GoalRequest,
+  BandReasonRequest,
+  CostRequest,
+  RemoveCostRequest,
+  FactorValuesRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
@@ -112,6 +129,10 @@ import type {
 } from "./requests.ts";
 import { requireSignedIn } from "./signed-in.ts";
 import type { SignedInMiddleware, SignedResponse } from "./signed-in.ts";
+
+// What keeps value sizing's case from running (the others only keep the
+// step from being finished).
+const RUN_GAPS: SizingGap["kind"][] = ["rollout", "settle", "factor", "cost-month"];
 
 // The HTTP API the web app talks to. Each route does three things only:
 // check the request with zod, call one service function, send the result.
@@ -379,6 +400,62 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     const id: string = String(request.params.id);
     setRange(database, id, lever, body.low, body.high, body.why, response.locals.user, today());
     response.json(getLeverMap(database, id));
+  });
+
+  // ---- Value sizing, goals with evidence (PRD 05, section R) ----
+
+  app.get("/api/features/:id/sizing", (request: Request, response: Response): void => {
+    response.json(getSizing(database, String(request.params.id)));
+  });
+
+  // null while the case can't run yet: an expected state of the screen,
+  // not an error (the MCP tool still says what's missing).
+  app.get("/api/features/:id/sizing/results", (request: Request, response: Response): void => {
+    const featureId: string = String(request.params.id);
+    if (getSizing(database, featureId).missing.some((gap: SizingGap): boolean => RUN_GAPS.includes(gap.kind))) {
+      response.json(null);
+      return;
+    }
+    response.json(runSizing(database, featureId));
+  });
+
+  app.put("/api/features/:id/sizing/rollout", signed, (request: Request, response: SignedResponse): void => {
+    const body: RolloutRequest = rolloutSchema.parse(request.body);
+    response.json(setRollout(database, String(request.params.id), body, response.locals.user, today()));
+  });
+
+  app.put("/api/features/:id/sizing/goals/:lever", signed, (request: Request, response: SignedResponse): void => {
+    const lever: LeverId = leverIdSchema.parse(request.params.lever);
+    const body: GoalRequest = goalSchema.parse(request.body);
+    response.json(setDriverGoal(database, String(request.params.id), lever, body, response.locals.user, today()));
+  });
+
+  app.put("/api/features/:id/sizing/goals/:lever/band-reason", signed, (request: Request, response: SignedResponse): void => {
+    const lever: LeverId = leverIdSchema.parse(request.params.lever);
+    const body: BandReasonRequest = bandReasonSchema.parse(request.body);
+    response.json(setBandReason(database, String(request.params.id), lever, body.reason, response.locals.user, today()));
+  });
+
+  app.post("/api/features/:id/sizing/costs", signed, (request: Request, response: SignedResponse): void => {
+    const body: CostRequest = costSchema.parse(request.body);
+    response.json(setCostLine(database, String(request.params.id), { id: null, name: body.name, kind: body.kind, frame: body.frame, month: body.month, reason: body.reason }, response.locals.user, today()));
+  });
+
+  app.put("/api/features/:id/sizing/costs/:cost", signed, (request: Request, response: SignedResponse): void => {
+    const body: CostRequest = costSchema.parse(request.body);
+    const id: string = String(request.params.cost);
+    response.json(setCostLine(database, String(request.params.id), { id: id, name: body.name, kind: body.kind, frame: body.frame, month: body.month, reason: body.reason }, response.locals.user, today()));
+  });
+
+  app.delete("/api/features/:id/sizing/costs/:cost", signed, (request: Request, response: SignedResponse): void => {
+    const body: RemoveCostRequest = removeCostSchema.parse(request.body ?? {});
+    response.json(removeCostLine(database, String(request.params.id), String(request.params.cost), body.reason, response.locals.user, today()));
+  });
+
+  app.put("/api/features/:id/sizing/values/:target/:factor", signed, (request: Request, response: SignedResponse): void => {
+    const target: SizingTarget = sizingTargetSchema.parse(request.params.target);
+    const body: FactorValuesRequest = factorValuesSchema.parse(request.body);
+    response.json(setFactorValues(database, String(request.params.id), target, String(request.params.factor), body, response.locals.user, today()));
   });
 
   // A risk the PM already sees, straight onto the brief's list of risks.
