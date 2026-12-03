@@ -49,7 +49,8 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
   const drafted: boolean = props.drafted;
   const [typed, setTyped]: State<Record<Field, string>> = useState<Record<Field, string>>(typedFrom(current?.values ?? null, factor.unit));
   const [confidence, setConfidence]: State<Confidence> = useState<Confidence>(current?.confidence ?? "low");
-  const [reason, setReason]: State<string> = useState<string>("");
+  const [reason, setReason]: State<string> = useState<string>(justificationOf(current?.reason ?? ""));
+  const [showingWhy, setShowingWhy]: State<boolean> = useState<boolean>(false);
   const [cites, setCites]: State<number[]> = useState<number[]>(current?.cites ?? []);
   const [error, setError]: State<string> = useState<string>("");
 
@@ -103,11 +104,32 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
         {current !== null ? (
           <p className={`num factor-values${drafted ? " is-draft" : ""}`}>
             {FIELDS.map((field: Field): string => formatFactor(current.values[field], factor.unit, language)).join(" / ")}
+            <button
+              type="button"
+              className="why-button"
+              aria-expanded={showingWhy}
+              aria-label={t("sizing.factor.whyLabel", { factor: factorName(factor, t) })}
+              title={t("sizing.factor.whyLabel", { factor: factorName(factor, t) })}
+              onClick={(): void => setShowingWhy(!showingWhy)}
+            >
+              ?
+            </button>
           </p>
         ) : (
           <p className="small warning">{t("sizing.factor.noValues")}</p>
         )}
       </div>
+      {current !== null && showingWhy && (
+        <div className={`why-box small${drafted ? " is-draft" : ""}`}>
+          <p>{justificationOf(current.reason) === "" ? t("sizing.factor.noWhy") : justificationOf(current.reason)}</p>
+          {current.cites.length > 0 && <p className="muted">{t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</p>}
+          {!drafted && canEdit && !editing && (
+            <button type="button" className="link-button small" onClick={(): void => setEditing(true)}>
+              {t("sizing.factor.changeWhy")}
+            </button>
+          )}
+        </div>
+      )}
       {current !== null && drafted && <p className="small suggested-note">{t("sizing.draft.factorHint")}</p>}
       {current !== null && !drafted && (
         <p className="small muted">
@@ -115,14 +137,7 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
             name: current.owner,
             date: formatDate(current.changedOn, language),
           })}
-          {fromDraft(current.reason) ? (
-            <> · {t(current.reason.startsWith("Adapted") ? "sizing.factor.adaptedFromDraft" : "sizing.factor.fromDraft")}</>
-          ) : (
-            <>
-              {current.reason !== "" && <> · {current.reason}</>}
-              {current.cites.length > 0 && <> · {t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</>}
-            </>
-          )}
+          {fromDraft(current.reason) && <> · {t(current.reason.startsWith("Adapted") ? "sizing.factor.adaptedFromDraft" : "sizing.factor.fromDraft")}</>}
         </p>
       )}
       {canEdit && drafted && (
@@ -207,6 +222,21 @@ export function factorName(factor: Wire<Factor>, t: Text["t"]): string {
     return t(`sizing.factor.default.${factor.id}`);
   }
   return factor.name;
+}
+
+// The justification behind a value's "?": its reason without the "from the
+// draft" label; empty for values kept before per-factor reasons existed
+// (their reason was the draft's whole reasoning, shown once on the goal).
+export function justificationOf(reason: string): string {
+  for (const label of ["From the analyst's draft: ", "Adapted from the analyst's draft: "]) {
+    if (reason.startsWith(label)) {
+      return reason.slice(label.length);
+    }
+  }
+  if (fromDraft(reason)) {
+    return "";
+  }
+  return reason;
 }
 
 // Values kept from the analyst's draft (including those kept before

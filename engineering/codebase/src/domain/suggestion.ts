@@ -142,6 +142,10 @@ export interface FrameProposal {
 export interface FactorProposal {
   factorId: string;
   values: ScenarioValues;
+  // One sentence: why these three values (founder, 2026-12-02: a "?" on
+  // each assumption shows it; the PM can keep it or rewrite it). Empty on
+  // proposals made before.
+  why: string;
 }
 
 // Three values for every factor of a driver's goal (R14), the months the

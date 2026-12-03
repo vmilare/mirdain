@@ -67,8 +67,8 @@ describe("sizing tools", (): void => {
       featureId: PIX,
       lever: "monthlyRetention",
       factors: [
-        { factorId: "reach", pessimistic: "0.06", base: "0.1", optimistic: "0.16" },
-        { factorId: "effect", pessimistic: "0.003", base: "0.007", optimistic: "0.012" },
+        { factorId: "reach", pessimistic: "0.06", base: "0.1", optimistic: "0.16", why: "A test justification" },
+        { factorId: "effect", pessimistic: "0.003", base: "0.007", optimistic: "0.012", why: "A test justification" },
       ],
       settleMonths: 3,
       cites: [],
@@ -102,8 +102,8 @@ describe("sizing tools", (): void => {
         {
           lever: "monthlyRetention",
           values: [
-            { factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12" },
-            { factorId: "effect", pessimistic: "0.002", base: "0.004", optimistic: "0.006" },
+            { factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12", why: "A test justification" },
+            { factorId: "effect", pessimistic: "0.002", base: "0.004", optimistic: "0.006", why: "A test justification" },
           ],
           settleMonths: 3,
           cites: [],
@@ -114,7 +114,7 @@ describe("sizing tools", (): void => {
           name: "Squad",
           costKind: "monthly",
           factors: [{ id: "amount", name: "Squad a month", unit: "brl", why: "Payroll included" }],
-          values: [{ factorId: "amount", pessimistic: "180000", base: "150000", optimistic: "130000" }],
+          values: [{ factorId: "amount", pessimistic: "180000", base: "150000", optimistic: "130000", why: "A test justification" }],
         },
       ],
       confidence: "low",
@@ -129,7 +129,7 @@ describe("sizing tools", (): void => {
   it("refuse a draft that leaves a factor without values", async (): Promise<void> => {
     const result: CallToolResult = await callTool("propose_sizing_draft", {
       featureId: PIX,
-      goals: [{ lever: "monthlyRetention", values: [{ factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12" }], settleMonths: 3, cites: [] }],
+      goals: [{ lever: "monthlyRetention", values: [{ factorId: "reach", pessimistic: "0.05", base: "0.08", optimistic: "0.12", why: "A test justification" }], settleMonths: 3, cites: [] }],
       costs: [],
       confidence: "low",
       rationale: "Incomplete",

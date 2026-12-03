@@ -206,6 +206,7 @@ const sizingFactorSchema: z.ZodType<Factor> = z.object({
 const factorProposalSchema: z.ZodType<FactorProposal, unknown> = z.object({
   factorId: requiredTextSchema,
   values: scenarioValuesSchema,
+  why: z.string().default(""),
 });
 
 const comparabilitySchema: z.ZodType<Comparability> = z.enum(["same", "similar", "different"]);

@@ -2587,3 +2587,41 @@ span.kpi-pick {
   cursor: pointer;
   color: var(--ai);
 }
+
+/* The "?" on each assumption, and the justification it opens (founder,
+   2026-12-02). */
+.why-button {
+  margin-left: 6px;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.why-button[aria-expanded="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.why-box {
+  border-left: 3px solid var(--data-mid);
+  padding: 4px 10px;
+  background: var(--surface-2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.why-box.is-draft {
+  border-left: 3px dashed var(--ai);
+  background: var(--ai-soft);
+}
+
+.why-box p {
+  margin: 0 0 4px;
+}

@@ -105,7 +105,7 @@ function draftedDriver(driver: Wire<DriverSizingView>, goal: Wire<DraftGoal>, dr
       continue;
     }
     drafted.factors.set(goalFactorNode(driver.lever, factor.id), { target: target, factorId: factor.id });
-    factors.push({ factor: factor, current: draftRecord(target, factor.id, proposed.values, goal.cites, draft), history: [] });
+    factors.push({ factor: factor, current: draftRecord(target, factor.id, proposed.values, goal.cites, draft, proposed.why), history: [] });
   }
   return {
     lever: driver.lever,
@@ -147,7 +147,7 @@ function draftedCost(cost: Wire<DraftCost>, index: number, draft: Wire<SizingDra
     if (proposed !== undefined) {
       drafted.factors.set(costFactorNode(id, factor.id), { target: target, factorId: factor.id });
     }
-    factors.push({ factor: factor, current: proposed === undefined ? null : draftRecord(target, factor.id, proposed.values, [], draft), history: [] });
+    factors.push({ factor: factor, current: proposed === undefined ? null : draftRecord(target, factor.id, proposed.values, [], draft, proposed.why), history: [] });
   }
   return {
     line: { id: id, name: cost.name, kind: cost.costKind, frame: { factors: cost.factors }, month: cost.month, endMonth: cost.endMonth, removed: false, source: "analyst", reason: draft.rationale, changedOn: "", changedBy: "" },
@@ -155,8 +155,8 @@ function draftedCost(cost: Wire<DraftCost>, index: number, draft: Wire<SizingDra
   };
 }
 
-function draftRecord(target: SizingTarget, factorId: string, values: Wire<ScenarioValues>, cites: number[], draft: Wire<SizingDraftProposal>): Wire<FactorValuesRecord> {
-  return { target: target, factorId: factorId, values: values, confidence: draft.confidence, source: "AI suggestion", owner: "", reason: draft.rationale, cites: cites, changedOn: "", changedBy: "" };
+function draftRecord(target: SizingTarget, factorId: string, values: Wire<ScenarioValues>, cites: number[], draft: Wire<SizingDraftProposal>, why: string): Wire<FactorValuesRecord> {
+  return { target: target, factorId: factorId, values: values, confidence: draft.confidence, source: "AI suggestion", owner: "", reason: why, cites: cites, changedOn: "", changedBy: "" };
 }
 
 // ---------- Where each goal lands, live ----------

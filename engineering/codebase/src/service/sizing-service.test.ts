@@ -206,9 +206,9 @@ describe("the analyst's proposals", (): void => {
         kind: "sizing-goal",
         lever: "monthlyRetention",
         factors: [
-          { factorId: "chatbot", values: three("0.3", "0.35", "0.4") },
-          { factorId: "pix", values: three("0.2", "0.3", "0.4") },
-          { factorId: "effect", values: three("0.002", "0.004", "0.006") },
+          { factorId: "chatbot", why: "", values: three("0.3", "0.35", "0.4") },
+          { factorId: "pix", why: "", values: three("0.2", "0.3", "0.4") },
+          { factorId: "effect", why: "", values: three("0.002", "0.004", "0.006") },
         ],
         settleMonths: 3,
         cites: [evidence.id],
@@ -268,6 +268,9 @@ describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
       "Fraud and error losses",
       "Security and compliance",
     ]);
+    // Each value keeps the analyst's own justification, behind its "?".
+    const gain: DriverSizingView["factors"][number] | undefined = retention(view).factors.find((item: DriverSizingView["factors"][number]): boolean => item.factor.id === "gain");
+    expect(gain?.current?.reason).toBe("From the analyst's draft: Half the observed 1.4-point gap, since it's observational.");
     // The target stays the PM's to set: the draft only suggests it.
     expect(retention(view).goal.target).toBeNull();
     expect(retention(view).suggestedTarget?.value.toString()).toBe("0.9857");

@@ -1123,7 +1123,7 @@
       "hintPercent": "Em porcentagem: 25 para 25%, 0,4 para 0,4 ponto. Vírgula também funciona.",
       "hint": "Como número; vírgula também funciona.",
       "restsOn": "Apoiado nesta evidência",
-      "reason": "Em que estes valores se apoiam",
+      "reason": "Por que estes valores (aparece no ?)",
       "reasonPlaceholder": "Uma fonte, um teste ou o seu raciocínio. Obrigatório, a menos que você marque uma evidência acima.",
       "keep": "Manter estes valores",
       "notNumbers": "Digite um número em cada cenário.",
@@ -1132,7 +1132,10 @@
         "effect": "Quanto os move"
       },
       "fromDraft": "Do rascunho do analista",
-      "adaptedFromDraft": "Adaptado do rascunho do analista"
+      "adaptedFromDraft": "Adaptado do rascunho do analista",
+      "whyLabel": "Por que estes valores para {{factor}}?",
+      "noWhy": "Nenhuma justificativa foi dada para estes valores.",
+      "changeWhy": "Mudar os valores ou a justificativa"
     },
     "unit": {
       "share": "parcela",

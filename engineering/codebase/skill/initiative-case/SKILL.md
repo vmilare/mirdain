@@ -131,7 +131,10 @@ with the model, in this order:
    frame is **reach** = share of customers the feature affects × **effect**
    = how much it moves them, in the driver's unit; give your own factors
    only when the standard one hides something that matters, e.g. a brief
-   risk that is really a step of reach), the months the new behaviour
+   risk that is really a step of reach), each factor's values with **one
+   sentence of why** (the source, or your reasoning when it's an
+   assumption: the PM reads it behind the value's "?" and may rewrite it),
+   the months the new behaviour
    takes to settle, and the evidence cards it rests on (`cites`, from
    step 2; the base sits in the middle of the evidence); and at most four
    **structured** costs, which the PM may keep or leave out: the team as

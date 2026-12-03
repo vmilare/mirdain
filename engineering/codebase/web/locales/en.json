@@ -1123,7 +1123,7 @@
       "hintPercent": "In percent: 25 for 25%, 0.4 for 0.4 points. A comma works too.",
       "hint": "As a number; a comma works too.",
       "restsOn": "Rests on this evidence",
-      "reason": "What these values rest on",
+      "reason": "Why these values (shown behind the ?)",
       "reasonPlaceholder": "A source, a test, or your reasoning. Required unless you tick evidence above.",
       "keep": "Keep these values",
       "notNumbers": "Type a number in each scenario.",
@@ -1132,7 +1132,10 @@
         "effect": "How much it moves them"
       },
       "fromDraft": "From the analyst's draft",
-      "adaptedFromDraft": "Adapted from the analyst's draft"
+      "adaptedFromDraft": "Adapted from the analyst's draft",
+      "whyLabel": "Why these values for {{factor}}?",
+      "noWhy": "No justification was given for these values.",
+      "changeWhy": "Change the values or their justification"
     },
     "unit": {
       "share": "share",

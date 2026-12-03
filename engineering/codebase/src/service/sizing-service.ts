@@ -707,7 +707,7 @@ export function applyGoalProposal(database: DatabaseSync, featureId: string, pay
       featureId,
       { kind: "driver", lever: payload.lever },
       proposed.factorId,
-      { values: proposed.values, confidence: payload.confidence, reason: payload.rationale, cites: payload.cites },
+      { values: proposed.values, confidence: payload.confidence, reason: proposed.why.trim() === "" ? payload.rationale : proposed.why, cites: payload.cites },
       "AI suggestion",
       owner,
       owner,
@@ -744,7 +744,7 @@ export function applyCostProposal(database: DatabaseSync, featureId: string, pay
       featureId,
       { kind: "cost", id: id },
       proposed.factorId,
-      { values: proposed.values, confidence: payload.confidence, reason: payload.rationale, cites: [] },
+      { values: proposed.values, confidence: payload.confidence, reason: proposed.why.trim() === "" ? payload.rationale : proposed.why, cites: [] },
       "AI suggestion",
       owner,
       owner,
@@ -1177,7 +1177,7 @@ function keepDraftGoal(
     if (values === null) {
       continue;
     }
-    writeValues(database, featureId, target, factor.id, draftChange(values, typed !== undefined, goal.cites, draft), "AI suggestion", owner, owner, today);
+    writeValues(database, featureId, target, factor.id, draftChange(values, typed !== undefined, goal.cites, draft, proposed?.why ?? ""), "AI suggestion", owner, owner, today);
   }
 }
 
@@ -1208,7 +1208,7 @@ function keepDraftCost(
     const typed: DraftOverride | undefined = findOverride(overrides, { kind: "cost", id: draftCostId(index) }, factor.id);
     const values: ScenarioValues | null = typed?.values ?? proposed?.values ?? null;
     if (values !== null) {
-      writeValues(database, featureId, { kind: "cost", id: id }, factor.id, draftChange(values, typed !== undefined, [], draft), "AI suggestion", owner, owner, today);
+      writeValues(database, featureId, { kind: "cost", id: id }, factor.id, draftChange(values, typed !== undefined, [], draft, proposed?.why ?? ""), "AI suggestion", owner, owner, today);
     }
   }
 }
@@ -1219,8 +1219,12 @@ function keepDraftCost(
 export const FROM_DRAFT: string = "From the analyst's draft";
 export const ADAPTED_FROM_DRAFT: string = "Adapted from the analyst's draft";
 
-function draftChange(values: ScenarioValues, adapted: boolean, cites: number[], draft: SizingDraftProposal): ValuesChange {
-  return { values: values, confidence: draft.confidence, reason: adapted ? ADAPTED_FROM_DRAFT : FROM_DRAFT, cites: cites };
+// The value's reason is the analyst's one-sentence why for that factor
+// (founder, 2026-12-02), marked as the draft's, so the screen shows it
+// behind the value's "?" and the PM can rewrite it.
+function draftChange(values: ScenarioValues, adapted: boolean, cites: number[], draft: SizingDraftProposal, why: string): ValuesChange {
+  const label: string = adapted ? ADAPTED_FROM_DRAFT : FROM_DRAFT;
+  return { values: values, confidence: draft.confidence, reason: why.trim() === "" ? label : `${label}: ${why.trim()}`, cites: cites };
 }
 
 function findOverride(overrides: DraftOverride[], target: SizingTarget, factorId: string): DraftOverride | undefined {

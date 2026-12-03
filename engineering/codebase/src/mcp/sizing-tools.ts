@@ -35,11 +35,12 @@ const factorField: z.ZodObject<{ id: z.ZodString; name: z.ZodString; unit: typeo
   why: z.string().min(1).describe("Why this factor is there: the brief, a risk, the product"),
 });
 
-const factorValuesField: z.ZodObject<{ factorId: z.ZodString; pessimistic: z.ZodString; base: z.ZodString; optimistic: z.ZodString }> = z.object({
+const factorValuesField: z.ZodObject<{ factorId: z.ZodString; pessimistic: z.ZodString; base: z.ZodString; optimistic: z.ZodString; why: z.ZodString }> = z.object({
   factorId: z.string(),
   pessimistic: decimalField,
   base: decimalField,
   optimistic: decimalField,
+  why: z.string().min(1).max(200).describe("One sentence for the PM: why these three values (the source, or your reasoning if it's an assumption)"),
 });
 
 interface FeatureIdArgs {
@@ -58,6 +59,7 @@ interface FactorValues {
   pessimistic: string;
   base: string;
   optimistic: string;
+  why: string;
 }
 
 interface EvidenceArgs {
@@ -397,7 +399,7 @@ function caseOf(database: DatabaseSync, featureId: string): string {
 function valuesOf(factors: FactorValues[]): unknown[] {
   const values: unknown[] = [];
   for (const factor of factors) {
-    values.push({ factorId: factor.factorId, values: { pessimistic: factor.pessimistic, base: factor.base, optimistic: factor.optimistic } });
+    values.push({ factorId: factor.factorId, values: { pessimistic: factor.pessimistic, base: factor.base, optimistic: factor.optimistic }, why: factor.why });
   }
   return values;
 }
