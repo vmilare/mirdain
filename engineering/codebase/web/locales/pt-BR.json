@@ -1006,12 +1006,16 @@
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
       "group": {
         "draft": "Primeiro rascunho",
-        "evidence": "Evidências",
+        "revenue": "Lado da receita",
+        "cost": "Lado dos custos",
         "questions": "Perguntas do CFO e riscos",
         "proposals": "Outras propostas",
         "analogues": "Análogos"
       },
-      "decided": "Decididos"
+      "groupWaiting_one": "{{count}} de {{total}} aguardando",
+      "groupWaiting_other": "{{count}} de {{total}} aguardando",
+      "groupDecided_one": "{{count}} decidido",
+      "groupDecided_other": "{{count}} decididos"
     },
     "valuation": {
       "title": "Avaliando um caso",

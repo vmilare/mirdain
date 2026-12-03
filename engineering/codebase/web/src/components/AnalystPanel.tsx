@@ -13,6 +13,7 @@ import type {
   Suggestion,
 } from "../../../src/domain/suggestion.ts";
 import type { Factor } from "../../../src/domain/sizing.ts";
+import { LEVER_SIDE } from "../../../src/domain/levers.ts";
 import type { DriverSizingView, SizingView } from "../../../src/service/sizing-service.ts";
 import { formatFactor } from "../sizing-format.ts";
 import { factorName } from "./SizingFields.tsx";
@@ -57,17 +58,21 @@ export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
       </div>
       {props.cards.length === 0 && <p className="muted small">{t("ideation.panel.empty")}</p>}
       {GROUPS.map((group: CardGroup): JSX.Element | null => {
-        const cards: Wire<AnalystCard>[] = inGroup(waiting, group);
-        if (cards.length === 0) {
+        const waitingHere: Wire<AnalystCard>[] = inGroup(waiting, group);
+        const decidedHere: Wire<AnalystCard>[] = inGroup(decided, group);
+        if (waitingHere.length + decidedHere.length === 0) {
           return null;
         }
         return (
-          <details key={group} className="card-group" open>
+          <details key={group} className="card-group" open={waitingHere.length > 0}>
             <summary>
-              {t(`ideation.panel.group.${group}`)} <span className="muted">· {cards.length}</span>
+              {t(`ideation.panel.group.${group}`)}{" "}
+              <span className="muted">
+                · {waitingHere.length > 0 ? t("ideation.panel.groupWaiting", { count: waitingHere.length, total: waitingHere.length + decidedHere.length }) : t("ideation.panel.groupDecided", { count: decidedHere.length })}
+              </span>
             </summary>
             <div className="stack-tight">
-              {cards.map(
+              {waitingHere.concat(decidedHere).map(
                 (card: Wire<AnalystCard>): JSX.Element => (
                   <CardView
                     key={card.suggestion.id}
@@ -83,46 +88,37 @@ export function AnalystPanel(props: AnalystPanelProps): JSX.Element {
           </details>
         );
       })}
-      {decided.length > 0 && (
-        <details className="card-group">
-          <summary>
-            {t("ideation.panel.decided")} <span className="muted">· {decided.length}</span>
-          </summary>
-          <div className="stack-tight">
-            {decided.map(
-              (card: Wire<AnalystCard>): JSX.Element => (
-                <CardView key={card.suggestion.id} card={card} anchor={undefined} userName={props.userName} sizing={props.sizing} onDecided={props.onDecided} />
-              ),
-            )}
-          </div>
-        </details>
-      )}
     </aside>
   );
 }
 
 // The panel's sections, in the order the PM works through them (founder,
-// 2026-12-02: one long mixed list was hard to follow).
-type CardGroup = "draft" | "evidence" | "questions" | "proposals" | "analogues";
+// 2026-12-02: one long mixed list was hard to follow; then, split what's on
+// the revenue side from what's on the cost side). The draft covers both, so
+// it comes first, on its own.
+type CardGroup = "draft" | "revenue" | "cost" | "questions" | "proposals" | "analogues";
 
-const GROUPS: CardGroup[] = ["draft", "evidence", "questions", "proposals", "analogues"];
+const GROUPS: CardGroup[] = ["draft", "revenue", "cost", "questions", "proposals", "analogues"];
 
 function groupOf(card: Wire<AnalystCard>): CardGroup {
-  switch (card.kind) {
-    case "draft":
+  const payload: Wire<AnalystCard>["suggestion"]["payload"] = card.suggestion.payload;
+  switch (payload.kind) {
+    case "sizing-draft":
       return "draft";
+    case "sizing-cost":
+      return "cost";
+    case "driver-evidence":
+    case "sizing-goal":
+    case "sizing-frame":
+      return LEVER_SIDE[payload.lever];
+    case "insight":
+      return payload.category === "competitor" ? "analogues" : "questions";
+    case "sizing-rollout":
+    case "assumption-values":
     case "evidence":
-      return "evidence";
-    case "challenge":
-    case "risk":
-      return "questions";
-    case "analogue":
-      return "analogues";
-    case "benchmark":
-    case "frame":
-    case "goal":
-    case "cost":
-    case "rollout":
+    case "gap":
+    case "lever-range":
+    case "lever-link":
       return "proposals";
   }
 }

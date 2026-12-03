@@ -44,6 +44,26 @@ export const LEVERS = {
   incomeTaxRate: { label: "domain", unit: "fraction" },
 } as const satisfies Record<string, LeverDefinition>;
 
+// Which side of the P&L a key metric sits on (founder, 2026-12-02: the
+// analyst's cards are split by it). Revenue: what brings money in. Cost:
+// what takes it out, taxes included.
+export type LeverSide = "revenue" | "cost";
+
+export const LEVER_SIDE: Record<keyof typeof LEVERS, LeverSide> = {
+  monthlyRetention: "revenue",
+  retentionTrendPerMonth: "revenue",
+  newUsersPerMonth: "revenue",
+  averageBalancePerUser: "revenue",
+  monthlyYieldKeptOnBalances: "revenue",
+  cardSpendPerUser: "revenue",
+  interchangeRate: "revenue",
+  costToServePerUser: "cost",
+  customerAcquisitionCost: "cost",
+  revenueTaxRate: "cost",
+  fixedCostsPerMonth: "cost",
+  incomeTaxRate: "cost",
+};
+
 // The product figures each lever is computed from (founder, 2026-12-02), so
 // the PM can relate every key metric to the financial information entered
 // for the product. A lever no figure records has none: its value is

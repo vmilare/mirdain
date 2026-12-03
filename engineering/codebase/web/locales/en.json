@@ -1006,12 +1006,16 @@
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
       "group": {
         "draft": "First draft",
-        "evidence": "Evidence",
+        "revenue": "Revenue side",
+        "cost": "Cost side",
         "questions": "The CFO's questions and risks",
         "proposals": "Other proposals",
         "analogues": "Analogues"
       },
-      "decided": "Decided"
+      "groupWaiting_one": "{{count}} of {{total}} waiting",
+      "groupWaiting_other": "{{count}} of {{total}} waiting",
+      "groupDecided_one": "{{count}} decided",
+      "groupDecided_other": "{{count}} decided"
     },
     "valuation": {
       "title": "Valuing a case",
