@@ -12,6 +12,7 @@ import type { LeverMap } from "./lever-map-service.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
 import { countWaitingCards } from "./card-service.ts";
 import { sizingGaps } from "./sizing-service.ts";
+import { pitchIsFrozen } from "./pitch-service.ts";
 import type { LeverId } from "../domain/levers.ts";
 import { ConflictError } from "./errors.ts";
 import { getMissing } from "./missing-service.ts";
@@ -52,8 +53,10 @@ function blockersOf(database: DatabaseSync, featureId: string, step: Implementat
       return leverMapBlockers(database, featureId);
     case "ideation":
       return ideationBlockers(database, featureId);
-    // Pitch gets its rule with PRD 06; approved is the last step.
+    // PRD 06: the pitch is finished once a version is frozen for approval.
     case "pitch":
+      return pitchIsFrozen(database, featureId) ? [] : [{ kind: "pitch-not-frozen" }];
+    // The last step: nothing after it.
     case "approved":
       return [];
   }

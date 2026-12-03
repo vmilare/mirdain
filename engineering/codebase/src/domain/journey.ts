@@ -35,7 +35,9 @@ export type StepBlocker =
   | { kind: "sizing-band"; lever: LeverId }
   | { kind: "sizing-target"; lever: LeverId }
   | { kind: "sizing-no-costs" }
-  | { kind: "sizing-cost-values" };
+  | { kind: "sizing-cost-values" }
+  // PRD 06: a version frozen for approval.
+  | { kind: "pitch-not-frozen" };
 
 export interface StepCheck {
   step: ImplementationStep;

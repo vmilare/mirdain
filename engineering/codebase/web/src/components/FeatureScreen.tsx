@@ -13,6 +13,7 @@ import { BriefScreen } from "./BriefScreen.tsx";
 import { AllDecisions, ReopenStep } from "./DecisionRecord.tsx";
 import { FinishStep, Journey } from "./Journey.tsx";
 import { ValueSizingScreen } from "./ValueSizingScreen.tsx";
+import { PitchScreen } from "./PitchScreen.tsx";
 import { LeverMapScreen } from "./LeverMap.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
@@ -95,9 +96,11 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
           <span>{view.feature.name}</span>
         </p>
       </div>
-      <Journey status={view.status} open={shown} onOpen={open} />
+      <div className="no-print">
+        <Journey status={view.status} open={shown} onOpen={open} />
+      </div>
       {decisionsAreMade && (
-        <div className="actions">
+        <div className="actions no-print">
           <button type="button" onClick={(): void => setShowingAll(!showingAll)}>
             {showingAll ? t("journey.record.backTo", { step: t(`status.step.${shown}`) }) : t("journey.record.showAll")}
           </button>
@@ -156,21 +159,7 @@ function StepScreen(props: StepScreenProps): JSX.Element {
       return <ValueSizingScreen featureId={props.view.feature.id} user={props.user} onChanged={props.onChanged} />;
     case "pitch":
     case "approved":
-      return <ComingScreen step={props.step} />;
+      return <PitchScreen featureId={props.view.feature.id} onChanged={props.onChanged} />;
   }
 }
 
-interface ComingScreenProps {
-  step: "pitch" | "approved";
-}
-
-// Steps whose screens come with PRDs 05 and 06.
-function ComingScreen(props: ComingScreenProps): JSX.Element {
-  const { t }: Text = useText();
-  return (
-    <section className="panel stack-tight">
-      <h2>{t(`status.step.${props.step}`)}</h2>
-      <p className="muted">{t(`journey.coming.${props.step}`)}</p>
-    </section>
-  );
-}

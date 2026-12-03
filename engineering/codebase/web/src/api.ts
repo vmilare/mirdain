@@ -16,6 +16,7 @@ import type { AssumptionChange, CaseResults, CaseView } from "../../src/service/
 import type { LeverMap } from "../../src/service/lever-map-service.ts";
 import type { CostKind, Frame, SizingTarget } from "../../src/domain/sizing.ts";
 import type { AnalystRun } from "../../src/agent/analyst-runner.ts";
+import type { PitchView } from "../../src/service/pitch-service.ts";
 import type { SizingResults, SizingView } from "../../src/service/sizing-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { ValuationChange, ValuationHistory } from "../../src/service/valuation-service.ts";
@@ -433,4 +434,21 @@ export function fetchAnalyst(featureId: string): Promise<Wire<AnalystRuns>> {
 
 export function askAnalyst(featureId: string, question: string | null): Promise<Wire<AnalystRuns>> {
   return call<AnalystRuns>("POST", `${featureUrl(featureId)}/analyst`, { question: question });
+}
+
+// ---- The pitch (PRD 06) ----
+
+export function fetchPitch(featureId: string): Promise<Wire<PitchView>> {
+  return call<PitchView>("GET", `${featureUrl(featureId)}/pitch`, undefined);
+}
+
+export function freezePitch(featureId: string): Promise<Wire<PitchView>> {
+  return call<PitchView>("POST", `${featureUrl(featureId)}/pitch/freeze`, {});
+}
+
+// A plain link: the browser downloads the workbook (live, or a frozen
+// version).
+export function pitchWorkbookUrl(featureId: string, version: number | null, language: string): string {
+  const query: string = version === null ? `language=${language}` : `version=${version}&language=${language}`;
+  return `${featureUrl(featureId)}/pitch/workbook?${query}`;
 }

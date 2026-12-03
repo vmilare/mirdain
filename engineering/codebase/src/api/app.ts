@@ -36,6 +36,10 @@ import {
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { FeatureView, NewFeature } from "../service/portfolio-service.ts";
 import { NO_ANALYST } from "../agent/analyst-runner.ts";
+import { freezePitch, getPitch, pitchContent } from "../service/pitch-service.ts";
+import type { PitchVersion, PitchView } from "../service/pitch-service.ts";
+import { exportPitchWorkbook } from "../io/pitch-excel.ts";
+import type { PitchStamp } from "../io/pitch-excel.ts";
 import type { AnalystRunner } from "../agent/analyst-runner.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
 import { getCompanyBar, getFeatureBar, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
@@ -341,6 +345,28 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
       analyst.start(id, view.feature.name, null);
     }
     response.json(view);
+  });
+
+  // ---- The pitch (PRD 06) ----
+
+  app.get("/api/features/:id/pitch", (request: Request, response: Response): void => {
+    response.json(getPitch(database, String(request.params.id), today()));
+  });
+
+  app.post("/api/features/:id/pitch/freeze", signed, (request: Request, response: SignedResponse): void => {
+    response.json(freezePitch(database, String(request.params.id), response.locals.user, today()));
+  });
+
+  // The workbook of the live pitch, or of a frozen version (?version=2).
+  app.get("/api/features/:id/pitch/workbook", (request: Request, response: Response, next: NextFunction): void => {
+    const id: string = String(request.params.id);
+    const version: number | null = typeof request.query.version === "string" && /^\d+$/.test(request.query.version) ? Number(request.query.version) : null;
+    const pitch: PitchView = getPitch(database, id, today());
+    const frozen: PitchVersion | undefined = version === null ? undefined : pitch.frozen.find((item: PitchVersion): boolean => item.version === version);
+    const stamp: PitchStamp = { version: frozen?.version ?? null, frozenOn: frozen?.frozenOn ?? null, frozenBy: frozen?.frozenBy ?? null };
+    exportPitchWorkbook(pitchContent(database, id, version, today()), stamp, languageOf(request))
+      .then((file: Buffer): void => sendWorkbook(response, `pitch-${id}${version === null ? "" : `-v${version}`}.xlsx`, file))
+      .catch(next);
   });
 
   // The analyst's runs for a feature, and asking it something (step 5).

@@ -212,5 +212,7 @@ function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
       return t("journey.blocker.noCosts");
     case "sizing-cost-values":
       return t("journey.blocker.costValues");
+    case "pitch-not-frozen":
+      return t("journey.blocker.pitchFrozen");
   }
 }

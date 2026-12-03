@@ -316,6 +316,17 @@ const SCHEMA: string = `
     changed_on  TEXT NOT NULL,
     changed_by  TEXT NOT NULL
   );
+
+  -- PRD 06, R5 and R8: a pitch frozen for approval. The case as it stood,
+  -- as JSON (decimals as text); never changed after.
+  CREATE TABLE IF NOT EXISTS pitch_versions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id  TEXT NOT NULL REFERENCES features(id),
+    version     INTEGER NOT NULL,
+    content     TEXT NOT NULL,
+    frozen_on   TEXT NOT NULL,
+    frozen_by   TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

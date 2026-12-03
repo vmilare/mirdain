@@ -17,6 +17,7 @@ export const ANCHORS = {
   featureBet: "feature-bet",
   rollout: "sizing-rollout",
   costs: "sizing-costs",
+  pitchFreeze: "pitch-freeze",
 } as const;
 
 // Each driver's panel on value sizing.
@@ -52,6 +53,8 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
     case "sizing-no-costs":
     case "sizing-cost-values":
       return [ANCHORS.costs];
+    case "pitch-not-frozen":
+      return [ANCHORS.pitchFreeze];
   }
 }
 

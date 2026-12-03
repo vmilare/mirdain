@@ -2625,3 +2625,71 @@ span.kpi-pick {
 .why-box p {
   margin: 0 0 4px;
 }
+
+/* The pitch (PRD 06): one story, printable. */
+.pitch-stamp-row {
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.pitch-story h1 {
+  margin: 0;
+}
+
+.pitch-question {
+  font-size: 1.1rem;
+}
+
+.pitch-headline {
+  font-weight: 600;
+}
+
+.pitch-beat {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.pitch-beat-number {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  line-height: 26px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 14px;
+  margin-right: 6px;
+}
+
+@media print {
+  .no-print,
+  aside.side,
+  .journey,
+  .feature-head,
+  .finish-step,
+  nav {
+    display: none !important;
+  }
+
+  /* One full-width column: the app's sidebar grid isn't printed. */
+  .shell {
+    display: block !important;
+  }
+
+  .shell > * {
+    max-width: none !important;
+    width: auto !important;
+    padding: 0 !important;
+  }
+
+  .pitch-story {
+    border: none;
+    box-shadow: none;
+  }
+
+  .pitch-beat {
+    break-inside: avoid;
+  }
+}

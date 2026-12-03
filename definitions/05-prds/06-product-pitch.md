@@ -1,6 +1,19 @@
 # PRD 06: Product pitch
 
-- **Status:** draft
+> **Built ahead of review (2026-12-02; founder: "build everything you can,
+> I will revise afterwards").** The case page with the seven beats from what
+> value sizing decided (goals, targets, the first take's evidence and
+> justifications, costs, scenarios, break-even), printable to PDF (R1, R2);
+> the Excel workbook: summary with its stamp, monthly P&L per scenario,
+> assumptions with justifications and owners, evidence (R4); every output
+> stamped live or frozen (R5); freezing a version for approval, which later
+> changes don't touch (R8) and which finishes the step; value per scenario
+> (R9, as in value sizing); the brief's risks (R10, partly). Not built: the
+> dashboard (R3), the tech section (R7), the company's own P&L lines (R4
+> uses the standard template until company setup), a standalone HTML file
+> (R2: printing to PDF instead).
+
+- **Status:** built ahead of review (2026-12-02); waiting for the founder's review
 - **Feature:** F25, F16 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 4 defend
