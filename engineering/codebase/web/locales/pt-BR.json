@@ -141,8 +141,8 @@
       "proposals_one": "Confirme ou rejeite a proposta nos direcionadores de valor",
       "proposals_other": "Confirme ou rejeite as {{count}} propostas nos direcionadores de valor",
       "noLink": "Confirme pelo menos uma métrica-chave que a funcionalidade melhora",
-      "cards_one": "Adote ou descarte o card do analista",
-      "cards_other": "Adote ou descarte os {{count}} cards do analista",
+      "cards_one": "Adote ou descarte a proposta",
+      "cards_other": "Adote ou descarte as {{count}} propostas",
       "targets": "Escolha pelo menos uma métrica que esta funcionalidade quer melhorar",
       "rollout": "Defina o lançamento: quando sai e com que velocidade chega aos usuários",
       "goal": "Dimensione a meta de {{lever}}: os valores e em quanto tempo o novo comportamento se firma",
@@ -189,7 +189,7 @@
       "goal": "a meta de {{lever}}",
       "cost": "o custo “{{name}}”",
       "rollout": "o lançamento: no mês {{launch}}, adoção completa em {{adoption}} meses",
-      "draft": "o primeiro rascunho do analista para o dimensionamento"
+      "draft": "a primeira leitura do {{app}} para o dimensionamento"
     },
     "reopen": {
       "title": "Reabrir {{step}}",
@@ -972,11 +972,11 @@
       "cumulative": "Impacto líquido acumulado"
     },
     "panel": {
-      "title": "Os cartões do analista",
-      "sub": "Cards do Claude. Nada muda o caso até você decidir.",
+      "title": "Propostas",
+      "sub": "Da primeira leitura do {{app}} e das suas perguntas. Nada muda o caso até você decidir.",
       "waiting_one": "{{count}} aguardando",
       "waiting_other": "{{count}} aguardando",
-      "empty": "Nenhum card ainda. Pergunte ao seu Claude o que ele acha deste caso.",
+      "empty": "Nenhuma proposta ainda.",
       "kind": {
         "analogue": "Análogo",
         "benchmark": "Faixa de referência",
@@ -987,7 +987,7 @@
         "goal": "Meta",
         "cost": "Custo",
         "rollout": "Lançamento",
-        "draft": "Rascunho"
+        "draft": "Primeira leitura"
       },
       "soWhat": "E daí para o seu caso",
       "noSource": "Sem fonte: uma hipótese, não um fato",
@@ -1005,7 +1005,7 @@
       "proposedBy": "{{who}} · {{date}}",
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
       "group": {
-        "draft": "Primeiro rascunho",
+        "draft": "Primeira leitura",
         "revenue": "Lado da receita",
         "cost": "Lado dos custos",
         "questions": "Perguntas do CFO e riscos",
@@ -1031,7 +1031,7 @@
     }
   },
   "sizing": {
-    "lead": "Dimensione como esta feature move cada direcionador de valor, com as evidências do analista, e defenda isso para Finanças. Os números do negócio vêm dos direcionadores de valor; aqui você define a meta da feature para cada um.",
+    "lead": "Dimensione como esta feature move cada direcionador de valor, com as evidências da primeira leitura do {{app}}, e defenda isso para Finanças. Os números do negócio vêm dos direcionadores de valor; aqui você define a meta da feature para cada um.",
     "cancel": "Cancelar",
     "strip": {
       "notYet": "O resultado aparece quando o lançamento estiver definido e cada meta e custo tiver seus valores.",
@@ -1072,8 +1072,8 @@
     },
     "evidence": {
       "title": "Evidências",
-      "none": "Nenhuma evidência ainda. Peça ao seu Claude estudos, análogos e os seus próprios dados sobre este direcionador.",
-      "waiting": "aguardando no painel do analista",
+      "none": "Nenhuma evidência ainda. Peça ao {{app}} estudos, análogos e os seus próprios dados sobre este direcionador.",
+      "waiting": "aguardando em Propostas",
       "kind": {
         "study": "Estudo",
         "analogue": "Análogo",
@@ -1100,9 +1100,9 @@
       "title": "A meta",
       "across": "mudança em {{lever}} no produto todo",
       "frameSource": {
-        "default": "O enquadramento padrão: quem a feature alcança × quanto ela os move. O analista pode propor outro.",
+        "default": "O enquadramento padrão: quem a feature alcança × quanto ela os move. O {{app}} pode propor outro.",
         "pm": "O seu enquadramento.",
-        "analyst": "O enquadramento do analista, aceito."
+        "analyst": "O enquadramento da primeira leitura, aceito."
       },
       "editFrame": "Mudar o enquadramento",
       "backToDefault": "Voltar ao enquadramento padrão",
@@ -1114,14 +1114,14 @@
       "changeRow": "Mudança quando estabelecida",
       "landsRow": "Chega a",
       "beyond": "além da faixa",
-      "whyThese": "Por que estes valores (raciocínio e evidências do analista)"
+      "whyThese": "Por que estes valores (raciocínio e evidências da primeira leitura)"
     },
     "factor": {
       "set": "Definir os valores",
       "change": "Mudar os valores",
       "noValues": "Sem valores ainda",
       "owner": "{{name}}, {{date}}",
-      "ownerAnalyst": "{{name}}, do analista, {{date}}",
+      "ownerAnalyst": "{{name}}, da primeira leitura, {{date}}",
       "cites": "apoiado em {{cards}}",
       "confidence": "Confiança",
       "hintPercent": "Em porcentagem: 25 para 25%, 0,4 para 0,4 ponto. Vírgula também funciona.",
@@ -1135,8 +1135,8 @@
         "reach": "Quem alcança (parcela dos clientes)",
         "effect": "Quanto os move"
       },
-      "fromDraft": "Do rascunho do analista",
-      "adaptedFromDraft": "Adaptado do rascunho do analista",
+      "fromDraft": "Da primeira leitura",
+      "adaptedFromDraft": "Adaptado da primeira leitura",
       "whyLabel": "Por que estes valores para {{factor}}?",
       "noWhy": "Nenhuma justificativa foi dada para estes valores.",
       "changeWhy": "Mudar os valores ou a justificativa"
@@ -1210,29 +1210,29 @@
       "sub": "Cada fator no valor pessimista, base ou otimista; o negócio nos valores de hoje nos três."
     },
     "draft": {
-      "eyebrow": "Primeiro rascunho do Claude · {{who}} · {{date}}",
-      "title": "Um primeiro rascunho para começar",
-      "lead": "Os valores tracejados são o rascunho do analista: o modelo já roda com eles. Mude qualquer um abaixo; depois mantenha o rascunho com as suas mudanças, ou descarte-o. Manter preenche só o que você ainda não definiu.",
-      "keep": "Manter o rascunho",
-      "keepChanged": "Manter o rascunho com as minhas mudanças",
-      "dismiss": "Descartar o rascunho",
-      "mark": "Rascunho do Claude",
-      "frame": "O enquadramento do analista, no rascunho: vira o enquadramento da meta quando você mantém o rascunho.",
-      "factorHint": "Do rascunho do Claude: mude aqui, depois mantenha o rascunho acima.",
-      "cardTitle_one": "Primeiro rascunho: o lançamento, {{goals}} meta e {{costs}} custos",
-      "cardTitle_other": "Primeiro rascunho: o lançamento, {{goals}} metas e {{costs}} custos",
+      "eyebrow": "Primeira leitura do {{app}} · rascunhada por IA · {{date}}",
+      "title": "Uma primeira leitura para começar",
+      "lead": "Os valores tracejados são a primeira leitura do {{app}}: o modelo já roda com eles. Mude qualquer um; depois mantenha a primeira leitura com as suas mudanças, ou descarte-a. Manter preenche só o que você ainda não definiu.",
+      "keep": "Manter a primeira leitura",
+      "keepChanged": "Manter a primeira leitura com as minhas mudanças",
+      "dismiss": "Descartar a primeira leitura",
+      "mark": "Primeira leitura",
+      "frame": "O enquadramento da primeira leitura: vira o enquadramento da meta quando você a mantém.",
+      "factorHint": "Da primeira leitura: mude aqui, depois mantenha acima.",
+      "cardTitle_one": "Primeira leitura: o lançamento, {{goals}} meta e {{costs}} custos",
+      "cardTitle_other": "Primeira leitura: o lançamento, {{goals}} metas e {{costs}} custos",
       "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter.",
       "include": "Incluir este custo"
     },
-    "newProposals": "O analista enviou novas propostas.",
+    "newProposals": "Novas propostas do {{app}}.",
     "showProposals": "Mostrar (suas mudanças não salvas serão descartadas)",
     "target": {
       "title": "A meta-alvo",
       "set": "{{lever}}: {{today}} → {{value}} até o mês {{month}}",
       "by": "definida por {{name}} em {{date}}",
-      "analystSuggests": "O analista sugere {{value}} até o mês {{month}}.",
+      "analystSuggests": "A primeira leitura sugere {{value}} até o mês {{month}}.",
       "baseSuggests": "Sugerida pelo cenário base: {{value}} até o mês {{month}}, quando a meta estiver estabelecida.",
-      "noSuggestion": "Quando a meta tiver valores (ou o rascunho do analista chegar), uma meta-alvo é sugerida aqui.",
+      "noSuggestion": "Quando a meta tiver valores (ou a primeira leitura chegar), uma meta-alvo é sugerida aqui.",
       "change": "Mudar a meta-alvo",
       "pick": "Partir de:",
       "value": "Valor-alvo",
@@ -1241,17 +1241,18 @@
       "numbers": "Digite o valor e o mês da meta-alvo como números."
     },
     "analyst": {
-      "title": "O analista",
-      "unavailable": "O analista roda pelo Claude Code neste computador, e ele não está configurado para este app. Você ainda pode trabalhar com o seu Claude pelo servidor MCP.",
-      "notYet": "O analista ainda não rodou para esta feature.",
-      "firstPass": "Primeira rodada: estrutura, pesquisa e um primeiro rascunho",
-      "workingFirst": "Pesquisando implementações anteriores e rascunhando metas, metas-alvo e custos. Leva alguns minutos; o rascunho aparece à esquerda quando estiver pronto",
+      "title": "Pergunte ao {{app}}",
+      "unavailable": "A primeira leitura do {{app}} roda pelo Claude Code neste computador, e ele não está configurado para este app. Você ainda pode trabalhar com o seu Claude pelo servidor MCP.",
+      "notYet": "O {{app}} ainda não fez uma primeira leitura desta feature.",
+      "firstPass": "Primeira leitura: estrutura, pesquisa e um primeiro rascunho",
+      "workingFirst": "O {{app}} está pesquisando implementações anteriores e rascunhando metas, metas-alvo e custos. Leva alguns minutos; a primeira leitura aparece à esquerda quando estiver pronta",
       "working": "Trabalhando nisso",
-      "failed": "O analista parou: {{error}}",
-      "runFirst": "Rodar a primeira rodada",
-      "ask": "Pergunte ao analista",
+      "failed": "O {{app}} parou: {{error}}",
+      "runFirst": "Obter a primeira leitura do {{app}}",
+      "ask": "Faça uma pergunta",
       "askPlaceholder": "ex.: Encontre estudos sobre como modos simplificados mudaram a retenção de clientes mais velhos",
-      "send": "Perguntar"
+      "send": "Perguntar",
+      "lead": "Rascunhado por IA a partir do seu brief e de pesquisa pública. Nada vale até você manter."
     }
   }
 }

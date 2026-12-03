@@ -81,7 +81,15 @@ export function AnalystConversation(props: AnalystConversationProps): JSX.Elemen
   }
   return (
     <section className="panel stack-tight analyst-conversation" aria-live="polite">
-      <h2>{t("sizing.analyst.title")}</h2>
+      <div>
+        <h2>
+          <span className="ai-mark" aria-hidden="true">
+            ✦
+          </span>{" "}
+          {t("sizing.analyst.title")}
+        </h2>
+        <p className="small muted">{t("sizing.analyst.lead")}</p>
+      </div>
       {state.runs.length === 0 && <p className="small muted">{t("sizing.analyst.notYet")}</p>}
       {state.runs.map(
         (run: Wire<AnalystRun>): JSX.Element => (

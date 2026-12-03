@@ -141,8 +141,8 @@
       "proposals_one": "Confirm or reject the proposal on the value drivers",
       "proposals_other": "Confirm or reject the {{count}} proposals on the value drivers",
       "noLink": "Confirm at least one key metric this feature improves",
-      "cards_one": "Adopt or dismiss the analyst's card",
-      "cards_other": "Adopt or dismiss the analyst's {{count}} cards",
+      "cards_one": "Adopt or dismiss the proposal",
+      "cards_other": "Adopt or dismiss the {{count}} proposals",
       "targets": "Pick at least one metric this feature aims to improve",
       "rollout": "Set the rollout: when it launches and how fast it reaches its users",
       "goal": "Size the goal for {{lever}}: its values and how long the new behaviour takes to settle",
@@ -189,7 +189,7 @@
       "goal": "the goal for {{lever}}",
       "cost": "the cost “{{name}}”",
       "rollout": "the rollout: launch in month {{launch}}, full adoption in {{adoption}} months",
-      "draft": "the analyst's first draft of value sizing"
+      "draft": "{{app}}'s first take of value sizing"
     },
     "reopen": {
       "title": "Reopen {{step}}",
@@ -972,11 +972,11 @@
       "cumulative": "Cumulative net impact"
     },
     "panel": {
-      "title": "The analyst's cards",
-      "sub": "Cards from Claude. Nothing changes the case until you decide.",
+      "title": "Proposals",
+      "sub": "From {{app}}'s first take and your follow-ups. Nothing changes the case until you decide.",
       "waiting_one": "{{count}} waiting",
       "waiting_other": "{{count}} waiting",
-      "empty": "No cards yet. Ask your Claude what it thinks of this case.",
+      "empty": "No proposals yet.",
       "kind": {
         "analogue": "Analogue",
         "benchmark": "Benchmark range",
@@ -987,7 +987,7 @@
         "goal": "Goal",
         "cost": "Cost",
         "rollout": "Rollout",
-        "draft": "Draft"
+        "draft": "First take"
       },
       "soWhat": "So what for your case",
       "noSource": "No source: a hypothesis, not a fact",
@@ -1005,7 +1005,7 @@
       "proposedBy": "{{who}} · {{date}}",
       "values": "{{assumption}}: {{pessimistic}} / {{base}} / {{optimistic}}",
       "group": {
-        "draft": "First draft",
+        "draft": "First take",
         "revenue": "Revenue side",
         "cost": "Cost side",
         "questions": "The CFO's questions and risks",
@@ -1031,7 +1031,7 @@
     }
   },
   "sizing": {
-    "lead": "Size how this feature moves each value driver, with the analyst's evidence, and defend it to Finance. The business numbers come from the value drivers; here you set the feature's goal for each of them.",
+    "lead": "Size how this feature moves each value driver, with the evidence from {{app}}'s first take, and defend it to Finance. The business numbers come from the value drivers; here you set the feature's goal for each of them.",
     "cancel": "Cancel",
     "strip": {
       "notYet": "The result appears once the rollout is set and every goal and cost has its values.",
@@ -1072,8 +1072,8 @@
     },
     "evidence": {
       "title": "Evidence",
-      "none": "No evidence yet. Ask your Claude for studies, analogues and your own data on this driver.",
-      "waiting": "waiting in the analyst's panel",
+      "none": "No evidence yet. Ask {{app}} for studies, analogues and your own data on this driver.",
+      "waiting": "waiting in Proposals",
       "kind": {
         "study": "Study",
         "analogue": "Analogue",
@@ -1100,9 +1100,9 @@
       "title": "The goal",
       "across": "change in {{lever}} across the product",
       "frameSource": {
-        "default": "The standard frame: who it reaches × how much it moves them. The analyst can propose another.",
+        "default": "The standard frame: who it reaches × how much it moves them. {{app}} can propose another.",
         "pm": "Your frame.",
-        "analyst": "The analyst's frame, accepted."
+        "analyst": "The first take's frame, accepted."
       },
       "editFrame": "Change the frame",
       "backToDefault": "Back to the standard frame",
@@ -1114,14 +1114,14 @@
       "changeRow": "Change once in place",
       "landsRow": "Lands at",
       "beyond": "beyond the band",
-      "whyThese": "Why these values (the analyst's reasoning and evidence)"
+      "whyThese": "Why these values (the first take's reasoning and evidence)"
     },
     "factor": {
       "set": "Set the values",
       "change": "Change the values",
       "noValues": "No values yet",
       "owner": "{{name}}, {{date}}",
-      "ownerAnalyst": "{{name}}, from the analyst, {{date}}",
+      "ownerAnalyst": "{{name}}, from the first take, {{date}}",
       "cites": "rests on {{cards}}",
       "confidence": "Confidence",
       "hintPercent": "In percent: 25 for 25%, 0.4 for 0.4 points. A comma works too.",
@@ -1135,8 +1135,8 @@
         "reach": "Who it reaches (share of customers)",
         "effect": "How much it moves them"
       },
-      "fromDraft": "From the analyst's draft",
-      "adaptedFromDraft": "Adapted from the analyst's draft",
+      "fromDraft": "From the first take",
+      "adaptedFromDraft": "Adapted from the first take",
       "whyLabel": "Why these values for {{factor}}?",
       "noWhy": "No justification was given for these values.",
       "changeWhy": "Change the values or their justification"
@@ -1210,29 +1210,29 @@
       "sub": "Each factor at its pessimistic, base or optimistic value; the business at today's values in all three."
     },
     "draft": {
-      "eyebrow": "Claude's first draft · {{who}} · {{date}}",
-      "title": "A first draft to start from",
-      "lead": "The values in the dashed style are the analyst's draft: the model already runs on them. Change any of them below; then keep the draft with your changes, or dismiss it. Keeping fills only what you haven't set yourself.",
-      "keep": "Keep the draft",
-      "keepChanged": "Keep the draft with my changes",
-      "dismiss": "Dismiss the draft",
-      "mark": "Claude's draft",
-      "frame": "The analyst's frame, in the draft: it becomes the goal's frame when you keep the draft.",
-      "factorHint": "From Claude's draft: change it here, then keep the draft above.",
-      "cardTitle_one": "First draft: the rollout, {{goals}} goal and {{costs}} costs",
-      "cardTitle_other": "First draft: the rollout, {{goals}} goals and {{costs}} costs",
+      "eyebrow": "{{app}}'s first take · AI-drafted · {{date}}",
+      "title": "A first take to start from",
+      "lead": "The values in the dashed style are {{app}}'s first take: the model already runs on them. Change any of them; then keep the first take with your changes, or dismiss it. Keeping fills only what you haven't set yourself.",
+      "keep": "Keep the first take",
+      "keepChanged": "Keep the first take with my changes",
+      "dismiss": "Dismiss the first take",
+      "mark": "First take",
+      "frame": "The first take's frame: it becomes the goal's frame when you keep it.",
+      "factorHint": "From the first take: change it here, then keep it above.",
+      "cardTitle_one": "First take: the rollout, {{goals}} goal and {{costs}} costs",
+      "cardTitle_other": "First take: the rollout, {{goals}} goals and {{costs}} costs",
       "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it.",
       "include": "Include this cost"
     },
-    "newProposals": "The analyst sent new proposals.",
+    "newProposals": "New proposals from {{app}}.",
     "showProposals": "Show them (your unsaved changes will be cleared)",
     "target": {
       "title": "The target",
       "set": "{{lever}}: {{today}} → {{value}} by month {{month}}",
       "by": "set by {{name}} on {{date}}",
-      "analystSuggests": "The analyst suggests {{value}} by month {{month}}.",
+      "analystSuggests": "The first take suggests {{value}} by month {{month}}.",
       "baseSuggests": "Suggested from the base scenario: {{value}} by month {{month}}, when the goal is fully in place.",
-      "noSuggestion": "Once the goal has its values (or the analyst's draft is in), a target is suggested here.",
+      "noSuggestion": "Once the goal has its values (or the first take is in), a target is suggested here.",
       "change": "Change the target",
       "pick": "Start from:",
       "value": "Target value",
@@ -1241,17 +1241,18 @@
       "numbers": "Type the target's value and month as numbers."
     },
     "analyst": {
-      "title": "The analyst",
-      "unavailable": "The analyst runs through Claude Code on this computer, and it isn't set up for this app. You can still work with your Claude through the MCP server.",
-      "notYet": "The analyst hasn't run for this feature yet.",
-      "firstPass": "First pass: structure, research and a first draft",
-      "workingFirst": "Researching past implementations and drafting the goals, targets and costs. This takes a few minutes; the draft appears on the left when it's ready",
+      "title": "Ask {{app}}",
+      "unavailable": "{{app}}'s first take runs through Claude Code on this computer, and it isn't set up for this app. You can still work with your Claude through the MCP server.",
+      "notYet": "{{app}} hasn't taken a first look at this feature yet.",
+      "firstPass": "First take: structure, research and a first draft",
+      "workingFirst": "{{app}} is researching past implementations and drafting the goals, targets and costs. This takes a few minutes; the first take appears on the left when it's ready",
       "working": "Working on it",
-      "failed": "The analyst stopped: {{error}}",
-      "runFirst": "Run the first pass",
-      "ask": "Ask the analyst",
+      "failed": "{{app}} stopped: {{error}}",
+      "runFirst": "Get {{app}}'s first take",
+      "ask": "Ask a follow-up",
       "askPlaceholder": "e.g. Find studies on how simplified modes changed retention for older customers",
-      "send": "Ask"
+      "send": "Ask",
+      "lead": "AI-drafted from your brief and public research. Nothing counts until you keep it."
     }
   }
 }
