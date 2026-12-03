@@ -51,6 +51,10 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
   const [confidence, setConfidence]: State<Confidence> = useState<Confidence>(current?.confidence ?? "low");
   const [reason, setReason]: State<string> = useState<string>(justificationOf(current?.reason ?? ""));
   const [showingWhy, setShowingWhy]: State<boolean> = useState<boolean>(false);
+  // Values from the analyst's draft cite the goal's evidence, shown once on
+  // the goal; only the PM's own values list theirs here.
+  const ownCites: number[] = current === null || fromDraft(current.reason) ? [] : current.cites;
+  const hasWhy: boolean = current !== null && (justificationOf(current.reason) !== "" || ownCites.length > 0);
   const [cites, setCites]: State<number[]> = useState<number[]>(current?.cites ?? []);
   const [error, setError]: State<string> = useState<string>("");
 
@@ -104,6 +108,7 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
         {current !== null ? (
           <p className={`num factor-values${drafted ? " is-draft" : ""}`}>
             {FIELDS.map((field: Field): string => formatFactor(current.values[field], factor.unit, language)).join(" / ")}
+            {hasWhy && (
             <button
               type="button"
               className="why-button"
@@ -114,15 +119,21 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
             >
               ?
             </button>
+            )}
           </p>
         ) : (
           <p className="small warning">{t("sizing.factor.noValues")}</p>
         )}
       </div>
-      {current !== null && showingWhy && (
+      {current !== null && hasWhy && showingWhy && (
         <div className={`why-box small${drafted ? " is-draft" : ""}`}>
-          <p>{justificationOf(current.reason) === "" ? t("sizing.factor.noWhy") : justificationOf(current.reason)}</p>
-          {current.cites.length > 0 && <p className="muted">{t("sizing.factor.cites", { cards: citedTitles(current.cites, props.citable) })}</p>}
+          {justificationOf(current.reason) !== "" && <p>{justificationOf(current.reason)}</p>}
+          {ownCites.length > 0 && <p className="muted">{t("sizing.factor.cites", { cards: citedTitles(ownCites, props.citable) })}</p>}
+          {!drafted && (
+            <p className="muted">
+              {t(current.source === "AI suggestion" ? "sizing.factor.ownerAnalyst" : "sizing.factor.owner", { name: current.owner, date: formatDate(current.changedOn, language) })}
+            </p>
+          )}
           {!drafted && canEdit && !editing && (
             <button type="button" className="link-button small" onClick={(): void => setEditing(true)}>
               {t("sizing.factor.changeWhy")}
@@ -131,14 +142,8 @@ export function FactorRow(props: FactorRowProps): JSX.Element {
         </div>
       )}
       {current !== null && drafted && <p className="small suggested-note">{t("sizing.draft.factorHint")}</p>}
-      {current !== null && !drafted && (
-        <p className="small muted">
-          {t(current.source === "AI suggestion" ? "sizing.factor.ownerAnalyst" : "sizing.factor.owner", {
-            name: current.owner,
-            date: formatDate(current.changedOn, language),
-          })}
-          {fromDraft(current.reason) && <> · {t(current.reason.startsWith("Adapted") ? "sizing.factor.adaptedFromDraft" : "sizing.factor.fromDraft")}</>}
-        </p>
+      {current !== null && !drafted && !hasWhy && !fromDraft(current.reason) && (
+        <p className="small muted">{t("sizing.factor.owner", { name: current.owner, date: formatDate(current.changedOn, language) })}</p>
       )}
       {canEdit && drafted && (
         <div className="adapt-fields">
