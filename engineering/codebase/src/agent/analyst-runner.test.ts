@@ -27,7 +27,16 @@ function fakeClaude(script: string): string {
 }
 
 function runner(command: string): AnalystRunner {
-  return createClaudeRunner({ claudeCommand: command, nodeCommand: "node", mcpEntry: "mcp.ts", databasePath: "db.sqlite", skillPath: "SKILL.md", model: "sonnet" });
+  return createClaudeRunner({
+    claudeCommand: command,
+    nodeCommand: "node",
+    mcpEntry: "mcp.ts",
+    databasePath: "db.sqlite",
+    skillPath: "SKILL.md",
+    model: "sonnet",
+    // Its own folder: never the one a running API uses.
+    workDirectory: join(folder, "work"),
+  });
 }
 
 async function finished(analyst: AnalystRunner, featureId: string): Promise<AnalystRun> {

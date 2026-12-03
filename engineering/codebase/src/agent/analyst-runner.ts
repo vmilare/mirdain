@@ -60,6 +60,11 @@ export interface ClaudeRunnerOptions {
   skillPath: string;
   // e.g. "sonnet".
   model: string;
+  // Where the runner keeps its MCP config and runs Claude. Each runner gets
+  // its own (default: one per API process), so a second API or a test
+  // can't overwrite the config of the one serving the PM (founder's demo
+  // database, 2026-12-02: a test did).
+  workDirectory?: string | undefined;
 }
 
 // What `claude --print --output-format json` prints at the end.
@@ -82,7 +87,7 @@ const BUILT_IN_TOOLS: string = "WebSearch,WebFetch";
 const TIME_LIMIT_MS: number = 10 * 60 * 1000;
 
 export function createClaudeRunner(options: ClaudeRunnerOptions): AnalystRunner {
-  const workDirectory: string = join(tmpdir(), "mirdain-analyst");
+  const workDirectory: string = options.workDirectory ?? join(tmpdir(), "mirdain-analyst", String(process.pid));
   mkdirSync(workDirectory, { recursive: true });
   const mcpConfigPath: string = join(workDirectory, "mcp.json");
   writeFileSync(
