@@ -84,6 +84,9 @@ export interface DriverSizingView {
   // True when the break-even assumes the behaviour settles at once, because
   // the PM hasn't set the transition yet.
   breakEvenAssumesImmediate: boolean;
+  // The analyst's suggested target, from its newest draft, waiting or
+  // kept; the PM sets the real one (goal.target).
+  suggestedTarget: { value: Decimal; byMonth: number; draftId: number } | null;
 }
 
 export interface CostView {
@@ -100,7 +103,8 @@ export type SizingGap =
   | { kind: "factor"; target: SizingTarget; factorId: string }
   | { kind: "cost-month"; id: string }
   | { kind: "no-costs" }
-  | { kind: "band-reason"; lever: LeverId };
+  | { kind: "band-reason"; lever: LeverId }
+  | { kind: "target"; lever: LeverId };
 
 export interface SizingView {
   featureId: string;
@@ -137,6 +141,8 @@ interface Loaded {
   costs: CostLineRecord[];
   values: FactorValuesRecord[];
   target: number;
+  // The analyst's drafts not dismissed, oldest first.
+  drafts: { id: number; payload: SizingDraftProposal }[];
 }
 
 function load(database: DatabaseSync, featureId: string): Loaded {
@@ -154,6 +160,7 @@ function load(database: DatabaseSync, featureId: string): Loaded {
     costs: activeCosts(readCostLines(database, featureId)),
     values: readFactorValues(database, featureId),
     target: paybackTargetForCase(database, initiative),
+    drafts: draftsOf(database, initiative.id),
   };
 }
 
@@ -202,6 +209,29 @@ export function sizingGaps(database: DatabaseSync, featureId: string): SizingGap
 
 // ---------- Building the views ----------
 
+function draftsOf(database: DatabaseSync, initiativeId: string): { id: number; payload: SizingDraftProposal }[] {
+  const drafts: { id: number; payload: SizingDraftProposal }[] = [];
+  for (const suggestion of listSuggestions(database, initiativeId, null)) {
+    if (suggestion.payload.kind === "sizing-draft" && suggestion.status !== "rejected") {
+      drafts.push({ id: suggestion.id, payload: suggestion.payload });
+    }
+  }
+  return drafts;
+}
+
+// The newest draft's suggested target for this driver, if any.
+function suggestedTargetOf(drafts: { id: number; payload: SizingDraftProposal }[], lever: LeverId): DriverSizingView["suggestedTarget"] {
+  let found: DriverSizingView["suggestedTarget"] = null;
+  for (const draft of drafts) {
+    for (const goal of draft.payload.goals) {
+      if (goal.lever === lever && goal.target !== null) {
+        found = { value: goal.target.value, byMonth: goal.target.byMonth, draftId: draft.id };
+      }
+    }
+  }
+  return found;
+}
+
 function confirmedDrivers(map: LeverMap): RankedLever[] {
   const confirmed: RankedLever[] = [];
   for (const item of map.ranked) {
@@ -237,6 +267,7 @@ function driverView(loaded: Loaded, item: RankedLever): DriverSizingView {
     bandPlaces: change === null ? null : checkAgainstBand(lever.value, direction, band, change),
     breakEven: breakEven,
     breakEvenAssumesImmediate: breakEven.kind === "found" && goal.settleMonths === null,
+    suggestedTarget: suggestedTargetOf(loaded.drafts, lever.id),
   };
 }
 
@@ -248,7 +279,7 @@ function linkDirection(item: RankedLever): LeverDirection {
 }
 
 function defaultGoal(lever: LeverId, unit: FactorUnit): DriverGoalRecord {
-  return { lever: lever, frame: defaultDriverFrame(unit), frameSource: "default", settleMonths: null, bandReason: null, reason: "", changedOn: "", changedBy: "" };
+  return { lever: lever, frame: defaultDriverFrame(unit), frameSource: "default", settleMonths: null, bandReason: null, target: null, reason: "", changedOn: "", changedBy: "" };
 }
 
 function prizeOf(map: LeverMap, item: RankedLever, direction: LeverDirection): Decimal | null {
@@ -324,6 +355,9 @@ function gapsOf(loaded: Loaded, drivers: DriverSizingView[]): SizingGap[] {
   for (const driver of drivers) {
     if (driver.bandPlaces !== null && hasBeyond(driver.bandPlaces) && (driver.goal.bandReason ?? "") === "") {
       gaps.push({ kind: "band-reason", lever: driver.lever });
+    }
+    if (driver.goal.target === null) {
+      gaps.push({ kind: "target", lever: driver.lever });
     }
   }
   return gaps;
@@ -506,7 +540,43 @@ export function setDriverGoal(database: DatabaseSync, featureId: string, lever: 
     frameSource: change.frame === null ? "default" : "pm",
     settleMonths: change.settleMonths,
     bandReason: previous?.bandReason ?? null,
+    target: previous?.target ?? null,
     reason: cleanReason(change.reason),
+    changedOn: today,
+    changedBy: by.name,
+  });
+  return getSizing(database, featureId);
+}
+
+export interface TargetChange {
+  value: Decimal;
+  byMonth: number;
+}
+
+// The target the feature commits to for one driver: the analyst suggests
+// it, the PM sets it (founder, 2026-12-02). It must move the driver the
+// confirmed way from today.
+export function setDriverTarget(database: DatabaseSync, featureId: string, lever: LeverId, change: TargetChange, by: User, today: IsoDate): SizingView {
+  const loaded: Loaded = load(database, featureId);
+  const item: RankedLever = requireDriver(loaded, lever);
+  const direction: LeverDirection = linkDirection(item);
+  const better: boolean = direction === "up" ? change.value.greaterThan(item.lever.value) : change.value.lessThan(item.lever.value);
+  if (!better) {
+    throw new ValidationError(direction === "up" ? "The target must be above today's value: the feature moves this metric up" : "The target must be below today's value: the feature moves this metric down");
+  }
+  if (factorUnitOfLever(item.lever.unit) === "rate" && (change.value.lessThan(ZERO) || change.value.greaterThan(ONE))) {
+    throw new ValidationError("A rate's target must be between 0% and 100%");
+  }
+  checkMonths("The target's month", change.byMonth, 1);
+  const goal: DriverGoalRecord = loaded.goals.get(lever) ?? defaultGoal(lever, factorUnitOfLever(item.lever.unit));
+  appendDriverGoal(database, featureId, {
+    lever: lever,
+    frame: goal.frame,
+    frameSource: goal.frameSource,
+    settleMonths: goal.settleMonths,
+    bandReason: goal.bandReason,
+    target: { value: change.value, byMonth: change.byMonth, setBy: by.name, setOn: today },
+    reason: "Target set",
     changedOn: today,
     changedBy: by.name,
   });
@@ -525,6 +595,7 @@ export function setBandReason(database: DatabaseSync, featureId: string, lever: 
     frameSource: goal.frameSource,
     settleMonths: goal.settleMonths,
     bandReason: clean,
+    target: goal.target,
     reason: clean,
     changedOn: today,
     changedBy: by.name,
@@ -612,6 +683,7 @@ export function applyFrameProposal(database: DatabaseSync, featureId: string, pa
     frameSource: "analyst",
     settleMonths: previous?.settleMonths ?? null,
     bandReason: previous?.bandReason ?? null,
+    target: previous?.target ?? null,
     reason: payload.why,
     changedOn: today,
     changedBy: owner,
@@ -647,6 +719,7 @@ export function applyGoalProposal(database: DatabaseSync, featureId: string, pay
       frameSource: goal.frameSource,
       settleMonths: payload.settleMonths,
       bandReason: goal.bandReason,
+      target: goal.target,
       reason: payload.rationale,
       changedOn: today,
       changedBy: owner,
@@ -1063,6 +1136,7 @@ function keepDraftGoal(
       frameSource: takeFrame ? "analyst" : current.frameSource,
       settleMonths: current.settleMonths ?? goal.settleMonths,
       bandReason: current.bandReason,
+      target: current.target,
       reason: draft.rationale,
       changedOn: today,
       changedBy: owner,

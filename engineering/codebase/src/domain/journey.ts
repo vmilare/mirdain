@@ -33,6 +33,7 @@ export type StepBlocker =
   | { kind: "sizing-rollout" }
   | { kind: "sizing-goal"; lever: LeverId }
   | { kind: "sizing-band"; lever: LeverId }
+  | { kind: "sizing-target"; lever: LeverId }
   | { kind: "sizing-no-costs" }
   | { kind: "sizing-cost-values" };
 

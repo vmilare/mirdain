@@ -268,6 +268,7 @@ const draftGoalSchema: z.ZodType<DraftGoal, unknown> = z.object({
   values: z.array(factorProposalSchema),
   settleMonths: z.number().int().min(0),
   cites: z.array(z.number().int()),
+  target: z.object({ value: decimalTextSchema, byMonth: z.number().int().min(1) }).nullable().default(null),
 });
 
 const draftCostSchema: z.ZodType<DraftCost, unknown> = z.object({

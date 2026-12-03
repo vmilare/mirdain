@@ -156,7 +156,9 @@ Project goals:
    through the skill and our MCP server, and its output lands in a suggestion
    inbox in the web app. A suggestion becomes an assumption only after the
    user accepts it and becomes its owner. Its source is then recorded as "AI
-   suggestion". *Where AI runs* (decided 2026-11-03): the vision has the
+   suggestion". The app may *start* the user's own Claude (Claude Code, in
+   the background, on their computer) when a feature enters value sizing;
+   it still calls no AI itself (decided 2026-12-02). *Where AI runs* (decided 2026-11-03): the vision has the
    analyst inside the web app (option B), but the implementation and the
    demo keep AI in the user's Claude (option A). Moving to B needs its own
    decision and ADR.

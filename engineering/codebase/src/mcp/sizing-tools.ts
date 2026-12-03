@@ -110,6 +110,7 @@ interface DraftGoalArgs {
   values: FactorValues[];
   settleMonths: number;
   cites: number[];
+  target?: { value: string; byMonth: number } | undefined;
 }
 
 interface DraftCostArgs {
@@ -171,7 +172,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
     "propose_sizing_draft",
     {
       title: "Propose a first draft of value sizing",
-      description: `The analyst's FIRST PASS of value sizing, in one go, for the PM to tweak with the model: the rollout (launch month, months to full adoption), a goal for EVERY confirmed driver (get_sizing lists them: values for every factor of its frame, the months the behaviour takes to settle, and the evidence cards it rests on; omit "factors" to use the standard frame reach × effect, whose factor ids are "reach" and "effect"), and the feature's costs (the squad monthly with payroll charges, costs per customer reached, one-offs). The screen shows the draft in place and runs the model on it at once; the PM changes any value and keeps it, or dismisses it. Keeping fills only what the PM hasn't set. Send evidence first (propose_driver_evidence) so the goals can cite it. Values in the model's units. ${PROPOSE_NOTE}`,
+      description: `The analyst's FIRST PASS of value sizing, in one go, for the PM to tweak with the model: the rollout (launch month, months to full adoption), a goal for EVERY confirmed driver (get_sizing lists them: values for every factor of its frame, the months the behaviour takes to settle, and the evidence cards it rests on; omit "factors" to use the standard frame reach × effect, whose factor ids are "reach" and "effect"), and the feature's costs (the squad monthly with payroll charges, costs per customer reached, one-offs). Suggest a target for each driver (the value it reaches and by which month), which the PM then sets. The screen shows the draft in place and runs the model on it at once; the PM changes any value and keeps it, or dismisses it. Keeping fills only what the PM hasn't set. Send evidence first (propose_driver_evidence) so the goals can cite it. Values in the model's units. ${PROPOSE_NOTE}`,
       inputSchema: {
         featureId: featureIdField,
         rollout: z.object({ launchMonth: z.number().int().min(1).max(36), adoptionMonths: z.number().int().min(0).max(36) }).optional(),
@@ -182,6 +183,10 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
             values: z.array(factorValuesField).min(1),
             settleMonths: z.number().int().min(0).max(36),
             cites: z.array(z.number().int()),
+            target: z
+              .object({ value: decimalField, byMonth: z.number().int().min(1).max(36) })
+              .optional()
+              .describe("Your suggested target for the driver (its value, in the model's units, and the case month it's reached by), e.g. the base scenario once in place; the PM sets the real one"),
           }),
         ),
         costs: z.array(
@@ -209,6 +214,7 @@ export function registerSizingTools(server: McpServer, database: DatabaseSync, t
             values: valuesOf(goal.values),
             settleMonths: goal.settleMonths,
             cites: goal.cites,
+            target: goal.target ?? null,
           })),
           costs: args.costs.map((cost: DraftCostArgs): unknown => ({
             name: cost.name,

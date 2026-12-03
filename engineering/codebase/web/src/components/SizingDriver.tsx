@@ -8,8 +8,9 @@ import type { ScenarioName } from "../../../src/model/scenarios.ts";
 import { goalFactorNode } from "../../../src/model/sizing/feature-tree.ts";
 import type { AnalystCard } from "../../../src/service/card-service.ts";
 import type { BreakEvenView, DriverSizingView, FactorView } from "../../../src/service/sizing-service.ts";
-import { saveBandReason, saveGoal } from "../api.ts";
-import { formatMoneyCompact } from "../format.ts";
+import { saveBandReason, saveGoal, saveTarget } from "../api.ts";
+import { fromTyped, isPercent, toTyped } from "../sizing-format.ts";
+import { formatDate, formatMoneyCompact } from "../format.ts";
 import { driverAnchor } from "../jump.ts";
 import { formatLever } from "../lever-format.ts";
 import { useCanEdit, useText } from "../react-helpers.ts";
@@ -33,6 +34,9 @@ export interface SizingDriverProps {
   explored: SizingExplored;
   // The analyst's draft laid over the screen, or null.
   drafted: Drafted | null;
+  // The case month by which the goal is fully in place (launch, adoption
+  // and the transition done), or null before the rollout.
+  fullMonth: number | null;
   onExplore: (node: string, values: Wire<ScenarioValues> | null) => void;
   onSaved: () => void;
 }
@@ -59,6 +63,7 @@ export function SizingDriver(props: SizingDriverProps): JSX.Element {
       <Stake driver={driver} targetPaybackMonth={props.targetPaybackMonth} />
       <Evidence items={evidence} />
       <Goal
+        fullMonth={props.fullMonth}
         featureId={props.featureId}
         driver={driver}
         citable={citable}
@@ -192,6 +197,7 @@ function Evidence(props: EvidenceProps): JSX.Element {
 // ---------- 3. The goal ----------
 
 interface GoalProps {
+  fullMonth: number | null;
   featureId: string;
   driver: Wire<DriverSizingView>;
   citable: CitableCard[];
@@ -317,8 +323,141 @@ function Goal(props: GoalProps): JSX.Element {
       )}
       <Landing driver={driver} explored={props.explored} format={format} />
       <BandReason featureId={props.featureId} driver={driver} onSaved={props.onSaved} />
+      <Target featureId={props.featureId} driver={driver} fullMonth={props.fullMonth} format={format} onSaved={props.onSaved} />
     </div>
   );
+}
+
+// ---------- The target (founder, 2026-12-02) ----------
+
+interface TargetProps {
+  featureId: string;
+  driver: Wire<DriverSizingView>;
+  fullMonth: number | null;
+  format: (value: string) => string;
+  onSaved: () => void;
+}
+
+// The value the feature commits to bring the driver to, and by when. The
+// analyst suggests it; the PM sets it, from the suggestion, a scenario, or
+// their own number.
+function Target(props: TargetProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const canEdit: boolean = useCanEdit();
+  const driver: Wire<DriverSizingView> = props.driver;
+  const target: Wire<DriverSizingView>["goal"]["target"] = driver.goal.target;
+  const suggestion: { value: string; byMonth: number } | null = suggestedTarget(driver, props.fullMonth);
+  const [editing, setEditing]: State<boolean> = useState<boolean>(target === null);
+  const [value, setValue]: State<string> = useState<string>(firstValue(target?.value ?? suggestion?.value ?? null, driver));
+  const [month, setMonth]: State<string> = useState<string>(String(target?.byMonth ?? suggestion?.byMonth ?? ""));
+  const [error, setError]: State<string> = useState<string>("");
+
+  async function save(): Promise<void> {
+    const modelValue: string | null = fromTyped(value, driver.unit);
+    const byMonth: number = Number(month);
+    if (modelValue === null || month.trim() === "" || !Number.isInteger(byMonth)) {
+      setError(t("sizing.target.numbers"));
+      return;
+    }
+    try {
+      await saveTarget(props.featureId, driver.lever, modelValue, byMonth);
+      setError("");
+      setEditing(false);
+      props.onSaved();
+    } catch (caught: unknown) {
+      setError(describeError(caught));
+    }
+  }
+
+  function pick(text: string): void {
+    setValue(toTyped(text, driver.unit));
+    if (month.trim() === "" && props.fullMonth !== null) {
+      setMonth(String(props.fullMonth));
+    }
+  }
+
+  return (
+    <div className="stack-tight sizing-target">
+      <h3>{t("sizing.target.title")}</h3>
+      {target !== null && (
+        <p>
+          <strong>
+            {t("sizing.target.set", { lever: t(`lever.name.${driver.lever}`), today: props.format(driver.today), value: props.format(target.value), month: target.byMonth })}
+          </strong>
+          <span className="small muted"> · {t("sizing.target.by", { name: target.setBy, date: formatDate(target.setOn, language) })}</span>
+        </p>
+      )}
+      {suggestion !== null && (target === null || editing) && (
+        <p className="small suggested-note">
+          {t(driver.suggestedTarget !== null ? "sizing.target.analystSuggests" : "sizing.target.baseSuggests", {
+            value: props.format(suggestion.value),
+            month: suggestion.byMonth,
+          })}
+        </p>
+      )}
+      {target === null && suggestion === null && <p className="small muted">{t("sizing.target.noSuggestion")}</p>}
+      {canEdit && !editing && (
+        <button type="button" className="link-button small" onClick={(): void => setEditing(true)}>
+          {t("sizing.target.change")}
+        </button>
+      )}
+      {canEdit && editing && (
+        <div className="form stack-tight">
+          {driver.landsAt !== null && (
+            <div className="row">
+              <span className="small muted">{t("sizing.target.pick")}</span>
+              {SCENARIO_NAMES.map(
+                (name: ScenarioName): JSX.Element => (
+                  <button key={name} type="button" className="ghost small" onClick={(): void => pick(driver.landsAt?.[name] ?? driver.today)}>
+                    {t(`scenario.${name}`)}: {props.format(driver.landsAt?.[name] ?? driver.today)}
+                  </button>
+                ),
+              )}
+            </div>
+          )}
+          <div className="adapt-fields">
+            <label className="field">
+              <span>{t("sizing.target.value")}</span>
+              <span className="with-suffix">
+                <input inputMode="decimal" value={value} onChange={(event: ChangeEvent<HTMLInputElement>): void => setValue(event.target.value)} />
+                {isPercent(driver.unit) ? "%" : ""}
+              </span>
+            </label>
+            <label className="field">
+              <span>{t("sizing.target.month")}</span>
+              <input inputMode="numeric" value={month} onChange={(event: ChangeEvent<HTMLInputElement>): void => setMonth(event.target.value)} />
+            </label>
+          </div>
+          <div className="row">
+            <button type="button" className="primary" onClick={(): void => void save()}>
+              {t("sizing.target.save")}
+            </button>
+            {target !== null && (
+              <button type="button" className="ghost" onClick={(): void => setEditing(false)}>
+                {t("sizing.cancel")}
+              </button>
+            )}
+          </div>
+          {error !== "" && <p className="error small">{error}</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// The analyst's suggestion; without one, the base scenario once in place.
+function suggestedTarget(driver: Wire<DriverSizingView>, fullMonth: number | null): { value: string; byMonth: number } | null {
+  if (driver.suggestedTarget !== null) {
+    return { value: driver.suggestedTarget.value, byMonth: driver.suggestedTarget.byMonth };
+  }
+  if (driver.landsAt !== null && fullMonth !== null) {
+    return { value: driver.landsAt.base, byMonth: fullMonth };
+  }
+  return null;
+}
+
+function firstValue(value: string | null, driver: Wire<DriverSizingView>): string {
+  return value === null ? "" : toTyped(value, driver.unit);
 }
 
 // The frame as the server takes it: the editor's markers cleared.

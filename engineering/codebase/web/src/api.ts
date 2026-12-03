@@ -15,6 +15,7 @@ import type { AnalystCard } from "../../src/service/card-service.ts";
 import type { AssumptionChange, CaseResults, CaseView } from "../../src/service/case-service.ts";
 import type { LeverMap } from "../../src/service/lever-map-service.ts";
 import type { CostKind, Frame, SizingTarget } from "../../src/domain/sizing.ts";
+import type { AnalystRun } from "../../src/agent/analyst-runner.ts";
 import type { SizingResults, SizingView } from "../../src/service/sizing-service.ts";
 import type { ProductMetrics } from "../../src/service/metrics-service.ts";
 import type { ValuationChange, ValuationHistory } from "../../src/service/valuation-service.ts";
@@ -406,4 +407,24 @@ export function saveFactorValues(
 // it (each: where it hangs, which factor, the three values).
 export function keepDraft(suggestionId: number, owner: string, overrides: { target: SizingTarget; factorId: string; values: Wire<ScenarioValues> }[]): Promise<Wire<Suggestion>> {
   return call<Suggestion>("POST", `/api/suggestions/${suggestionId}/keep-draft`, { owner: owner, overrides: overrides });
+}
+
+// The PM sets the target the feature commits to for one driver.
+export function saveTarget(featureId: string, lever: LeverId, value: string, byMonth: number): Promise<Wire<SizingView>> {
+  return call<SizingView>("PUT", `${featureUrl(featureId)}/sizing/goals/${lever}/target`, { value: value, byMonth: byMonth });
+}
+
+// The analyst started by the app (founder, 2026-12-02): its runs, and
+// asking it something (null: the first pass again).
+export interface AnalystRuns {
+  available: boolean;
+  runs: AnalystRun[];
+}
+
+export function fetchAnalyst(featureId: string): Promise<Wire<AnalystRuns>> {
+  return call<AnalystRuns>("GET", `${featureUrl(featureId)}/analyst`, undefined);
+}
+
+export function askAnalyst(featureId: string, question: string | null): Promise<Wire<AnalystRuns>> {
+  return call<AnalystRuns>("POST", `${featureUrl(featureId)}/analyst`, { question: question });
 }

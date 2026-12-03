@@ -187,6 +187,9 @@ export interface DraftGoal {
   values: FactorProposal[];
   settleMonths: number;
   cites: number[];
+  // The analyst's suggested target for the driver; the PM sets the real
+  // one (founder, 2026-12-02).
+  target: { value: Decimal; byMonth: number } | null;
 }
 
 export interface DraftCost {

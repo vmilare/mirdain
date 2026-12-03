@@ -148,7 +148,8 @@
       "goal": "Size the goal for {{lever}}: its values and how long the new behaviour takes to settle",
       "band": "Say why the goal for {{lever}} can go beyond its band",
       "noCosts": "Add the feature's costs",
-      "costValues": "Give every cost its values"
+      "costValues": "Give every cost its values",
+      "target": "Set the target for {{lever}}: the analyst suggests one, you decide"
     },
     "coming": {
       "pitch": "The pitch comes after value sizing: the case page and the Excel sheet for the CFO (PRD 06).",
@@ -971,7 +972,7 @@
       "cumulative": "Cumulative net impact"
     },
     "panel": {
-      "title": "The analyst",
+      "title": "The analyst's cards",
       "sub": "Cards from Claude. Nothing changes the case until you decide.",
       "waiting_one": "{{count}} waiting",
       "waiting_other": "{{count}} waiting",
@@ -1196,6 +1197,33 @@
       "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it."
     },
     "newProposals": "The analyst sent new proposals.",
-    "showProposals": "Show them (your unsaved changes will be cleared)"
+    "showProposals": "Show them (your unsaved changes will be cleared)",
+    "target": {
+      "title": "The target",
+      "set": "{{lever}}: {{today}} → {{value}} by month {{month}}",
+      "by": "set by {{name}} on {{date}}",
+      "analystSuggests": "The analyst suggests {{value}} by month {{month}}.",
+      "baseSuggests": "Suggested from the base scenario: {{value}} by month {{month}}, when the goal is fully in place.",
+      "noSuggestion": "Once the goal has its values (or the analyst's draft is in), a target is suggested here.",
+      "change": "Change the target",
+      "pick": "Start from:",
+      "value": "Target value",
+      "month": "By month",
+      "save": "Set as the target",
+      "numbers": "Type the target's value and month as numbers."
+    },
+    "analyst": {
+      "title": "The analyst",
+      "unavailable": "The analyst runs through Claude Code on this computer, and it isn't set up for this app. You can still work with your Claude through the MCP server.",
+      "notYet": "The analyst hasn't run for this feature yet.",
+      "firstPass": "First pass: structure, research and a first draft",
+      "workingFirst": "Researching past implementations and drafting the goals, targets and costs. This takes a few minutes; the draft appears on the left when it's ready",
+      "working": "Working on it",
+      "failed": "The analyst stopped: {{error}}",
+      "runFirst": "Run the first pass",
+      "ask": "Ask the analyst",
+      "askPlaceholder": "e.g. Find studies on how simplified modes changed retention for older customers",
+      "send": "Ask"
+    }
   }
 }

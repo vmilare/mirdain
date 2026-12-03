@@ -206,6 +206,8 @@ function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
       return t("journey.blocker.goal", { lever: t(`lever.name.${blocker.lever}`) });
     case "sizing-band":
       return t("journey.blocker.band", { lever: t(`lever.name.${blocker.lever}`) });
+    case "sizing-target":
+      return t("journey.blocker.target", { lever: t(`lever.name.${blocker.lever}`) });
     case "sizing-no-costs":
       return t("journey.blocker.noCosts");
     case "sizing-cost-values":

@@ -391,6 +391,10 @@ export const DEMO_SUGGESTIONS: SuggestionPayload[] = [
         ],
         settleMonths: 3,
         cites: [],
+        // Base scenario once in place: 98.5% + 35% × 30% × 0.7 pt ≈ 98.57%,
+        // reached once adoption (launch in month 4, six months) is complete:
+        // month 9.
+        target: { value: decimalFromString("0.9857"), byMonth: 9 },
       },
     ],
     costs: [

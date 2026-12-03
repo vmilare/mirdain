@@ -17,6 +17,7 @@ import { ConflictError } from "./errors.ts";
 import { acceptSuggestion, adaptSuggestion, rejectSuggestion } from "./inbox-service.ts";
 import { checkCurrentStep } from "./journey-service.ts";
 import { addDriver } from "./value-driver-service.ts";
+import { setDriverTarget } from "./sizing-service.ts";
 import type { User } from "../domain/portfolio.ts";
 
 const PIX: string = "pix-through-the-chatbot";
@@ -146,11 +147,15 @@ describe("finishing value sizing (R22)", (): void => {
       { kind: "waiting-cards", count: 9 },
       { kind: "sizing-rollout" },
       { kind: "sizing-no-costs" },
+      { kind: "sizing-target", lever: "monthlyRetention" },
       { kind: "sizing-goal", lever: "monthlyRetention" },
     ]);
     for (const card of waiting()) {
       acceptSuggestion(database, card.suggestion.id, ANA_DECIDES, TODAY);
     }
+    // The draft suggests a target; the PM sets it (founder, 2026-12-02).
+    expect(checkCurrentStep(database, PIX).blockers).toEqual([{ kind: "sizing-target", lever: "monthlyRetention" }]);
+    setDriverTarget(database, PIX, "monthlyRetention", { value: decimalFromString("0.9857"), byMonth: 9 }, ANA, TODAY);
     expect(checkCurrentStep(database, PIX).blockers).toEqual([]);
   });
 });

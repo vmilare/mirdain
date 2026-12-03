@@ -34,7 +34,9 @@ import {
   rejectSuggestion,
 } from "../service/inbox-service.ts";
 import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
-import type { NewFeature } from "../service/portfolio-service.ts";
+import type { FeatureView, NewFeature } from "../service/portfolio-service.ts";
+import { NO_ANALYST } from "../agent/analyst-runner.ts";
+import type { AnalystRunner } from "../agent/analyst-runner.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
 import { getCompanyBar, getFeatureBar, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
 import {
@@ -49,7 +51,7 @@ import type { AttachmentFile, NewUpload } from "../service/attachment-service.ts
 import { getBrief, saveBriefAnswer, saveTargetMetrics } from "../service/brief-service.ts";
 import { getLeverMap } from "../service/lever-map-service.ts";
 import { addDriver, setRange } from "../service/value-driver-service.ts";
-import { getSizing, removeCostLine, runSizing, setBandReason, setCostLine, setDriverGoal, setFactorValues, setRollout } from "../service/sizing-service.ts";
+import { getSizing, removeCostLine, runSizing, setBandReason, setCostLine, setDriverGoal, setDriverTarget, setFactorValues, setRollout } from "../service/sizing-service.ts";
 import type { SizingTarget } from "../domain/sizing.ts";
 import type { SizingGap } from "../service/sizing-service.ts";
 
@@ -90,6 +92,8 @@ import {
   factorValuesSchema,
   sizingTargetSchema,
   keepDraftSchema,
+  targetSchema,
+  askAnalystSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -120,6 +124,8 @@ import type {
   RemoveCostRequest,
   FactorValuesRequest,
   KeepDraftRequest,
+  TargetRequest,
+  AskAnalystRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
@@ -146,14 +152,14 @@ const RUN_GAPS: SizingGap["kind"][] = ["rollout", "settle", "factor", "cost-mont
 //
 // `today` is a function, not a value, so a server that runs past midnight
 // stamps changes with the right date, and tests can fix the date.
-export function createApp(database: DatabaseSync, today: () => IsoDate): Express {
+export function createApp(database: DatabaseSync, today: () => IsoDate, analyst: AnalystRunner = NO_ANALYST): Express {
   const app: Express = express();
   app.use(express.json());
   // Put before every route that changes something (see signed-in.ts).
   const signed: SignedInMiddleware = requireSignedIn(database);
 
   addUserRoutes(app, database, signed, today);
-  addPortfolioRoutes(app, database, signed, today);
+  addPortfolioRoutes(app, database, signed, today, analyst);
   addBriefRoutes(app, database, signed, today);
   addBarRoutes(app, database, signed, today);
   addAttachmentRoutes(app, database, signed, today);
@@ -287,7 +293,7 @@ function addUserRoutes(app: Express, database: DatabaseSync, signed: SignedInMid
 }
 
 // The company, its products and their features (PRD 01, R2 to R4).
-function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
+function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate, analyst: AnalystRunner): void {
   // The sidebar's tree: company, products, and each product's features.
   app.get("/api/portfolio", (request: Request, response: Response): void => {
     response.json(getPortfolio(database));
@@ -328,7 +334,31 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
     // current step is finished (decision log, 2026-11-20).
     moveSchema.parse(request.body);
     advanceFeature(database, id, response.locals.user, today());
-    response.json(getFeature(database, id));
+    const view: FeatureView = getFeature(database, id);
+    // Entering value sizing starts the analyst's first pass (founder,
+    // 2026-12-02): the PM finds a first draft instead of empty fields.
+    if (view.status.current.step === "ideation" && analyst.available) {
+      analyst.start(id, view.feature.name, null);
+    }
+    response.json(view);
+  });
+
+  // The analyst's runs for a feature, and asking it something (step 5).
+  app.get("/api/features/:id/analyst", (request: Request, response: Response): void => {
+    const id: string = String(request.params.id);
+    getFeature(database, id);
+    response.json({ available: analyst.available, runs: analyst.runs(id) });
+  });
+
+  app.post("/api/features/:id/analyst", signed, (request: Request, response: SignedResponse): void => {
+    const id: string = String(request.params.id);
+    const body: AskAnalystRequest = askAnalystSchema.parse(request.body);
+    const view: FeatureView = getFeature(database, id);
+    if (!analyst.available) {
+      throw new ConflictError("No analyst can run here: Claude Code isn't set up for this app");
+    }
+    analyst.start(id, view.feature.name, body.question);
+    response.json({ available: analyst.available, runs: analyst.runs(id) });
   });
 
   // Back to an earlier step, with the reason why.
@@ -439,6 +469,12 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     const lever: LeverId = leverIdSchema.parse(request.params.lever);
     const body: GoalRequest = goalSchema.parse(request.body);
     response.json(setDriverGoal(database, String(request.params.id), lever, body, response.locals.user, today()));
+  });
+
+  app.put("/api/features/:id/sizing/goals/:lever/target", signed, (request: Request, response: SignedResponse): void => {
+    const lever: LeverId = leverIdSchema.parse(request.params.lever);
+    const body: TargetRequest = targetSchema.parse(request.body);
+    response.json(setDriverTarget(database, String(request.params.id), lever, body, response.locals.user, today()));
   });
 
   app.put("/api/features/:id/sizing/goals/:lever/band-reason", signed, (request: Request, response: SignedResponse): void => {

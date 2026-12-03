@@ -110,6 +110,9 @@ function ideationBlockers(database: DatabaseSync, featureId: string): StepBlocke
       case "band-reason":
         blockers.push({ kind: "sizing-band", lever: gap.lever });
         break;
+      case "target":
+        blockers.push({ kind: "sizing-target", lever: gap.lever });
+        break;
     }
   }
   for (const lever of goals) {

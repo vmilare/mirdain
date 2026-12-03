@@ -382,3 +382,20 @@ export const keepDraftSchema: z.ZodType<KeepDraftRequest, unknown> = z.object({
   overrides: z.array(z.object({ target: sizingTargetObjectSchema, factorId: z.string(), values: scenarioValuesSchema })),
 });
 
+// The target the PM sets for one driver (founder, 2026-12-02).
+export interface TargetRequest {
+  value: Decimal;
+  byMonth: number;
+}
+
+export const targetSchema: z.ZodType<TargetRequest, unknown> = z.object({ value: decimalTextSchema, byMonth: z.number().int() });
+
+// Asking the analyst (founder, 2026-12-02): null runs the first pass again.
+export interface AskAnalystRequest {
+  question: string | null;
+}
+
+export const askAnalystSchema: z.ZodType<AskAnalystRequest> = z.object({
+  question: z.string().trim().min(1, "Ask something").max(2000).nullable(),
+});
+

@@ -115,6 +115,7 @@ function draftedDriver(driver: Wire<DriverSizingView>, goal: Wire<DraftGoal>, dr
       frameSource: takeFrame ? "analyst" : driver.goal.frameSource,
       settleMonths: settle,
       bandReason: driver.goal.bandReason,
+      target: driver.goal.target,
       reason: driver.goal.reason,
       changedOn: driver.goal.changedOn,
       changedBy: driver.goal.changedBy,
@@ -125,6 +126,7 @@ function draftedDriver(driver: Wire<DriverSizingView>, goal: Wire<DraftGoal>, dr
     bandPlaces: driver.bandPlaces,
     breakEven: driver.breakEven,
     breakEvenAssumesImmediate: driver.breakEvenAssumesImmediate,
+    suggestedTarget: goal.target === null ? driver.suggestedTarget : { value: goal.target.value, byMonth: goal.target.byMonth, draftId: 0 },
   };
 }
 

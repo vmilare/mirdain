@@ -4,7 +4,8 @@ import type { ScenarioValues } from "../domain/assumption.ts";
 import type { LeverId } from "../domain/levers.ts";
 import { targetKey } from "../domain/sizing.ts";
 import type { CostKind, CostLineRecord, DriverGoalRecord, Factor, FactorValuesRecord, Frame, RolloutRecord, SizingSource, SizingTarget } from "../domain/sizing.ts";
-import { confidenceSchema, isoDateSchema, leverIdSchema, scenarioValuesSchema } from "../io/schemas.ts";
+import { confidenceSchema, decimalTextSchema, isoDateSchema, leverIdSchema, scenarioValuesSchema } from "../io/schemas.ts";
+import type { Decimal } from "../model/decimal.ts";
 
 // Value sizing's records (PRD 05, section R). Three tables, all only ever
 // added to (core principle 2): the newest row is current, the older ones
@@ -32,17 +33,26 @@ const costKindSchema: z.ZodType<CostKind> = z.enum(["per-customer", "monthly", "
 
 // What a target row's JSON holds: a driver's goal or a cost line. The
 // `kind` field tells them apart (a discriminated union).
+interface StoredTarget {
+  value: Decimal;
+  byMonth: number;
+  setBy: string;
+  setOn: string;
+}
+
 type TargetDetails =
-  | { kind: "driver"; frame: Frame; frameSource: SizingSource; settleMonths: number | null; bandReason: string | null }
+  | { kind: "driver"; frame: Frame; frameSource: SizingSource; settleMonths: number | null; bandReason: string | null; target: StoredTarget | null }
   | { kind: "cost"; name: string; costKind: CostKind; frame: Frame; month: number | null; removed: boolean; source: SizingSource };
 
-const targetDetailsSchema: z.ZodType<TargetDetails> = z.discriminatedUnion("kind", [
+const targetDetailsSchema: z.ZodType<TargetDetails, unknown> = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("driver"),
     frame: frameSchema,
     frameSource: sourceSchema,
     settleMonths: z.number().int().nullable(),
     bandReason: z.string().nullable(),
+    // Rows written before targets existed have none.
+    target: z.object({ value: decimalTextSchema, byMonth: z.number().int(), setBy: z.string(), setOn: isoDateSchema }).nullable().default(null),
   }),
   z.object({
     kind: z.literal("cost"),
@@ -126,6 +136,7 @@ export function appendDriverGoal(database: DatabaseSync, featureId: string, goal
     frameSource: goal.frameSource,
     settleMonths: goal.settleMonths,
     bandReason: goal.bandReason,
+    target: goal.target,
   };
   insertTarget(database, featureId, targetKey({ kind: "driver", lever: goal.lever }), details, goal.reason, goal.changedOn, goal.changedBy);
 }
@@ -158,6 +169,7 @@ export function readDriverGoals(database: DatabaseSync, featureId: string): Map<
       frameSource: details.frameSource,
       settleMonths: details.settleMonths,
       bandReason: details.bandReason,
+      target: details.target,
       reason: row.reason,
       changedOn: row.changed_on,
       changedBy: row.changed_by,

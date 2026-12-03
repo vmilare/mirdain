@@ -13,7 +13,7 @@ import { openDatabase } from "../storage/database.ts";
 import { NotFoundError, ValidationError } from "./errors.ts";
 import { acceptSuggestion, keepSizingDraft, proposeSuggestion } from "./inbox-service.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
-import { getSizing, runSizing, setBandReason, setCostLine, setDriverGoal, setFactorValues, setRollout } from "./sizing-service.ts";
+import { getSizing, runSizing, setBandReason, setCostLine, setDriverGoal, setDriverTarget, setFactorValues, setRollout } from "./sizing-service.ts";
 import type { DriverSizingView, SizingResults, SizingView } from "./sizing-service.ts";
 import { addDriver } from "./value-driver-service.ts";
 
@@ -66,6 +66,7 @@ function sizeIt(): void {
   setFactorValues(database, PIX, target, "effect", { values: three("0.004", "0.01", "0.012"), confidence: "low", reason: "Survey", cites: [] }, ANA, TODAY);
   setCostLine(database, PIX, { id: null, name: "Squad (with payroll)", kind: "monthly", frame: { factors: [{ id: "amount", name: "Squad", unit: "brl", why: "" }] }, month: null, reason: "" }, ANA, TODAY);
   setFactorValues(database, PIX, { kind: "cost", id: "squadWithPayroll" }, "amount", { values: three("252000", "216000", "198000"), confidence: "high", reason: "Payroll", cites: [] }, ANA, TODAY);
+  setDriverTarget(database, PIX, "monthlyRetention", { value: d("0.986"), byMonth: 9 }, ANA, TODAY);
 }
 
 describe("getSizing", (): void => {
@@ -266,7 +267,10 @@ describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
       "Fraud and error losses",
       "Security and compliance",
     ]);
-    expect(view.missing).toEqual([]);
+    // The target stays the PM's to set: the draft only suggests it.
+    expect(retention(view).goal.target).toBeNull();
+    expect(retention(view).suggestedTarget?.value.toString()).toBe("0.9857");
+    expect(view.missing).toEqual([{ kind: "target", lever: "monthlyRetention" }]);
   });
 
   it("keeps the PM's changes over the draft, and says they were adapted", (): void => {
@@ -296,6 +300,30 @@ describe("the analyst's first draft (founder, 2026-12-02)", (): void => {
     expect(retention(view).goal.frameSource).toBe("default");
     expect(retention(view).factors[0]?.current?.owner).toBe("Ana Souza");
     expect(retention(view).factors[0]?.current?.reason).toBe("Mine");
+  });
+});
+
+describe("the target (founder, 2026-12-02)", (): void => {
+  it("is set by the PM, kept with who and when, and finishes the goal", (): void => {
+    sizeIt();
+    const view: SizingView = setDriverTarget(database, PIX, "monthlyRetention", { value: d("0.9858"), byMonth: 12 }, ANA, TODAY);
+    expect(retention(view).goal.target?.value.toString()).toBe("0.9858");
+    expect(retention(view).goal.target?.byMonth).toBe(12);
+    expect(retention(view).goal.target?.setBy).toBe("Ana Souza");
+    expect(view.missing).toEqual([]);
+  });
+
+  it("must move the driver the confirmed way, within a rate's bounds and the case's months", (): void => {
+    const today: Decimal = retention(getSizing(database, PIX)).today;
+    expect((): SizingView => setDriverTarget(database, PIX, "monthlyRetention", { value: today.minus(d("0.001")), byMonth: 9 }, ANA, TODAY)).toThrow(ValidationError);
+    expect((): SizingView => setDriverTarget(database, PIX, "monthlyRetention", { value: d("1.2"), byMonth: 9 }, ANA, TODAY)).toThrow(ValidationError);
+    expect((): SizingView => setDriverTarget(database, PIX, "monthlyRetention", { value: d("0.99"), byMonth: 40 }, ANA, TODAY)).toThrow(ValidationError);
+  });
+
+  it("survives later changes to the goal", (): void => {
+    sizeIt();
+    setDriverGoal(database, PIX, "monthlyRetention", { frame: null, settleMonths: 5, reason: "" }, ANA, TODAY);
+    expect(retention(getSizing(database, PIX)).goal.target?.value.toString()).toBe("0.986");
   });
 });
 

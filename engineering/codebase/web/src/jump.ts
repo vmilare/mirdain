@@ -47,6 +47,7 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
       return [ANCHORS.rollout];
     case "sizing-goal":
     case "sizing-band":
+    case "sizing-target":
       return [driverAnchor(blocker.lever)];
     case "sizing-no-costs":
     case "sizing-cost-values":

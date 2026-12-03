@@ -87,3 +87,16 @@ Tick a stage only after the user has approved its artifacts.
   keep request expecting URL-style targets; a test now covers it. Checked
   on a copy: draft in place, a value changed, kept, step finished. 510
   tests.
+- 2026-12-02: the founder's flow for value sizing (decision log): the app
+  starts the PM's own Claude Code in the background when a feature enters
+  the step (`src/agent/analyst-runner.ts`, routes
+  `/api/features/:id/analyst`), and the PM sets each driver's target from
+  the analyst's suggestion (R25, R26). First real run on a copy of the
+  founder's data (Pix for seniors): 2 min 36 s, 6 evidence cards with
+  sources, a draft with the analyst's own frame (60+ users × keep simple
+  mode on × gain), a suggested target, 8 cost lines, 7 CFO questions and
+  risks; nothing kept without the PM. The analyst wrote four one-off
+  costs for a squad that works months 1 to 4: a monthly cost with an end
+  month would fit better (open). The first web check crashed the page:
+  the API was still the old process (no target fields); restarted. 517
+  tests.

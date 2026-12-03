@@ -1,0 +1,229 @@
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { z } from "zod";
+
+// The analyst, started by the app (founder, 2026-12-02; decision log): when
+// a feature enters value sizing, the app starts the PM's own Claude (Claude
+// Code, in the background) on this machine, connected to the app's MCP
+// server, to make the first pass: structure, research, evidence, a first
+// draft with suggested targets. The PM's follow-up questions continue the
+// same conversation. Our code makes no AI calls itself (option A, tenet 3):
+// the AI is the PM's Claude, and everything it does lands as proposals.
+//
+// Runs live in memory: a restart of the API forgets them (the proposals
+// themselves are in the database).
+
+export type AnalystStatus = "running" | "done" | "failed";
+
+export interface AnalystRun {
+  id: number;
+  featureId: string;
+  // null for the first pass; the PM's question otherwise.
+  question: string | null;
+  status: AnalystStatus;
+  startedAt: string;
+  finishedAt: string | null;
+  // What Claude said at the end, as text.
+  answer: string | null;
+  error: string | null;
+}
+
+export interface AnalystRunner {
+  // False where Claude Code isn't set up: the screen says so.
+  available: boolean;
+  start(featureId: string, featureName: string, question: string | null): AnalystRun;
+  runs(featureId: string): AnalystRun[];
+}
+
+// For tests, and where no Claude is set up.
+export const NO_ANALYST: AnalystRunner = {
+  available: false,
+  start(featureId: string): AnalystRun {
+    throw new Error(`No analyst can run here (feature ${featureId})`);
+  },
+  runs(): AnalystRun[] {
+    return [];
+  },
+};
+
+export interface ClaudeRunnerOptions {
+  // The `claude` command, e.g. "claude" or its full path.
+  claudeCommand: string;
+  // Node and the MCP server's entry, so Claude reaches the same database.
+  nodeCommand: string;
+  mcpEntry: string;
+  databasePath: string;
+  // The skill, appended to Claude's instructions.
+  skillPath: string;
+  // e.g. "sonnet".
+  model: string;
+}
+
+// What `claude --print --output-format json` prints at the end.
+interface ClaudeResult {
+  result?: string | undefined;
+  session_id?: string | undefined;
+  is_error?: boolean | undefined;
+}
+
+const claudeResultSchema: z.ZodType<ClaudeResult> = z.object({
+  result: z.string().optional(),
+  session_id: z.string().optional(),
+  is_error: z.boolean().optional(),
+});
+
+// The app's MCP tools and web research; nothing that touches files or runs
+// commands.
+const ALLOWED_TOOLS: string[] = ["mcp__cases", "WebSearch", "WebFetch"];
+const BUILT_IN_TOOLS: string = "WebSearch,WebFetch";
+const TIME_LIMIT_MS: number = 10 * 60 * 1000;
+
+export function createClaudeRunner(options: ClaudeRunnerOptions): AnalystRunner {
+  const workDirectory: string = join(tmpdir(), "mirdain-analyst");
+  mkdirSync(workDirectory, { recursive: true });
+  const mcpConfigPath: string = join(workDirectory, "mcp.json");
+  writeFileSync(
+    mcpConfigPath,
+    JSON.stringify({ mcpServers: { cases: { command: options.nodeCommand, args: [options.mcpEntry], env: { DATABASE_PATH: options.databasePath } } } }),
+  );
+  const runsByFeature: Map<string, AnalystRun[]> = new Map<string, AnalystRun[]>();
+  const sessions: Map<string, string> = new Map<string, string>();
+  let nextId: number = 1;
+
+  function start(featureId: string, featureName: string, question: string | null): AnalystRun {
+    const earlier: AnalystRun[] = runsByFeature.get(featureId) ?? [];
+    const running: AnalystRun | undefined = earlier.find((run: AnalystRun): boolean => run.status === "running");
+    if (running !== undefined) {
+      return running;
+    }
+    const run: AnalystRun = {
+      id: nextId,
+      featureId: featureId,
+      question: question,
+      status: "running",
+      startedAt: new Date().toISOString(),
+      finishedAt: null,
+      answer: null,
+      error: null,
+    };
+    nextId += 1;
+    runsByFeature.set(featureId, earlier.concat([run]));
+    const args: string[] = [
+      "--print",
+      question === null ? firstPassPrompt(featureId, featureName) : questionPrompt(featureId, featureName, question),
+      "--output-format",
+      "json",
+      "--model",
+      options.model,
+      "--mcp-config",
+      mcpConfigPath,
+      "--strict-mcp-config",
+      "--tools",
+      BUILT_IN_TOOLS,
+      "--allowedTools",
+      ALLOWED_TOOLS.join(","),
+      "--permission-mode",
+      "dontAsk",
+      "--append-system-prompt-file",
+      options.skillPath,
+    ];
+    const session: string | undefined = sessions.get(featureId);
+    if (question !== null && session !== undefined) {
+      args.push("--resume", session);
+    }
+    const child: ChildProcess = spawn(options.claudeCommand, args, { cwd: workDirectory, env: childEnvironment(), stdio: ["ignore", "pipe", "pipe"] });
+    let output: string = "";
+    let errors: string = "";
+    child.stdout?.on("data", (chunk: Buffer): void => {
+      output += chunk.toString();
+    });
+    child.stderr?.on("data", (chunk: Buffer): void => {
+      errors += chunk.toString();
+    });
+    const timer: NodeJS.Timeout = setTimeout((): void => {
+      child.kill();
+    }, TIME_LIMIT_MS);
+    child.on("error", (error: Error): void => {
+      clearTimeout(timer);
+      finish(run, null, `Claude couldn't start: ${error.message}`);
+    });
+    child.on("close", (code: number | null): void => {
+      clearTimeout(timer);
+      const parsed: ClaudeResult | null = parseResult(output);
+      if (parsed?.session_id !== undefined) {
+        sessions.set(featureId, parsed.session_id);
+      }
+      if (code === 0 && parsed !== null && parsed.is_error !== true) {
+        finish(run, parsed.result ?? "", null);
+      } else {
+        finish(run, null, (parsed?.result ?? errors.trim()) || `Claude stopped (exit ${code ?? "killed"})`);
+      }
+    });
+    return run;
+  }
+
+  return {
+    available: true,
+    start: start,
+    runs(featureId: string): AnalystRun[] {
+      return runsByFeature.get(featureId) ?? [];
+    },
+  };
+}
+
+// This process's environment without the variables that mark a Claude Code
+// session, so the analyst starts as a session of its own even when the API
+// was started from inside one.
+function childEnvironment(): NodeJS.ProcessEnv {
+  const environment: NodeJS.ProcessEnv = {};
+  for (const [name, value] of Object.entries(process.env)) {
+    if (name === "CLAUDECODE" || name === "CLAUDE_PID" || name === "CLAUDE_EFFORT" || name.startsWith("CLAUDE_CODE_")) {
+      continue;
+    }
+    environment[name] = value;
+  }
+  return environment;
+}
+
+function finish(run: AnalystRun, answer: string | null, error: string | null): void {
+  run.status = error === null ? "done" : "failed";
+  run.finishedAt = new Date().toISOString();
+  run.answer = answer;
+  run.error = error === null ? null : error.slice(0, 2000);
+}
+
+function parseResult(output: string): ClaudeResult | null {
+  try {
+    const parsed: unknown = JSON.parse(output);
+    const checked: z.ZodSafeParseResult<ClaudeResult> = claudeResultSchema.safeParse(parsed);
+    return checked.success ? checked.data : null;
+  } catch (error: unknown) {
+    return null;
+  }
+}
+
+// Steps 1 to 3 of the founder's flow: structure, research by proxies, a
+// first draft with suggested targets.
+export function firstPassPrompt(featureId: string, featureName: string): string {
+  return [
+    `The feature "${featureName}" (feature id: ${featureId}) has just entered value sizing in Mírdain. You are its analyst. Make the first pass now, without asking the PM anything:`,
+    "1. Read it: get_journey, get_brief, get_lever_map, get_sizing (its confirmed value drivers, their bands, the rollout if set, the costs).",
+    "2. The business structure: for each confirmed driver, decide how the feature moves it: the standard frame (reach × effect) or your own factors when a step of reach or a brief risk matters.",
+    "3. Research: search the web for past implementations that work as proxies (studies, analogues at other companies, published results) and use the brief's own data. Send each useful finding with propose_driver_evidence (strength, comparability, what it means on the driver's scale, sources). Never invent a study.",
+    "4. One first draft with propose_sizing_draft: the rollout (if the PM hasn't set one), a goal for every confirmed driver citing the evidence, with values, the months to settle and a suggested target (value and month), and the feature's costs (squad with payroll charges, costs per customer reached, one-offs).",
+    "5. The CFO's questions and the risks with propose_insight.",
+    "Finish with a short summary for the PM (5 lines at most): what you drafted, what it rests on, and what you'd check next.",
+  ].join("\n");
+}
+
+// Step 5: the PM asks for more.
+export function questionPrompt(featureId: string, featureName: string, question: string): string {
+  return [
+    `The PM asks about the value sizing of "${featureName}" (feature id: ${featureId}):`,
+    question,
+    "Research as needed. Send what you find through the tools (propose_driver_evidence, propose_goal, propose_cost, propose_frame, propose_insight); call get_sizing first if you need the current state. Then answer the PM in a few lines.",
+  ].join("\n");
+}

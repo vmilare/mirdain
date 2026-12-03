@@ -148,7 +148,8 @@
       "goal": "Dimensione a meta de {{lever}}: os valores e em quanto tempo o novo comportamento se firma",
       "band": "Diga por que a meta de {{lever}} pode ir além da faixa",
       "noCosts": "Adicione os custos da feature",
-      "costValues": "Dê valores a cada custo"
+      "costValues": "Dê valores a cada custo",
+      "target": "Defina a meta-alvo de {{lever}}: o analista sugere, você decide"
     },
     "coming": {
       "pitch": "O pitch vem depois do dimensionamento de valor: a página do caso e a planilha Excel para o CFO (PRD 06).",
@@ -971,7 +972,7 @@
       "cumulative": "Impacto líquido acumulado"
     },
     "panel": {
-      "title": "O analista",
+      "title": "Os cartões do analista",
       "sub": "Cards do Claude. Nada muda o caso até você decidir.",
       "waiting_one": "{{count}} aguardando",
       "waiting_other": "{{count}} aguardando",
@@ -1196,6 +1197,33 @@
       "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter."
     },
     "newProposals": "O analista enviou novas propostas.",
-    "showProposals": "Mostrar (suas mudanças não salvas serão descartadas)"
+    "showProposals": "Mostrar (suas mudanças não salvas serão descartadas)",
+    "target": {
+      "title": "A meta-alvo",
+      "set": "{{lever}}: {{today}} → {{value}} até o mês {{month}}",
+      "by": "definida por {{name}} em {{date}}",
+      "analystSuggests": "O analista sugere {{value}} até o mês {{month}}.",
+      "baseSuggests": "Sugerida pelo cenário base: {{value}} até o mês {{month}}, quando a meta estiver estabelecida.",
+      "noSuggestion": "Quando a meta tiver valores (ou o rascunho do analista chegar), uma meta-alvo é sugerida aqui.",
+      "change": "Mudar a meta-alvo",
+      "pick": "Partir de:",
+      "value": "Valor-alvo",
+      "month": "Até o mês",
+      "save": "Definir como meta-alvo",
+      "numbers": "Digite o valor e o mês da meta-alvo como números."
+    },
+    "analyst": {
+      "title": "O analista",
+      "unavailable": "O analista roda pelo Claude Code neste computador, e ele não está configurado para este app. Você ainda pode trabalhar com o seu Claude pelo servidor MCP.",
+      "notYet": "O analista ainda não rodou para esta feature.",
+      "firstPass": "Primeira rodada: estrutura, pesquisa e um primeiro rascunho",
+      "workingFirst": "Pesquisando implementações anteriores e rascunhando metas, metas-alvo e custos. Leva alguns minutos; o rascunho aparece à esquerda quando estiver pronto",
+      "working": "Trabalhando nisso",
+      "failed": "O analista parou: {{error}}",
+      "runFirst": "Rodar a primeira rodada",
+      "ask": "Pergunte ao analista",
+      "askPlaceholder": "ex.: Encontre estudos sobre como modos simplificados mudaram a retenção de clientes mais velhos",
+      "send": "Perguntar"
+    }
   }
 }

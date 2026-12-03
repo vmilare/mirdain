@@ -2511,3 +2511,57 @@ span.kpi-pick {
 .cost-line.is-draft {
   border-top: 1px dashed var(--ai);
 }
+
+/* The analyst at work (founder, 2026-12-02). */
+.ideation-side {
+  align-self: start;
+  min-width: 0;
+}
+
+.analyst-conversation {
+  border: 1px dashed var(--ai);
+}
+
+.analyst-turn {
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+
+.analyst-answer {
+  white-space: pre-wrap;
+}
+
+.analyst-working {
+  color: var(--ai);
+}
+
+.analyst-working::after {
+  content: " …";
+  animation: analyst-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes analyst-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analyst-working::after {
+    animation: none;
+  }
+}
+
+.sizing-target {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.analyst-ask {
+  display: grid;
+  gap: 4px;
+}
+
+.analyst-ask textarea {
+  width: 100%;
+}

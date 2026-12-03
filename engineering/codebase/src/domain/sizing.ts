@@ -1,5 +1,6 @@
 import type { Confidence, IsoDate, ScenarioValues } from "./assumption.ts";
 import type { LeverId } from "./levers.ts";
+import type { Decimal } from "../model/decimal.ts";
 import type { CostKind } from "../model/sizing/feature-tree.ts";
 import type { Factor, FactorUnit, Frame } from "../model/sizing/frame.ts";
 import type { LeverUnit } from "./levers.ts";
@@ -36,9 +37,22 @@ export interface DriverGoalRecord {
   frameSource: SizingSource;
   settleMonths: number | null;
   bandReason: string | null;
+  // The value the feature commits to bring the driver to, and by when:
+  // suggested by the analyst, set by the PM (founder, 2026-12-02). null
+  // until the PM sets it.
+  target: DriverTarget | null;
   reason: string;
   changedOn: IsoDate;
   changedBy: string;
+}
+
+export interface DriverTarget {
+  // The driver's value, e.g. 0.9853 for a monthly retention of 98.53%.
+  value: Decimal;
+  // The case's month by which it's reached.
+  byMonth: number;
+  setBy: string;
+  setOn: IsoDate;
 }
 
 // One of the feature's costs (R20). `month` is the one-off cost's month.

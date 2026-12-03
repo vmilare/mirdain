@@ -22,6 +22,7 @@ import type { Loaded, State, Text, Translate } from "../react-helpers.ts";
 import { runSizingWhatIf } from "../sizing-what-if.ts";
 import type { SizingExplored } from "../sizing-what-if.ts";
 import type { Wire } from "../wire.ts";
+import { AnalystConversation } from "./AnalystConversation.tsx";
 import { AnalystPanel } from "./AnalystPanel.tsx";
 import { describeError } from "./form-helpers.tsx";
 import { FactorRow, FrameEditor } from "./SizingFields.tsx";
@@ -94,6 +95,15 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
     return (): void => window.clearInterval(timer);
   }, [props.featureId, seen, explored.size, cards.data]);
 
+  // The analyst finished a run: show what it sent, unless the PM is typing.
+  function analystFinished(): void {
+    if (explored.size === 0) {
+      setRound((previous: number): number => previous + 1);
+    } else {
+      setNewProposals(true);
+    }
+  }
+
   function changed(): void {
     setNewProposals(false);
     setExplored(new Map());
@@ -147,6 +157,7 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
               cards={allCards}
               explored={explored}
               drafted={drafted}
+              fullMonth={fullMonthOf(view, driver)}
               onExplore={explore}
               onSaved={changed}
             />
@@ -155,12 +166,26 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
         <CostsPanel featureId={props.featureId} view={view} round={round} drafted={drafted} onExplore={explore} onSaved={changed} />
         <SizingScenarios live={live} results={drafted === null ? results.data : null} horizon={view.horizonMonths} />
       </div>
-      <AnalystPanel cards={allCards} userName={props.user.name} sizing={view} onDecided={changed} />
+      <div className="ideation-side stack">
+        <AnalystConversation featureId={props.featureId} onFinished={analystFinished} />
+        <AnalystPanel cards={allCards} userName={props.user.name} sizing={view} onDecided={changed} />
+      </div>
     </div>
   );
 }
 
 const POLL_MS: number = 5000;
+
+// The case month by which a driver's goal is fully in place: launch, then
+// adoption and the new behaviour's transition both complete (a ramp of n
+// months reaches 1 in its n-th month).
+function fullMonthOf(view: Wire<SizingView>, driver: Wire<DriverSizingView>): number | null {
+  if (view.rollout === null) {
+    return null;
+  }
+  const longest: number = Math.max(view.rollout.adoptionMonths, driver.goal.settleMonths ?? 0, 1);
+  return Math.min(view.rollout.launchMonth + longest - 1, view.horizonMonths);
+}
 
 // What changed in the analyst's cards: their ids and statuses.
 function signatureOf(cards: Wire<AnalystCard[]> | null): string {
