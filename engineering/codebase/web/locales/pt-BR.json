@@ -1194,6 +1194,8 @@
       "cardTitle_one": "Primeiro rascunho: o lançamento, {{goals}} meta e {{costs}} custos",
       "cardTitle_other": "Primeiro rascunho: o lançamento, {{goals}} metas e {{costs}} custos",
       "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter."
-    }
+    },
+    "newProposals": "O analista enviou novas propostas.",
+    "showProposals": "Mostrar (suas mudanças não salvas serão descartadas)"
   }
 }

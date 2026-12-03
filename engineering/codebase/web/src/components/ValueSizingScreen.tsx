@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ChangeEvent, JSX } from "react";
 import type { ScenarioValues } from "../../../src/domain/assumption.ts";
 import type { CostKind, Frame } from "../../../src/domain/sizing.ts";
@@ -68,7 +68,34 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
     return runSizingWhatIf(shown, explored);
   }, [shown, explored]);
 
+  // Claude proposes from the PM's own Claude, outside this page, so the page
+  // checks for new proposals every few seconds and shows them. While the PM
+  // is typing values, it waits and offers a button instead: reloading would
+  // throw their typing away.
+  const [newProposals, setNewProposals]: State<boolean> = useState<boolean>(false);
+  const seen: string = signatureOf(cards.data);
+  useEffect((): (() => void) => {
+    const timer: number = window.setInterval((): void => {
+      fetchCards(props.featureId)
+        .then((latest: Wire<AnalystCard[]>): void => {
+          if (cards.data === null || signatureOf(latest) === seen) {
+            return;
+          }
+          if (explored.size === 0) {
+            setRound((previous: number): number => previous + 1);
+          } else {
+            setNewProposals(true);
+          }
+        })
+        .catch((): void => {
+          // A missed check is caught by the next one.
+        });
+    }, POLL_MS);
+    return (): void => window.clearInterval(timer);
+  }, [props.featureId, seen, explored.size, cards.data]);
+
   function changed(): void {
+    setNewProposals(false);
     setExplored(new Map());
     setRound((previous: number): number => previous + 1);
     props.onChanged();
@@ -97,6 +124,14 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
     <div className="ideation">
       <div className="ideation-case stack">
         <SizingStrip live={live} target={view.targetPaybackMonth} horizon={view.horizonMonths} exploring={explored.size > 0} onReset={(): void => setExplored(new Map())} />
+        {newProposals && (
+          <p className="notice small row">
+            {t("sizing.newProposals")}{" "}
+            <button type="button" className="link-button small" onClick={changed}>
+              {t("sizing.showProposals")}
+            </button>
+          </p>
+        )}
         {draftCard !== null && drafted !== null && (
           <DraftBanner card={draftCard} drafted={drafted} explored={explored} userName={props.user.name} onDecided={changed} />
         )}
@@ -123,6 +158,20 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
       <AnalystPanel cards={allCards} userName={props.user.name} sizing={view} onDecided={changed} />
     </div>
   );
+}
+
+const POLL_MS: number = 5000;
+
+// What changed in the analyst's cards: their ids and statuses.
+function signatureOf(cards: Wire<AnalystCard[]> | null): string {
+  if (cards === null) {
+    return "";
+  }
+  const parts: string[] = [];
+  for (const card of cards) {
+    parts.push(`${card.suggestion.id}:${card.suggestion.status}`);
+  }
+  return parts.join(",");
 }
 
 // The newest draft still waiting for the PM, if any.

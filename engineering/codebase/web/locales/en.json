@@ -1194,6 +1194,8 @@
       "cardTitle_one": "First draft: the rollout, {{goals}} goal and {{costs}} costs",
       "cardTitle_other": "First draft: the rollout, {{goals}} goals and {{costs}} costs",
       "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it."
-    }
+    },
+    "newProposals": "The analyst sent new proposals.",
+    "showProposals": "Show them (your unsaved changes will be cleared)"
   }
 }
