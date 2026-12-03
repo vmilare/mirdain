@@ -327,6 +327,25 @@ const SCHEMA: string = `
     frozen_on   TEXT NOT NULL,
     frozen_by   TEXT NOT NULL
   );
+
+  -- PRD 02: the company's past statements as Finance uploaded them (the
+  -- figures as JSON, decimals as text, each with its cell), and each
+  -- sign-off of the profile they give. Only ever added.
+  CREATE TABLE IF NOT EXISTS company_statements (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    file_name    TEXT NOT NULL,
+    rows         TEXT NOT NULL,
+    uploaded_on  TEXT NOT NULL,
+    uploaded_by  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS company_profile_signoffs (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    statements_id  INTEGER NOT NULL REFERENCES company_statements(id),
+    profile        TEXT NOT NULL,
+    signed_on      TEXT NOT NULL,
+    signed_by      TEXT NOT NULL
+  );
 `;
 
 // The version of SCHEMA, kept in the file itself (PRAGMA user_version).

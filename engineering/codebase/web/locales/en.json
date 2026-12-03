@@ -8,7 +8,7 @@
     "theme": "Theme",
     "signOut": "Sign out",
     "you": "You",
-    "readOnly": "You're signed in as Finance: you can read everything here; the product team makes the changes."
+    "readOnly": "You're signed in as Finance: you can read everything here; the product team makes the changes. In company setup, you upload the statements and sign the company profile."
   },
   "signIn": {
     "title": "Sign in to {{app}}",
@@ -270,7 +270,16 @@
     "remove": "Remove",
     "removeAsk": "Remove {{name}}? They won't be able to sign in.",
     "cancel": "Cancel",
-    "you": "you"
+    "you": "you",
+    "lines": {
+      "grossRevenue": "Gross revenue",
+      "revenueTaxes": "Taxes on revenue",
+      "costToServe": "Cost to serve",
+      "acquisitionCost": "Acquisition",
+      "fixedCosts": "Fixed costs",
+      "incomeTax": "Tax on profit",
+      "cashAtMonthEnd": "Cash at month end"
+    }
   },
   "tabs": {
     "assumptions": "Assumptions",
@@ -1341,5 +1350,81 @@
       "considered": "What we considered",
       "deal": "The deal"
     }
+  },
+  "setup": {
+    "status": {
+      "standard": "Cases use the standard template until a person in Finance signs the company profile.",
+      "signed": "Cases use the company profile, signed by {{name}} on {{date}}.",
+      "signedOlder": "Cases use the profile signed by {{name}} on {{date}}. A newer upload waits for sign-off."
+    },
+    "upload": {
+      "title": "The past statements",
+      "sub": "Finance uploads the company's last 24 months: the income statement split by product, tax on profit, and cash at each month end.",
+      "template": "Download the template (.xlsx)",
+      "choose": "Upload the filled workbook",
+      "reading": "Reading the file…",
+      "last": "{{file}}, uploaded by {{name}} on {{date}}: {{count}} figures, {{from}} to {{to}}.",
+      "none": "No statements yet. Download the template, fill it, and upload it.",
+      "whoUploads": "Finance (or the Head of Product) uploads the statements."
+    },
+    "checks": {
+      "title": "Checks",
+      "sub": "Computed by the app from the file as it was uploaded.",
+      "ok": "Every month has every line, and nothing looks out of place.",
+      "count": "Months to look at: {{count}}",
+      "missing": "{{month}} · {{product}}: {{line}} is missing.",
+      "negative": "{{month}} · {{product}}: {{line}} is negative ({{cell}}).",
+      "taxOutlier": "{{month}} · {{product}}: taxes on revenue are {{rate}} of gross revenue, against a usual {{typical}}. Booked twice?",
+      "cells": "Cells: {{cells}}"
+    },
+    "profile": {
+      "title": "The company profile",
+      "sub": "What the statements say about the figures cases take from the company, over {{from}} to {{to}}. Each one points to its cells.",
+      "line": "Figure",
+      "company": "From the statements",
+      "standard": "Standard template",
+      "from": "Read from",
+      "revenueTaxRate": "{{product}} · tax on revenue",
+      "fixedCosts": "{{product}} · fixed costs a month",
+      "incomeTax": "Company · tax on profit",
+      "cells": "{{first}} and {{count}} more",
+      "none": "—",
+      "sign": "Sign the profile",
+      "signHelp": "Signing makes you its owner. Cases then use these figures instead of the standard template.",
+      "financeSigns": "A person in Finance signs the profile.",
+      "signed": "Signed by {{name}} on {{date}}. Cases use it."
+    },
+    "replay": {
+      "title": "Reconciliation",
+      "sub": "The engine replays each month's gross revenue from the product's own figures (average customers × (balance × yield kept + card spend × interchange)) and compares it with the statements. Within 2% is a match.",
+      "month": "Month",
+      "reported": "Statements",
+      "replayed": "Replayed",
+      "difference": "Difference",
+      "status": "Status",
+      "match": "Match",
+      "differs": "Differs",
+      "none": "No product figures for these months to replay.",
+      "recorded": "No driver figures for this product yet: its recorded revenue is compared with the statements, which only shows the two records agree."
+    },
+    "table": {
+      "title": "Income statement, last 12 months",
+      "line": "Line"
+    },
+    "company": "Company"
+  },
+  "runway": {
+    "title": "Cash burn and runway",
+    "cash": "Cash at the end of {{month}}",
+    "burn": "Net cash burn a month",
+    "runway": "Runway",
+    "months": "{{months}} months",
+    "until": "At this burn, cash lasts until {{month}}.",
+    "formula": "Burn: the average monthly fall in cash over the last 3 months ({{from}} to {{to}}). Runway: cash ÷ burn. Computed by the model from the statements Finance uploaded.",
+    "noBurn": "Cash didn't fall over the last 3 months: no burn, so no runway limit.",
+    "noStatements": "Upload the company's statements in Financial statements to see the burn and the runway.",
+    "actual": "Cash",
+    "projected": "Projected at this burn",
+    "notSigned": "From the latest upload, not yet signed by Finance."
   }
 }

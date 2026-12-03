@@ -7,6 +7,8 @@ import { CompanyPage } from "./components/CompanyPage.tsx";
 import { FeatureScreen } from "./components/FeatureScreen.tsx";
 import { AllFeatures, FeatureImplementation, NewFeaturePage } from "./components/FeaturesPage.tsx";
 import { CompanyGoals } from "./components/CompanyGoals.tsx";
+import { CompanyRunway } from "./components/CompanyRunway.tsx";
+import { CompanyStatements } from "./components/CompanyStatements.tsx";
 import { Placeholder } from "./components/Placeholder.tsx";
 import { ProductPage } from "./components/ProductPage.tsx";
 import { ExistingProducts, NewProductPage } from "./components/ProductsPage.tsx";
@@ -155,6 +157,12 @@ function OpenPage(props: OpenPageProps): JSX.Element {
     case "company":
       if (route.section === "goals") {
         return <CompanyGoals user={props.user} />;
+      }
+      if (route.section === "statements") {
+        return <CompanyStatements user={props.user} companyName={props.portfolio.company?.name ?? null} />;
+      }
+      if (route.section === "runway") {
+        return <CompanyRunway companyName={props.portfolio.company?.name ?? null} />;
       }
       if (route.section !== "access") {
         return <Placeholder route={route} />;

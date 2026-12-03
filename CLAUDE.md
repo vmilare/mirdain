@@ -78,7 +78,10 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   break-even, on the product's model; live what-if in the browser, three
   scenarios with value) and the product pitch (PRD 06, built 2026-12-02
   ahead of review: the case page in seven beats, printable; the Excel
-  workbook; versions frozen for approval). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
+  workbook; versions frozen for approval) and the first slice of company
+  setup (PRD 02, 2026-12-02 ahead of review: Finance uploads the past
+  statements, the app checks them and replays revenue, Finance signs the
+  profile the cases then use; cash burn and runway). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
   the demo in `definitions/05-prds/`: the six stages of the founder's
   journey (app structure, company setup, product brief, value drivers,
   value sizing, product pitch), plus a marketing website (07) and new products
@@ -121,7 +124,8 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   bar carries the PM's justification. They sign
   in by picking their name; passwords come last, only if time allows
   (decided 2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
-  gets the case as a pitch (decided 2026-11-04).
+  gets the case as a pitch (decided 2026-11-04). Finance's one exception: in company setup it
+  uploads the statements and signs the profile (2026-12-02).
 
 ## Goals
 

@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { DEMO_STATEMENTS_PATH, writeDemoStatements } from "./taruma-statements.ts";
 import type { DraftGoal, Suggestion, SuggestionPayload } from "../src/domain/suggestion.ts";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -268,7 +269,9 @@ function citing(payload: SuggestionPayload, evidence: number[]): SuggestionPaylo
 if (import.meta.main) {
   const fallback: boolean = process.argv.includes("--fallback");
   await loadDemo(DEMO_DATABASE_PATH, DEMO_BASELINE_PATH, { fallback: fallback });
+  await writeDemoStatements(DEMO_STATEMENTS_PATH);
   console.log(`Demo case loaded into ${DEMO_DATABASE_PATH}; baseline written to ${DEMO_BASELINE_PATH}.`);
+  console.log(`Company setup: Finance uploads ${DEMO_STATEMENTS_PATH} (fictional past statements).`);
   if (fallback) {
     console.log("Fallback: the analyst's findings and gaps wait in the inbox, as if Claude had read the brief.");
   }

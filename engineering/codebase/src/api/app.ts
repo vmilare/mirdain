@@ -39,6 +39,9 @@ import { NO_ANALYST } from "../agent/analyst-runner.ts";
 import { freezePitch, getPitch, pitchContent } from "../service/pitch-service.ts";
 import type { PitchVersion, PitchView } from "../service/pitch-service.ts";
 import { exportPitchWorkbook } from "../io/pitch-excel.ts";
+import { getCompanySetup, signProfile, templateEndMonth, uploadStatements } from "../service/company-setup-service.ts";
+import type { CompanySetupView } from "../service/company-setup-service.ts";
+import { statementsTemplate } from "../io/statements-excel.ts";
 import type { PitchStamp } from "../io/pitch-excel.ts";
 import type { AnalystRunner } from "../agent/analyst-runner.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
@@ -140,7 +143,7 @@ import type {
   ProposeRequest,
   RecordActualsRequest,
 } from "./requests.ts";
-import { requireSignedIn } from "./signed-in.ts";
+import { requireSignedIn, requireSignedInAnyRole } from "./signed-in.ts";
 import type { SignedInMiddleware, SignedResponse } from "./signed-in.ts";
 
 // What keeps value sizing's case from running (the others only keep the
@@ -345,6 +348,31 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
       analyst.start(id, view.feature.name, null);
     }
     response.json(view);
+  });
+
+  // ---- Company setup (PRD 02), led by Finance ----
+
+  const anyRole: SignedInMiddleware = requireSignedInAnyRole(database);
+  const statementsFile: RequestHandler = express.raw({ type: "application/octet-stream", limit: "5mb" });
+
+  app.get("/api/company/setup", (_request: Request, response: Response): void => {
+    response.json(getCompanySetup(database));
+  });
+
+  app.get("/api/company/setup/template", (request: Request, response: Response, next: NextFunction): void => {
+    const setup: CompanySetupView = getCompanySetup(database);
+    statementsTemplate(setup.products, templateEndMonth(database, today()), languageOf(request))
+      .then((file: Buffer): void => sendWorkbook(response, "company-statements-template.xlsx", file))
+      .catch(next);
+  });
+
+  app.post("/api/company/setup/statements", anyRole, statementsFile, async (request: Request, response: SignedResponse): Promise<void> => {
+    const name: string = typeof request.query.name === "string" ? request.query.name : "statements.xlsx";
+    response.json(await uploadStatements(database, uploadedFile(request), name, response.locals.user, today()));
+  });
+
+  app.post("/api/company/setup/sign", anyRole, (_request: Request, response: SignedResponse): void => {
+    response.json(signProfile(database, response.locals.user, today()));
   });
 
   // ---- The pitch (PRD 06) ----

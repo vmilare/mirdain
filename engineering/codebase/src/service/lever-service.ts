@@ -6,6 +6,9 @@ import type { IsoMonth, MetricInput, MetricKey } from "../domain/portfolio.ts";
 import { decimalFromString, ONE, ZERO } from "../model/decimal.ts";
 import type { Decimal } from "../model/decimal.ts";
 import { readCurrentLeverRanges } from "../storage/lever-ranges.ts";
+import { readLatestSignoff } from "../storage/company-setup.ts";
+import type { ProfileSignoff } from "../storage/company-setup.ts";
+import type { Derived, ProductProfile, ProfileValues } from "../model/company/statements.ts";
 import { readProduct } from "../storage/portfolio.ts";
 import { readCurrentMetricInputs } from "../storage/product-metrics.ts";
 import { NotFoundError } from "./errors.ts";
@@ -56,6 +59,12 @@ const STANDARD_VALUES: Map<LeverId, StandardValue> = new Map<LeverId, StandardVa
   ],
 ]);
 
+// The standard template's value for a lever, shown beside the company's
+// own in company setup (PRD 02); null for a lever the template doesn't set.
+export function standardTemplateValue(id: LeverId): Decimal | null {
+  return STANDARD_VALUES.get(id)?.value ?? null;
+}
+
 // When the history never moved (interchange, capped by regulation), it says
 // nothing about what's plausible, so the default ±10% takes over (PRD 04,
 // R2b). Any movement counts: 0.3 points of retention look small and are
@@ -94,8 +103,9 @@ export function getProductLevers(database: DatabaseSync, productId: string): Pro
   const accepted: Map<LeverId, AcceptedRange> = readCurrentLeverRanges(database, productId);
   const levers: Lever[] = [];
   const missing: LeverId[] = [];
+  const signoff: ProfileSignoff | null = readLatestSignoff(database);
   for (const id of leverIds()) {
-    const lever: Lever | null = buildLever(id, seriesOf(id, months), accepted.get(id) ?? null);
+    const lever: Lever | null = buildLever(id, seriesOf(id, months), accepted.get(id) ?? null, profileValue(id, productId, signoff));
     if (lever === null) {
       missing.push(id);
     } else {
@@ -110,7 +120,36 @@ export function getProductLevers(database: DatabaseSync, productId: string): Pro
     startingUsersAsOf: starting?.month ?? null,
     levers: levers,
     missing: missing,
-    profileSigned: false,
+    profileSigned: signoff !== null,
+  };
+}
+
+// The signed company profile's value for a lever the product's figures
+// don't give (PRD 02, R7): the product's tax-on-revenue rate and fixed
+// costs, the company's tax-on-profit rate. null before sign-off, or when
+// the statements couldn't give it: the standard template stays.
+function profileValue(id: LeverId, productId: string, signoff: ProfileSignoff | null): StandardValue | null {
+  if (signoff === null) {
+    return null;
+  }
+  const profile: ProfileValues = signoff.profile;
+  const product: ProductProfile | undefined = profile.products.find((item: ProductProfile): boolean => item.productId === productId);
+  let derived: Derived | null = null;
+  if (id === "revenueTaxRate") {
+    derived = product?.revenueTaxRate ?? null;
+  } else if (id === "fixedCostsPerMonth") {
+    derived = product?.fixedCostsPerMonth ?? null;
+  } else if (id === "incomeTaxRate") {
+    derived = profile.incomeTaxRate;
+  }
+  if (derived === null) {
+    return null;
+  }
+  return {
+    value: derived.value,
+    source: `Company profile, signed by ${signoff.signedBy} on ${signoff.signedOn}: the statements from ${profile.fromMonth ?? "?"} to ${profile.toMonth ?? "?"} (${derived.cells.length} cells)`,
+    owner: signoff.signedBy,
+    confidence: "high",
   };
 }
 
@@ -227,8 +266,26 @@ function cacSeries(months: [IsoMonth, Month][]): Point[] {
 
 // ---- From a series to a lever ----
 
-function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null): Lever | null {
+function buildLever(id: LeverId, series: Point[], accepted: AcceptedRange | null, signed: StandardValue | null): Lever | null {
   const fraction: boolean = LEVERS[id].unit === "fraction";
+  if (signed !== null) {
+    // From the company's own statements, signed by Finance: no longer a
+    // suggestion (founder, 2026-12-02).
+    return {
+      id: id,
+      label: LEVERS[id].label,
+      unit: LEVERS[id].unit,
+      value: signed.value,
+      source: signed.source,
+      owner: signed.owner,
+      confidence: signed.confidence,
+      asOf: null,
+      enteredOn: null,
+      range: rangeFor(signed.value, [], accepted, fraction),
+      figures: [],
+      suggested: false,
+    };
+  }
   const standard: StandardValue | undefined = STANDARD_VALUES.get(id);
   if (standard !== undefined) {
     return {

@@ -2693,3 +2693,16 @@ span.kpi-pick {
     break-inside: avoid;
   }
 }
+
+/* ---------- Company setup (PRD 02) ---------- */
+
+.runway-chart {
+  width: 100%;
+  min-width: 0;
+}
+
+.statements-table td:first-child,
+.statements-table th {
+  white-space: nowrap;
+}
+

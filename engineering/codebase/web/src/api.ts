@@ -3,6 +3,7 @@ import type { AddEvidenceRequest } from "../../src/api/requests.ts";
 import type { Assumption, AssumptionKey, Confidence, ScenarioValues } from "../../src/domain/assumption.ts";
 import type { Attachment, AttachmentKind } from "../../src/domain/attachment.ts";
 import type { CompanyBar, FeatureBar } from "../../src/domain/bar.ts";
+import type { CompanySetupView } from "../../src/service/company-setup-service.ts";
 import type { Brief, BriefQuestion } from "../../src/domain/brief.ts";
 import type { DecisionEntry, StepCheck } from "../../src/domain/journey.ts";
 import type { LeverDirection, LeverId } from "../../src/domain/levers.ts";
@@ -452,3 +453,33 @@ export function pitchWorkbookUrl(featureId: string, version: number | null, lang
   const query: string = version === null ? `language=${language}` : `version=${version}&language=${language}`;
   return `${featureUrl(featureId)}/pitch/workbook?${query}`;
 }
+
+// ---- Company setup (PRD 02) ----
+
+export function fetchCompanySetup(): Promise<Wire<CompanySetupView>> {
+  return call<CompanySetupView>("GET", "/api/company/setup", undefined);
+}
+
+export function statementsTemplateUrl(language: string): string {
+  return `/api/company/setup/template?language=${language}`;
+}
+
+// The workbook's raw bytes go in the body, its name in the query string.
+export async function uploadCompanyStatements(file: File): Promise<Wire<CompanySetupView>> {
+  const query: URLSearchParams = new URLSearchParams({ name: file.name });
+  const response: Response = await fetch(`/api/company/setup/statements?${query.toString()}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/octet-stream", [USER_HEADER]: savedUserId() },
+    body: file,
+  });
+  const json: unknown = await response.json();
+  if (!response.ok) {
+    throw toApiError(json, response.status);
+  }
+  return json as Wire<CompanySetupView>;
+}
+
+export function signCompanyProfile(): Promise<Wire<CompanySetupView>> {
+  return call<CompanySetupView>("POST", "/api/company/setup/sign", {});
+}
+

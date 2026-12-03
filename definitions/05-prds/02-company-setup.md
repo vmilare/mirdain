@@ -1,6 +1,23 @@
 # PRD 02: Company setup
 
-- **Status:** draft
+> **Partly built ahead of review (2026-12-02; founder: "build everything
+> you can, I will revise afterwards").** Built: the past statements as one
+> sheet (income statement split by product, tax on profit, cash at month
+> end), with a template to download (R3, partly); the checks: missing
+> lines, negatives, a month whose tax on revenue strays from the usual
+> rate, which flags the fictional file's planted month (R5, partly); the
+> profile with each figure's cells: tax on revenue and fixed costs per
+> product, tax on profit (R4, computed by the app, not proposed by an
+> agent); the replay of each month's revenue from the product's drivers
+> (R6, revenue only); Finance's sign-off, after which the cases use the
+> profile (R7); the statements on screen (R10, income statement only);
+> cash burn and runway with its projection and formula (R11, burn from
+> cash at month end). Not built: registration (R1), strategic goals (R2;
+> the bar exists), the balance sheet and cash flow statement and their
+> ties (R3, R5), the agent's part (R4, R9), profile updates (R8), pro
+> forma (R12), goal management (R13), export (R14).
+
+- **Status:** partly built ahead of review (2026-12-02)
 - **Feature:** F28 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 0 setup

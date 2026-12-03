@@ -43,3 +43,19 @@ export function requireSignedIn(database: DatabaseSync): SignedInMiddleware {
     next();
   };
 }
+
+// Company setup is led by Finance (PRD 02; decision log, 2026-12-02): the
+// one place Finance changes something (uploads the statements, signs the
+// profile). This middleware only requires a signed-in user; the service
+// checks the role for each action.
+export function requireSignedInAnyRole(database: DatabaseSync): SignedInMiddleware {
+  return function checkSignedInAnyRole(request: Request, response: SignedResponse, next: NextFunction): void {
+    const userId: string | undefined = request.get(USER_HEADER);
+    if (userId === undefined || userId.trim() === "") {
+      throw new UnauthorizedError(`Sign in first: the request has no ${USER_HEADER} header`);
+    }
+    response.locals.user = findSignedInUser(database, userId.trim());
+    next();
+  };
+}
+

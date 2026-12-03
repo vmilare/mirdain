@@ -8,7 +8,7 @@
     "theme": "Tema",
     "signOut": "Sair",
     "you": "Você",
-    "readOnly": "Você entrou como Finanças: pode ler tudo aqui; as mudanças são feitas pelo time de produto."
+    "readOnly": "Você entrou como Finanças: pode ler tudo aqui; as mudanças são feitas pelo time de produto. Na configuração da empresa, você envia as demonstrações e aprova o perfil financeiro."
   },
   "signIn": {
     "title": "Entrar no {{app}}",
@@ -270,7 +270,16 @@
     "remove": "Remover",
     "removeAsk": "Remover {{name}}? A pessoa não poderá mais entrar.",
     "cancel": "Cancelar",
-    "you": "você"
+    "you": "você",
+    "lines": {
+      "grossRevenue": "Receita bruta",
+      "revenueTaxes": "Impostos sobre a receita",
+      "costToServe": "Custo de servir",
+      "acquisitionCost": "Aquisição",
+      "fixedCosts": "Custos fixos",
+      "incomeTax": "Imposto sobre o lucro",
+      "cashAtMonthEnd": "Caixa no fim do mês"
+    }
   },
   "tabs": {
     "assumptions": "Premissas",
@@ -1341,5 +1350,81 @@
       "considered": "O que consideramos",
       "deal": "A proposta"
     }
+  },
+  "setup": {
+    "status": {
+      "standard": "Os casos usam o modelo padrão até alguém de Finanças aprovar o perfil financeiro da empresa.",
+      "signed": "Os casos usam o perfil financeiro da empresa, aprovado por {{name}} em {{date}}.",
+      "signedOlder": "Os casos usam o perfil aprovado por {{name}} em {{date}}. Um envio mais novo aguarda aprovação."
+    },
+    "upload": {
+      "title": "As demonstrações passadas",
+      "sub": "Finanças envia os últimos 24 meses da empresa: a DRE por produto, o imposto sobre o lucro e o caixa no fim de cada mês.",
+      "template": "Baixar o modelo (.xlsx)",
+      "choose": "Enviar a planilha preenchida",
+      "reading": "Lendo o arquivo…",
+      "last": "{{file}}, enviado por {{name}} em {{date}}: {{count}} valores, de {{from}} a {{to}}.",
+      "none": "Ainda não há demonstrações. Baixe o modelo, preencha e envie.",
+      "whoUploads": "Finanças (ou o Head de Produto) envia as demonstrações."
+    },
+    "checks": {
+      "title": "Verificações",
+      "sub": "Calculadas pelo app a partir do arquivo como foi enviado.",
+      "ok": "Todo mês tem todas as linhas, e nada parece fora do lugar.",
+      "count": "Meses para olhar: {{count}}",
+      "missing": "{{month}} · {{product}}: falta {{line}}.",
+      "negative": "{{month}} · {{product}}: {{line}} está negativo ({{cell}}).",
+      "taxOutlier": "{{month}} · {{product}}: os impostos sobre a receita são {{rate}} da receita bruta, contra {{typical}} de costume. Lançados duas vezes?",
+      "cells": "Células: {{cells}}"
+    },
+    "profile": {
+      "title": "O perfil financeiro da empresa",
+      "sub": "O que as demonstrações dizem sobre os números que os casos tiram da empresa, de {{from}} a {{to}}. Cada um aponta para suas células.",
+      "line": "Número",
+      "company": "Das demonstrações",
+      "standard": "Modelo padrão",
+      "from": "Lido de",
+      "revenueTaxRate": "{{product}} · imposto sobre a receita",
+      "fixedCosts": "{{product}} · custos fixos por mês",
+      "incomeTax": "Empresa · imposto sobre o lucro",
+      "cells": "{{first}} e mais {{count}}",
+      "none": "—",
+      "sign": "Aprovar o perfil",
+      "signHelp": "Ao aprovar, você se torna o dono do perfil. Os casos passam a usar estes números no lugar do modelo padrão.",
+      "financeSigns": "Alguém de Finanças aprova o perfil.",
+      "signed": "Aprovado por {{name}} em {{date}}. Os casos o usam."
+    },
+    "replay": {
+      "title": "Conciliação",
+      "sub": "O motor refaz a receita bruta de cada mês a partir dos números do próprio produto (clientes médios × (saldo × rendimento retido + gasto no cartão × intercâmbio)) e compara com as demonstrações. Até 2% de diferença é conciliado.",
+      "month": "Mês",
+      "reported": "Demonstrações",
+      "replayed": "Refeito",
+      "difference": "Diferença",
+      "status": "Situação",
+      "match": "Conciliado",
+      "differs": "Diverge",
+      "none": "Não há números do produto nestes meses para refazer.",
+      "recorded": "Ainda não há números de drivers para este produto: a receita registrada é comparada com as demonstrações, o que só mostra que os dois registros batem."
+    },
+    "table": {
+      "title": "DRE, últimos 12 meses",
+      "line": "Linha"
+    },
+    "company": "Empresa"
+  },
+  "runway": {
+    "title": "Queima de caixa e runway",
+    "cash": "Caixa no fim de {{month}}",
+    "burn": "Queima líquida de caixa por mês",
+    "runway": "Runway",
+    "months": "{{months}} meses",
+    "until": "Neste ritmo, o caixa dura até {{month}}.",
+    "formula": "Queima: a queda média do caixa por mês nos últimos 3 meses ({{from}} a {{to}}). Runway: caixa ÷ queima. Calculado pelo modelo a partir das demonstrações enviadas por Finanças.",
+    "noBurn": "O caixa não caiu nos últimos 3 meses: sem queima, sem limite de runway.",
+    "noStatements": "Envie as demonstrações da empresa em Demonstrações financeiras para ver o consumo e o runway.",
+    "actual": "Caixa",
+    "projected": "Projetado neste ritmo",
+    "notSigned": "Do envio mais recente, ainda não aprovado por Finanças."
   }
 }
