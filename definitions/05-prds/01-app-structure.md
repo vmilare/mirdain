@@ -442,3 +442,8 @@ Before that, "not modeled yet".
   (decision log, 2026-11-18): Company, Products and Features as a tree in
   the sidebar; unbuilt subtabs show what they will hold. Features got their
   own tab, with All features, New feature and an Implementation board.
+- 2026-12-04: Features › All features in two blocks, In analysis and
+  Analyzed, each grouped by product (decision log, 2026-12-04). Features ›
+  Hypothetical and Features › Goals removed.
+- 2026-12-04: Products › Existing and Hypothetical became All products,
+  like Features (decision log, 2026-12-04).

@@ -32,6 +32,10 @@ assumptions in the model (how many use the chatbot, how many stay).
   **AI chatbot in the app** that answers questions but can't make
   transactions.
 - **Stage:** scale-up, funded, with a CFO, a Head of Product and several PMs.
+- **Financials (2026-12-04):** about R$ 915M of net revenue a year, growing
+  about 21%, losses narrowing toward EBITDA break-even, a R$ 350M Series C
+  in May 2025, R$ 8.2M a month of net burn and 32 months of runway. The
+  past statements are in `engineering/codebase/demo/taruma-statements.ts`.
 
 ## The initiative
 

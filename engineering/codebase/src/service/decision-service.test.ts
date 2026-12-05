@@ -20,7 +20,7 @@ const PIX: string = "pix-through-the-chatbot";
 const CASE: string = "taruma-pix-chatbot";
 const TODAY: string = "2026-11-20";
 const ANA: User = { id: "ana-souza", name: "Ana Souza", role: "pm", addedOn: "2026-10-20", addedBy: "Carla Mendes", removedOn: null, removedBy: null };
-const ANSWERED: BriefQuestion[] = ["customer", "need", "value", "ask", "justification"];
+const ANSWERED: BriefQuestion[] = ["customer", "need", "value", "ask"];
 
 let folder: string;
 let database: DatabaseSync;
@@ -82,8 +82,7 @@ describe("the decision record", (): void => {
   it("holds each step's own choices, the moves forward, and a reopening with its reason", (): void => {
     walkTheJourney();
 
-    // The company's bar is inherited, not decided here (decision log, 2026-11-30).
-    expect(kindsIn("brief", false)).toEqual(["targets", "answer", "answer", "answer", "answer", "answer"]);
+    expect(kindsIn("brief", false)).toEqual(["targets", "answer", "answer", "answer", "answer"]);
     expect(kindsIn("brief", true)).toEqual(["proposed", "continued", "reopened"]);
     expect(kindsIn("lever-map", false)).toEqual(["suggestion", "suggestion"]);
     expect(kindsIn("lever-map", true)).toEqual(["continued"]);

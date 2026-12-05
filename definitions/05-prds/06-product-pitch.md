@@ -211,3 +211,15 @@ open decision on formulas.
   closing beat and points to Track without demoing it.
 - 2026-11-12: R9 added, the valuation effect (DCF and EV/Sales; decision
   log, 2026-11-12).
+- 2026-12-04: the company forecast (decision log, 2026-12-04). After the
+  pitch, the PM or the Head of Product adds the feature to the forecast
+  with a frozen version, or takes it out; only features in the forecast
+  can be switched on in Company projections.
+- 2026-12-04: R4 built as a "Company P&L lines" sheet in the workbook:
+  the case on its product's own lines (the revenue and cost lines the
+  product team chose, by name), years 1 to 3 per scenario, by the same
+  rules as Company projections (net revenue grossed up at the product's
+  statement rate, costs before the tax on profit), so the workbook and the
+  projections agree. Yearly, not monthly: the monthly P&L is already the
+  "Monthly P&L" sheet. The landing is today's choice, not frozen with the
+  version.

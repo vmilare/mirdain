@@ -54,6 +54,31 @@ export function formatMoneyCompact(text: string, language: Language): string {
   return format(text, language, { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 });
 }
 
+// Statements in thousands of reais, the way FP&A and data terminals show
+// them: "1234567.89" → "1,235". The point moves three places in the text
+// itself, so the amount stays exact until Intl rounds it.
+export function formatThousands(text: string, language: Language): string {
+  return format(shiftPoint(text, 3), language, { maximumFractionDigits: 0 });
+}
+
+// "1234567.89", 3 → "1234.56789"; "-12.5", 3 → "-0.0125".
+function shiftPoint(text: string, places: number): string {
+  const negative: boolean = text.startsWith("-");
+  const magnitude: string = negative ? text.slice(1) : text;
+  if (!/^\d+(\.\d+)?$/.test(magnitude)) {
+    return text;
+  }
+  const [whole, fraction] = magnitude.split(".");
+  const digits: string = (whole ?? "").padStart(places + 1, "0");
+  const shifted: string = `${digits.slice(0, digits.length - places)}.${digits.slice(digits.length - places)}${fraction ?? ""}`;
+  return negative ? `-${shifted}` : shifted;
+}
+
+// "0.29167" → "29.2%": for ratios read at a glance (margins, growth).
+export function formatPercentShort(text: string, language: Language): string {
+  return format(text, language, { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+}
+
 export function formatPercent(text: string, language: Language): string {
   return format(text, language, { style: "percent", maximumFractionDigits: 3 });
 }

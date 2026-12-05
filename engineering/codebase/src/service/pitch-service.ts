@@ -1,5 +1,6 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { IsoDate } from "../domain/assumption.ts";
+import type { PaybackTarget } from "../domain/company-goals.ts";
 import type { BriefQuestion } from "../domain/brief.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import type { Initiative } from "../domain/initiative.ts";
@@ -14,6 +15,8 @@ import { listInsights, listSuggestions } from "../storage/suggestions.ts";
 import { getBrief } from "./brief-service.ts";
 import type { Brief } from "../domain/brief.ts";
 import { requireInitiative } from "./case-service.ts";
+import { getFeatureGoals, requireGoalsReviewed } from "./company-goals-service.ts";
+import type { FeatureGoals } from "./company-goals-service.ts";
 import { ConflictError } from "./errors.ts";
 import { getMissing } from "./missing-service.ts";
 import { getFeature } from "./portfolio-service.ts";
@@ -63,6 +66,9 @@ export interface PitchContent {
   results: SizingResults | null;
   evidence: PitchEvidence[];
   considered: PitchConsidered;
+  // What the feature does to each of the company's goals, with the PM's
+  // reviews (founder, 2026-12-04). Missing from versions frozen before.
+  goals: FeatureGoals;
   builtOn: IsoDate;
 }
 
@@ -91,6 +97,7 @@ export function freezePitch(database: DatabaseSync, featureId: string, by: User,
   if (content.results === null) {
     throw new ConflictError("The case can't run yet: finish value sizing before freezing the pitch");
   }
+  requireGoalsReviewed(database, featureId);
   const earlier: StoredPitchVersion[] = readPitchVersions(database, featureId);
   appendPitchVersion(database, featureId, { version: earlier.length + 1, content: JSON.stringify(content), frozenOn: today, frozenBy: by.name });
   return getPitch(database, featureId, today);
@@ -130,6 +137,7 @@ function buildPitch(database: DatabaseSync, featureId: string, today: IsoDate): 
     results: canRun(sizing) ? runSizing(database, featureId) : null,
     evidence: evidenceOf(listSuggestions(database, initiative.id, "accepted")),
     considered: consideredOf(database, featureId, initiative.id),
+    goals: getFeatureGoals(database, featureId),
     builtOn: today,
   };
 }
@@ -154,7 +162,6 @@ function briefAnswers(brief: Brief): Record<BriefQuestion, string | null> {
     value: answers.value ?? null,
     ask: answers.ask ?? null,
     change: answers.change ?? null,
-    justification: answers.justification ?? null,
   };
 }
 
@@ -213,10 +220,24 @@ function isGap(item: MissingItem): item is GapItem {
 function frozenVersions(database: DatabaseSync, featureId: string): PitchVersion[] {
   const versions: PitchVersion[] = [];
   for (const stored of readPitchVersions(database, featureId)) {
-    const content: Wire<PitchContent> = JSON.parse(stored.content);
+    const content: Wire<PitchContent> = withPaybackTarget(JSON.parse(stored.content));
     versions.push({ version: stored.version, frozenOn: stored.frozenOn, frozenBy: stored.frozenBy, content: content });
   }
   return versions;
+}
+
+// Versions frozen before 2026-12-04 kept the bar's month as
+// `targetPaybackMonth`; read it as a target with no goal behind it.
+function withPaybackTarget(content: Wire<PitchContent>): Wire<PitchContent> {
+  const old: { targetPaybackMonth?: number } = content.sizing as { targetPaybackMonth?: number };
+  if (content.sizing.paybackTarget === undefined && old.targetPaybackMonth !== undefined) {
+    const target: Wire<PaybackTarget> = { month: old.targetPaybackMonth, goal: null };
+    content.sizing.paybackTarget = target;
+    if (content.results !== null) {
+      content.results.paybackTarget = target;
+    }
+  }
+  return content;
 }
 
 // For the Excel sheet and the page: a driver's or a cost's view, as JSON.

@@ -19,8 +19,8 @@ function databaseWithPix(): DatabaseSync {
 }
 
 describe("the questions", (): void => {
-  it("are four core answers, then the optional change and justification, in the screen's order", (): void => {
-    expect(BRIEF_QUESTIONS).toEqual(["customer", "need", "value", "ask", "change", "justification"]);
+  it("are four core answers, then the optional change, in the screen's order", (): void => {
+    expect(BRIEF_QUESTIONS).toEqual(["customer", "need", "value", "ask", "change"]);
     const core: BriefQuestion[] = BRIEF_QUESTIONS.filter((question: BriefQuestion): boolean => QUESTION_PARTS[question] === "core");
     expect(core).toEqual(["customer", "need", "value", "ask"]);
   });
@@ -32,6 +32,14 @@ describe("a brief", (): void => {
     for (const question of BRIEF_QUESTIONS) {
       expect(brief.answers[question]).toEqual({ current: null, history: [] });
     }
+  });
+
+  it("leaves out an old justification, which went with the bar (2026-12-04)", (): void => {
+    const database: DatabaseSync = databaseWithPix();
+    database
+      .prepare("INSERT INTO brief_answers (feature_id, question, text, changed_on, changed_by) VALUES (?, ?, ?, ?, ?)")
+      .run("pix", "justification", "It keeps our most active users", "2026-11-20", "Ana Souza");
+    expect(getBrief(database, "pix").answers.need).toEqual({ current: null, history: [] });
   });
 
   it("saves a trimmed answer, signed and dated", (): void => {

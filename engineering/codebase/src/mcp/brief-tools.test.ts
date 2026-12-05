@@ -8,7 +8,6 @@ import type { User } from "../domain/portfolio.ts";
 import { addAttachment } from "../service/attachment-service.ts";
 import { acceptSuggestion, listInbox } from "../service/inbox-service.ts";
 import type { Suggestion } from "../domain/suggestion.ts";
-import { setCompanyBar } from "../service/bar-service.ts";
 import { saveBriefAnswer } from "../service/brief-service.ts";
 import { addFeature, addProduct } from "../service/portfolio-service.ts";
 import { openDatabase } from "../storage/database.ts";
@@ -44,9 +43,8 @@ function attach(kind: "screen" | "research", fileName: string, title: string, da
 }
 
 describe("get_brief", (): void => {
-  it("gives Claude the answers, the bar in force and the visible files", async (): Promise<void> => {
+  it("gives Claude the answers, the month the case must pay back by and the visible files", async (): Promise<void> => {
     saveBriefAnswer(database, "pix", "need", "Six taps to send a Pix", ANA, TODAY);
-    setCompanyBar(database, 12, RAFAEL, TODAY);
     const screen: Attachment = attach("screen", "draft.png", "The assistant drafts the Pix", PNG);
 
     const result: CallToolResult = await callTool("get_brief", { featureId: "pix" });
@@ -62,7 +60,7 @@ describe("get_brief", (): void => {
         theAsk: { part: "core", text: null },
         theChange: { part: "optional", text: null },
       },
-      bar: { paybackMonths: 12, source: "company", setBy: "Rafael Costa" },
+      paybackTarget: { month: 36, mainGoal: null },
       attachments: [{ id: screen.id, kind: "screen", title: "The assistant drafts the Pix", mediaType: "image/png" }],
       stillMissing: {
         open: ["No metric picked for the feature to improve", "Unanswered: targetCustomer", "Unanswered: valueProposition", "Unanswered: theAsk"],

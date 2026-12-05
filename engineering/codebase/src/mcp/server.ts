@@ -15,6 +15,8 @@ import { getPortfolio } from "../service/portfolio-service.ts";
 import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
 import { registerBriefTools } from "./brief-tools.ts";
+import { registerGoalTools } from "./goal-tools.ts";
+import { registerCompanyTools } from "./company-tools.ts";
 import { registerJourneyTools } from "./journey-tools.ts";
 import { registerLeverTools } from "./lever-tools.ts";
 import { registerSizingTools } from "./sizing-tools.ts";
@@ -251,6 +253,8 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
   registerSizingTools(server, database, today);
   // PRD 05: where the feature is on its journey, and which tools fit.
   registerJourneyTools(server, database);
+  registerGoalTools(server, database, today);
+  registerCompanyTools(server, database);
 
   return server;
 }
@@ -407,9 +411,9 @@ function resultsSummary(database: DatabaseSync, caseId: string): unknown {
   return {
     note: "Computed by the deterministic model from accepted assumptions only. Amounts in BRL. Quote, don't recompute.",
     scenarios: scenarios,
-    // The month the case must pay back by: the feature's bar in force
-    // (PRD 03, R10), or the case's own target.
-    paybackBarMonth: results.targetPaybackMonth,
+    // The month the case must pay back by: the main goal's month for a
+    // feature's case, or the case's own target (payback-target-service.ts).
+    paybackTarget: results.paybackTarget,
     breakEvenForBaseScenario: results.breakEven,
   };
 }

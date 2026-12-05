@@ -1,23 +1,39 @@
 # PRD 02: Company setup
 
-> **Partly built ahead of review (2026-12-02; founder: "build everything
-> you can, I will revise afterwards").** Built: the past statements as one
-> sheet (income statement split by product, tax on profit, cash at month
-> end), with a template to download (R3, partly); the checks: missing
-> lines, negatives, a month whose tax on revenue strays from the usual
-> rate, which flags the fictional file's planted month (R5, partly); the
-> profile with each figure's cells: tax on revenue and fixed costs per
-> product, tax on profit (R4, computed by the app, not proposed by an
-> agent); the replay of each month's revenue from the product's drivers
-> (R6, revenue only); Finance's sign-off, after which the cases use the
-> profile (R7); the statements on screen (R10, income statement only);
-> cash burn and runway with its projection and formula (R11, burn from
-> cash at month end). Not built: registration (R1), strategic goals (R2;
-> the bar exists), the balance sheet and cash flow statement and their
-> ties (R3, R5), the agent's part (R4, R9), profile updates (R8), pro
-> forma (R12), goal management (R13), export (R14).
+> **Partly built ahead of review (2026-12-02; Company tabs redesigned
+> 2026-12-03).** Built: the past statements as three sheets (income
+> statement split by product, balance sheet, cash flow), with a template
+> to download (R3); the checks: missing lines, negatives, a month whose
+> tax on revenue strays from the usual rate (the fictional file's planted
+> month), a balance sheet that doesn't balance, a cash flow that doesn't
+> tie to cash (R5); the profile with each figure's cells (R4, computed by
+> the app, not proposed by an agent); the replay of each month's revenue
+> (R6, revenue only); Finance's sign-off (R7); the registration details
+> on the Overview, as demo data (R1, read-only); the three statements on
+> screen by month, quarter, LTM or year, split by product (R10); cash burn
+> and runway from the cash flow statement, with gross burn and the bridge
+> from net income (R11); the pro forma, 36 months, revenue as the anchor,
+> with each feature's case switched off or on in a scenario (R12); the
+> company's valuation on it, with and without the features. Company's
+> tabs (decision log, 2026-12-03): Overview, Financial statements (the
+> three on one page), Company projections (pro forma statements, cash burn
+> and runway, valuation, and the goals followed on it), Company setup
+> (five steps: upload, checks, what the cases take from the company,
+> sign, the company's goals). Users moved to Settings; the
+> Goals tab went on 2026-12-04. The company's goals (R2 as revised and
+> R13, 2026-12-04): the Head of Product writes them in plain words, the
+> analyst proposes at most three checkable goals, Finance accepts them,
+> picks the main one and retires them, with every decision kept; each is
+> checked on the pro forma, and each product and feature shows pro or
+> against; a feature against a goal needs its PM's review before its
+> pitch is frozen.
+> Not built: an editable registration form (R1 is read-only demo data),
+> the agent's part of the profile (R4, R9), profile updates (R8), adding
+> products to the pro forma (R12), exporting the statements (R14 in
+> part). Built on 2026-12-04: the pro forma's export (R14), as on screen,
+> with the features switched on.
 
-- **Status:** partly built ahead of review (2026-12-02)
+- **Status:** partly built ahead of review (2026-12-02); Company tabs redesigned (2026-12-03)
 - **Feature:** F28 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 0 setup
@@ -181,7 +197,7 @@ standard templates stay the engine.
 | # | Requirement | Priority | Done when |
 |---|---|---|---|
 | R1 | A registration form: name, employees, sector, products and offerings with standard pricing | must | Tarumã's registration can be filled and edited, and shows in My Company |
-| R2 | Company goals: up to 3 strategic goals from a list (decision log, 2026-11-12), one marked as the main directive, each with its source (investor agreement, board); plus the financial bar (payback, budget) | must | Tarumã's main goal shows in My Company and every case knows it |
+| R2 | Company goals (revised 2026-12-04): the Head of Product writes in plain words what the company intends for the next few years; the analyst translates it into at most 3 goals the model can check (a measure, at least or at most, a value, and a month or "every month"), quoting the words each comes from; Finance accepts each one and marks the main one. Each goal is checked on the pro forma; each product and feature shows pro or against; a feature against a goal needs its PM's review before its pitch is frozen. The financial bar was removed on 2026-12-04: a feature's case pays back by the main goal's month | must | Tarumã's goals are checked on the pro forma, and the Pix feature shows which it works against |
 | R3 | Upload an .xlsx with the past 24 months: income statement, balance sheet, cash flow statement, and monthly operating figures | must | Tarumã's file uploads and the app lists the four sheets |
 | R4 | The agent proposes a profile: which drivers of the engine's library the company has, its P&L lines and its parameters; each item points to its sheet and cell | must | Each line of the proposed profile shows its cell reference |
 | R5 | The app checks the file: the balance sheet balances, the cash flow ties to the change in cash, operating figures agree with the P&L (for example customers × revenue per customer); the agent flags months that don't | must | The fictional file's planted issue (one month that doesn't tie) is flagged |
@@ -262,3 +278,35 @@ standard templates stay the engine.
 - 2026-11-17: the company's financials join this PRD (revision box at the
   top): statements split by product, cash burn and runway, pro forma,
   goal management, export (R10 to R14).
+- 2026-12-03: Company tabs redesigned after the founder's review, laid out
+  like a data terminal's company page: an Overview (corporate data,
+  officers, financial highlights, product mix, recent activity), the
+  three statements (R3, R10), burn from the cash flow (R11), the pro
+  forma with features switched on or off (R12) and a Valuation tab
+  (decision log, 2026-12-03).
+- 2026-12-04: the demo's statements reworked into a funded scale-up
+  narrowing its losses (capex 6% of net revenue, a Series C in May 2025,
+  R$ 8.2M a month of net burn, 32 months of runway). With no profit to
+  tax, the profile keeps the standard tax rate and the pro forma uses it
+  too (decision log, 2026-12-04).
+- 2026-12-04: R2 revised and built with R13 (decision log, 2026-12-04):
+  goals written in plain words, translated by the analyst into at most
+  three checkable goals, accepted by Finance; checked on the pro forma,
+  products and features pro or against, the PM's review before freezing
+  a pitch that works against one. Company setup gains a fifth step.
+- 2026-12-04: Company › Goals removed (decision log, 2026-12-04). The bar
+  moved into setup's goals step; the products and features table moved
+  into Company projections, under the goals; old links open Company
+  projections. Features › Goals (a placeholder) removed too.
+- 2026-12-04: the bar removed (decision log, 2026-12-04). The goals are the
+  only targets; a feature's case pays back by the main goal's month.
+- 2026-12-04: Finance's queue of proposed P&L lines in company setup; an
+  accepted line joins the statements template under its product, and the
+  pro forma projects it at its share of its type; features land on their
+  product's lines (decision log, 2026-12-04).
+- 2026-12-04: R14 built for the pro forma: "Download for Excel" on
+  Company projections writes the three statements and each product's lines
+  for the period and the features switched on, values as the model
+  computed them. The statements' own export stays open. The demo's
+  fallback now uploads the statements as Carla ahead, so a failed upload
+  leaves only her signature to show.

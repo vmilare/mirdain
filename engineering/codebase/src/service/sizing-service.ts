@@ -31,7 +31,8 @@ import {
   readRollouts,
 } from "../storage/sizing.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
-import { paybackTargetForCase } from "./bar-service.ts";
+import type { PaybackTarget } from "../domain/company-goals.ts";
+import { paybackTargetFor } from "./payback-target-service.ts";
 import { requireInitiative } from "./case-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { getLeverMap, todaysInputs } from "./lever-map-service.ts";
@@ -109,7 +110,9 @@ export type SizingGap =
 export interface SizingView {
   featureId: string;
   horizonMonths: number;
-  targetPaybackMonth: number;
+  // The month the case must pay back by: the main goal's month, or the
+  // case's last (payback-target-service.ts).
+  paybackTarget: PaybackTarget;
   rollout: RolloutRecord | null;
   rolloutHistory: RolloutRecord[];
   drivers: DriverSizingView[];
@@ -121,11 +124,14 @@ export interface SizingView {
   // same case while the PM types (live what-if, R5); null when the
   // product's levers aren't all there.
   product: ProductInputs | null;
+  // A product not sold yet (PRD 08, R2): the case runs from a zero
+  // baseline, and "today's values" are its launch plan.
+  fromZero: boolean;
 }
 
 export interface SizingResults {
   scenarios: Record<ScenarioName, FeatureOutcome>;
-  targetPaybackMonth: number;
+  paybackTarget: PaybackTarget;
   valuation: CompanyValuation | null;
 }
 
@@ -135,12 +141,13 @@ interface Loaded {
   initiative: Initiative;
   map: LeverMap;
   today: ProductInputs | null;
+  fromZero: boolean;
   rollout: RolloutRecord | null;
   rolloutHistory: RolloutRecord[];
   goals: Map<LeverId, DriverGoalRecord>;
   costs: CostLineRecord[];
   values: FactorValuesRecord[];
-  target: number;
+  target: PaybackTarget;
   // The analyst's drafts not dismissed, oldest first.
   drafts: { id: number; payload: SizingDraftProposal }[];
 }
@@ -154,12 +161,13 @@ function load(database: DatabaseSync, featureId: string): Loaded {
     initiative: initiative,
     map: getLeverMap(database, featureId, SIZING_HORIZON_MONTHS),
     today: todaysInputs(getProductLevers(database, view.product.id)),
+    fromZero: view.product.kind === "hypothetical",
     rollout: rollouts[rollouts.length - 1] ?? null,
     rolloutHistory: rollouts.slice(0, -1),
     goals: readDriverGoals(database, featureId),
     costs: activeCosts(readCostLines(database, featureId)),
     values: readFactorValues(database, featureId),
-    target: paybackTargetForCase(database, initiative),
+    target: paybackTargetFor(database, SIZING_HORIZON_MONTHS),
     drafts: draftsOf(database, initiative.id),
   };
 }
@@ -177,7 +185,7 @@ export function getSizing(database: DatabaseSync, featureId: string): SizingView
   return {
     featureId: featureId,
     horizonMonths: SIZING_HORIZON_MONTHS,
-    targetPaybackMonth: loaded.target,
+    paybackTarget: loaded.target,
     rollout: loaded.rollout,
     rolloutHistory: loaded.rolloutHistory,
     drivers: drivers,
@@ -185,6 +193,7 @@ export function getSizing(database: DatabaseSync, featureId: string): SizingView
     missing: gapsOf(loaded, drivers),
     citable: citableEvidence(database, loaded.initiative.id),
     product: loaded.today,
+    fromZero: loaded.fromZero,
   };
 }
 
@@ -197,7 +206,7 @@ export function runSizing(database: DatabaseSync, featureId: string): SizingResu
   const valuation: CompanyValuation | null = getCompanyValuation(database).current;
   return {
     scenarios: runFeatureCase(ready.shape, ready.inputs, valuation),
-    targetPaybackMonth: loaded.target,
+    paybackTarget: loaded.target,
     valuation: valuation,
   };
 }
@@ -326,7 +335,9 @@ function gapsOf(loaded: Loaded, drivers: DriverSizingView[]): SizingGap[] {
   if (loaded.rollout === null) {
     gaps.push({ kind: "rollout" });
   }
-  if (drivers.length === 0) {
+  // A launch from zero runs on its plan: drivers are optional there
+  // (PRD 08, R2), since the plan already says what the product does.
+  if (drivers.length === 0 && !loaded.fromZero) {
     gaps.push({ kind: "no-drivers" });
   }
   for (const driver of drivers) {
@@ -411,7 +422,7 @@ function readyToRun(loaded: Loaded, partial: boolean): Ready | null {
     }
   }
   return {
-    shape: { drivers: drivers, costs: costs },
+    shape: { drivers: drivers, costs: costs, fromZero: loaded.fromZero },
     inputs: {
       product: loaded.today,
       rollout: { launchMonth: loaded.rollout.launchMonth, adoptionMonths: loaded.rollout.adoptionMonths, settleMonths: settle },
@@ -431,7 +442,7 @@ function allValued(line: CostLineRecord, values: Map<NodeId, ScenarioValues>): b
   return true;
 }
 
-// The change in this driver that pays back within the bar, with whatever
+// The change in this driver that pays back by the payback target, with whatever
 // else is already sized (FR6). Before the transition is set, the
 // behaviour is taken to settle at once, and the screen says so.
 function breakEvenOf(loaded: Loaded, driver: SizedDriver, goal: DriverGoalRecord): BreakEvenView {
@@ -459,7 +470,7 @@ function breakEvenOf(loaded: Loaded, driver: SizedDriver, goal: DriverGoalRecord
     horizonMonths: ready.inputs.horizonMonths,
   };
   try {
-    return findDriverBreakEven({ drivers: drivers, costs: ready.shape.costs }, inputs, driver.input, loaded.target, searchUpTo(loaded, driver));
+    return findDriverBreakEven({ drivers: drivers, costs: ready.shape.costs, fromZero: ready.shape.fromZero }, inputs, driver.input, loaded.target.month, searchUpTo(loaded, driver));
   } catch (error: unknown) {
     // A change that pushes a rate out of its bounds somewhere in the
     // search: no answer within reach.

@@ -53,8 +53,8 @@ export function removeUser(database: DatabaseSync, userId: string, by: User, tod
   return requireUser(database, userId);
 }
 
-// Exported because the Head of Product also sets the company's bar
-// (bar-service.ts). `action` says what was refused.
+// Exported because the Head of Product also writes the company's goals
+// (company-goals-service.ts). `action` says what was refused.
 //
 // An assertion function: `asserts user is HeadOfProductUser` tells the
 // checker that if this returns at all (it throws otherwise), `user` is a

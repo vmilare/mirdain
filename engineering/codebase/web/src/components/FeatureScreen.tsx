@@ -1,15 +1,18 @@
 import { useState } from "react";
+import type { ForecastStatus } from "../../../src/domain/forecast.ts";
 import type { JSX } from "react";
 import type { DecisionEntry, StepCheck } from "../../../src/domain/journey.ts";
 import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { ImplementationStep, User } from "../../../src/domain/portfolio.ts";
 import type { FeatureView } from "../../../src/service/portfolio-service.ts";
-import { fetchDecisions, fetchFeature, fetchStepCheck } from "../api.ts";
+import { fetchDecisions, fetchFeature, fetchStepCheck, fetchForecast } from "../api.ts";
 import { CanEditContext, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
+import { loadSelections, saveSelections, switchedOn } from "../feature-selection.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { BriefScreen } from "./BriefScreen.tsx";
+import { FeatureGoalsPanel } from "./FeatureGoalsPanel.tsx";
 import { AllDecisions, ReopenStep } from "./DecisionRecord.tsx";
 import { FinishStep, Journey } from "./Journey.tsx";
 import { ValueSizingScreen } from "./ValueSizingScreen.tsx";
@@ -42,6 +45,9 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
   const key: string = `${props.featureId}:${round}`;
   const loaded: Loaded<Wire<FeatureView>> = useLoader((): Promise<Wire<FeatureView>> => fetchFeature(props.featureId), `feature:${key}`);
   const check: Loaded<Wire<StepCheck>> = useLoader((): Promise<Wire<StepCheck>> => fetchStepCheck(props.featureId), `step:${key}`);
+  // Only a feature in the company forecast opens in Company projections.
+  const forecast: Loaded<Wire<ForecastStatus>> = useLoader((): Promise<Wire<ForecastStatus>> => fetchForecast(props.featureId), `forecast-link:${key}`);
+  const inForecast: boolean = forecast.data?.current?.included === true;
   const decisions: Loaded<Wire<DecisionEntry[]>> = useLoader(
     (): Promise<Wire<DecisionEntry[]>> => fetchDecisions(props.featureId),
     `decisions:${key}`,
@@ -104,14 +110,20 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
           <button type="button" onClick={(): void => setShowingAll(!showingAll)}>
             {showingAll ? t("journey.record.backTo", { step: t(`status.step.${shown}`) }) : t("journey.record.showAll")}
           </button>
+          {inForecast && (
+            <button type="button" onClick={(): void => openInProjections(view.feature.id, props.navigate)}>
+              {t("journey.openProjections")}
+            </button>
+          )}
         </div>
       )}
+      {!showingAll && <FeatureGoalsPanel key={key} featureId={view.feature.id} canReview={props.user.role !== "finance"} onChanged={changed} />}
       {showingAll && decisions.data !== null && <AllDecisions decisions={decisions.data} />}
       {!showingAll && (
         <>
           {isFinishedStep && <p className="notice small">{t("journey.record.lookOnly")}</p>}
           <CanEditContext.Provider value={canEditByRole && !isFinishedStep}>
-            <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} />
+            <StepScreen step={shown} view={view} user={props.user} companyName={props.companyName} onChanged={changed} navigate={props.navigate} />
           </CanEditContext.Provider>
           {!isFinishedStep && check.data !== null && check.data.step === current && (
             <FinishStep featureId={view.feature.id} check={check.data} onFinished={moved} />
@@ -123,6 +135,13 @@ export function FeatureScreen(props: FeatureScreenProps): JSX.Element {
       )}
     </div>
   );
+}
+
+// A feature in the company forecast (ForecastPanel.tsx) opens Company
+// projections with it switched on.
+function openInProjections(featureId: string, navigate: (route: Route) => void): void {
+  saveSelections(switchedOn(loadSelections(), featureId));
+  navigate({ page: "company", section: "projections" });
 }
 
 // The step the address bar asks for, unless it's past the feature's step:
@@ -140,6 +159,7 @@ interface StepScreenProps {
   user: Wire<User>;
   companyName: string | null;
   onChanged: () => void;
+  navigate: (route: Route) => void;
 }
 
 function StepScreen(props: StepScreenProps): JSX.Element {
@@ -159,7 +179,7 @@ function StepScreen(props: StepScreenProps): JSX.Element {
       return <ValueSizingScreen featureId={props.view.feature.id} user={props.user} onChanged={props.onChanged} />;
     case "pitch":
     case "approved":
-      return <PitchScreen featureId={props.view.feature.id} onChanged={props.onChanged} />;
+      return <PitchScreen featureId={props.view.feature.id} user={props.user} onChanged={props.onChanged} navigate={props.navigate} />;
   }
 }
 

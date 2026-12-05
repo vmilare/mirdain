@@ -100,7 +100,7 @@ function texts(values: Decimal[]): string[] {
 
 describe("the composed tree", (): void => {
   it("with no goal and no cost, the feature changes nothing", (): void => {
-    const result: TreeResult = run({ drivers: [], costs: [] }, inputs({}));
+    const result: TreeResult = run({ drivers: [], costs: [], fromZero: false }, inputs({}));
     for (const value of seriesOf(result, NET_IMPACT)) {
       expect(value.isZero()).toBe(true);
     }
@@ -115,7 +115,7 @@ describe("the composed tree", (): void => {
         [goalFactorNode("monthlyRetention", "effect"), same("0.005")],
       ],
     });
-    const result: TreeResult = run({ drivers: [RETENTION], costs: [] }, given);
+    const result: TreeResult = run({ drivers: [RETENTION], costs: [], fromZero: false }, given);
     const moved: ProductInputs = { ...taruma(), monthlyRetention: d("0.986") };
     for (const month of [1, 6, 12]) {
       const expected: Decimal = productNetProfit(moved, month).minus(productNetProfit(taruma(), month));
@@ -136,7 +136,7 @@ describe("the composed tree", (): void => {
       ],
       horizon: 8,
     });
-    const result: TreeResult = run({ drivers: [RETENTION], costs: [] }, given);
+    const result: TreeResult = run({ drivers: [RETENTION], costs: [], fromZero: false }, given);
     // Month 3: 0.008 × 1/2 × 1/4 = 0.001; month 4: × 1 × 2/4 = 0.004;
     // month 5: × 3/4 = 0.006; month 6 on: 0.008.
     expect(texts(seriesOf(result, withNode("monthlyRetention")))).toEqual([
@@ -152,13 +152,13 @@ describe("the composed tree", (): void => {
         [goalFactorNode("customerAcquisitionCost", "effect"), same("10")],
       ],
     });
-    const result: TreeResult = run({ drivers: [CAC], costs: [] }, given);
+    const result: TreeResult = run({ drivers: [CAC], costs: [], fromZero: false }, given);
     expect(valueIn(result, withNode("customerAcquisitionCost"), 1).toString()).toBe("48");
   });
 
   it("a monthly cost comes off before the tax on profit", (): void => {
     const given: FeatureInputs = inputs({ factors: [[costFactorNode("squad", "amount"), same("100000")]] });
-    const result: TreeResult = run({ drivers: [], costs: [SQUAD] }, given);
+    const result: TreeResult = run({ drivers: [], costs: [SQUAD], fromZero: false }, given);
     // R$ 100,000 less profit means R$ 34,000 less tax on it.
     expect(valueIn(result, NET_IMPACT, 1).toString()).toBe("-66000");
     expect(valueIn(result, NET_IMPACT, 12).toString()).toBe("-66000");
@@ -185,7 +185,7 @@ describe("the composed tree", (): void => {
       ],
       horizon: 3,
     });
-    const result: TreeResult = run({ drivers: [], costs: [perCustomer] }, given);
+    const result: TreeResult = run({ drivers: [], costs: [perCustomer], fromZero: false }, given);
     const users: Decimal[] = seriesOf(result, withNode("activeUsers"));
     const costs: string[] = texts(seriesOf(result, "feature.costs"));
     // Month 1: not launched. Month 2: half adopted. Month 3: all.
@@ -198,20 +198,20 @@ describe("the composed tree", (): void => {
     const team: CostLine = { id: "team", kind: "monthly", endsEarly: true, frame: { factors: [{ id: "amount", name: "team", unit: "brl", why: "test" }] } };
     const given: FeatureInputs = inputs({ factors: [[costFactorNode("team", "amount"), same("100")]], horizon: 6 });
     given.costMonths.set("team", { from: 2, until: 4 });
-    const result: TreeResult = run({ drivers: [], costs: [team] }, given);
+    const result: TreeResult = run({ drivers: [], costs: [team], fromZero: false }, given);
     expect(texts(seriesOf(result, "feature.costs"))).toEqual(["0", "100", "100", "100", "0", "0"]);
   });
 
   it("a one-off cost lands in its month only", (): void => {
     const oneOff: CostLine = { id: "security", kind: "one-off", endsEarly: false, frame: { factors: [{ id: "amount", name: "security", unit: "brl", why: "test" }] } };
     const given: FeatureInputs = inputs({ factors: [[costFactorNode("security", "amount"), same("500000")]], oneOff: [["security", 2]], horizon: 3 });
-    const result: TreeResult = run({ drivers: [], costs: [oneOff] }, given);
+    const result: TreeResult = run({ drivers: [], costs: [oneOff], fromZero: false }, given);
     expect(texts(seriesOf(result, "feature.costs"))).toEqual(["0", "500000", "0"]);
   });
 });
 
 describe("runFeatureCase", (): void => {
-  const shape: FeatureShape = { drivers: [RETENTION], costs: [SQUAD] };
+  const shape: FeatureShape = { drivers: [RETENTION], costs: [SQUAD], fromZero: false };
   const given: FeatureInputs = inputs({
     settle: new Map([["monthlyRetention", 0]]),
     factors: [
@@ -237,7 +237,7 @@ describe("runFeatureCase", (): void => {
 });
 
 describe("findDriverBreakEven", (): void => {
-  const shape: FeatureShape = { drivers: [RETENTION], costs: [SQUAD] };
+  const shape: FeatureShape = { drivers: [RETENTION], costs: [SQUAD], fromZero: false };
   const given: FeatureInputs = inputs({
     settle: new Map([["monthlyRetention", 0]]),
     factors: [[costFactorNode("squad", "amount"), same("400000")]],
@@ -300,5 +300,48 @@ describe("goalChange and checkAgainstBand", (): void => {
     expect(checkAgainstBand(d("0.985"), "up", band, change)).toEqual({ pessimistic: "inside", base: "inside", optimistic: "beyond" });
     const cac: ScenarioValues = { pessimistic: d("1"), base: d("5"), optimistic: d("20") };
     expect(checkAgainstBand(d("53"), "down", { low: d("40"), high: d("60") }, cac).optimistic).toBe("beyond");
+  });
+});
+
+// A new product's launch case (PRD 08, R2): nothing without it, its launch
+// plan with it.
+describe("a launch from zero", (): void => {
+  function plan(): ProductInputs {
+    return { ...taruma(), activeUsersAtStart: ZERO, newUsersPerMonth: d("20000"), fixedCostsPerMonth: d("900000") };
+  }
+
+  function launchInputs(launch: number, adoption: number): FeatureInputs {
+    return { ...inputs({ launch: launch, adoption: adoption }), product: plan() };
+  }
+
+  const LAUNCH: FeatureShape = { drivers: [], costs: [], fromZero: true };
+
+  it("launched in month 1 at full adoption, the case is the plan's own net profit, month by month", (): void => {
+    const result: TreeResult = run(LAUNCH, launchInputs(1, 0));
+    for (const month of [1, 6, 12]) {
+      expect(valueIn(result, NET_IMPACT, month).toFixed(6)).toBe(productNetProfit(plan(), month).toFixed(6));
+    }
+  });
+
+  it("is zero before launch: no customers and no fixed costs", (): void => {
+    const result: TreeResult = run(LAUNCH, launchInputs(4, 0));
+    for (const month of [1, 2, 3]) {
+      expect(valueIn(result, NET_IMPACT, month).isZero()).toBe(true);
+    }
+    expect(valueIn(result, NET_IMPACT, 4).isZero()).toBe(false);
+  });
+
+  it("ramps the plan's new customers with adoption", (): void => {
+    const result: TreeResult = run(LAUNCH, launchInputs(1, 4));
+    // Month 1 adds a quarter of the plan's new customers.
+    expect(valueIn(result, withNode("activeUsers"), 1).toFixed(0)).toBe("5000");
+    expect(valueIn(result, "without.activeUsers", 12).isZero()).toBe(true);
+  });
+
+  it("a feature on a product sold today is unchanged by the flag being off", (): void => {
+    const off: TreeResult = run({ drivers: [], costs: [], fromZero: false }, launchInputs(1, 0));
+    for (const value of seriesOf(off, NET_IMPACT)) {
+      expect(value.isZero()).toBe(true);
+    }
   });
 });

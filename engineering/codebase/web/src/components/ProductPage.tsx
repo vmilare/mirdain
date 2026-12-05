@@ -1,16 +1,21 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent, JSX } from "react";
 import type { Product } from "../../../src/domain/portfolio.ts";
+import type { AnalyzedFeature, FeatureOverview, ProductFeatures } from "../../../src/service/feature-overview-service.ts";
 import type { FeatureSummary, FeatureView, ProductSummary } from "../../../src/service/portfolio-service.ts";
-import { fetchProduct, renameProduct } from "../api.ts";
-import { formatDate } from "../format.ts";
+import { fetchFeatureOverview, fetchProduct, renameProduct } from "../api.ts";
+import { formatDate, formatMoneyCompact } from "../format.ts";
 import { messageOf, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { StepMeter } from "./Journey.tsx";
 import { MetricsSection } from "./MetricsSection.tsx";
+import { LaunchPlanPanel } from "./LaunchPlanPanel.tsx";
+import { AnalyzedCard } from "./FeaturesPage.tsx";
 import { NewFeatureForm } from "./NewFeatureForm.tsx";
+import { ProductPnlPanel } from "./ProductPnlPanel.tsx";
+import { ProductLinesPanel } from "./ProductLinesPanel.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
 export interface ProductPageProps {
@@ -50,7 +55,10 @@ export function ProductPage(props: ProductPageProps): JSX.Element {
   return (
     <div className="stack">
       <ProductHead product={summary.product} navigate={props.navigate} onRenamed={onRenamed} />
-      <MetricsSection productId={summary.product.id} picking={null} />
+      <ProductPnlPanel productId={summary.product.id} sold={summary.product.kind === "existing"} />
+      {summary.product.kind === "existing" && <MetricsSection productId={summary.product.id} picking={null} />}
+      {summary.product.kind === "hypothetical" && <LaunchPlanPanel productId={summary.product.id} onChanged={(): void => undefined} />}
+      <ProductLinesPanel productId={summary.product.id} />
       <FeatureList summary={summary} navigate={props.navigate} onAdded={onFeatureAdded} />
     </div>
   );
@@ -114,12 +122,12 @@ function ProductHead(props: ProductHeadProps): JSX.Element {
     <div className="page-head">
       <div>
         <p className="crumbs">
-          <RouteLink to={{ page: "products", section: "existing" }} navigate={props.navigate}>
+          <RouteLink to={{ page: "products", section: "all" }} navigate={props.navigate}>
             {t("nav.products")}
           </RouteLink>
           {" / "}
-          <RouteLink to={{ page: "products", section: "existing" }} navigate={props.navigate}>
-            {t("nav.section.products.existing")}
+          <RouteLink to={{ page: "products", section: "all" }} navigate={props.navigate}>
+            {t("nav.section.products.all")}
           </RouteLink>
           {" /"}
         </p>
@@ -164,8 +172,29 @@ function FeatureList(props: FeatureListProps): JSX.Element {
         <NewFeatureForm products={[props.summary.product]} onAdded={props.onAdded} onCancel={(): void => setAdding(false)} />
       )}
       {features.length === 0 && !adding && <p className="muted">{t("product.noFeatures")}</p>}
+      {features.length > 0 && <FeatureBlocks productId={props.summary.product.id} features={features} navigate={props.navigate} />}
+    </section>
+  );
+}
+
+// The product's features in two groups, as in Features › All features
+// (founder, 2026-12-04): in analysis (no pitch frozen) and analyzed (with
+// the base case and whether it's in the company forecast).
+function FeatureBlocks(props: { productId: string; features: Wire<FeatureSummary[]>; navigate: (route: Route) => void }): JSX.Element {
+  const { t, language }: Text = useText();
+  const loaded: Loaded<Wire<FeatureOverview>> = useLoader((): Promise<Wire<FeatureOverview>> => fetchFeatureOverview(), `product-features:${props.productId}:${props.features.length}`);
+  const own: Wire<ProductFeatures> | undefined = loaded.data?.products.find((item: Wire<ProductFeatures>): boolean => item.product.id === props.productId);
+  if (own === undefined) {
+    return <p className="muted">{t("app.loading")}</p>;
+  }
+  return (
+    <div className="stack-tight">
+      <h3 className="group-title">
+        {t("features.inAnalysis.title", { count: own.inAnalysis.length })}
+      </h3>
+      {own.inAnalysis.length === 0 && <p className="small muted">{t("features.inAnalysis.none")}</p>}
       <div className="features">
-        {features.map(
+        {own.inAnalysis.map(
           (item: Wire<FeatureSummary>): JSX.Element => (
             <div key={item.feature.id} className="feature">
               <div className="feature-text">
@@ -176,15 +205,34 @@ function FeatureList(props: FeatureListProps): JSX.Element {
                 </h3>
                 <div className="meta">
                   <StepMeter status={item.status} />
-                  <span>
-                    {t("product.proposedBy", { name: item.feature.createdBy, date: formatDate(item.feature.createdOn, language) })}
-                  </span>
+                  <span>{t("product.proposedBy", { name: item.feature.createdBy, date: formatDate(item.feature.createdOn, language) })}</span>
                 </div>
               </div>
             </div>
           ),
         )}
       </div>
-    </section>
+      <h3 className="group-title">
+        {t("features.analyzed.title", { count: own.analyzed.length })}
+        {own.analyzed.length > 0 && (
+          <span className="small muted">
+            {" · "}
+            {t("features.analyzed.total", {
+              count: own.analyzed.length,
+              money: formatMoneyCompact(own.analyzedNetProfit, language),
+              forecast: formatMoneyCompact(own.forecastNetProfit, language),
+            })}
+          </span>
+        )}
+      </h3>
+      {own.analyzed.length === 0 && <p className="small muted">{t("features.analyzed.none")}</p>}
+      <div className="features">
+        {own.analyzed.map(
+          (feature: Wire<AnalyzedFeature>): JSX.Element => (
+            <AnalyzedCard key={feature.feature.id} feature={feature} navigate={props.navigate} />
+          ),
+        )}
+      </div>
+    </div>
   );
 }

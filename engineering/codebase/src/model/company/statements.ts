@@ -8,19 +8,62 @@ import type { Decimal } from "../decimal.ts";
 
 // The income statement's lines, per product and month (R3).
 export type ProductLine = "grossRevenue" | "revenueTaxes" | "costToServe" | "acquisitionCost" | "fixedCosts";
-// The company's lines, per month.
-export type CompanyLine = "incomeTax" | "cashAtMonthEnd";
+// The company's lines, per month: the rest of the income statement, the
+// balance sheet at month end, and the cash flow statement (R3, 2026-12-03).
+// Costs and capex are entered as positive amounts, the way FP&A sheets
+// usually hold them; the statements show their sign.
+export type IncomeLine = "depreciation" | "incomeTax";
+export type BalanceLine = "cashAtMonthEnd" | "customerFunds" | "receivables" | "fixedAssets" | "customerBalances" | "payables" | "shareCapital" | "retainedEarnings";
+export type CashFlowLine = "workingCapitalChange" | "capex" | "equityRaised";
+export type CompanyLine = IncomeLine | BalanceLine | CashFlowLine;
 export type StatementLine = ProductLine | CompanyLine;
 
+// The three statements, each a sheet of the workbook.
+export type StatementKind = "income" | "balance" | "cashFlow";
+
 export const PRODUCT_LINES: ProductLine[] = ["grossRevenue", "revenueTaxes", "costToServe", "acquisitionCost", "fixedCosts"];
-export const COMPANY_LINES: CompanyLine[] = ["incomeTax", "cashAtMonthEnd"];
+export const INCOME_LINES: IncomeLine[] = ["depreciation", "incomeTax"];
+export const BALANCE_LINES: BalanceLine[] = ["cashAtMonthEnd", "customerFunds", "receivables", "fixedAssets", "customerBalances", "payables", "shareCapital", "retainedEarnings"];
+export const CASH_FLOW_LINES: CashFlowLine[] = ["workingCapitalChange", "capex", "equityRaised"];
+export const COMPANY_LINES: CompanyLine[] = (INCOME_LINES as CompanyLine[]).concat(BALANCE_LINES, CASH_FLOW_LINES);
+export const STATEMENT_LINES: StatementLine[] = (PRODUCT_LINES as StatementLine[]).concat(COMPANY_LINES);
+
+// Lines every month must have. The rest of the balance sheet and the cash
+// flow are checked only when the file has them at all: a company that
+// uploads just its income statement and cash still gets its profile.
+const REQUIRED_COMPANY_LINES: CompanyLine[] = ["incomeTax", "cashAtMonthEnd"];
+
+// Lines that may be negative: tax on profit (a credit), the change in
+// working capital (cash it took or freed) and retained earnings (losses).
+const SIGNED_LINES: StatementLine[] = ["incomeTax", "workingCapitalChange", "retainedEarnings"];
+
+export function statementOf(line: StatementLine): StatementKind {
+  for (const balance of BALANCE_LINES) {
+    if (balance === line) {
+      return "balance";
+    }
+  }
+  for (const cashFlow of CASH_FLOW_LINES) {
+    if (cashFlow === line) {
+      return "cashFlow";
+    }
+  }
+  return "income";
+}
 
 // One figure of the file: its month ("YYYY-MM"), its product (null for a
 // company line), its line, its value, and the cell it was read from.
+// A product's own P&L line (founder, 2026-12-04: "Interchange revenue",
+// "Credit losses") is read with its type as `line` and its id as `lineId`:
+// every calculation adds a type's rows up, so a product's own lines sit
+// inside revenue, cost to serve and so on, and the subtotals stay right.
 export interface StatementRow {
   month: string;
   productId: string | null;
   line: StatementLine;
+  // The product's own line; null for one of the five standard lines and
+  // for company lines.
+  lineId: string | null;
   value: Decimal;
   cell: string;
 }
@@ -78,7 +121,11 @@ export function profileFrom(rows: StatementRow[], productIds: string[]): Profile
       }
     }
   }
-  const incomeTax: Total = totalOf(inWindow.filter((row: StatementRow): boolean => row.productId === null), "incomeTax");
+  const companyRows: StatementRow[] = inWindow.filter((row: StatementRow): boolean => row.productId === null);
+  // Depreciation is a cost before tax too.
+  const depreciation: Total = totalOf(companyRows, "depreciation");
+  profitBeforeTax = profitBeforeTax.minus(depreciation.sum);
+  const incomeTax: Total = totalOf(companyRows, "incomeTax");
   return {
     products: products,
     incomeTaxRate: profitBeforeTax.greaterThan(ZERO) ? { value: incomeTax.sum.dividedBy(profitBeforeTax), months: months.length, cells: incomeTax.cells } : null,
@@ -92,7 +139,14 @@ export function profileFrom(rows: StatementRow[], productIds: string[]): Profile
 export type StatementIssue =
   | { kind: "missing"; month: string; productId: string | null; line: StatementLine }
   | { kind: "negative"; month: string; productId: string | null; line: StatementLine; cell: string }
-  | { kind: "tax-rate-outlier"; month: string; productId: string; rate: Decimal; typical: Decimal; cells: string[] };
+  | { kind: "tax-rate-outlier"; month: string; productId: string; rate: Decimal; typical: Decimal; cells: string[] }
+  // Assets ≠ liabilities + equity.
+  | { kind: "balance-sheet-off"; month: string; assets: Decimal; liabilitiesAndEquity: Decimal; difference: Decimal }
+  // The cash flow statement's net change ≠ the change in cash on the balance sheet.
+  | { kind: "cash-flow-tie"; month: string; fromCashFlow: Decimal; fromBalanceSheet: Decimal; difference: Decimal };
+
+// Rounding the statements may carry before a tie counts as broken: R$ 1.
+export const TIE_TOLERANCE: Decimal = decimalFromInteger(1);
 
 // How far a month's tax-on-revenue rate may stray from the product's
 // typical (median) rate before it's flagged: a quarter of it.
@@ -110,29 +164,109 @@ export function checkStatements(rows: StatementRow[], productIds: string[]): Sta
       }
     }
     for (const line of COMPANY_LINES) {
-      if (!rows.some((row: StatementRow): boolean => row.month === month && row.productId === null && row.line === line)) {
+      const expected: boolean = REQUIRED_COMPANY_LINES.includes(line) || rows.some((row: StatementRow): boolean => row.productId === null && row.line === line);
+      if (expected && !rows.some((row: StatementRow): boolean => row.month === month && row.productId === null && row.line === line)) {
         issues.push({ kind: "missing", month: month, productId: null, line: line });
       }
     }
   }
   for (const row of rows) {
-    if (row.value.lessThan(ZERO) && row.line !== "incomeTax") {
+    if (row.value.lessThan(ZERO) && !SIGNED_LINES.includes(row.line)) {
       issues.push({ kind: "negative", month: row.month, productId: row.productId, line: row.line, cell: row.cell });
     }
   }
   for (const productId of productIds) {
     pushAll(issues, taxOutliers(rows, productId, months));
   }
+  pushAll(issues, balanceSheetTies(rows, months));
+  pushAll(issues, cashFlowTies(rows, productIds, months));
   return issues;
+}
+
+// The value of a company line in a month, or null when the file lacks it.
+function companyValue(rows: StatementRow[], month: string, line: CompanyLine): Decimal | null {
+  const row: StatementRow | undefined = rows.find((item: StatementRow): boolean => item.month === month && item.productId === null && item.line === line);
+  return row === undefined ? null : row.value;
+}
+
+// Each month with a full balance sheet must balance: assets = liabilities +
+// equity, within the tolerance.
+function balanceSheetTies(rows: StatementRow[], months: string[]): StatementIssue[] {
+  const issues: StatementIssue[] = [];
+  for (const month of months) {
+    const values: (Decimal | null)[] = BALANCE_LINES.map((line: BalanceLine): Decimal | null => companyValue(rows, month, line));
+    if (values.some((value: Decimal | null): boolean => value === null)) {
+      continue;
+    }
+    const assets: Decimal = sumLines(rows, month, ["cashAtMonthEnd", "customerFunds", "receivables", "fixedAssets"]);
+    const liabilitiesAndEquity: Decimal = sumLines(rows, month, ["customerBalances", "payables", "shareCapital", "retainedEarnings"]);
+    const difference: Decimal = assets.minus(liabilitiesAndEquity);
+    if (difference.abs().greaterThan(TIE_TOLERANCE)) {
+      issues.push({ kind: "balance-sheet-off", month: month, assets: assets, liabilitiesAndEquity: liabilitiesAndEquity, difference: difference });
+    }
+  }
+  return issues;
+}
+
+// From the second month on, with a cash flow statement: net income +
+// depreciation + change in working capital − capex + equity raised must
+// equal this month's cash minus last month's.
+function cashFlowTies(rows: StatementRow[], productIds: string[], months: string[]): StatementIssue[] {
+  const issues: StatementIssue[] = [];
+  for (let index: number = 1; index < months.length; index++) {
+    const month: string = months[index] ?? "";
+    const workingCapital: Decimal | null = companyValue(rows, month, "workingCapitalChange");
+    const capex: Decimal | null = companyValue(rows, month, "capex");
+    const cash: Decimal | null = companyValue(rows, month, "cashAtMonthEnd");
+    const cashBefore: Decimal | null = companyValue(rows, months[index - 1] ?? "", "cashAtMonthEnd");
+    if (workingCapital === null || capex === null || cash === null || cashBefore === null) {
+      continue;
+    }
+    const depreciation: Decimal = companyValue(rows, month, "depreciation") ?? ZERO;
+    const equity: Decimal = companyValue(rows, month, "equityRaised") ?? ZERO;
+    const fromCashFlow: Decimal = netIncomeOf(rows, productIds, month).plus(depreciation).plus(workingCapital).minus(capex).plus(equity);
+    const fromBalanceSheet: Decimal = cash.minus(cashBefore);
+    const difference: Decimal = fromCashFlow.minus(fromBalanceSheet);
+    if (difference.abs().greaterThan(TIE_TOLERANCE)) {
+      issues.push({ kind: "cash-flow-tie", month: month, fromCashFlow: fromCashFlow, fromBalanceSheet: fromBalanceSheet, difference: difference });
+    }
+  }
+  return issues;
+}
+
+// A month's net income from the file: every product's revenue less its
+// costs, less depreciation and tax on profit.
+export function netIncomeOf(rows: StatementRow[], productIds: string[], month: string): Decimal {
+  let result: Decimal = ZERO;
+  for (const row of rows) {
+    if (row.month !== month) {
+      continue;
+    }
+    if (row.productId !== null && productIds.includes(row.productId)) {
+      result = row.line === "grossRevenue" ? result.plus(row.value) : result.minus(row.value);
+    }
+    if (row.productId === null && (row.line === "depreciation" || row.line === "incomeTax")) {
+      result = result.minus(row.value);
+    }
+  }
+  return result;
+}
+
+function sumLines(rows: StatementRow[], month: string, lines: CompanyLine[]): Decimal {
+  let sum: Decimal = ZERO;
+  for (const line of lines) {
+    sum = sum.plus(companyValue(rows, month, line) ?? ZERO);
+  }
+  return sum;
 }
 
 function taxOutliers(rows: StatementRow[], productId: string, months: string[]): StatementIssue[] {
   const rates: { month: string; rate: Decimal; cells: string[] }[] = [];
   for (const month of months) {
-    const gross: StatementRow | undefined = rows.find((row: StatementRow): boolean => row.month === month && row.productId === productId && row.line === "grossRevenue");
-    const taxes: StatementRow | undefined = rows.find((row: StatementRow): boolean => row.month === month && row.productId === productId && row.line === "revenueTaxes");
-    if (gross !== undefined && taxes !== undefined && !gross.value.isZero()) {
-      rates.push({ month: month, rate: taxes.value.dividedBy(gross.value), cells: [taxes.cell, gross.cell] });
+    const gross: Total = productMonthTotal(rows, month, productId, "grossRevenue");
+    const taxes: Total = productMonthTotal(rows, month, productId, "revenueTaxes");
+    if (gross.count > 0 && taxes.count > 0 && !gross.sum.isZero()) {
+      rates.push({ month: month, rate: taxes.sum.dividedBy(gross.sum), cells: taxes.cells.concat(gross.cells) });
     }
   }
   const typical: Decimal | null = median(rates.map((item: { rate: Decimal }): Decimal => item.rate));
@@ -169,84 +303,16 @@ export const MATCH_SHARE: Decimal = decimalFromInteger(2).dividedBy(decimalFromI
 export function replayRevenue(replayed: Map<string, Decimal>, rows: StatementRow[], productId: string): ReplayMonth[] {
   const months: ReplayMonth[] = [];
   for (const [month, value] of replayed) {
-    const reported: StatementRow | undefined = rows.find((row: StatementRow): boolean => row.month === month && row.productId === productId && row.line === "grossRevenue");
-    if (reported === undefined || reported.value.isZero()) {
+    const reported: Total = productMonthTotal(rows, month, productId, "grossRevenue");
+    if (reported.count === 0 || reported.sum.isZero()) {
       continue;
     }
-    const difference: Decimal = reported.value.minus(value);
-    const share: Decimal = difference.dividedBy(reported.value);
-    months.push({ month: month, replayed: value, reported: reported.value, difference: difference, share: share, matches: share.abs().lessThanOrEqualTo(MATCH_SHARE) });
+    const difference: Decimal = reported.sum.minus(value);
+    const share: Decimal = difference.dividedBy(reported.sum);
+    months.push({ month: month, replayed: value, reported: reported.sum, difference: difference, share: share, matches: share.abs().lessThanOrEqualTo(MATCH_SHARE) });
   }
   months.sort((a: ReplayMonth, b: ReplayMonth): number => a.month.localeCompare(b.month));
   return months;
-}
-
-// ---------- Cash burn and runway (R11) ----------
-
-export interface Runway {
-  cash: Decimal | null;
-  asOf: string | null;
-  // The average monthly fall in cash over the last 3 months; null when cash
-  // didn't fall.
-  burnPerMonth: Decimal | null;
-  // cash ÷ burn, in months; null without a burn.
-  months: Decimal | null;
-  series: { month: string; cash: Decimal }[];
-  // Cash going forward at the same burn, month by month, until it runs out
-  // (at most PROJECTION_LIMIT months); empty without a burn.
-  projection: { month: string; cash: Decimal }[];
-  // The last month with cash left; null without a burn.
-  lastMonthWithCash: string | null;
-}
-
-export const PROJECTION_LIMIT: number = 60;
-
-export const BURN_MONTHS: number = 3;
-
-export function runwayFrom(rows: StatementRow[]): Runway {
-  const series: { month: string; cash: Decimal }[] = [];
-  for (const row of rows) {
-    if (row.productId === null && row.line === "cashAtMonthEnd") {
-      series.push({ month: row.month, cash: row.value });
-    }
-  }
-  series.sort((a: { month: string }, b: { month: string }): number => a.month.localeCompare(b.month));
-  const latest: { month: string; cash: Decimal } | undefined = series[series.length - 1];
-  const before: { month: string; cash: Decimal } | undefined = series[series.length - 1 - BURN_MONTHS];
-  if (latest === undefined) {
-    return { cash: null, asOf: null, burnPerMonth: null, months: null, series: series, projection: [], lastMonthWithCash: null };
-  }
-  const noBurn: Runway = { cash: latest.cash, asOf: latest.month, burnPerMonth: null, months: null, series: series, projection: [], lastMonthWithCash: null };
-  if (before === undefined) {
-    return noBurn;
-  }
-  const fall: Decimal = before.cash.minus(latest.cash).dividedBy(decimalFromInteger(BURN_MONTHS));
-  if (fall.lessThanOrEqualTo(ZERO)) {
-    return noBurn;
-  }
-  const projection: { month: string; cash: Decimal }[] = [];
-  let cash: Decimal = latest.cash;
-  let month: string = latest.month;
-  let lastMonthWithCash: string = latest.month;
-  for (let step: number = 0; step < PROJECTION_LIMIT && cash.greaterThan(ZERO); step++) {
-    month = nextMonth(month);
-    cash = cash.minus(fall);
-    projection.push({ month: month, cash: cash.greaterThan(ZERO) ? cash : ZERO });
-    if (cash.greaterThan(ZERO)) {
-      lastMonthWithCash = month;
-    }
-  }
-  return { cash: latest.cash, asOf: latest.month, burnPerMonth: fall, months: latest.cash.dividedBy(fall), series: series, projection: projection, lastMonthWithCash: lastMonthWithCash };
-}
-
-// "2026-12" → "2027-01".
-export function nextMonth(month: string): string {
-  const year: number = Number(month.slice(0, 4));
-  const number: number = Number(month.slice(5, 7));
-  if (number === 12) {
-    return `${year + 1}-01`;
-  }
-  return `${year}-${String(number + 1).padStart(2, "0")}`;
 }
 
 // ---------- Helpers ----------
@@ -269,6 +335,13 @@ function totalOf(rows: StatementRow[], line: StatementLine): Total {
     }
   }
   return { sum: sum, count: count, cells: cells };
+}
+
+// A product's line of one type in one month: its standard line plus the
+// product's own lines of that type.
+function productMonthTotal(rows: StatementRow[], month: string, productId: string, line: ProductLine): Total {
+  const own: StatementRow[] = rows.filter((row: StatementRow): boolean => row.month === month && row.productId === productId);
+  return totalOf(own, line);
 }
 
 export function monthsOf(rows: StatementRow[]): string[] {

@@ -36,7 +36,7 @@ function wireView(): Wire<CaseView> {
 describe("live what-if in the browser (PRD 05, R5)", (): void => {
   it("gives exactly the server's base results when nothing is dragged", (): void => {
     const server: CaseResults = runCase(database, CASE);
-    const browser: WhatIf | null = runWhatIf(wireView(), new Map(), server.targetPaybackMonth);
+    const browser: WhatIf | null = runWhatIf(wireView(), new Map(), server.paybackTarget.month);
     expect(browser?.paybackMonth).toBe(server.scenarios.base.paybackMonth);
     expect(browser?.netImpactAtHorizon.toString()).toBe(server.scenarios.base.netImpactAtHorizon.toString());
     expect(JSON.stringify(browser?.breakEven)).toBe(JSON.stringify(server.breakEven));

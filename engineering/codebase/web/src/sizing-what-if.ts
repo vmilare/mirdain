@@ -47,7 +47,7 @@ export function runSizingWhatIf(view: Wire<SizingView>, explored: SizingExplored
     costs.push(costLineOf(cost.line, view.horizonMonths));
     costMonths.set(cost.line.id, { from: cost.line.month ?? 1, until: cost.line.endMonth });
   }
-  const shape: FeatureShape = { drivers: drivers, costs: costs };
+  const shape: FeatureShape = { drivers: drivers, costs: costs, fromZero: view.fromZero };
   const inputs: FeatureInputs = {
     product: productOf(view.product),
     rollout: { launchMonth: view.rollout.launchMonth, adoptionMonths: view.rollout.adoptionMonths, settleMonths: settle },

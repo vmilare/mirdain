@@ -5,14 +5,8 @@ import type { ValuationChange } from "../src/service/valuation-service.ts";
 // The brief's demo data (PRD 03). EVERYTHING here is fictional (core
 // principle 6). The brief itself starts empty: Ana fills it live.
 
-// The company's bar, entered by Rafael (Head of Product) as the goal
-// Finance set: every feature must pay back within a year. The Pix case's
-// base scenario pays back in month 16, so it misses the bar, and Ana says
-// why it's still worth doing.
-export const DEMO_COMPANY_BAR_MONTHS: number = 12;
-
-// The company's valuation settings (PRD 05, R9), entered by Rafael beside
-// the bar. Fictional (core principle 6): a discount rate a Brazilian
+// The company's valuation settings (PRD 05, R9), entered by Rafael.
+// Fictional (core principle 6): a discount rate a Brazilian
 // scale-up might use with the Selic near 15%, and a multiple in the range of
 // listed digital banks.
 export const DEMO_VALUATION: ValuationChange = {

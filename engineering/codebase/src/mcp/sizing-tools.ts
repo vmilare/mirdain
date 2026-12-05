@@ -408,7 +408,7 @@ function valuesOf(factors: FactorValues[]): unknown[] {
 
 function compactSizing(database: DatabaseSync, view: SizingView): unknown {
   return {
-    targetPaybackMonth: view.targetPaybackMonth,
+    paybackTarget: view.paybackTarget,
     horizonMonths: view.horizonMonths,
     rollout: view.rollout === null ? null : { launchMonth: view.rollout.launchMonth, adoptionMonths: view.rollout.adoptionMonths },
     drivers: view.drivers.map(compactDriver),
@@ -482,5 +482,5 @@ function compactResults(results: SizingResults): unknown {
     const outcome: FeatureOutcome = results.scenarios[name];
     scenarios[name] = { paybackMonth: outcome.paybackMonth, netProfitChange36Months: outcome.netImpactAtHorizon, value: outcome.value };
   }
-  return { targetPaybackMonth: results.targetPaybackMonth, scenarios: scenarios };
+  return { paybackTarget: results.paybackTarget, scenarios: scenarios };
 }

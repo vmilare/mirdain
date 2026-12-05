@@ -113,7 +113,6 @@ function markOf(decision: Wire<Decision>): Mark {
     case "proposed":
     case "answer":
     case "targets":
-    case "bar":
     case "gap-closed":
     case "kept":
       return "plain";
@@ -156,13 +155,6 @@ function DecisionText(props: DecisionTextProps): JSX.Element {
           <p>{targetList(decision.metrics, t)}</p>
           {decision.earlierVersions > 0 && <p className="small muted">{t("journey.record.earlierVersions", { count: decision.earlierVersions })}</p>}
         </>
-      );
-    case "bar":
-      return (
-        <p>
-          {t("journey.record.bar", { months: decision.paybackMonths })}
-          <span className="muted"> · {t(decision.source === "company" ? "journey.record.barCompany" : "journey.record.barEstimate")}</span>
-        </p>
       );
     case "suggestion":
       return <SuggestionText status={decision.status} payload={decision.payload} t={t} language={props.language} />;

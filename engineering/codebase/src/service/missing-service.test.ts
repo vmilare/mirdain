@@ -7,7 +7,6 @@ import { tarumaBaseInputs } from "../model/fixtures/taruma.ts";
 import { openDatabase } from "../storage/database.ts";
 import { attachToProductWithFigures, databaseWithCase, TEST_INITIATIVE_ID } from "./fixtures.ts";
 import { addAttachment } from "./attachment-service.ts";
-import { setCompanyBar } from "./bar-service.ts";
 import { saveBriefAnswer, saveTargetMetrics } from "./brief-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { acceptSuggestion, proposeSuggestion, rejectSuggestion } from "./inbox-service.ts";
@@ -45,14 +44,13 @@ function databaseWithPix(): DatabaseSync {
   return database;
 }
 
-// A brief with a metric to improve, every core answer and a company bar,
-// so only gaps remain.
+// A brief with a metric to improve and every core answer, so only gaps
+// remain.
 function completeBrief(database: DatabaseSync): void {
   saveTargetMetrics(database, "pix", ["churnedUsers"], ANA, TODAY);
   for (const question of ["customer", "need", "value", "ask"] as const) {
     saveBriefAnswer(database, "pix", question, "Answered", ANA, TODAY);
   }
-  setCompanyBar(database, 12, RAFAEL, TODAY);
 }
 
 // A full case that can run (base payback in month 16), owned by a feature.
@@ -79,10 +77,10 @@ function titles(items: MissingItem[]): string[] {
 }
 
 describe("the app's own checks", (): void => {
-  it("list no metric to improve, every empty core answer and a missing bar, in the brief's order", (): void => {
+  it("list no metric to improve and every empty core answer, in the brief's order", (): void => {
     const database: DatabaseSync = databaseWithPix();
     saveBriefAnswer(database, "pix", "need", "Six taps", ANA, TODAY);
-    expect(titles(getMissing(database, "pix").items)).toEqual(["check:targets", "check:customer", "check:value", "check:ask", "check:bar"]);
+    expect(titles(getMissing(database, "pix").items)).toEqual(["check:targets", "check:customer", "check:value", "check:ask"]);
   });
 
   it("ask again for a metric when the PM clears every one", (): void => {
@@ -170,24 +168,6 @@ describe("a request for one more screen (R9)", (): void => {
     const database: DatabaseSync = databaseWithPix();
     const id: number = propose(database, RETENTION);
     expect((): MissingList => answerNotDesigned(database, "pix", id, ANA, TODAY)).toThrow(ConflictError);
-  });
-});
-
-describe("a case that misses the bar (decision log, 2026-11-18)", (): void => {
-
-
-  it("asks for the PM's justification until it's written", (): void => {
-    const database: DatabaseSync = databaseWithRunnableCase();
-    expect(titles(getMissing(database, "pix").items)).toEqual(["check:justification"]);
-
-    saveBriefAnswer(database, "pix", "justification", "Retention gains build slowly; every month after 16 adds margin.", ANA, TODAY);
-    expect(getMissing(database, "pix").items).toEqual([]);
-  });
-
-  it("asks nothing when the case meets the bar", (): void => {
-    const database: DatabaseSync = databaseWithRunnableCase();
-    setCompanyBar(database, 24, RAFAEL, "2026-11-19");
-    expect(getMissing(database, "pix").items).toEqual([]);
   });
 });
 

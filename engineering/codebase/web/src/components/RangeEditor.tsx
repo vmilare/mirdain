@@ -103,21 +103,21 @@ export function RangeEditor(props: RangeEditorProps): JSX.Element | null {
 }
 
 // Rates are typed as percentages; everything else as it's stored.
-function isRate(unit: LeverUnit): boolean {
+export function isRate(unit: LeverUnit): boolean {
   return unit === "fraction" || unit === "fraction-per-month";
 }
 
 const HUNDRED: Decimal = decimalFromString("100");
 
 // From the model's units to what the PM types: 0.985 becomes 98.5.
-function toTyped(value: string, unit: LeverUnit): string {
+export function toTyped(value: string, unit: LeverUnit): string {
   const number: Decimal = decimalFromString(value);
   return isRate(unit) ? number.times(HUNDRED).toString() : number.toString();
 }
 
 // Back to the model's units, or null when it isn't a number. A comma works
 // as the decimal mark too, as Brazilians write it.
-function fromTyped(text: string, unit: LeverUnit): string | null {
+export function fromTyped(text: string, unit: LeverUnit): string | null {
   const cleaned: string = text.trim().replace(",", ".");
   if (!/^-?\d+(\.\d+)?$/.test(cleaned)) {
     return null;

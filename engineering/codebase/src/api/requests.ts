@@ -1,11 +1,15 @@
+import type { LineProposal } from "../domain/pnl-lines.ts";
+import type { LandingChoice } from "../service/feature-landing-service.ts";
+import { PRODUCT_LINES } from "../model/company/statements.ts";
 import { z } from "zod";
+import type { LaunchPlanEntry } from "../domain/launch-plan.ts";
 import type { Confidence, EvidenceType, ScenarioValues } from "../domain/assumption.ts";
 import type { Initiative } from "../domain/initiative.ts";
 import { isLeverId } from "../domain/levers.ts";
 import type { LeverDirection, LeverId } from "../domain/levers.ts";
 import type { CostKind, Factor, Frame, SizingTarget } from "../domain/sizing.ts";
 import type { Decimal } from "../model/decimal.ts";
-import type { ImplementationStep, MetricCardName, ProductDetails, UserRole } from "../domain/portfolio.ts";
+import type { ImplementationStep, MetricCardName, ProductDetails, ProductKind, UserRole } from "../domain/portfolio.ts";
 import type { SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
 import {
   confidenceSchema,
@@ -135,6 +139,17 @@ export const productDetailsSchema: z.ZodType<ProductDetails> = z.object({
   description: z.string(),
 });
 
+// A new product (founder, 2026-12-04): sold today, or not yet (PRD 08).
+export interface NewProductRequest extends ProductDetails {
+  kind: ProductKind;
+}
+
+export const newProductSchema: z.ZodType<NewProductRequest, unknown> = z.object({
+  name: requiredTextSchema,
+  description: z.string(),
+  kind: z.enum(["existing", "hypothetical"]).default("existing"),
+});
+
 // A feature moves forward one step at a time; it goes back only by
 // reopening a step, with a reason (decision log, 2026-11-20).
 export interface MoveRequest {
@@ -166,14 +181,6 @@ export interface SaveTargetsRequest {
 }
 
 export const saveTargetsSchema: z.ZodType<SaveTargetsRequest> = z.object({ metrics: z.array(metricCardNameSchema) });
-
-// PRD 03, R10: the company's bar or a PM's estimate. The service checks the
-// range, so the message can name it.
-export interface BarMonthsRequest {
-  paybackMonths: number;
-}
-
-export const barMonthsSchema: z.ZodType<BarMonthsRequest> = z.object({ paybackMonths: z.number() });
 
 // PRD 05, R9: the company's valuation settings, decimals as text. The
 // service checks the ranges and that a source is given.
@@ -404,3 +411,43 @@ export const askAnalystSchema: z.ZodType<AskAnalystRequest> = z.object({
   question: z.string().trim().min(1, "Ask something").max(2000).nullable(),
 });
 
+
+// Company setup's goals (founder, 2026-12-04): the Head of Product's text,
+// and a PM's review of a feature that works against a goal.
+export interface GoalTextRequest {
+  text: string;
+}
+
+export const goalTextSchema: z.ZodType<GoalTextRequest> = z.object({
+  text: z.string().min(1).max(4000),
+});
+
+// A product's own P&L line (founder, 2026-12-04): the product team's
+// proposal, and Finance's note when it declines.
+export const lineProposalSchema: z.ZodType<LineProposal> = z.object({
+  name: z.string().trim().min(2).max(60),
+  category: z.enum(PRODUCT_LINES),
+  reason: z.string().trim().min(1).max(1000),
+});
+
+// One value of a new product's launch plan (PRD 08, R2).
+export const launchPlanEntrySchema: z.ZodType<LaunchPlanEntry> = z.object({
+  value: decimalTextSchema,
+  source: z.string().trim().min(3).max(500),
+  confidence: confidenceSchema,
+});
+
+// Where a feature's money lands (founder, 2026-12-04, "4B").
+export const landingSchema: z.ZodType<LandingChoice> = z.object({
+  revenueLineId: z.string().nullable(),
+  costCategory: z.enum(PRODUCT_LINES),
+  costLineId: z.string().nullable(),
+});
+
+export interface DeclineLineRequest {
+  note: string;
+}
+
+export const declineLineSchema: z.ZodType<DeclineLineRequest> = z.object({
+  note: z.string().trim().min(1).max(1000),
+});

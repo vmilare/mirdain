@@ -10,20 +10,20 @@ import { messageOf, useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { AnswerField } from "./AnswerField.tsx";
-import { BarPanel } from "./BarPanel.tsx";
 import { ChangeSection, ResearchSection } from "./BriefFiles.tsx";
 import { MetricsSection } from "./MetricsSection.tsx";
 import { MissingSection } from "./MissingSection.tsx";
 import { PanelHead } from "./PanelHead.tsx";
 
 // A feature's brief (PRD 03), the first step of its journey: the idea as it
-// was proposed, what's already known (read-only), the core answers, the bar,
-// and the optional change and research. Every answer keeps its history. The
+// was proposed, what's already known (read-only), the core answers, and
+// the optional change and research. Every answer keeps its history. The
 // idea was a step of its own until 2026-11-30 (decision log).
 
 // The core, split by the question each panel asks (founder, 2026-11-30):
-// the impact (who, what problem, why they'd choose it), then the ask, beside
-// the bar it's judged against. The change's description sits with its
+// the impact (who, what problem, why they'd choose it), then the ask. The
+// company's goals judge the case (the bar went on 2026-12-04). The change's
+// description sits with its
 // screens (BriefFiles.tsx).
 const IMPACT_QUESTIONS: BriefQuestion[] = ["customer", "need", "value"];
 
@@ -77,13 +77,6 @@ export function BriefScreen(props: BriefScreenProps): JSX.Element {
       <section className="panel stack-tight">
         <PanelHead eyebrow={t("brief.panel.ask.eyebrow")} title={t("brief.panel.ask.title")} lead={t("brief.panel.ask.lead")} />
         <AnswerField featureId={featureId} question="ask" answer={brief.answers.ask} onSaved={changed} />
-        <BarPanel
-          featureId={featureId}
-          initiativeId={props.view.feature.initiativeId}
-          justification={brief.answers.justification}
-          round={round}
-          onChanged={changed}
-        />
       </section>
       <ChangeSection featureId={featureId} description={brief.answers.change} round={round} onChanged={changed} onDescriptionSaved={changed} />
       <ResearchSection featureId={featureId} initiativeId={props.view.feature.initiativeId} user={props.user} round={round} onChanged={changed} />

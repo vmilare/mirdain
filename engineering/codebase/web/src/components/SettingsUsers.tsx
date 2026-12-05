@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ChangeEvent, FormEvent, JSX } from "react";
-import type { Company, User, UserRole } from "../../../src/domain/portfolio.ts";
+import { APP_NAME } from "../../../src/config/app.ts";
+import type { User, UserRole } from "../../../src/domain/portfolio.ts";
 import { addUser, removeUser } from "../api.ts";
 import { formatDate } from "../format.ts";
 import { messageOf, useText } from "../react-helpers.ts";
@@ -8,49 +9,28 @@ import type { State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { Avatar } from "./Avatar.tsx";
 
-export interface CompanyPageProps {
-  company: Wire<Company> | null;
+export interface SettingsUsersProps {
+  companyName: string | null;
   user: Wire<User>;
   users: Wire<User[]>;
   onUsersChanged: () => void;
 }
 
-// Company › Access (PRD 01, R6 and R15): who the company is, and who has
-// access to it. The other Company subtabs come with company setup (PRD 02).
-export function CompanyPage(props: CompanyPageProps): JSX.Element {
+// Settings › Users (PRD 01, R15; decision log 2026-12-03): who uses the app
+// and in which role. Everyone sees the list; only the Head of Product adds
+// and removes people. Until 2026-12-03 this was Company › Access.
+export function SettingsUsers(props: SettingsUsersProps): JSX.Element {
   const { t }: Text = useText();
   return (
-    <div className="stack">
+    <div className="page stack">
       <div className="page-head">
         <div>
-          <p className="crumbs">{props.company?.name ?? t("company.title")}</p>
-          <h1>{t("nav.section.company.access")}</h1>
-          {props.company === null && <p className="muted">{t("company.notSetUp")}</p>}
+          <p className="crumbs">{t("nav.settings")}</p>
+          <h1>{t("nav.section.settings.users")}</h1>
+          <p className="muted">{t("settings.usersSub", { app: APP_NAME, company: props.companyName ?? t("company.title") })}</p>
         </div>
       </div>
-      <div className="cols-even">
-        <Access user={props.user} users={props.users} onChanged={props.onUsersChanged} />
-        {props.company !== null && <About company={props.company} />}
-      </div>
-    </div>
-  );
-}
-
-interface AboutProps {
-  company: Wire<Company>;
-}
-
-function About(props: AboutProps): JSX.Element {
-  const { t }: Text = useText();
-  return (
-    <div className="panel stack-tight">
-      <h2>{t("company.about")}</h2>
-      <dl className="dl">
-        <dt>{t("company.name")}</dt>
-        <dd>{props.company.name}</dd>
-        <dt>{t("company.legalType")}</dt>
-        <dd>{props.company.legalType}</dd>
-      </dl>
+      <Access user={props.user} users={props.users} onChanged={props.onUsersChanged} />
     </div>
   );
 }

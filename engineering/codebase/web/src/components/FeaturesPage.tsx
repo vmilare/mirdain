@@ -1,31 +1,37 @@
 import type { JSX } from "react";
 import { IMPLEMENTATION_STEPS } from "../../../src/domain/portfolio.ts";
 import type { ImplementationStep, Product } from "../../../src/domain/portfolio.ts";
-import type { FeatureSummary, FeatureView, Portfolio, ProductSummary } from "../../../src/service/portfolio-service.ts";
-import { formatDate } from "../format.ts";
-import { useCanEdit, useText } from "../react-helpers.ts";
-import type { Text } from "../react-helpers.ts";
+import type { AnalyzedFeature, FeatureOverview, ProductFeatures } from "../../../src/service/feature-overview-service.ts";
+import type { FeatureSummary, FeatureView, Portfolio } from "../../../src/service/portfolio-service.ts";
+import { fetchFeatureOverview } from "../api.ts";
+import { formatDate, formatMoneyCompact } from "../format.ts";
+import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
+import type { Loaded, Text } from "../react-helpers.ts";
 import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { StepMeter } from "./Journey.tsx";
 import { NewFeatureForm } from "./NewFeatureForm.tsx";
 import { RouteLink } from "./RouteLink.tsx";
 
-// The Features tab (decision log, 2026-11-17): every feature, a new one,
-// and where each is between idea and the CFO's approval.
+// The Features tab (decision log, 2026-11-17): every feature (in analysis
+// and analyzed, 2026-12-04), a new one, and where each is between idea and
+// the CFO's approval.
 
 export interface FeaturesPageProps {
   portfolio: Wire<Portfolio>;
   navigate: (route: Route) => void;
 }
 
-// Features › All features: grouped by the product each belongs to.
+// Features › All features, in two blocks (founder, 2026-12-04), each
+// grouped by product: in analysis (no pitch frozen yet) and analyzed (a
+// pitch version frozen, with its base case and whether it's in the
+// company forecast). Per product, the model's totals of the analyzed
+// features' base cases.
 export function AllFeatures(props: FeaturesPageProps): JSX.Element {
-  const { t, language }: Text = useText();
+  const { t }: Text = useText();
   const canEdit: boolean = useCanEdit();
-  const withFeatures: Wire<ProductSummary[]> = props.portfolio.products.filter(
-    (summary: Wire<ProductSummary>): boolean => summary.features.length > 0,
-  );
+  const featureCount: number = countFeatures(props.portfolio);
+  const loaded: Loaded<Wire<FeatureOverview>> = useLoader((): Promise<Wire<FeatureOverview>> => fetchFeatureOverview(), `feature-overview:${featureCount}`);
 
   return (
     <div className="stack">
@@ -40,40 +46,171 @@ export function AllFeatures(props: FeaturesPageProps): JSX.Element {
           </button>
         )}
       </div>
-      {withFeatures.length === 0 && <p className="muted">{t("features.none")}</p>}
-      {withFeatures.map(
-        (summary: Wire<ProductSummary>): JSX.Element => (
-          <section key={summary.product.id} className="stack-tight">
-            <h2 className="group-title">
-              <RouteLink to={{ page: "product", productId: summary.product.id }} navigate={props.navigate}>
-                {summary.product.name}
-              </RouteLink>
-            </h2>
+      {loaded.error !== null && <p className="error">{t("app.error", { message: loaded.error })}</p>}
+      {featureCount === 0 && <p className="muted">{t("features.none")}</p>}
+      {featureCount > 0 && loaded.data !== null && (
+        <>
+          <InAnalysisBlock overview={loaded.data} navigate={props.navigate} />
+          <AnalyzedBlock overview={loaded.data} navigate={props.navigate} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function countFeatures(portfolio: Wire<Portfolio>): number {
+  let count: number = 0;
+  for (const summary of portfolio.products) {
+    count += summary.features.length;
+  }
+  return count;
+}
+
+interface BlockProps {
+  overview: Wire<FeatureOverview>;
+  navigate: (route: Route) => void;
+}
+
+// Still on their journey; their numbers can still change.
+function InAnalysisBlock(props: BlockProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const products: Wire<ProductFeatures>[] = props.overview.products.filter((item: Wire<ProductFeatures>): boolean => item.inAnalysis.length > 0);
+  let count: number = 0;
+  for (const item of products) {
+    count += item.inAnalysis.length;
+  }
+  return (
+    <section className="panel stack-tight features-block">
+      <div>
+        <h2>{t("features.inAnalysis.title", { count: count })}</h2>
+        <p className="small muted">{t("features.inAnalysis.sub")}</p>
+      </div>
+      {products.length === 0 && <p className="small muted">{t("features.inAnalysis.none")}</p>}
+      {products.map(
+        (item: Wire<ProductFeatures>): JSX.Element => (
+          <div key={item.product.id} className="stack-tight">
+            <ProductHeading product={item.product} navigate={props.navigate} detail={t("features.inAnalysis.count", { count: item.inAnalysis.length })} />
             <div className="features">
-              {summary.features.map(
-                (item: Wire<FeatureSummary>): JSX.Element => (
-                  <div key={item.feature.id} className="feature">
+              {item.inAnalysis.map(
+                (summary: Wire<FeatureSummary>): JSX.Element => (
+                  <div key={summary.feature.id} className="feature">
                     <div className="feature-text">
                       <h3>
-                        <RouteLink to={{ page: "feature", featureId: item.feature.id, step: null }} navigate={props.navigate}>
-                          {item.feature.name}
+                        <RouteLink to={{ page: "feature", featureId: summary.feature.id, step: null }} navigate={props.navigate}>
+                          {summary.feature.name}
                         </RouteLink>
                       </h3>
                       <div className="meta">
-                        <StepMeter status={item.status} />
-                        <span>
-                          {t("product.proposedBy", { name: item.feature.createdBy, date: formatDate(item.feature.createdOn, language) })}
-                        </span>
+                        <StepMeter status={summary.status} />
+                        <span>{t("product.proposedBy", { name: summary.feature.createdBy, date: formatDate(summary.feature.createdOn, language) })}</span>
                       </div>
                     </div>
                   </div>
                 ),
               )}
             </div>
-          </section>
+          </div>
         ),
       )}
+    </section>
+  );
+}
+
+// A pitch version is frozen: the case is settled, and it can join the
+// company forecast from the end of its pitch.
+function AnalyzedBlock(props: BlockProps): JSX.Element {
+  const { t, language }: Text = useText();
+  const products: Wire<ProductFeatures>[] = props.overview.products.filter((item: Wire<ProductFeatures>): boolean => item.analyzed.length > 0);
+  let count: number = 0;
+  for (const item of products) {
+    count += item.analyzed.length;
+  }
+  return (
+    <section className="panel stack-tight features-block">
+      <div>
+        <h2>{t("features.analyzed.title", { count: count })}</h2>
+        <p className="small muted">{t("features.analyzed.sub")}</p>
+      </div>
+      {products.length === 0 && <p className="small muted">{t("features.analyzed.none")}</p>}
+      {products.map(
+        (item: Wire<ProductFeatures>): JSX.Element => (
+          <div key={item.product.id} className="stack-tight">
+            <ProductHeading
+              product={item.product}
+              navigate={props.navigate}
+              detail={t("features.analyzed.total", {
+                count: item.analyzed.length,
+                money: formatMoneyCompact(item.analyzedNetProfit, language),
+                forecast: formatMoneyCompact(item.forecastNetProfit, language),
+              })}
+            />
+            <div className="features">
+              {item.analyzed.map(
+                (feature: Wire<AnalyzedFeature>): JSX.Element => (
+                  <AnalyzedCard key={feature.feature.id} feature={feature} navigate={props.navigate} />
+                ),
+              )}
+            </div>
+          </div>
+        ),
+      )}
+    </section>
+  );
+}
+
+export function AnalyzedCard(props: { feature: Wire<AnalyzedFeature>; navigate: (route: Route) => void }): JSX.Element {
+  const { t, language }: Text = useText();
+  const feature: Wire<AnalyzedFeature> = props.feature;
+  return (
+    <div className="feature">
+      <div className="feature-text">
+        <h3>
+          <RouteLink to={{ page: "feature", featureId: feature.feature.id, step: null }} navigate={props.navigate}>
+            {feature.feature.name}
+          </RouteLink>
+        </h3>
+        <p className="small">{baseCaseText(feature, t, language)}</p>
+        <div className="meta">
+          <ForecastChip feature={feature} />
+          <span>{t("features.analyzed.frozen", { version: feature.version, name: feature.frozenBy, date: formatDate(feature.frozenOn, language) })}</span>
+        </div>
+      </div>
     </div>
+  );
+}
+
+function baseCaseText(feature: Wire<AnalyzedFeature>, t: Text["t"], language: Text["language"]): string {
+  if (feature.netProfitChange === null) {
+    return t("features.analyzed.noCase");
+  }
+  const money: string = formatMoneyCompact(feature.netProfitChange, language);
+  if (feature.paybackMonth === null) {
+    return t("features.analyzed.caseNoPayback", { money: money });
+  }
+  return t("features.analyzed.case", { money: money, month: feature.paybackMonth });
+}
+
+// In the forecast (with which version), or not.
+function ForecastChip(props: { feature: Wire<AnalyzedFeature> }): JSX.Element {
+  const { t }: Text = useText();
+  const version: number | null = props.feature.inForecast;
+  if (version === null) {
+    return <span className="chip">{t("features.analyzed.notInForecast")}</span>;
+  }
+  if (version !== props.feature.version) {
+    return <span className="chip goal-pro">{t("features.analyzed.inForecastOlder", { version: version })}</span>;
+  }
+  return <span className="chip goal-pro">{t("features.analyzed.inForecast")}</span>;
+}
+
+function ProductHeading(props: { product: Wire<Product>; detail: string; navigate: (route: Route) => void }): JSX.Element {
+  return (
+    <h3 className="group-title">
+      <RouteLink to={{ page: "product", productId: props.product.id }} navigate={props.navigate}>
+        {props.product.name}
+      </RouteLink>
+      <span className="small muted"> · {props.detail}</span>
+    </h3>
   );
 }
 

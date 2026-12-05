@@ -14,6 +14,7 @@ import { ANCHORS } from "../jump.ts";
 import { describeError } from "./form-helpers.tsx";
 import { PRODUCT_HORIZON_MONTHS, PRODUCT_HORIZONS } from "../../../src/model/engine/standard-product-tree.ts";
 import { PanelHead } from "./PanelHead.tsx";
+import { LaunchPlanPanel } from "./LaunchPlanPanel.tsx";
 import { RangeEditor } from "./RangeEditor.tsx";
 import { Tornado } from "./Tornado.tsx";
 import type { TornadoBar } from "./Tornado.tsx";
@@ -73,10 +74,11 @@ export function LeverMapScreen(props: LeverMapProps): JSX.Element {
 
   return (
     <div className="stack">
+      {data.fromZero && <LaunchPlanPanel productId={data.productId} onChanged={changed} />}
       <section className="panel stack-tight">
         <PanelHead eyebrow={t("levers.panel.metrics.eyebrow")} title={t("levers.panel.metrics.title", { product: data.productName })} lead={lead} />
         <HorizonPicker months={months} onPick={setMonths} />
-        {!data.profileSigned && <p className="notice small">{t("levers.noProfile")}</p>}
+        {!data.profileSigned && <p className="notice small">{t(data.fromZero ? "levers.noProfileLaunch" : "levers.noProfile")}</p>}
         {data.missing.length > 0 && (
           <p className="warning small">
             {t("levers.missing", { levers: data.missing.map((id: Wire<LeverMapData>["missing"][number]): string => t(`lever.name.${id}`)).join(", ") })}
@@ -223,11 +225,7 @@ function LeverRow(props: LeverRowProps): JSX.Element {
           <span className="lever-name">
             {t(`lever.name.${lever.id}`)}
             {lever.suggested && <span className="chip suggested-chip">{t("levers.suggested.tag")}</span>}
-            <span className="lever-figures small muted">
-              {lever.suggested
-                ? t("levers.suggested.notInFigures")
-                : t("levers.figures.from", { figures: lever.figures.map((key: Wire<Lever>["figures"][number]): string => t(`metrics.detail.${key}`)).join(", ") })}
-            </span>
+            <span className="lever-figures small muted">{originOf(lever, t)}</span>
           </span>
           <span className={`chip label-${lever.label}`}>{t(`levers.label.${lever.label}`)}</span>
           <span className="lever-today">{formatLever(lever.value, lever.id, language)}</span>
@@ -298,7 +296,7 @@ function ImpactPanel(props: ImpactPanelProps): JSX.Element {
   const confirmed: Wire<RankedLever>[] = props.map.ranked.filter((item: Wire<RankedLever>): boolean => item.link !== null);
   return (
     <section className="panel stack-tight" id={ANCHORS.leverProposals}>
-      <PanelHead eyebrow={t("levers.panel.impact.eyebrow")} title={t("levers.panel.impact.title")} lead={t("levers.panel.impact.lead")} />
+      <PanelHead eyebrow={t("levers.panel.impact.eyebrow")} title={t("levers.panel.impact.title")} lead={t(props.map.fromZero ? "levers.panel.impact.leadLaunch" : "levers.panel.impact.lead")} />
       {props.proposals.map(
         (proposal: Wire<Suggestion>): JSX.Element => (
           <ProposalCard key={proposal.id} proposal={proposal} map={props.map} user={props.user} onDecided={props.onChanged} />
@@ -546,4 +544,17 @@ function AddDriver(props: AddDriverProps): JSX.Element | null {
       </div>
     </form>
   );
+}
+
+// Where a lever's value comes from, in one line: a standard value, the
+// figures it's computed from, or, with no figures (a launch plan, a
+// signed profile), its own source.
+function originOf(lever: Wire<Lever>, t: Text["t"]): string {
+  if (lever.suggested) {
+    return t("levers.suggested.notInFigures");
+  }
+  if (lever.figures.length === 0) {
+    return lever.source;
+  }
+  return t("levers.figures.from", { figures: lever.figures.map((key: Wire<Lever>["figures"][number]): string => t(`metrics.detail.${key}`)).join(", ") });
 }

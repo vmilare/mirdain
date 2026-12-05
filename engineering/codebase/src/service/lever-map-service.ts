@@ -73,6 +73,8 @@ export interface LeverMap {
   ranked: RankedLever[];
   missing: LeverId[];
   profileSigned: boolean;
+  // A product not sold yet (PRD 08, R2): its levers are its launch plan.
+  fromZero: boolean;
 }
 
 // Over 36 months unless the PM picks another time frame (6, 12 or 24);
@@ -94,6 +96,7 @@ export function getLeverMap(database: DatabaseSync, featureId: string, horizonMo
     ranked: [],
     missing: levers.missing,
     profileSigned: levers.profileSigned,
+    fromZero: view.product.kind === "hypothetical",
   };
   const today: ProductInputs | null = todaysInputs(levers);
   if (today === null) {

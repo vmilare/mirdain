@@ -1,9 +1,12 @@
 import { useState } from "react";
 import type { ChangeEvent, JSX, ReactNode } from "react";
+import type { CompanyGoal } from "../../../src/domain/company-goals.ts";
+import type { User } from "../../../src/domain/portfolio.ts";
 import type { Insight } from "../../../src/domain/suggestion.ts";
 import type { GapItem } from "../../../src/domain/missing.ts";
 import type { ScenarioName } from "../../../src/model/scenarios.ts";
 import { SCENARIO_NAMES } from "../../../src/model/scenarios.ts";
+import type { FeatureGoals, GoalEffectCell } from "../../../src/service/company-goals-service.ts";
 import type { PitchContent, PitchEvidence, PitchView } from "../../../src/service/pitch-service.ts";
 import type { CostView, DriverSizingView, FactorView, SizingResults } from "../../../src/service/sizing-service.ts";
 import { fetchPitch, freezePitch, pitchWorkbookUrl } from "../api.ts";
@@ -13,9 +16,12 @@ import { formatLever } from "../lever-format.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text, Translate } from "../react-helpers.ts";
 import { formatFactor } from "../sizing-format.ts";
+import type { Route } from "../router.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 import { factorName, justificationOf } from "./SizingFields.tsx";
+import { ForecastPanel } from "./ForecastPanel.tsx";
+import { AlignmentChip, GoalTitle, paybackTargetText } from "./goal-views.tsx";
 
 // The product pitch (PRD 06): the case as one story for the CFO, in seven
 // beats, printable to PDF, with its Excel sheet and a version frozen for
@@ -24,7 +30,9 @@ import { factorName, justificationOf } from "./SizingFields.tsx";
 
 export interface PitchScreenProps {
   featureId: string;
+  user: Wire<User>;
   onChanged: () => void;
+  navigate: (route: Route) => void;
 }
 
 export function PitchScreen(props: PitchScreenProps): JSX.Element {
@@ -92,6 +100,7 @@ export function PitchScreen(props: PitchScreenProps): JSX.Element {
         {error !== "" && <p className="error small">{error}</p>}
       </section>
       <PitchStory pitch={pitch} stamp={frozen === undefined ? t("pitch.page.stampLive", { date: formatDate(pitch.builtOn, language) }) : t("pitch.page.stampFrozen", { version: frozen.version, date: formatDate(frozen.frozenOn, language), name: frozen.frozenBy })} t={t} />
+      <ForecastPanel featureId={props.featureId} canDecide={props.user.role !== "finance"} round={round} navigate={props.navigate} />
     </div>
   );
 }
@@ -132,8 +141,8 @@ function PitchStory(props: PitchStoryProps): JSX.Element {
         {base !== null && (
           <p className="pitch-headline">
             {base.paybackMonth === null
-              ? t("pitch.page.headlineNoPayback", { money: formatMoneyCompact(base.netImpactAtHorizon, language), bar: pitch.sizing.targetPaybackMonth })
-              : t("pitch.page.headline", { money: formatMoneyCompact(base.netImpactAtHorizon, language), payback: t("pitch.page.month", { month: base.paybackMonth }), bar: pitch.sizing.targetPaybackMonth })}
+              ? t("pitch.page.headlineNoPayback", { money: formatMoneyCompact(base.netImpactAtHorizon, language), target: paybackTargetText(pitch.sizing.paybackTarget, t, language) })
+              : t("pitch.page.headline", { money: formatMoneyCompact(base.netImpactAtHorizon, language), payback: t("pitch.page.month", { month: base.paybackMonth }), target: paybackTargetText(pitch.sizing.paybackTarget, t, language) })}
           </p>
         )}
       </Beat>
@@ -187,8 +196,8 @@ function PitchStory(props: PitchStoryProps): JSX.Element {
               <li key={driver.lever}>
                 <strong>{t(`lever.name.${driver.lever}`)}</strong>:{" "}
                 {driver.breakEven.kind === "found"
-                  ? t(driver.direction === "up" ? "sizing.stake.breakEvenUp" : "sizing.stake.breakEvenDown", { change: formatLever(driver.breakEven.change, driver.lever, language), month: pitch.sizing.targetPaybackMonth })
-                  : t("sizing.stake.outOfReach", { month: pitch.sizing.targetPaybackMonth })}
+                  ? t(driver.direction === "up" ? "sizing.stake.breakEvenUp" : "sizing.stake.breakEvenDown", { change: formatLever(driver.breakEven.change, driver.lever, language), month: pitch.sizing.paybackTarget.month })
+                  : t("sizing.stake.outOfReach", { month: pitch.sizing.paybackTarget.month })}
                 {driver.goal.target !== null && (
                   <>
                     {" "}
@@ -243,11 +252,11 @@ function PitchStory(props: PitchStoryProps): JSX.Element {
         {base !== null && (
           <p>
             {base.paybackMonth === null
-              ? t("pitch.page.dealNoPayback", { money: formatMoneyCompact(base.netImpactAtHorizon, language), bar: pitch.sizing.targetPaybackMonth })
-              : t("pitch.page.deal", { money: formatMoneyCompact(base.netImpactAtHorizon, language), payback: t("pitch.page.month", { month: base.paybackMonth }), bar: pitch.sizing.targetPaybackMonth })}
+              ? t("pitch.page.dealNoPayback", { money: formatMoneyCompact(base.netImpactAtHorizon, language), target: paybackTargetText(pitch.sizing.paybackTarget, t, language) })
+              : t("pitch.page.deal", { money: formatMoneyCompact(base.netImpactAtHorizon, language), payback: t("pitch.page.month", { month: base.paybackMonth }), target: paybackTargetText(pitch.sizing.paybackTarget, t, language) })}
           </p>
         )}
-        {pitch.brief.justification !== null && <blockquote className="decision-quote">{pitch.brief.justification}</blockquote>}
+        <PitchGoals goals={pitch.goals ?? null} />
       </Beat>
     </article>
   );
@@ -395,6 +404,39 @@ function InsightList(props: InsightListProps): JSX.Element | null {
             </li>
           ),
         )}
+      </ul>
+    </div>
+  );
+}
+
+// The company's goals: what the feature's base case does to each, and the
+// PM's review where it works against one (founder, 2026-12-04). Versions
+// frozen before then have none.
+function PitchGoals(props: { goals: Wire<FeatureGoals> | null }): JSX.Element | null {
+  const { t }: Text = useText();
+  if (props.goals === null || props.goals.state !== "checked" || props.goals.cells.length === 0) {
+    return null;
+  }
+  const goals: Wire<FeatureGoals> = props.goals;
+  return (
+    <div className="stack-tight">
+      <h3>{t("pitch.page.goals")}</h3>
+      <ul className="list-plain stack-tight">
+        {goals.cells.map((cell: Wire<GoalEffectCell>): JSX.Element | null => {
+          const goal: Wire<CompanyGoal> | undefined = goals.goals.find((item: Wire<CompanyGoal>): boolean => item.id === cell.goalId);
+          if (goal === undefined) {
+            return null;
+          }
+          return (
+            <li key={cell.goalId} className="stack-tight">
+              <div className="goal-line-head">
+                <GoalTitle goal={goal} />
+                <AlignmentChip alignment={cell.effect.alignment} />
+              </div>
+              {cell.review !== null && <blockquote className="decision-quote">{cell.review.text}</blockquote>}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );

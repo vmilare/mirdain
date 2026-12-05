@@ -2,9 +2,12 @@ import type { DatabaseSync } from "node:sqlite";
 import type { IsoDate } from "../domain/assumption.ts";
 import type { MetricInput, Product, User } from "../domain/portfolio.ts";
 import { parseStatements } from "../io/statements-excel.ts";
+import type { OwnLine } from "../io/statements-excel.ts";
+import type { PnlLine } from "../domain/pnl-lines.ts";
+import { acceptedLines } from "./pnl-line-service.ts";
 import type { ProductName } from "../io/statements-excel.ts";
-import { checkStatements, monthsOf, profileFrom, replayRevenue, runwayFrom } from "../model/company/statements.ts";
-import type { ProfileValues, ReplayMonth, Runway, StatementIssue, StatementRow } from "../model/company/statements.ts";
+import { checkStatements, monthsOf, profileFrom, replayRevenue } from "../model/company/statements.ts";
+import type { ProfileValues, ReplayMonth, StatementIssue, StatementRow } from "../model/company/statements.ts";
 import { decimalFromInteger } from "../model/decimal.ts";
 import type { Decimal } from "../model/decimal.ts";
 import { insertSignoff, insertStatements, readLatestSignoff, readLatestStatements } from "../storage/company-setup.ts";
@@ -37,7 +40,6 @@ export interface CompanySetupView {
   // The profile the latest upload gives, waiting for sign-off.
   proposed: ProfileValues | null;
   replay: ProductReplay[];
-  runway: Runway | null;
   // The profile in force: signed by Finance, with which upload.
   signed: ProfileSignoff | null;
   // True when the signed profile is the latest upload's.
@@ -52,7 +54,7 @@ export function getCompanySetup(database: DatabaseSync): CompanySetupView {
   const upload: StatementsUpload | null = readLatestStatements(database);
   const signed: ProfileSignoff | null = readLatestSignoff(database);
   if (upload === null) {
-    return { upload: null, rows: [], issues: [], proposed: null, replay: [], runway: null, signed: signed, signedIsLatest: false, products: products, standard: standardValues() };
+    return { upload: null, rows: [], issues: [], proposed: null, replay: [], signed: signed, signedIsLatest: false, products: products, standard: standardValues() };
   }
   const ids: string[] = products.map((product: ProductName): string => product.id);
   return {
@@ -61,7 +63,6 @@ export function getCompanySetup(database: DatabaseSync): CompanySetupView {
     issues: checkStatements(upload.rows, ids),
     proposed: profileFrom(upload.rows, ids),
     replay: replays(database, upload.rows, products),
-    runway: runwayFrom(upload.rows),
     signed: signed,
     signedIsLatest: signed !== null && signed.statementsId === upload.id,
     products: products,
@@ -80,12 +81,17 @@ function standardValues(): CompanySetupView["standard"] {
 // R3: Finance (or the Head of Product) uploads the statements.
 export async function uploadStatements(database: DatabaseSync, file: Buffer, fileName: string, by: User, today: IsoDate): Promise<CompanySetupView> {
   requireSetupRole(by);
-  const rows: StatementRow[] = await parseStatements(file, productNames(database));
+  const rows: StatementRow[] = await parseStatements(file, productNames(database), ownLinesForStatements(database));
   if (rows.length === 0) {
     throw new ConflictError("The file has no figures: fill the template's months and upload it again");
   }
   insertStatements(database, fileName.trim() === "" ? "statements.xlsx" : fileName.trim(), rows, today, by.name);
   return getCompanySetup(database);
+}
+
+// The products' accepted lines, as the template and the upload read them.
+export function ownLinesForStatements(database: DatabaseSync): OwnLine[] {
+  return acceptedLines(database).map((line: PnlLine): OwnLine => ({ id: line.id, productId: line.productId, name: line.name, category: line.category }));
 }
 
 // R7: a person in Finance signs the profile the latest upload gives, and

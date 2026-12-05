@@ -94,3 +94,23 @@ suggestions (tenet 3).
 ## Change log
 
 - 2026-11-17: first draft, from the founder's structure.
+- 2026-12-04: Products like Features (decision log, 2026-12-04): All
+  products in blocks, the product page's own P&L, a product's own P&L lines
+  (proposed by the product team, accepted by Finance), and features landing
+  on their product's lines. New product asks whether it's sold today; a
+  product not sold yet lands in All products. Its journey from a zero
+  baseline ("3B") is next.
+- 2026-12-04 (later): a new product starts with its launch case (its first
+  feature, at the brief); Products › Implementation shows new products by
+  their launch case's step (R1, R3). Open: R2, the engine from a zero
+  baseline. A product not sold yet has no monthly figures, so its levers'
+  "today's values" are missing and value drivers and sizing can't run.
+- 2026-12-04 (evening): R2 built. A launch plan (the product team's
+  values for the key metrics, sourced, with history; Finance reads); the
+  launch case runs from a zero baseline; value drivers rank on the plan;
+  drivers are optional; the case joins the forecast, lands on the new
+  product's lines, grossed up at the case's tax rate, and becomes the
+  product's own P&L (projected years, base scenario). Limits: the plan has
+  one value per metric (scenarios differ only through costs and goals), a
+  case's costs land on one cost line, and the product tree is still the
+  digital account's (balances, yield, card spend).

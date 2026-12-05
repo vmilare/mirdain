@@ -8,7 +8,7 @@
     "theme": "Tema",
     "signOut": "Sair",
     "you": "Você",
-    "readOnly": "Você entrou como Finanças: pode ler tudo aqui; as mudanças são feitas pelo time de produto. Na configuração da empresa, você envia as demonstrações e aprova o perfil financeiro."
+    "readOnly": "Você entrou como Finanças: pode ler tudo aqui; as mudanças são feitas pelo time de produto. Na configuração da empresa, você envia as demonstrações, aprova o perfil financeiro e aceita as metas da empresa."
   },
   "signIn": {
     "title": "Entrar no {{app}}",
@@ -26,26 +26,25 @@
     "section": {
       "company": {
         "statements": "Demonstrações financeiras",
-        "runway": "Queima de caixa e runway",
-        "pro-forma": "Pro forma",
-        "goals": "Metas",
-        "access": "Acesso",
-        "import-export": "Importar e exportar"
+        "overview": "Visão geral",
+        "setup": "Configuração da empresa",
+        "projections": "Projeções da empresa"
       },
       "products": {
-        "existing": "Existentes",
-        "hypothetical": "Hipotéticos",
+        "all": "Todos os produtos",
         "new": "Novo produto",
         "implementation": "Implementação"
       },
       "features": {
         "all": "Todas",
-        "hypothetical": "Hipotéticas",
         "new": "Nova funcionalidade",
-        "implementation": "Implementação",
-        "goals": "Metas"
+        "implementation": "Implementação"
+      },
+      "settings": {
+        "users": "Usuários"
       }
-    }
+    },
+    "settings": "Configurações"
   },
   "role": {
     "pm": "PM",
@@ -54,7 +53,7 @@
   },
   "products": {
     "title": "Produtos",
-    "subtitle": "O que a {{company}} vende hoje. Proponha uma funcionalidade no produto a que ela pertence.",
+    "subtitle": "Tudo o que a {{company}} vende hoje e os produtos que está avaliando. Cada um mostra a sua DRE e as suas funcionalidades.",
     "subtitleNoCompany": "O que a empresa vende hoje. Proponha uma funcionalidade no produto a que ela pertence.",
     "add": "Adicionar produto",
     "name": "Nome",
@@ -66,7 +65,28 @@
     "noFeatures": "Nenhuma funcionalidade ainda",
     "none": "Nenhum produto ainda. Adicione o primeiro.",
     "newTitle": "Novo produto",
-    "newSubtitle": "Algo que a empresa vende hoje. Produtos hipotéticos chegam com novos produtos (PRD 08)."
+    "newSubtitle": "Um produto que a empresa já vende, ou um novo a avaliar: um produto novo começa com o seu caso de lançamento e segue a mesma jornada de uma funcionalidade, a partir do brief.",
+    "blocks": {
+      "existing": "Vendidos hoje ({{count}})",
+      "existingSub": "O que a empresa vende: a DRE de cada produto nos últimos doze meses, suas funcionalidades e suas linhas próprias da DRE.",
+      "hypothetical": "Ainda não vendidos ({{count}})",
+      "hypotheticalSub": "Produtos que a empresa está avaliando: cada um passa pela mesma jornada de uma funcionalidade, do brief ao pitch, com a sua própria DRE a partir do zero.",
+      "hypotheticalNone": "Nenhum produto em avaliação. Proponha um em Novo produto."
+    },
+    "card": {
+      "pnl": "12 meses até {{month}}: {{revenue}} de receita líquida, {{contribution}} de contribuição",
+      "features": "Funcionalidades: {{inAnalysis}} em análise, {{analyzed}} analisadas, {{inForecast}} na previsão",
+      "forecast": "Na previsão: {{money}} de lucro líquido em 36 meses",
+      "lines": "Linhas próprias da DRE: {{accepted}} aceitas, {{proposed}} aguardando o Financeiro",
+      "launch": "O caso de lançamento"
+    },
+    "kind": {
+      "label": "É vendido hoje?",
+      "existing": "Sim: a empresa já vende",
+      "hypothetical": "Ainda não: um produto novo a avaliar (começa em análise)"
+    },
+    "implementationTitle": "Implementação",
+    "implementationSubtitle": "Os produtos ainda não vendidos, pela etapa a que o caso de lançamento chegou: do brief ao pitch."
   },
   "product": {
     "rename": "Renomear",
@@ -85,7 +105,7 @@
   },
   "features": {
     "title": "Todas as funcionalidades",
-    "subtitle": "Cada funcionalidade proposta, por produto, com o ponto em que está na jornada.",
+    "subtitle": "Toda funcionalidade proposta, em dois blocos: as que ainda estão em análise e as já analisadas, cada uma agrupada por produto.",
     "none": "Nenhuma funcionalidade proposta ainda.",
     "product": "Produto",
     "pickProduct": "Escolha um produto",
@@ -93,25 +113,34 @@
     "newSubtitle": "Ela é criada com seu próprio caso, na etapa de ideia.",
     "implementationTitle": "Implementação",
     "implementationSubtitle": "Cada funcionalidade pela etapa em que está, da ideia à aprovação do CFO.",
-    "empty": "—"
+    "empty": "—",
+    "inAnalysis": {
+      "title": "Em análise ({{count}})",
+      "sub": "Ainda na sua jornada: brief, direcionadores de valor, dimensionamento de valor e pitch. Os números ainda podem mudar.",
+      "none": "Toda funcionalidade já foi analisada.",
+      "count_one": "{{count}} funcionalidade",
+      "count_other": "{{count}} funcionalidades"
+    },
+    "analyzed": {
+      "title": "Analisadas ({{count}})",
+      "sub": "Uma versão do pitch está congelada, então o caso está fechado. Os números são o cenário base da versão congelada mais recente. Uma funcionalidade entra na previsão da empresa pelo fim do seu pitch.",
+      "none": "Nenhuma funcionalidade analisada ainda: ela vem para cá quando uma versão do pitch é congelada.",
+      "total_one": "{{count}} analisada · {{money}} de lucro líquido em 36 meses, {{forecast}} disso na previsão",
+      "total_other": "{{count}} analisadas · {{money}} de lucro líquido em 36 meses, {{forecast}} disso na previsão",
+      "case": "{{money}} de lucro líquido em 36 meses · payback no mês {{month}}",
+      "caseNoPayback": "{{money}} de lucro líquido em 36 meses · sem payback em 36 meses",
+      "noCase": "A versão congelada não tem caso para mostrar.",
+      "frozen": "Versão {{version}}, congelada por {{name}} em {{date}}",
+      "inForecast": "Na previsão",
+      "inForecastOlder": "Na previsão com a versão {{version}}",
+      "notInForecast": "Fora da previsão"
+    }
   },
   "placeholder": {
     "comesWith": "Chega com {{prd}}.",
     "openDecision": "Ainda em definição (decisões em aberto, \"Gestão de funcionalidades\").",
-    "company": {
-      "statements": "DRE, balanço e fluxo de caixa, separados por produto, a partir dos últimos 24 meses da empresa.",
-      "runway": "Com que velocidade a empresa consome caixa, e quantos meses ainda tem, projetados.",
-      "pro-forma": "As demonstrações projetadas com a implementação dos produtos e seus cenários.",
-      "goals": "As metas financeiras da empresa, definidas pelo FP&A, contra as quais cada caso é medido.",
-      "import-export": "Trazer os números financeiros da empresa do Excel, e levá-los de volta."
-    },
     "products": {
-      "hypothetical": "Produtos que ainda não existem. O caso de cada um é a sua própria DRE, a partir de uma base zero.",
       "implementation": "Onde cada produto hipotético está, da ideia à aprovação do CFO."
-    },
-    "features": {
-      "hypothetical": "Funcionalidades ainda não construídas, além das que já estão nos seus produtos.",
-      "goals": "As metas de cada funcionalidade em métricas de marketing e operação: a barra que ela precisa atingir para gerar valor."
     }
   },
   "status": {
@@ -137,7 +166,6 @@
     "finish": "Seguir para {{step}}",
     "blocker": {
       "answer": "Responda “{{question}}”",
-      "bar": "Defina a barra: a da empresa, ou uma estimativa para esta funcionalidade",
       "proposals_one": "Confirme ou rejeite a proposta nos direcionadores de valor",
       "proposals_other": "Confirme ou rejeite as {{count}} propostas nos direcionadores de valor",
       "noLink": "Confirme pelo menos uma métrica-chave que a funcionalidade melhora",
@@ -150,7 +178,9 @@
       "noCosts": "Adicione os custos da feature",
       "costValues": "Dê valores a cada custo",
       "target": "Defina a meta-alvo de {{lever}}: o analista sugere, você decide",
-      "pitchFrozen": "Congele uma versão do pitch para aprovação"
+      "pitchFrozen": "Congele uma versão do pitch para aprovação",
+      "launchPlan_one": "Preencha o último valor do plano de lançamento do produto, na página do produto",
+      "launchPlan_other": "Preencha os {{count}} valores que faltam no plano de lançamento do produto, na página do produto"
     },
     "coming": {
       "pitch": "O pitch vem depois do dimensionamento de valor: a página do caso e a planilha Excel para o CFO (PRD 06).",
@@ -171,9 +201,6 @@
       "reopened": "Reaberta a partir de {{step}}",
       "earlierVersions_one": "{{count}} versão anterior",
       "earlierVersions_other": "{{count}} versões anteriores",
-      "bar": "Barra: payback em até {{months}} meses",
-      "barCompany": "a barra da empresa",
-      "barEstimate": "a estimativa do PM",
       "accepted": "Aceita",
       "rejected": "Recusada",
       "evidence": "descoberta, como evidência para {{assumption}}",
@@ -198,7 +225,8 @@
       "reason": "Por que reabrir?",
       "placeholder": "ex.: O CFO pediu uma faixa com fonte para o CAC",
       "button": "Reabrir {{step}}"
-    }
+    },
+    "openProjections": "Ver nas projeções da empresa"
   },
   "metrics": {
     "title": "Este produto hoje",
@@ -278,7 +306,23 @@
       "acquisitionCost": "Aquisição",
       "fixedCosts": "Custos fixos",
       "incomeTax": "Imposto sobre o lucro",
-      "cashAtMonthEnd": "Caixa no fim do mês"
+      "cashAtMonthEnd": "Caixa no fim do mês",
+      "depreciation": "Depreciação e amortização",
+      "customerFunds": "Recursos de clientes custodiados",
+      "receivables": "Recebíveis (cartão e parceiros)",
+      "fixedAssets": "Imobilizado e software, líquido",
+      "customerBalances": "Saldos de clientes (moeda eletrônica)",
+      "payables": "Fornecedores e outras contas a pagar",
+      "shareCapital": "Capital social",
+      "retainedEarnings": "Lucros (prejuízos) acumulados",
+      "workingCapitalChange": "Variação do capital de giro",
+      "capex": "Capex (imobilizado e software)",
+      "equityRaised": "Aporte de capital"
+    },
+    "sheets": {
+      "income": "DRE",
+      "balance": "Balanço patrimonial",
+      "cashFlow": "Fluxo de caixa"
     }
   },
   "tabs": {
@@ -520,7 +564,7 @@
       },
       "brief": {
         "title": "Briefing",
-        "body": "O PM responde poucas perguntas: cliente, necessidade, proposta de valor, o pedido e a régua. Respostas aproximadas valem."
+        "body": "O PM responde poucas perguntas: cliente, necessidade, proposta de valor e o pedido. Respostas aproximadas valem."
       },
       "map": {
         "title": "Direcionadores de valor",
@@ -537,22 +581,22 @@
     },
     "screens": {
       "title": "O produto hoje",
-      "lead": "Telas do protótipo em funcionamento, com o caso fictício da Tarumã: Pix pelo chatbot com IA do app.",
-      "assumptions": {
-        "tab": "Premissas",
-        "caption": "Cada premissa com valor, faixa, dono, fonte e confiança, e a evidência por trás dela."
+      "lead": "Telas do protótipo em funcionamento, com o caso fictício da Tarumã: Pix pelo chatbot com IA do app, dos direcionadores de valor às projeções da empresa.",
+      "drivers": {
+        "tab": "Direcionadores de valor",
+        "caption": "O que faz o produto dar certo: cada métrica-chave movida pela sua faixa plausível, ordenada por quanto move o resultado. Calculado pelo modelo."
       },
-      "inbox": {
-        "tab": "Caixa da IA",
-        "caption": "As sugestões do Claude esperam numa caixa de entrada. Nada entra no modelo até uma pessoa aceitar e se tornar dona."
+      "sizing": {
+        "tab": "Dimensionamento de valor",
+        "caption": "Quanto a funcionalidade move cada direcionador, com a evidência por trás, o que está em jogo e o ponto de equilíbrio, e as propostas do analista esperando o PM."
       },
-      "pnl": {
-        "tab": "DRE",
-        "caption": "A DRE incremental mês a mês, em três cenários, com o mês de payback e o ponto de equilíbrio."
+      "pitch": {
+        "tab": "Pitch",
+        "caption": "Uma história para Finanças: a pergunta e o pedido, não fazer nada, como a aposta se paga, o que precisa ser verdade. Congelada para aprovação, e os mesmos números no Excel."
       },
-      "defend": {
-        "tab": "Defender",
-        "caption": "O que precisa ser verdade, os três cenários lado a lado, e onde o CFO vai pressionar."
+      "projections": {
+        "tab": "Projeções da empresa",
+        "caption": "O pro forma da empresa com cada caso ligado ou desligado: receita, EBITDA, caixa e runway, e as metas da empresa checadas."
       }
     },
     "features": {
@@ -658,7 +702,7 @@
       "ask": {
         "eyebrow": "O pedido",
         "title": "O que vai ser preciso, e em quanto tempo precisa se pagar?",
-        "lead": "O que você está pedindo, diante da régua da empresa. Respostas aproximadas servem."
+        "lead": "O que você está pedindo: pessoas, tempo e dinheiro. Respostas aproximadas servem."
       },
       "change": {
         "eyebrow": "A mudança",
@@ -686,17 +730,14 @@
       "need": "Que problema resolve para eles?",
       "value": "Por que a escolheriam em vez do que fazem hoje?",
       "ask": "O que vai ser preciso?",
-      "change": "Ou descreva a mudança",
-      "bar": "Em quanto tempo precisa se pagar?",
-      "justification": "Se não atingir a régua: por que ainda vale a pena?"
+      "change": "Ou descreva a mudança"
     },
     "hint": {
       "customer": "Ex.: clientes ativos que já usam o chatbot do app.",
       "need": "Ex.: enviar um Pix leva seis toques em menus.",
       "value": "Ex.: uma frase no chat em vez de seis toques.",
       "ask": "Time, prazo, orçamento, custos pontuais. Ex.: um squad por cerca de seis meses, mais uma revisão de segurança.",
-      "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente.",
-      "justification": "Ex.: os ganhos de retenção vêm devagar: o caso faz payback no mês 16, e cada mês depois soma margem."
+      "change": "Se não tiver telas, diga em poucas palavras o que muda para o cliente."
     },
     "unanswered": "Ainda sem resposta",
     "answeredBy": "{{name}}, {{date}}",
@@ -706,20 +747,6 @@
     "notProvided": "Não informado. O analista vai supor.",
     "remove": "Remover",
     "uploading": "Enviando…",
-    "bar": {
-      "value": "Payback ≤ {{months}} meses",
-      "source": {
-        "company": "Das metas da empresa, informada por {{name}} em {{date}}.",
-        "estimate": "Minha estimativa ({{name}}, {{date}}). A empresa ainda não tem régua.",
-        "case": "O padrão do caso. Informe sua estimativa até a empresa ter uma régua."
-      },
-      "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa.",
-      "myEstimate": "Minha estimativa da régua (meses)",
-      "saveEstimate": "Salvar minha estimativa",
-      "meets": "O cenário base faz payback no mês {{month}}: dentro da régua.",
-      "misses": "O cenário base faz payback no mês {{month}}: {{late}} meses depois da régua. Diga abaixo por que ainda vale a pena.",
-      "neverPays": "O cenário base não faz payback dentro do horizonte do caso. Diga abaixo por que ainda vale a pena."
-    },
     "change": {
       "screen": "Tela {{n}}",
       "caption": "Legenda",
@@ -777,17 +804,6 @@
     "tabLevers": "Direcionadores de valor",
     "saving": "Salvando…"
   },
-  "goals": {
-    "title": "Metas",
-    "barTitle": "A régua",
-    "barSub": "O payback contra o qual todo caso é avaliado. O Head de Produto informa, conforme a meta de Finanças; se um caso não atingir, o PM diz por que ainda vale a pena.",
-    "none": "Ainda sem régua. Até o Head de Produto informar uma, cada funcionalidade usa a estimativa do seu PM.",
-    "current": "Payback ≤ {{months}} meses, informada por {{name}} em {{date}}.",
-    "months": "Meses",
-    "set": "Definir a régua",
-    "financeOnly": "Só o Head de Produto muda a régua.",
-    "countsFrom": "Os meses contam a partir do mês 1 do caso, quando o gasto começa."
-  },
   "lever": {
     "name": {
       "monthlyRetention": "Retenção mensal",
@@ -842,7 +858,8 @@
       "impact": {
         "eyebrow": "O impacto da funcionalidade",
         "title": "Quais destas a funcionalidade vai mover, e em que direção?",
-        "lead": "Confirme ou rejeite cada hipótese: do seu objetivo, do analista ou sua. Pelo menos uma precisa ajudar o resultado; as que o prejudicam também entram no caso."
+        "lead": "Confirme ou rejeite cada hipótese: do seu objetivo, do analista ou sua. Pelo menos uma precisa ajudar o resultado; as que o prejudicam também entram no caso.",
+        "leadLaunch": "Opcional para um produto novo: o plano de lançamento já é o produto inteiro. Confirme uma hipótese só se o lançamento deve mover uma métrica além do plano; o caso roda sem nenhuma."
       },
       "ranges": {
         "eyebrow": "As faixas",
@@ -922,7 +939,8 @@
     },
     "figures": {
       "from": "Dos números: {{figures}}"
-    }
+    },
+    "noProfileLaunch": "Os valores vêm do plano de lançamento acima; os impostos são os do modelo padrão até a configuração da empresa assinar um perfil."
   },
   "ideation": {
     "strip": {
@@ -931,17 +949,17 @@
       "payback": "Payback",
       "paybackMonth": "mês {{month}}",
       "noPayback": "não em {{months}} meses",
-      "bar": "barra: mês {{month}}",
-      "meets": "cumpre a barra",
-      "misses_one": "perde a barra por {{count}} mês",
-      "misses_other": "perde a barra por {{count}} meses",
-      "missesNever": "perde a barra",
+      "meets": "no prazo",
+      "misses_one": "{{count}} mês depois",
+      "misses_other": "{{count}} meses depois",
+      "missesNever": "não se paga a tempo",
       "breakEven": "Ponto de equilíbrio",
       "breakEvenGain": "um ganho de retenção de {{points}} faz o payback até o mês {{month}}",
       "breakEvenUnprofitable": "cada usuário retido custa mais do que traz",
       "breakEvenOutOfReach": "nenhum ganho de retenção faz o payback até o mês {{month}}",
       "exploring": "Explorando: nada é salvo até você manter um valor.",
-      "reset": "Voltar"
+      "reset": "Voltar",
+      "target": "meta: {{target}}"
     },
     "template": "O P&L usa as linhas do modelo padrão até a configuração da empresa assinar as da própria empresa.",
     "bet": {
@@ -970,7 +988,7 @@
       "dcf": "Valor, DCF",
       "evSales": "Valor, EV/Receita",
       "valuation": "A {{rate}} ao ano e {{multiple}}× a receita líquida, definidos por {{name}} em {{date}}. {{source}}",
-      "noValuation": "O valor aparece quando o Head of Product definir a taxa de desconto e o múltiplo EV/Receita em Empresa › Metas."
+      "noValuation": "O valor aparece quando o Head of Product definir a taxa de desconto e o múltiplo EV/Receita em Projeções da empresa › Valuation."
     },
     "years": {
       "title": "P&L por ano, cenário base, ao vivo",
@@ -1028,8 +1046,8 @@
       "groupDecided_other": "{{count}} decididos"
     },
     "valuation": {
-      "title": "Avaliando um caso",
-      "sub": "O caso de cada funcionalidade é avaliado de duas formas com estes valores: DCF à taxa de desconto e EV/Receita ao múltiplo.",
+      "title": "Parâmetros de valuation",
+      "sub": "A empresa e o caso de cada feature são avaliados com estes dois: DCF à taxa de desconto e EV/Receita ao múltiplo.",
       "rate": "Taxa de desconto, % ao ano",
       "multiple": "Múltiplo EV/Receita (×)",
       "source": "De onde vêm",
@@ -1274,7 +1292,6 @@
       "feature": "Feature",
       "question": "Pergunta",
       "ask": "O pedido",
-      "bar": "Régua de payback",
       "month": "mês {{month}}",
       "payback": "Payback",
       "noPayback": "não em 36 meses",
@@ -1307,7 +1324,15 @@
       "finding": "O que encontrou",
       "quote": "A fonte diz",
       "sources": "Fontes",
-      "date": "Data"
+      "date": "Data",
+      "paybackBy": "Deve se pagar até",
+      "targetGoal": "{{month}}: {{byMonth}}, o mês da meta principal ({{goal}})",
+      "targetHorizon": "{{month}}: o último mês do caso",
+      "linesSheet": "Linhas do P&L da empresa",
+      "linesNote": "Onde o caso cai nas linhas do P&L de {{product}} hoje, pelas mesmas regras das Projeções da empresa: receita líquida convertida em bruta a {{rate}} ({{source}}), todos os custos antes do imposto sobre o lucro na linha de custo que o time de produto escolheu.",
+      "rateFromStatements": "a taxa do produto nas demonstrações carregadas",
+      "rateFromCase": "a taxa com que o caso rodou: o produto ainda não tem demonstrações",
+      "year": "ano {{year}}"
     },
     "page": {
       "version": "Versão",
@@ -1321,8 +1346,8 @@
       "stampLive": "Rascunho vivo · {{date}}",
       "stampFrozen": "Versão {{version}} · congelada {{date}} por {{name}}",
       "notAnswered": "Não respondido no brief.",
-      "headline": "No cenário base, o lucro líquido muda {{money}} em 36 meses e o payback é no {{payback}}, contra uma régua do mês {{bar}}.",
-      "deal": "No cenário base: {{money}} de lucro líquido em 36 meses; payback no {{payback}} (régua: mês {{bar}}).",
+      "headline": "No cenário base, o lucro líquido muda {{money}} em 36 meses e o payback é no {{payback}}; o horizonte da empresa pede {{target}}.",
+      "deal": "No cenário base: {{money}} de lucro líquido em 36 meses; payback no {{payback}} (meta: {{target}}).",
       "noPayback": "não em 36 meses",
       "month": "mês {{month}}",
       "doNothingLead": "Onde o produto está hoje, e a faixa em que se moveu (dos direcionadores de valor).",
@@ -1338,8 +1363,9 @@
       "dismissed_one": "{{count}} proposta da primeira leitura foi considerada e descartada.",
       "dismissed_other": "{{count}} propostas da primeira leitura foram consideradas e descartadas.",
       "why": "Por quê",
-      "headlineNoPayback": "No cenário base, o lucro líquido muda {{money}} em 36 meses e não se paga em 36 meses, contra uma régua do mês {{bar}}.",
-      "dealNoPayback": "No cenário base: {{money}} de lucro líquido em 36 meses; sem payback em 36 meses (régua: mês {{bar}})."
+      "headlineNoPayback": "No cenário base, o lucro líquido muda {{money}} em 36 meses e não há payback em 36 meses; o horizonte da empresa pede {{target}}.",
+      "dealNoPayback": "No cenário base: {{money}} de lucro líquido em 36 meses; sem payback em 36 meses (meta: {{target}}).",
+      "goals": "As metas da empresa"
     },
     "beat": {
       "ask": "A pergunta e o pedido",
@@ -1353,13 +1379,13 @@
   },
   "setup": {
     "status": {
-      "standard": "Os casos usam o modelo padrão até alguém de Finanças aprovar o perfil financeiro da empresa.",
-      "signed": "Os casos usam o perfil financeiro da empresa, aprovado por {{name}} em {{date}}.",
-      "signedOlder": "Os casos usam o perfil aprovado por {{name}} em {{date}}. Um envio mais novo aguarda aprovação."
+      "standard": "Ainda não aprovado: os casos das features usam valores padrão (no passo 3) até alguém de Finanças aprovar.",
+      "signed": "Aprovado por {{name}} em {{date}}: o caso de cada feature usa os números da própria empresa.",
+      "signedOlder": "Os casos usam os números aprovados por {{name}} em {{date}}. Um envio mais novo aguarda aprovação (passo 4)."
     },
     "upload": {
-      "title": "As demonstrações passadas",
-      "sub": "Finanças envia os últimos 24 meses da empresa: a DRE por produto, o imposto sobre o lucro e o caixa no fim de cada mês.",
+      "title": "Envie as demonstrações passadas",
+      "sub": "Os últimos 24 meses em uma planilha, uma aba por demonstração: a DRE por produto, o balanço no fim de cada mês e o fluxo de caixa. O modelo mostra o formato.",
       "template": "Baixar o modelo (.xlsx)",
       "choose": "Enviar a planilha preenchida",
       "reading": "Lendo o arquivo…",
@@ -1368,35 +1394,45 @@
       "whoUploads": "Finanças (ou o Head de Produto) envia as demonstrações."
     },
     "checks": {
-      "title": "Verificações",
-      "sub": "Calculadas pelo app a partir do arquivo como foi enviado.",
-      "ok": "Todo mês tem todas as linhas, e nada parece fora do lugar.",
-      "count": "Meses para olhar: {{count}}",
+      "title": "Confira",
+      "sub": "O app confere o arquivo como foi enviado. Um mês sinalizado não trava nada: Finanças olha, corrige o arquivo se preciso e envia de novo.",
       "missing": "{{month}} · {{product}}: falta {{line}}.",
       "negative": "{{month}} · {{product}}: {{line}} está negativo ({{cell}}).",
       "taxOutlier": "{{month}} · {{product}}: os impostos sobre a receita são {{rate}} da receita bruta, contra {{typical}} de costume. Lançados duas vezes?",
-      "cells": "Células: {{cells}}"
+      "cells": "Células: {{cells}}",
+      "balanceSheetOff": "{{month}}: o balanço não fecha. Ativo {{assets}}, passivo e patrimônio {{other}}: diferença de {{difference}}.",
+      "cashFlowTie": "{{month}}: o fluxo de caixa diz que o caixa variou {{cashFlow}}, o balanço diz {{balance}}: diferença de {{difference}}.",
+      "names": {
+        "complete": "Todas as linhas estão preenchidas em todos os meses",
+        "signs": "Nenhum valor tem o sinal errado",
+        "balance": "O balanço fecha todo mês (ativo = passivo + patrimônio)",
+        "cashFlow": "O fluxo de caixa bate com a variação do caixa todo mês",
+        "taxRate": "Os impostos sobre a receita ficam perto da taxa usual de cada produto"
+      },
+      "notInFile": "o arquivo não tem essa aba",
+      "outsideProfile": "(Fora dos doze meses que o passo 3 lê, então não muda aqueles números.)"
     },
     "profile": {
-      "title": "O perfil financeiro da empresa",
-      "sub": "O que as demonstrações dizem sobre os números que os casos tiram da empresa, de {{from}} a {{to}}. Cada um aponta para suas células.",
+      "title": "O que os casos usam da empresa",
+      "sub": "O caso de cada feature parte destes números, lidos dos últimos doze meses das demonstrações ({{from}} a {{to}}). Cada um aponta para as suas células.",
       "line": "Número",
-      "company": "Das demonstrações",
-      "standard": "Modelo padrão",
-      "from": "Lido de",
+      "company": "Das suas demonstrações",
+      "standard": "Padrão até aprovar",
+      "from": "Células",
       "revenueTaxRate": "{{product}} · imposto sobre a receita",
       "fixedCosts": "{{product}} · custos fixos por mês",
       "incomeTax": "Empresa · imposto sobre o lucro",
       "cells": "{{first}} e mais {{count}}",
+      "noProfit": "Sem lucro a tributar nesses meses: o padrão continua após a assinatura.",
       "none": "—",
       "sign": "Aprovar o perfil",
-      "signHelp": "Ao aprovar, você se torna o dono do perfil. Os casos passam a usar estes números no lugar do modelo padrão.",
+      "signHelp": "Ao aprovar, você passa a ser o dono destes números.",
       "financeSigns": "Alguém de Finanças aprova o perfil.",
-      "signed": "Aprovado por {{name}} em {{date}}. Os casos o usam."
+      "signed": "Aprovado por {{name}} em {{date}}. Todos os casos usam estes números."
     },
     "replay": {
-      "title": "Conciliação",
-      "sub": "O motor refaz a receita bruta de cada mês a partir dos números do próprio produto (clientes médios × (saldo × rendimento retido + gasto no cartão × intercâmbio)) e compara com as demonstrações. Até 2% de diferença é conciliado.",
+      "title": "O modelo reproduz a sua receita?",
+      "sub": "O modelo refaz a receita bruta de cada mês a partir dos números do próprio produto (clientes, saldos, gastos no cartão) e compara com as demonstrações. Até 2% de diferença conta como igual.",
       "month": "Mês",
       "reported": "Demonstrações",
       "replayed": "Refeito",
@@ -1404,27 +1440,512 @@
       "status": "Situação",
       "match": "Conciliado",
       "differs": "Diverge",
-      "none": "Não há números do produto nestes meses para refazer.",
-      "recorded": "Ainda não há números de drivers para este produto: a receita registrada é comparada com as demonstrações, o que só mostra que os dois registros batem."
+      "summary": "{{matching}} de {{months}} meses batem. Maior diferença: {{gap}} ({{month}}).",
+      "showMonths": "Ver os meses",
+      "notChecked": "não conferido: este produto ainda não tem números de drivers para refazer a receita."
     },
     "table": {
       "title": "DRE, últimos 12 meses",
       "line": "Linha"
     },
-    "company": "Empresa"
+    "company": "Empresa",
+    "purpose": "Onde Finanças traz os números reais da empresa. O {{app}} confere, mostra o que o caso de cada feature vai usar deles, e passa a usá-los quando alguém de Finanças aprova. Todas as páginas de Empresa leem estas demonstrações. Refaça quando um novo mês fechar.",
+    "state": {
+      "toDo": "A fazer",
+      "done": "Feito",
+      "allPass": "Tudo certo",
+      "toLookAt": "{{count}} para olhar",
+      "toReview": "Revisar",
+      "signed": "Aprovado",
+      "toSign": "A aprovar"
+    },
+    "sign": {
+      "title": "Aprove",
+      "sub": "Alguém de Finanças confirma que estes são os números da empresa. A partir daí todo caso os usa, com quem aprovou como dono. Um envio posterior precisa de nova aprovação."
+    },
+    "goals": {
+      "title": "As metas da empresa",
+      "sub": "O que a empresa pretende para os próximos anos, em palavras simples. O analista transforma isso em até {{max}} metas que o modelo pode verificar; Finanças aceita cada uma.",
+      "inForce": "{{count}} de {{max}}",
+      "proposed": "Propostas pelo analista",
+      "financeDecides": "Uma pessoa de Finanças aceita ou descarta cada uma.",
+      "inForceTitle": "Metas em vigor ({{count}} de {{max}})",
+      "noneInForce": "Nenhuma ainda.",
+      "writtenBy": "Escrito por {{name}} em {{date}}.",
+      "textLabel": "O que a empresa pretende para os próximos anos",
+      "placeholder": "Por exemplo: atingir o break-even de EBITDA até o fim de 2027 sem nova captação, crescer a receita 20% ao ano e nunca ter menos de 18 meses de runway.",
+      "save": "Salvar e traduzir em metas",
+      "headWrites": "O Head de Produto escreve aqui as metas da empresa.",
+      "noAnalyst": "O Claude Code não está configurado para o {{app}} aqui: peça ao seu próprio Claude para traduzir as metas (pelo servidor MCP), e as propostas aparecerão aqui.",
+      "translating": "O analista do {{app}} está traduzindo o texto em metas…",
+      "failed": "O analista parou: {{error}}",
+      "translateAgain": "Pedir de novo ao analista",
+      "fromAnalyst": "Do analista do {{app}}",
+      "accept": "Aceitar",
+      "dismiss": "Descartar",
+      "full": "Três metas em vigor: aposente uma primeiro.",
+      "acceptedBy": "Aceita por {{name}} em {{date}}.",
+      "makeMain": "Tornar a meta principal",
+      "retire": "Aposentar"
+    }
   },
   "runway": {
     "title": "Queima de caixa e runway",
     "cash": "Caixa no fim de {{month}}",
-    "burn": "Queima líquida de caixa por mês",
+    "burn": "Queima líquida por mês",
     "runway": "Runway",
     "months": "{{months}} meses",
     "until": "Neste ritmo, o caixa dura até {{month}}.",
-    "formula": "Queima: a queda média do caixa por mês nos últimos 3 meses ({{from}} a {{to}}). Runway: caixa ÷ queima. Calculado pelo modelo a partir das demonstrações enviadas por Finanças.",
+    "formula": "Queima líquida: −(caixa das operações + caixa de investimentos), na média dos últimos 3 meses ({{from}} a {{to}}), do fluxo de caixa. Runway: caixa ÷ queima líquida. Calculado pelo modelo a partir das demonstrações enviadas por Finanças.",
     "noBurn": "O caixa não caiu nos últimos 3 meses: sem queima, sem limite de runway.",
-    "noStatements": "Envie as demonstrações da empresa em Demonstrações financeiras para ver o consumo e o runway.",
     "actual": "Caixa",
     "projected": "Projetado neste ritmo",
-    "notSigned": "Do envio mais recente, ainda não aprovado por Finanças."
+    "burnNote": "Caixa consumido antes de aportes: −(fluxo operacional + de investimento), média dos últimos 3 meses.",
+    "grossBurn": "Queima bruta por mês",
+    "grossBurnNote": "Todos os custos pagos e o capex, antes da receita.",
+    "formulaCashOnly": "O arquivo não tem fluxo de caixa, então a queima é a queda média do caixa por mês nos últimos 3 meses ({{from}} a {{to}}). Runway: caixa ÷ queima.",
+    "proFormaRunsOut": "No pro forma, sem nenhuma feature, o caixa acaba depois de {{month}}.",
+    "proFormaLasts": "No pro forma, sem nenhuma feature, o caixa dura os {{months}} meses (até {{month}}): as margens crescem com a receita.",
+    "openProForma": "Abrir o pro forma",
+    "bridge": {
+      "title": "Para onde foi o caixa",
+      "sub": "Do lucro líquido à queima líquida, mês a mês, pelo fluxo de caixa.",
+      "netBurn": "Queima líquida"
+    }
+  },
+  "financials": {
+    "unit": "R$ mil",
+    "computed": "Calculado pelo modelo",
+    "cells": "De {{first}}",
+    "cellsMore": "De {{first}} e mais {{count}} células",
+    "fromCase": "Do caso da feature",
+    "projected": "Projetado",
+    "actual": "Realizado",
+    "hoverHint": "Passe o mouse sobre um valor para ver a célula de origem. Os subtotais são calculados pelo modelo.",
+    "splitByProduct": "Abrir por produto",
+    "statementMissing": "O arquivo enviado não tem {{statement}}. Finanças pode incluir a aba em Configuração da empresa.",
+    "noStatements": "Ainda sem demonstrações. Finanças envia os últimos 24 meses da empresa em Configuração da empresa.",
+    "goToSetup": "Ir para Configuração da empresa",
+    "source": "De {{file}}, enviado por {{name}} em {{date}}.",
+    "signed": "Perfil aprovado por {{name}} em {{date}}.",
+    "notSigned": "Ainda não aprovado por Finanças.",
+    "period": {
+      "label": "Período",
+      "month": "Meses",
+      "quarter": "Trimestres",
+      "ltm": "LTM",
+      "year": "Anos"
+    },
+    "periodName": {
+      "ltm": "LTM {{month}}",
+      "ntm": "12 m até {{month}}",
+      "partial": "{{name}} ({{count}} m)"
+    },
+    "statements": {
+      "income": "DRE",
+      "balance": "Balanço patrimonial",
+      "cashFlow": "Fluxo de caixa"
+    },
+    "sections": {
+      "revenue": "Receita",
+      "costs": "Custos",
+      "result": "Resultado",
+      "assets": "Ativo",
+      "liabilities": "Passivo",
+      "equity": "Patrimônio líquido",
+      "operating": "Atividades operacionais",
+      "investing": "Atividades de investimento",
+      "financing": "Atividades de financiamento"
+    },
+    "lines": {
+      "grossRevenue": "Receita bruta",
+      "revenueTaxes": "Impostos sobre a receita",
+      "productNetRevenue": "Receita líquida dos produtos",
+      "featureNetRevenue": "Receita líquida das features",
+      "netRevenue": "Receita líquida",
+      "costToServe": "Custo de servir",
+      "grossProfit": "Lucro bruto",
+      "acquisitionCost": "Aquisição",
+      "fixedCosts": "Custos fixos",
+      "featureCosts": "Custos das features",
+      "operatingExpenses": "Despesas operacionais",
+      "ebitda": "EBITDA",
+      "depreciation": "Depreciação e amortização",
+      "operatingProfit": "Lucro operacional (EBIT)",
+      "incomeTax": "Imposto sobre o lucro",
+      "netIncome": "Lucro líquido",
+      "cashAtMonthEnd": "Caixa e equivalentes",
+      "customerFunds": "Recursos de clientes custodiados",
+      "receivables": "Recebíveis (cartão e parceiros)",
+      "fixedAssets": "Imobilizado e software, líquido",
+      "totalAssets": "Ativo total",
+      "customerBalances": "Saldos de clientes (moeda eletrônica)",
+      "payables": "Fornecedores e outras contas a pagar",
+      "totalLiabilities": "Passivo total",
+      "shareCapital": "Capital social",
+      "retainedEarnings": "Lucros (prejuízos) acumulados",
+      "totalEquity": "Patrimônio líquido total",
+      "liabilitiesAndEquity": "Passivo e patrimônio líquido",
+      "workingCapitalChange": "Variação do capital de giro",
+      "operatingCashFlow": "Caixa das operações",
+      "capex": "Capex",
+      "capexOutflow": "Capex (imobilizado e software)",
+      "investingCashFlow": "Caixa de investimentos",
+      "equityRaised": "Aporte de capital",
+      "financingCashFlow": "Caixa de financiamentos",
+      "netCashChange": "Variação líquida do caixa"
+    },
+    "ownLine": "dos quais {{name}}",
+    "featurePart": "dos quais {{name}} (funcionalidade)",
+    "downloadProForma": "Baixar para o Excel"
+  },
+  "proForma": {
+    "features": {
+      "title": "Features no pro forma",
+      "sub": "Cada feature na previsão da empresa, desligada ou em um dos seus cenários, a partir da versão congelada com que entrou. A escolha é só uma visão: nada é salvo, e o Valuation usa a mesma.",
+      "none": "Nenhuma feature está na previsão da empresa ainda. Uma feature entra pelo fim do seu pitch, depois que uma versão é congelada.",
+      "frozen": "versão congelada {{version}}, {{date}}",
+      "live": "caso em aberto (ainda não congelado)",
+      "off": "Desligada"
+    },
+    "outlook": {
+      "title": "Caixa",
+      "baseline": "Sem features",
+      "withFeatures": "Com as features ligadas",
+      "runsOut": "Acaba depois de {{month}}",
+      "lasts": "Dura os 36 meses",
+      "lowest": "Menor caixa: {{month}}"
+    },
+    "impact": {
+      "title": "O que as features mudam",
+      "period": "Doze meses",
+      "cash": "Caixa no fim",
+      "note": "O pro forma com as features menos o sem elas, calculado pelo modelo."
+    },
+    "drivers": {
+      "title": "O que a projeção assume",
+      "sub": "Proporções das próprias demonstrações da empresa, de {{from}} a {{to}}. Passe o mouse para ver as células.",
+      "driver": "Por produto",
+      "growth": "Crescimento da receita",
+      "growthValue": "{{month}} ao mês ({{year}} ao ano)",
+      "revenueTaxRate": "Impostos sobre a receita (% da receita bruta)",
+      "costToServe": "Custo de servir (% da receita bruta)",
+      "acquisition": "Aquisição (% da receita bruta)",
+      "fixedCosts": "Custos fixos por mês",
+      "companyDriver": "Empresa",
+      "value": "Valor",
+      "depreciation": "Depreciação (% da receita líquida)",
+      "capex": "Capex (% da receita líquida)",
+      "incomeTax": "Imposto sobre o lucro (alíquota efetiva)",
+      "standardRate": "{{rate}}, a alíquota padrão: sem lucro a tributar nesses meses",
+      "receivables": "Recebíveis",
+      "payables": "Fornecedores",
+      "customerBalances": "Saldos de clientes e os recursos que os garantem",
+      "monthsOfRevenue": "meses de receita bruta",
+      "monthsOfCosts": "meses de custos pagos"
+    },
+    "method": {
+      "title": "Como o pro forma é construído",
+      "growth": "Receita: cada produto cresce à taxa mensal que transforma os doze meses anteriores nos últimos doze.",
+      "growthShort": "Receita: cada produto cresce à taxa mensal entre o primeiro e o último mês (menos de dois anos de histórico).",
+      "costs": "Impostos sobre a receita, custo de servir e aquisição mantêm a sua participação na receita bruta dos últimos doze meses.",
+      "fixed": "Os custos fixos ficam no mês médio dos últimos doze: o valor que o perfil aprovado dá aos casos.",
+      "capex": "Depreciação e capex mantêm a sua participação na receita líquida.",
+      "workingCapital": "Recebíveis, saldos de clientes e os recursos que os garantem mantêm a proporção com a receita; fornecedores, com os custos pagos. A sua variação é o caixa que o capital de giro consome.",
+      "tax": "Imposto sobre o lucro à alíquota efetiva sobre o lucro operacional; nada em mês de prejuízo. Sem lucro nos últimos doze meses, a alíquota padrão (IRPJ e CSLL), a mesma que os casos usam.",
+      "balance": "O balanço avança mês a mês, então sempre fecha; não há aporte de capital.",
+      "features": "Uma feature soma a receita líquida e os custos do seu caso, com o mês 1 do caso no primeiro mês do pro forma. Ela não consome capital de giro."
+    },
+    "goals": {
+      "title": "As metas da empresa",
+      "sub": "Cada meta neste pro forma, sem e com as funcionalidades ligadas; depois cada produto e funcionalidade, a favor ou contra cada meta.",
+      "without": "Sem funcionalidades",
+      "withFeatures": "Com as funcionalidades ligadas"
+    }
+  },
+  "valuation": {
+    "sub": "Quanto a empresa vale no seu pro forma, com a taxa de desconto e o múltiplo do Head de Produto, com e sem as features ligadas.",
+    "noSettings": "Defina a taxa de desconto e o múltiplo EV/Receita abaixo para avaliar a empresa.",
+    "summary": {
+      "title": "O valor da empresa",
+      "enterprise": "Enterprise value (DCF)",
+      "withFeatures": "Com as features ligadas",
+      "withoutFeatures": "Sem features",
+      "added": "O que as features somam",
+      "addedNote": "Além de {{value}} sem elas.",
+      "equity": "Equity value",
+      "equityNote": "Enterprise value mais {{cash}} de caixa; sem dívida.",
+      "trailing": "EV/Receita, últimos doze meses",
+      "trailingNote": "O múltiplo × {{revenue}} de receita líquida."
+    },
+    "methods": {
+      "dcf": "DCF com múltiplo de saída",
+      "trailing": "EV/Receita, últimos doze meses",
+      "forward": "EV/Receita, próximos doze meses"
+    },
+    "dcf": {
+      "title": "O DCF, passo a passo",
+      "sub": "Fluxos mensais descontados a {{rate}} ao mês, a taxa que compõe a anual de Finanças.",
+      "cashFlows": "Fluxo de caixa livre em {{months}} meses, descontado",
+      "exitRevenue": "Receita líquida dos últimos doze meses do pro forma",
+      "terminal": "Valor terminal (múltiplo × essa receita)",
+      "terminalToday": "Valor terminal, descontado",
+      "enterprise": "Enterprise value",
+      "cash": "Mais o caixa",
+      "equity": "Equity value",
+      "note": "Fluxo de caixa livre: caixa das operações mais caixa de investimentos, do pro forma. O valor terminal usa o próprio múltiplo da empresa, sem supor uma taxa de crescimento perpétuo. Os recursos de clientes são dos clientes, não da empresa."
+    },
+    "sensitivity": {
+      "title": "Quanto os parâmetros pesam",
+      "sub": "Enterprise value (DCF, com as features escolhidas acima) quando a taxa de desconto varia 5 pontos e o múltiplo 1×. O centro são os parâmetros de hoje.",
+      "corner": "Taxa de desconto ao ano",
+      "multiple": "{{multiple}}×"
+    }
+  },
+  "overview": {
+    "status": {
+      "title": "Perfil",
+      "noStatements": "Ainda sem demonstrações",
+      "signed": "Aprovado por {{name}} em {{date}}",
+      "notSigned": "Enviado, ainda não aprovado"
+    },
+    "statements": "Demonstrações",
+    "sector": "Setor",
+    "ceo": "CEO",
+    "corporate": {
+      "title": "Dados corporativos",
+      "none": "Ainda sem dados cadastrais.",
+      "headquarters": "Sede",
+      "founded": "Fundação",
+      "tags": "Tags:"
+    },
+    "people": {
+      "officers": "Diretoria",
+      "team": "Quem usa o {{app}}"
+    },
+    "highlights": {
+      "title": "Destaques financeiros",
+      "more": "Todas as demonstrações",
+      "quarters": "Receita líquida por trimestre",
+      "growth": "crescimento da receita líquida, últimos doze meses",
+      "source": "Calculado pelo modelo a partir das demonstrações enviadas por Finanças.",
+      "keys": {
+        "netRevenue": "Receita líquida",
+        "revenueGrowth": "Crescimento da receita líquida",
+        "grossMargin": "Margem bruta",
+        "ebitda": "EBITDA",
+        "ebitdaMargin": "Margem EBITDA",
+        "netIncome": "Lucro líquido",
+        "netMargin": "Margem líquida",
+        "costToIncome": "Índice de eficiência",
+        "cash": "Caixa",
+        "netBurn": "Queima líquida por mês",
+        "runwayMonths": "Runway"
+      },
+      "help": {
+        "netRevenue": "Receita bruta menos impostos sobre a receita.",
+        "revenueGrowth": "Contra os doze meses anteriores.",
+        "grossMargin": "Lucro bruto ÷ receita líquida.",
+        "ebitda": "Lucro antes de depreciação, juros e impostos.",
+        "ebitdaMargin": "EBITDA ÷ receita líquida.",
+        "netIncome": "Depois de depreciação e imposto sobre o lucro.",
+        "netMargin": "Lucro líquido ÷ receita líquida.",
+        "costToIncome": "Todos os custos operacionais, com depreciação, ÷ receita líquida.",
+        "cash": "No fim do período.",
+        "netBurn": "Média dos últimos 3 meses do período.",
+        "runwayMonths": "Caixa ÷ queima líquida."
+      }
+    },
+    "mix": {
+      "title": "Produtos",
+      "product": "Produto",
+      "netRevenue": "Receita líquida, LTM",
+      "share": "Participação",
+      "growth": "Crescimento"
+    },
+    "activity": {
+      "title": "Atividade recente",
+      "none": "Nada ainda.",
+      "statements-uploaded": "{{by}} enviou as demonstrações ({{subject}})",
+      "profile-signed": "{{by}} aprovou o perfil da empresa",
+      "valuation-set": "{{by}} definiu os parâmetros de valuation",
+      "pitch-frozen": "{{by}} congelou o pitch de {{subject}}"
+    }
+  },
+  "projections": {
+    "sub": "Para onde a empresa vai, a partir das demonstrações aprovadas por Finanças: as demonstrações pro forma, a queima de caixa e o runway, e quanto a empresa vale. Ligue features para ver o que os seus casos mudam.",
+    "panels": {
+      "pro-forma": "Demonstrações pro forma",
+      "runway": "Queima de caixa e runway",
+      "valuation": "Valuation"
+    }
+  },
+  "settings": {
+    "usersSub": "Quem usa o {{app}} na {{company}}, e em qual papel."
+  },
+  "companyGoals": {
+    "title": "As metas da empresa",
+    "none": "Ainda sem metas. O Head de Produto as escreve em Configuração da empresa; Finanças as aceita.",
+    "toSetup": "Abrir Configuração da empresa",
+    "change": "Mude-as em Configuração da empresa",
+    "goal": "Meta",
+    "productsTitle": "Produtos",
+    "productsSub": "A parte de cada produto: a favor quando soma à meta (sua receita, ou sua contribuição após os próprios custos), contra quando subtrai. Para crescimento e margem, se atinge a meta sozinho.",
+    "featuresTitle": "Funcionalidades",
+    "featuresSub": "O caso base de cada funcionalidade somado ao pro forma: a favor quando aproxima a empresa da meta, contra quando afasta. Uma funcionalidade contra uma meta precisa da revisão do seu PM antes de congelar o pitch.",
+    "noFeatures": "Nenhum caso pode rodar ainda: as funcionalidades aparecem quando o dimensionamento de valor termina.",
+    "product": "Produto",
+    "feature": "Funcionalidade",
+    "review": "Revisão do PM",
+    "noReviewNeeded": "Não precisa",
+    "needsReview": "Precisa de revisão",
+    "reviewed": "Revisada",
+    "main": "Principal",
+    "metric": {
+      "netRevenue": "Receita líquida em um ano",
+      "revenueGrowth": "Crescimento da receita em um ano",
+      "ebitda": "EBITDA em um ano",
+      "ebitdaMargin": "Margem EBITDA em um ano",
+      "netIncome": "Lucro líquido em um ano",
+      "cash": "Caixa",
+      "runwayMonths": "Runway"
+    },
+    "comparator": {
+      "atLeast": "de pelo menos",
+      "atMost": "de no máximo"
+    },
+    "target": "{{metric}} {{comparator}} {{value}} até {{month}}",
+    "limit": "{{metric}} {{comparator}} {{value}}, em todo mês",
+    "months": "{{count}} meses",
+    "noEnd": "sem fim (o caixa não cai)",
+    "reading": "{{value}} em {{month}}",
+    "status": {
+      "met": "Atingida",
+      "missed": "Não atingida",
+      "holds": "Mantida",
+      "breaks": "Rompida",
+      "beyond": "Além da projeção",
+      "unknown": "Não verificável"
+    },
+    "alignment": {
+      "pro": "A favor",
+      "against": "Contra",
+      "neutral": "Neutra"
+    },
+    "paybackTarget": {
+      "goal": "mês {{month}}, {{byMonth}}, prazo da meta principal",
+      "horizon": "mês {{month}}, o último do caso (sem meta principal com mês)"
+    }
+  },
+  "featureGoals": {
+    "title": "As metas da empresa",
+    "sub": "O caso base desta funcionalidade somado ao pro forma da empresa, meta a meta.",
+    "needsReview": "Esta funcionalidade trabalha contra uma meta da empresa. Revise abaixo: o pitch não pode ser congelado até você revisar.",
+    "reviewedBy": "Revisada por {{name}} em {{date}}.",
+    "noReading": "O pro forma ainda não consegue ler esta meta.",
+    "effect": "Sem a funcionalidade: {{without}}. Com ela: {{with}} ({{month}}).",
+    "reviewAgain": "Revisar de novo",
+    "reviewLabel": "Por que ainda vale a pena, ou o que vai mudar",
+    "reviewPlaceholder": "Por exemplo: custa runway em 2027 e devolve pela retenção a partir de 2028.",
+    "saveReview": "Salvar a revisão"
+  },
+  "forecast": {
+    "title": "A previsão da empresa",
+    "sub": "A última decisão sobre esta feature: se ela entra na previsão financeira da empresa. Só uma feature na previsão pode ser ligada em Projeções da empresa, e ela usa a versão congelada com que entrou, nunca o caso ao vivo.",
+    "freezeFirst": "Congele uma versão do pitch antes: a previsão usa uma versão congelada.",
+    "notYet": "Fora da previsão. O PM ou o Head of Product decide.",
+    "add": "Incluir a versão {{version}} na previsão",
+    "useNewer": "Usar a versão {{version}} na previsão",
+    "remove": "Tirar da previsão",
+    "open": "Ver nas projeções da empresa",
+    "in": "Na previsão com a versão {{version}}, incluída por {{name}} em {{date}}.",
+    "out": "Tirada da previsão por {{name}} em {{date}}.",
+    "history_one": "{{count}} decisão anterior",
+    "history_other": "{{count}} decisões anteriores"
+  },
+  "pnlLines": {
+    "title": "Linhas da DRE",
+    "sub": "As linhas que este produto tem na DRE da empresa: as cinco padrão e as próprias, cada uma dentro de uma das cinco. Proponha uma linha quando o produto precisar; o Financeiro aceita ou recusa.",
+    "subFinance": "As linhas que este produto tem na DRE da empresa. Aceite uma linha proposta e ela entra no modelo das demonstrações sob este produto; recuse com um motivo.",
+    "propose": "Propor uma linha",
+    "line": "Linha",
+    "status": "Situação",
+    "standard": "Padrão",
+    "proposed": "Proposta por {{name}} em {{date}}: {{reason}}",
+    "declinedNote": "Recusada por {{name}}: {{note}}",
+    "declineWhy": "Por que recusar?",
+    "decline": "Recusar",
+    "accept": "Aceitar",
+    "statuses": {
+      "proposed": "Aguardando o Financeiro",
+      "accepted": "Aceita",
+      "declined": "Recusada"
+    },
+    "name": "Nome",
+    "namePlaceholder": "Receita de intercâmbio",
+    "type": "Tipo",
+    "typeHint": "O tipo define qual subtotal ela alimenta e como o pro forma a projeta.",
+    "reason": "Por que o produto precisa dela",
+    "reasonPlaceholder": "O CFO lê a receita de cartão separada do resto",
+    "send": "Enviar ao Financeiro",
+    "queueTitle": "Linhas da DRE aguardando você ({{count}})",
+    "queueSub": "O time de produto propôs estas linhas. Aceite uma e ela entra no modelo das demonstrações sob o seu produto: baixe o modelo de novo para preenchê-la.",
+    "queueNone": "Nenhuma linha aguardando.",
+    "cancel": "Cancelar"
+  },
+  "productPnl": {
+    "title": "DRE deste produto",
+    "sub": "As suas linhas nas demonstrações da empresa, de doze em doze meses: os dois últimos anos de números e depois os próximos três anos do pro forma, sem nenhuma funcionalidade. As linhas próprias ficam sob o seu tipo.",
+    "subNew": "Um produto ainda não vendido não tem números: o seu P&L é o caso de lançamento, construído do zero sobre o plano de lançamento, quando o caso entra na previsão da empresa. Só os anos projetados, cenário base.",
+    "none": "Ainda sem números: o Financeiro sobe as demonstrações em Configuração da empresa.",
+    "noneNew": "Ainda sem P&L: preencha o plano de lançamento, leve o caso de lançamento pela jornada e adicione-o à previsão da empresa.",
+    "lines": {
+      "grossRevenue": "Receita bruta",
+      "revenueTaxes": "Impostos sobre a receita",
+      "netRevenue": "Receita líquida",
+      "costToServe": "Custo de servir",
+      "acquisitionCost": "Aquisição",
+      "fixedCosts": "Custos fixos",
+      "contribution": "Contribuição"
+    }
+  },
+  "landing": {
+    "title": "Onde ela entra na DRE do produto",
+    "sub": "Nas projeções da empresa, o dinheiro da funcionalidade fica dentro das linhas do seu produto: a receita numa linha de receita (bruta, pela alíquota de impostos sobre a receita do produto), os custos numa linha de custo. Proponha uma linha na página do produto se nenhuma servir.",
+    "revenue": "A receita",
+    "costs": "Os custos",
+    "default": "O padrão: receita bruta e custos fixos.",
+    "decided": "Escolhido por {{name}} em {{date}}.",
+    "ownOption": "{{name}} (em {{type}})"
+  },
+  "launchPlan": {
+    "eyebrow": "Plano de lançamento",
+    "title": "O que o produto deve fazer, pelo plano",
+    "lead": "Um produto ainda não vendido não tem números, então as suas métricas-chave partem deste plano: novos clientes por mês, retenção, o que cada cliente traz e custa, e os custos fixos do produto. Cada valor diz de onde vem. O caso de lançamento parte do zero contra ele: nada sem o produto, este plano com ele.",
+    "missing_one": "Falta 1 valor para os direcionadores de valor poderem ser ordenados.",
+    "missing_other": "Faltam {{count}} valores para os direcionadores de valor poderem ser ordenados.",
+    "complete": "O plano está completo: os direcionadores de valor são ordenados a partir dele.",
+    "column": {
+      "lever": "Métrica-chave",
+      "value": "Valor planejado",
+      "source": "De onde vem",
+      "confidence": "Confiança"
+    },
+    "empty": "Sem valor",
+    "entered": "{{name}} em {{date}}",
+    "enter": "Preencher",
+    "edit": "Alterar",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "notNumber": "Digite um número",
+    "sourceHint": "Um benchmark, um análogo ou a sua própria estimativa"
+  },
+  "proFormaExcel": {
+    "sheet": "Pro forma",
+    "title": "Projeções da empresa: demonstrações pro forma",
+    "features": "Funcionalidades ligadas:",
+    "noFeatures": "Nenhuma funcionalidade ligada: a empresa como está.",
+    "note": "Valores em BRL, calculados pelo modelo a partir das demonstrações que Finanças carregou. O último período real, depois os projetados.",
+    "contribution": "Contribuição"
   }
 }

@@ -14,14 +14,9 @@ interface PendingSubtab {
   prd: string | null;
 }
 
-const PENDING: PendingSubtab[] = [
-  { route: { page: "company", section: "pro-forma" }, prd: "PRD 02" },
-  { route: { page: "company", section: "import-export" }, prd: "PRD 02" },
-  { route: { page: "products", section: "hypothetical" }, prd: "PRD 08" },
-  { route: { page: "products", section: "implementation" }, prd: "PRD 08" },
-  { route: { page: "features", section: "hypothetical" }, prd: null },
-  { route: { page: "features", section: "goals" }, prd: null },
-];
+// Empty since 2026-12-04: Products › Implementation was the last one.
+// The component stays for the next subtab a PRD announces before building.
+const PENDING: PendingSubtab[] = [];
 
 function findPending(route: Route): PendingSubtab | undefined {
   return PENDING.find((pending: PendingSubtab): boolean => {
@@ -48,15 +43,11 @@ export function Placeholder(props: PlaceholderProps): JSX.Element | null {
   }
   let title: string = "";
   let description: string = "";
-  if (route.page === "company" && route.section !== "access") {
-    title = t(`nav.section.company.${route.section}`);
-    description = t(`placeholder.company.${route.section}`);
-  } else if (route.page === "products" && (route.section === "hypothetical" || route.section === "implementation")) {
+  // No subtab waits today (see PENDING); the products branch is kept as
+  // the pattern for the next one.
+  if (route.page === "products" && route.section === "implementation") {
     title = t(`nav.section.products.${route.section}`);
     description = t(`placeholder.products.${route.section}`);
-  } else if (route.page === "features" && (route.section === "hypothetical" || route.section === "goals")) {
-    title = t(`nav.section.features.${route.section}`);
-    description = t(`placeholder.features.${route.section}`);
   }
   return (
     <div className="stack">

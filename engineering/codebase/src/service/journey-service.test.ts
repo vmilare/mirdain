@@ -47,11 +47,9 @@ function answerTheCore(): void {
   }
 }
 
-// The demo's Pix case pays back after the company's bar, so its brief also
-// needs the PM's word on why it's still worth doing.
+// The bar went on 2026-12-04: the core answers finish the brief.
 function finishTheBrief(): void {
   answerTheCore();
-  saveBriefAnswer(database, PIX, "justification", "It keeps our most active users", ANA, TODAY);
 }
 
 function blockers(): StepBlocker[] {
@@ -76,11 +74,6 @@ describe("the brief step", (): void => {
       advanceFeature(database, PIX, ANA, TODAY);
     }).toThrow(ConflictError);
     expect(getFeatureStatus(database, PIX).current.step).toBe("brief");
-  });
-
-  it("asks for a justification when the case misses the bar", (): void => {
-    answerTheCore();
-    expect(blockers()).toEqual([{ kind: "brief-check", topic: "justification" }]);
   });
 
   it("moves to the lever map once the brief is finished", (): void => {

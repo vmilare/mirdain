@@ -10,6 +10,10 @@ import { readLatestSignoff } from "../storage/company-setup.ts";
 import type { ProfileSignoff } from "../storage/company-setup.ts";
 import type { Derived, ProductProfile, ProfileValues } from "../model/company/statements.ts";
 import { readProduct } from "../storage/portfolio.ts";
+import type { Product } from "../domain/portfolio.ts";
+import { LAUNCH_PLAN_LEVERS } from "../domain/launch-plan.ts";
+import type { LaunchPlanValue } from "../domain/launch-plan.ts";
+import { readLaunchPlan } from "../storage/launch-plan.ts";
 import { readCurrentMetricInputs } from "../storage/product-metrics.ts";
 import { NotFoundError } from "./errors.ts";
 
@@ -96,8 +100,12 @@ interface Point {
 type Month = Map<MetricKey, MetricInput>;
 
 export function getProductLevers(database: DatabaseSync, productId: string): ProductLevers {
-  if (readProduct(database, productId) === null) {
+  const product: Product | null = readProduct(database, productId);
+  if (product === null) {
     throw new NotFoundError(`No product "${productId}"`);
+  }
+  if (product.kind === "hypothetical") {
+    return launchLevers(database, productId);
   }
   const months: [IsoMonth, Month][] = byMonth(readCurrentMetricInputs(database, productId));
   const accepted: Map<LeverId, AcceptedRange> = readCurrentLeverRanges(database, productId);
@@ -121,6 +129,48 @@ export function getProductLevers(database: DatabaseSync, productId: string): Pro
     levers: levers,
     missing: missing,
     profileSigned: signoff !== null,
+  };
+}
+
+// A product not sold yet (PRD 08, R2): its levers are its launch plan, it
+// starts with no customers, and the taxes stay the company's.
+function launchLevers(database: DatabaseSync, productId: string): ProductLevers {
+  const plan: Map<LeverId, LaunchPlanValue> = readLaunchPlan(database, productId);
+  const accepted: Map<LeverId, AcceptedRange> = readCurrentLeverRanges(database, productId);
+  const signoff: ProfileSignoff | null = readLatestSignoff(database);
+  const levers: Lever[] = [];
+  const missing: LeverId[] = [];
+  for (const id of leverIds()) {
+    const planned: LaunchPlanValue | undefined = plan.get(id);
+    let lever: Lever | null = null;
+    if (LAUNCH_PLAN_LEVERS.includes(id)) {
+      lever = planned === undefined ? null : plannedLever(id, planned, accepted.get(id) ?? null);
+    } else {
+      lever = buildLever(id, [], accepted.get(id) ?? null, profileValue(id, productId, signoff));
+    }
+    if (lever === null) {
+      missing.push(id);
+    } else {
+      levers.push(lever);
+    }
+  }
+  return { productId: productId, startingUsers: ZERO, startingUsersAsOf: null, levers: levers, missing: missing, profileSigned: signoff !== null };
+}
+
+function plannedLever(id: LeverId, planned: LaunchPlanValue, accepted: AcceptedRange | null): Lever {
+  return {
+    id: id,
+    label: LEVERS[id].label,
+    unit: LEVERS[id].unit,
+    value: planned.value,
+    source: `Launch plan: ${planned.source}`,
+    owner: planned.enteredBy,
+    confidence: planned.confidence,
+    asOf: null,
+    enteredOn: planned.enteredOn,
+    range: rangeFor(planned.value, [], accepted, LEVERS[id].unit === "fraction"),
+    figures: [],
+    suggested: false,
   };
 }
 

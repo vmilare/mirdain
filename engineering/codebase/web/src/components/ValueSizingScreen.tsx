@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { PaybackTarget } from "../../../src/domain/company-goals.ts";
 import type { ChangeEvent, JSX } from "react";
 import type { ScenarioValues } from "../../../src/domain/assumption.ts";
 import type { CostKind, Frame } from "../../../src/domain/sizing.ts";
@@ -17,8 +18,10 @@ import { applyDraft, withLiveLanding } from "../sizing-draft.ts";
 import type { Drafted } from "../sizing-draft.ts";
 import { formatDate, formatMoneyCompact, formatPercent } from "../format.ts";
 import { ANCHORS } from "../jump.ts";
+import type { Language } from "../i18n.ts";
 import { useCanEdit, useLoader, useText } from "../react-helpers.ts";
 import type { Loaded, State, Text, Translate } from "../react-helpers.ts";
+import { paybackTargetText } from "./goal-views.tsx";
 import { runSizingWhatIf } from "../sizing-what-if.ts";
 import type { SizingExplored } from "../sizing-what-if.ts";
 import type { Wire } from "../wire.ts";
@@ -145,7 +148,7 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
   return (
     <div className="ideation">
       <div className="ideation-case stack">
-        <SizingStrip live={live} target={view.targetPaybackMonth} horizon={view.horizonMonths} exploring={explored.size > 0} onReset={(): void => setExplored(new Map())} />
+        <SizingStrip live={live} target={view.paybackTarget} horizon={view.horizonMonths} exploring={explored.size > 0} onReset={(): void => setExplored(new Map())} />
         {newProposals && (
           <p className="notice small row">
             {t("sizing.newProposals")}{" "}
@@ -165,7 +168,7 @@ export function ValueSizingScreen(props: ValueSizingScreenProps): JSX.Element {
               key={`${driver.lever}-${round}-${draftCard?.suggestion.id ?? 0}`}
               featureId={props.featureId}
               driver={driver}
-              targetPaybackMonth={view.targetPaybackMonth}
+              targetPaybackMonth={view.paybackTarget.month}
               cards={allCards}
               explored={explored}
               drafted={drafted}
@@ -308,7 +311,7 @@ function DraftBanner(props: DraftBannerProps): JSX.Element {
 
 interface SizingStripProps {
   live: Record<ScenarioName, FeatureOutcome> | null;
-  target: number;
+  target: Wire<PaybackTarget>;
   horizon: number;
   exploring: boolean;
   onReset: () => void;
@@ -335,7 +338,7 @@ function SizingStrip(props: SizingStripProps): JSX.Element {
       <div className="strip-item">
         <span className="eyebrow">{t("ideation.strip.payback")}</span>
         <strong>{paybackText(base.paybackMonth, props.horizon, t)}</strong>
-        <span className="small">{barText(base.paybackMonth, props.target, t)}</span>
+        <span className="small">{targetText(base.paybackMonth, props.target, t, language)}</span>
       </div>
       {props.exploring && (
         <div className="strip-item strip-exploring">
@@ -353,16 +356,17 @@ function paybackText(month: number | null, horizon: number, t: Translate): strin
   return month === null ? t("ideation.strip.noPayback", { months: horizon }) : t("ideation.strip.paybackMonth", { month: month });
 }
 
-// Written, not only coloured.
-function barText(month: number | null, target: number, t: Translate): string {
-  const bar: string = t("ideation.strip.bar", { month: target });
+// Against the company's timeframe (the main goal's month), written, not
+// only coloured.
+function targetText(month: number | null, target: Wire<PaybackTarget>, t: Translate, language: Language): string {
+  const by: string = t("ideation.strip.target", { target: paybackTargetText(target, t, language) });
   if (month === null) {
-    return `${bar} · ${t("ideation.strip.missesNever")}`;
+    return `${by} · ${t("ideation.strip.missesNever")}`;
   }
-  if (month <= target) {
-    return `${bar} · ${t("ideation.strip.meets")}`;
+  if (month <= target.month) {
+    return `${by} · ${t("ideation.strip.meets")}`;
   }
-  return `${bar} · ${t("ideation.strip.misses", { count: month - target })}`;
+  return `${by} · ${t("ideation.strip.misses", { count: month - target.month })}`;
 }
 
 // ---------- The rollout ----------

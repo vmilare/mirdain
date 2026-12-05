@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount, formatDate, formatMoney, formatMonth, formatPercent, formatValue } from "./format.ts";
+import { formatCount, formatDate, formatMoney, formatMonth, formatPercent, formatPercentShort, formatThousands, formatValue } from "./format.ts";
 
 // Intl puts a non-breaking space (U+00A0) after "R$" in pt-BR; normalize it
 // so the expected strings are readable.
@@ -62,5 +62,23 @@ describe("formatMonth", (): void => {
   it("writes the month in the user's language", (): void => {
     expect(formatMonth("2026-10", "en")).toBe("October 2026");
     expect(formatMonth("2026-10", "pt-BR")).toBe("outubro de 2026");
+  });
+});
+
+describe("formatThousands", (): void => {
+  it("shows a statement's figure in R$ thousand, without float rounding", (): void => {
+    expect(formatThousands("1234567.89", "en")).toBe("1,235");
+    expect(formatThousands("1234567.89", "pt-BR")).toBe("1.235");
+    expect(formatThousands("499.99", "en")).toBe("0");
+  });
+
+  it("keeps a negative figure negative", (): void => {
+    expect(plain(formatThousands("-11800000", "en"))).toBe(plain(formatThousands("11800000", "en")).replace("11,800", "(11,800)"));
+  });
+});
+
+describe("formatPercentShort", (): void => {
+  it("shows one decimal place", (): void => {
+    expect(formatPercentShort("0.29167", "en")).toBe("29.2%");
   });
 });

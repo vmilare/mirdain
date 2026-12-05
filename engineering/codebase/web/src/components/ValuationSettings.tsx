@@ -10,12 +10,14 @@ import type { Loaded, State, Text } from "../react-helpers.ts";
 import type { Wire } from "../wire.ts";
 import { describeError } from "./form-helpers.tsx";
 
-// Company › Goals, beside the bar: the two settings every case is valued
-// with (PRD 05, R9; decision log 2026-11-20). The Head of Product enters
-// them with a source; everyone sees them.
+// Company › Valuation: the two settings every case, and the company itself,
+// is valued with (PRD 05, R9; decision log 2026-11-20). The Head of Product
+// enters them with a source; everyone sees them.
 
 export interface ValuationSettingsProps {
   user: Wire<User>;
+  // Called after a save, so the page can recompute the values.
+  onSaved: () => void;
 }
 
 export function ValuationSettings(props: ValuationSettingsProps): JSX.Element {
@@ -39,9 +41,14 @@ export function ValuationSettings(props: ValuationSettingsProps): JSX.Element {
               source: current.source,
             })}
       </p>
-      {props.user.role === "head-of-product" ? <ValuationForm onSaved={loaded.reload} /> : <p className="small muted">{t("ideation.valuation.onlyHead")}</p>}
+      {props.user.role === "head-of-product" ? <ValuationForm onSaved={(): void => saved(loaded.reload, props.onSaved)} /> : <p className="small muted">{t("ideation.valuation.onlyHead")}</p>}
     </section>
   );
+}
+
+function saved(reload: () => void, onSaved: () => void): void {
+  reload();
+  onSaved();
 }
 
 interface ValuationFormProps {

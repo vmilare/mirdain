@@ -8,7 +8,7 @@
     "theme": "Theme",
     "signOut": "Sign out",
     "you": "You",
-    "readOnly": "You're signed in as Finance: you can read everything here; the product team makes the changes. In company setup, you upload the statements and sign the company profile."
+    "readOnly": "You're signed in as Finance: you can read everything here; the product team makes the changes. In company setup, you upload the statements, sign the company profile and accept the company's goals."
   },
   "signIn": {
     "title": "Sign in to {{app}}",
@@ -26,26 +26,25 @@
     "section": {
       "company": {
         "statements": "Financial statements",
-        "runway": "Cash burn and runway",
-        "pro-forma": "Pro forma",
-        "goals": "Goals",
-        "access": "Access",
-        "import-export": "Import and export"
+        "overview": "Overview",
+        "setup": "Company setup",
+        "projections": "Company projections"
       },
       "products": {
-        "existing": "Existing",
-        "hypothetical": "Hypothetical",
+        "all": "All products",
         "new": "New product",
         "implementation": "Implementation"
       },
       "features": {
         "all": "All features",
-        "hypothetical": "Hypothetical",
         "new": "New feature",
-        "implementation": "Implementation",
-        "goals": "Goals"
+        "implementation": "Implementation"
+      },
+      "settings": {
+        "users": "Users"
       }
-    }
+    },
+    "settings": "Settings"
   },
   "role": {
     "pm": "PM",
@@ -54,7 +53,7 @@
   },
   "products": {
     "title": "Products",
-    "subtitle": "What {{company}} sells today. Propose a feature on the product it belongs to.",
+    "subtitle": "Everything {{company}} sells today, and the products it's weighing. Each one shows its own P&L and its features.",
     "subtitleNoCompany": "What the company sells today. Propose a feature on the product it belongs to.",
     "add": "Add a product",
     "name": "Name",
@@ -66,7 +65,28 @@
     "noFeatures": "No features yet",
     "none": "No products yet. Add the first one.",
     "newTitle": "New product",
-    "newSubtitle": "Something the company sells today. Hypothetical products come with new products (PRD 08)."
+    "newSubtitle": "One the company sells today, or a new one to weigh: a new product starts with its launch case and walks the same journey as a feature, from its brief.",
+    "blocks": {
+      "existing": "Sold today ({{count}})",
+      "existingSub": "What the company sells: each product's own P&L over its last twelve months, its features, and its own P&L lines.",
+      "hypothetical": "Not sold yet ({{count}})",
+      "hypotheticalSub": "Products the company is weighing: each goes through the same journey as a feature, from its brief to its pitch, with its own P&L from zero.",
+      "hypotheticalNone": "No product being weighed. Propose one in New product."
+    },
+    "card": {
+      "pnl": "12 months to {{month}}: {{revenue}} of net revenue, {{contribution}} of contribution",
+      "features": "Features: {{inAnalysis}} in analysis, {{analyzed}} analyzed, {{inForecast}} in the forecast",
+      "forecast": "In the forecast: {{money}} of net profit over 36 months",
+      "lines": "Own P&L lines: {{accepted}} accepted, {{proposed}} waiting for Finance",
+      "launch": "Its launch case"
+    },
+    "kind": {
+      "label": "Is it sold today?",
+      "existing": "Yes: the company sells it today",
+      "hypothetical": "Not yet: a new product to weigh (it starts in analysis)"
+    },
+    "implementationTitle": "Implementation",
+    "implementationSubtitle": "The products not sold yet, by the step their launch case has reached: from the brief to the pitch."
   },
   "product": {
     "rename": "Rename",
@@ -85,7 +105,7 @@
   },
   "features": {
     "title": "All features",
-    "subtitle": "Every feature proposed, by product, with where it is on its journey.",
+    "subtitle": "Every feature proposed, in two blocks: the ones still in analysis, and the ones analyzed, each grouped by product.",
     "none": "No features proposed yet.",
     "product": "Product",
     "pickProduct": "Choose a product",
@@ -93,25 +113,34 @@
     "newSubtitle": "It's created with its own case, at the idea step.",
     "implementationTitle": "Implementation",
     "implementationSubtitle": "Every feature by the step it's at, from idea to the CFO's approval.",
-    "empty": "—"
+    "empty": "—",
+    "inAnalysis": {
+      "title": "In analysis ({{count}})",
+      "sub": "Still on their journey: brief, value drivers, value sizing and pitch. Their numbers can still change.",
+      "none": "Every feature has been analyzed.",
+      "count_one": "{{count}} feature",
+      "count_other": "{{count}} features"
+    },
+    "analyzed": {
+      "title": "Analyzed ({{count}})",
+      "sub": "A pitch version is frozen, so the case is settled. The numbers are the base case of the newest frozen version. A feature joins the company forecast from the end of its pitch.",
+      "none": "No feature analyzed yet: one moves here once a version of its pitch is frozen.",
+      "total_one": "{{count}} analyzed · {{money}} of net profit over 36 months, {{forecast}} of it in the forecast",
+      "total_other": "{{count}} analyzed · {{money}} of net profit over 36 months, {{forecast}} of it in the forecast",
+      "case": "{{money}} of net profit over 36 months · pays back in month {{month}}",
+      "caseNoPayback": "{{money}} of net profit over 36 months · no payback within 36 months",
+      "noCase": "The frozen version has no case to show.",
+      "frozen": "Version {{version}}, frozen by {{name}} on {{date}}",
+      "inForecast": "In the forecast",
+      "inForecastOlder": "In the forecast with version {{version}}",
+      "notInForecast": "Not in the forecast"
+    }
   },
   "placeholder": {
     "comesWith": "Comes with {{prd}}.",
     "openDecision": "Still being defined (open decisions, \"Feature management\").",
-    "company": {
-      "statements": "The income statement, balance sheet and cash flow, split by product, from the company's past 24 months.",
-      "runway": "How fast the company spends cash, and how many months it has left, projected forward.",
-      "pro-forma": "The statements projected forward with the products' implementation and their scenarios.",
-      "goals": "The company's financial goals, set by FP&A, that every case is measured against.",
-      "import-export": "Bring the company's financial figures in from Excel, and take them out again."
-    },
     "products": {
-      "hypothetical": "Products that don't exist yet. Each one's case is its own P&L, from a zero baseline.",
       "implementation": "Where each hypothetical product is, from idea to the CFO's approval."
-    },
-    "features": {
-      "hypothetical": "Features that aren't built yet, apart from the ones already in your products.",
-      "goals": "Each feature's goals in marketing and operating metrics: the bar it must reach to bring value."
     }
   },
   "status": {
@@ -137,7 +166,6 @@
     "finish": "Continue to {{step}}",
     "blocker": {
       "answer": "Answer “{{question}}”",
-      "bar": "Set the bar: the company's, or an estimate for this feature",
       "proposals_one": "Confirm or reject the proposal on the value drivers",
       "proposals_other": "Confirm or reject the {{count}} proposals on the value drivers",
       "noLink": "Confirm at least one key metric this feature improves",
@@ -150,7 +178,9 @@
       "noCosts": "Add the feature's costs",
       "costValues": "Give every cost its values",
       "target": "Set the target for {{lever}}: the analyst suggests one, you decide",
-      "pitchFrozen": "Freeze a version of the pitch for approval"
+      "pitchFrozen": "Freeze a version of the pitch for approval",
+      "launchPlan_one": "Enter the last value of the product's launch plan, on its product page",
+      "launchPlan_other": "Enter the {{count}} values still missing from the product's launch plan, on its product page"
     },
     "coming": {
       "pitch": "The pitch comes after value sizing: the case page and the Excel sheet for the CFO (PRD 06).",
@@ -171,9 +201,6 @@
       "reopened": "Reopened from {{step}}",
       "earlierVersions_one": "{{count}} earlier version",
       "earlierVersions_other": "{{count}} earlier versions",
-      "bar": "Bar: payback within {{months}} months",
-      "barCompany": "the company's bar",
-      "barEstimate": "the PM's estimate",
       "accepted": "Accepted",
       "rejected": "Rejected",
       "evidence": "finding, as evidence for {{assumption}}",
@@ -198,7 +225,8 @@
       "reason": "Why reopen it?",
       "placeholder": "e.g. The CFO asked for a sourced range for CAC",
       "button": "Reopen {{step}}"
-    }
+    },
+    "openProjections": "See it in the company's projections"
   },
   "metrics": {
     "title": "This product today",
@@ -278,7 +306,23 @@
       "acquisitionCost": "Acquisition",
       "fixedCosts": "Fixed costs",
       "incomeTax": "Tax on profit",
-      "cashAtMonthEnd": "Cash at month end"
+      "cashAtMonthEnd": "Cash at month end",
+      "depreciation": "Depreciation and amortization",
+      "customerFunds": "Customer funds held (safeguarded)",
+      "receivables": "Receivables (card and partners)",
+      "fixedAssets": "Equipment and software, net",
+      "customerBalances": "Customer balances (e-money)",
+      "payables": "Suppliers and other payables",
+      "shareCapital": "Share capital",
+      "retainedEarnings": "Retained earnings (accumulated losses)",
+      "workingCapitalChange": "Change in working capital",
+      "capex": "Capex (equipment and software)",
+      "equityRaised": "Equity raised"
+    },
+    "sheets": {
+      "income": "Income statement",
+      "balance": "Balance sheet",
+      "cashFlow": "Cash flow"
     }
   },
   "tabs": {
@@ -520,7 +564,7 @@
       },
       "brief": {
         "title": "Brief",
-        "body": "The PM answers a few short questions: customer, need, value proposition, the ask and the bar. Rough answers are fine."
+        "body": "The PM answers a few short questions: customer, need, value proposition and the ask. Rough answers are fine."
       },
       "map": {
         "title": "Value drivers",
@@ -537,22 +581,22 @@
     },
     "screens": {
       "title": "The product today",
-      "lead": "Screens from the working prototype, running Tarumã's fictional case: Pix through its in-app AI chatbot.",
-      "assumptions": {
-        "tab": "Assumptions",
-        "caption": "Every assumption with its value, range, owner, source and confidence, and the evidence behind it."
+      "lead": "Screens from the working prototype, running Tarumã's fictional case: Pix through its in-app AI chatbot, from its value drivers to the company's projections.",
+      "drivers": {
+        "tab": "Value drivers",
+        "caption": "What makes the product succeed: each key metric moved across its plausible range, ranked by how much it moves the result. Computed by the model."
       },
-      "inbox": {
-        "tab": "AI inbox",
-        "caption": "Claude's suggestions wait in an inbox. Nothing reaches the model until a person accepts it and becomes its owner."
+      "sizing": {
+        "tab": "Value sizing",
+        "caption": "How much the feature moves each driver, with the evidence behind it, what's at stake and the break-even, and the analyst's proposals waiting for the PM."
       },
-      "pnl": {
-        "tab": "P&L",
-        "caption": "The incremental P&L month by month, in three scenarios, with the payback month and the break-even point."
+      "pitch": {
+        "tab": "Pitch",
+        "caption": "One story for Finance: the question and the ask, doing nothing, how the bet pays, what has to be true. Frozen for approval, and the same numbers in Excel."
       },
-      "defend": {
-        "tab": "Defend",
-        "caption": "What has to be true, the three scenarios side by side, and where the CFO will push."
+      "projections": {
+        "tab": "Company projections",
+        "caption": "The company's pro forma with each case switched on or off: revenue, EBITDA, cash and runway, and the company's goals checked."
       }
     },
     "features": {
@@ -658,7 +702,7 @@
       "ask": {
         "eyebrow": "The ask",
         "title": "What will it take, and how fast must it pay back?",
-        "lead": "What you're asking for, against the company's bar. Rough answers are fine."
+        "lead": "What you're asking for: people, time and money. Rough answers are fine."
       },
       "change": {
         "eyebrow": "The change",
@@ -686,17 +730,14 @@
       "need": "What problem does it solve for them?",
       "value": "Why would they choose it over what they do today?",
       "ask": "What will it take?",
-      "change": "Or describe the change",
-      "bar": "How fast must it pay back?",
-      "justification": "If it misses the bar: why is it still worth doing?"
+      "change": "Or describe the change"
     },
     "hint": {
       "customer": "e.g. Active customers who already use the in-app chatbot.",
       "need": "e.g. Sending a Pix takes six taps through menus.",
       "value": "e.g. One sentence in the chat instead of six taps.",
       "ask": "Team, time, budget, one-off costs. e.g. One squad for about six months, plus a security review.",
-      "change": "If you have no screens, say in a few words what changes for the customer.",
-      "justification": "e.g. Retention gains build slowly: the case pays back in month 16, and every month after adds to the margin."
+      "change": "If you have no screens, say in a few words what changes for the customer."
     },
     "unanswered": "Not answered yet",
     "answeredBy": "{{name}}, {{date}}",
@@ -706,20 +747,6 @@
     "notProvided": "Not provided. The analyst will assume.",
     "remove": "Remove",
     "uploading": "Uploading…",
-    "bar": {
-      "value": "Payback ≤ {{months}} months",
-      "source": {
-        "company": "From company goals, entered by {{name}} on {{date}}.",
-        "estimate": "My estimate ({{name}}, {{date}}). The company has no bar yet.",
-        "case": "The case's default. Enter your estimate until the company has a bar."
-      },
-      "countsFrom": "Months count from the case's month 1, when spending starts.",
-      "myEstimate": "My estimate of the bar (months)",
-      "saveEstimate": "Save my estimate",
-      "meets": "The base case pays back in month {{month}}: within the bar.",
-      "misses": "The base case pays back in month {{month}}: {{late}} months after the bar. Say below why it's still worth doing.",
-      "neverPays": "The base case doesn't pay back within the case's horizon. Say below why it's still worth doing."
-    },
     "change": {
       "screen": "Screen {{n}}",
       "caption": "Caption",
@@ -777,17 +804,6 @@
     "tabLevers": "Value drivers",
     "saving": "Saving…"
   },
-  "goals": {
-    "title": "Goals",
-    "barTitle": "The bar",
-    "barSub": "The payback every feature's case is judged against. The Head of Product enters it, as the goal Finance set; if a case misses it, its PM says why it's still worth doing.",
-    "none": "No bar yet. Until the Head of Product enters one, each feature uses its PM's estimate.",
-    "current": "Payback ≤ {{months}} months, entered by {{name}} on {{date}}.",
-    "months": "Months",
-    "set": "Set the bar",
-    "financeOnly": "Only the Head of Product changes the bar.",
-    "countsFrom": "Months count from a case's month 1, when spending starts."
-  },
   "lever": {
     "name": {
       "monthlyRetention": "Monthly retention",
@@ -842,7 +858,8 @@
       "impact": {
         "eyebrow": "The feature's impact",
         "title": "Which of these will this feature move, and which way?",
-        "lead": "Confirm or reject each hypothesis: from your goal, from the analyst, or your own. At least one must help the result; the ones that hurt it belong in the case too."
+        "lead": "Confirm or reject each hypothesis: from your goal, from the analyst, or your own. At least one must help the result; the ones that hurt it belong in the case too.",
+        "leadLaunch": "Optional for a new product: its launch plan is the whole product. Confirm a hypothesis only if the launch should move a metric beyond the plan; the case runs without any."
       },
       "ranges": {
         "eyebrow": "The ranges",
@@ -922,7 +939,8 @@
     },
     "figures": {
       "from": "From the figures: {{figures}}"
-    }
+    },
+    "noProfileLaunch": "The plan's values come from the launch plan above; the taxes are the standard template's until company setup signs a profile."
   },
   "ideation": {
     "strip": {
@@ -931,17 +949,17 @@
       "payback": "Payback",
       "paybackMonth": "month {{month}}",
       "noPayback": "not within {{months}} months",
-      "bar": "bar: month {{month}}",
-      "meets": "meets the bar",
-      "misses_one": "misses the bar by {{count}} month",
-      "misses_other": "misses the bar by {{count}} months",
-      "missesNever": "misses the bar",
+      "meets": "in time",
+      "misses_one": "{{count}} month late",
+      "misses_other": "{{count}} months late",
+      "missesNever": "doesn't pay back in time",
       "breakEven": "Break-even",
       "breakEvenGain": "a retention gain of {{points}} pays back by month {{month}}",
       "breakEvenUnprofitable": "each retained user costs more than they bring",
       "breakEvenOutOfReach": "no retention gain pays back by month {{month}}",
       "exploring": "Exploring: nothing is saved until you keep a value.",
-      "reset": "Reset"
+      "reset": "Reset",
+      "target": "target: {{target}}"
     },
     "template": "The P&L uses the standard template's lines until company setup signs the company's own.",
     "bet": {
@@ -970,7 +988,7 @@
       "dcf": "Value, DCF",
       "evSales": "Value, EV/Sales",
       "valuation": "At {{rate}} a year and {{multiple}}× net revenue, set by {{name}} on {{date}}. {{source}}",
-      "noValuation": "Value appears once the Head of Product sets the discount rate and the EV/Sales multiple in Company › Goals."
+      "noValuation": "Value appears once the Head of Product sets the discount rate and the EV/Sales multiple in Company projections › Valuation."
     },
     "years": {
       "title": "P&L by year, base scenario, live",
@@ -1028,8 +1046,8 @@
       "groupDecided_other": "{{count}} decided"
     },
     "valuation": {
-      "title": "Valuing a case",
-      "sub": "Every feature's case is valued two ways with these: DCF at the discount rate, and EV/Sales at the multiple.",
+      "title": "Valuation settings",
+      "sub": "The company and every feature's case are valued with these two: DCF at the discount rate, and EV/Sales at the multiple.",
       "rate": "Discount rate, % a year",
       "multiple": "EV/Sales multiple (×)",
       "source": "Where they come from",
@@ -1274,7 +1292,6 @@
       "feature": "Feature",
       "question": "Question",
       "ask": "The ask",
-      "bar": "Payback bar",
       "month": "month {{month}}",
       "payback": "Payback",
       "noPayback": "not within 36 months",
@@ -1307,7 +1324,15 @@
       "finding": "What it found",
       "quote": "Source says",
       "sources": "Sources",
-      "date": "Date"
+      "date": "Date",
+      "paybackBy": "Must pay back by",
+      "targetGoal": "{{month}}: {{byMonth}}, the main goal's month ({{goal}})",
+      "targetHorizon": "{{month}}: the case's last month",
+      "linesSheet": "Company P&L lines",
+      "linesNote": "Where the case lands on {{product}}'s P&L lines today, by the same rules as Company projections: net revenue grossed up at {{rate}} ({{source}}), all costs before the tax on profit on the cost line the product team chose.",
+      "rateFromStatements": "the product's rate in the uploaded statements",
+      "rateFromCase": "the rate the case ran with: the product has no statements yet",
+      "year": "year {{year}}"
     },
     "page": {
       "version": "Version",
@@ -1321,8 +1346,8 @@
       "stampLive": "Live draft · {{date}}",
       "stampFrozen": "Version {{version}} · frozen {{date}} by {{name}}",
       "notAnswered": "Not answered in the brief.",
-      "headline": "The base case changes net profit by {{money}} over 36 months and pays back in {{payback}}, against a bar of month {{bar}}.",
-      "deal": "In the base case: {{money}} of net profit over 36 months; payback in {{payback}} (bar: month {{bar}}).",
+      "headline": "The base case changes net profit by {{money}} over 36 months and pays back in {{payback}}; the company's timeframe asks for {{target}}.",
+      "deal": "In the base case: {{money}} of net profit over 36 months; payback in {{payback}} (target: {{target}}).",
       "noPayback": "not within 36 months",
       "month": "month {{month}}",
       "doNothingLead": "Where the product is today, and the range it has moved in (from value drivers).",
@@ -1338,8 +1363,9 @@
       "dismissed_one": "{{count}} proposal from the first take was considered and dismissed.",
       "dismissed_other": "{{count}} proposals from the first take were considered and dismissed.",
       "why": "Why",
-      "headlineNoPayback": "The base case changes net profit by {{money}} over 36 months and doesn't pay back within 36 months, against a bar of month {{bar}}.",
-      "dealNoPayback": "In the base case: {{money}} of net profit over 36 months; no payback within 36 months (bar: month {{bar}})."
+      "headlineNoPayback": "The base case changes net profit by {{money}} over 36 months and doesn't pay back within 36 months; the company's timeframe asks for {{target}}.",
+      "dealNoPayback": "In the base case: {{money}} of net profit over 36 months; no payback within 36 months (target: {{target}}).",
+      "goals": "The company's goals"
     },
     "beat": {
       "ask": "The question and the ask",
@@ -1353,13 +1379,13 @@
   },
   "setup": {
     "status": {
-      "standard": "Cases use the standard template until a person in Finance signs the company profile.",
-      "signed": "Cases use the company profile, signed by {{name}} on {{date}}.",
-      "signedOlder": "Cases use the profile signed by {{name}} on {{date}}. A newer upload waits for sign-off."
+      "standard": "Not signed yet: feature cases use default figures (shown in step 3) until a person in Finance signs.",
+      "signed": "Signed by {{name}} on {{date}}: every feature's case uses the company's own figures.",
+      "signedOlder": "Cases use the figures signed by {{name}} on {{date}}. A newer upload waits for sign-off (step 4)."
     },
     "upload": {
-      "title": "The past statements",
-      "sub": "Finance uploads the company's last 24 months: the income statement split by product, tax on profit, and cash at each month end.",
+      "title": "Upload the past statements",
+      "sub": "The last 24 months in one workbook, one sheet per statement: the income statement split by product, the balance sheet at each month end, and the cash flow. The template shows the layout.",
       "template": "Download the template (.xlsx)",
       "choose": "Upload the filled workbook",
       "reading": "Reading the file…",
@@ -1368,35 +1394,45 @@
       "whoUploads": "Finance (or the Head of Product) uploads the statements."
     },
     "checks": {
-      "title": "Checks",
-      "sub": "Computed by the app from the file as it was uploaded.",
-      "ok": "Every month has every line, and nothing looks out of place.",
-      "count": "Months to look at: {{count}}",
+      "title": "Check them",
+      "sub": "The app checks the file as it was uploaded. A flagged month stops nothing: Finance looks at it, fixes the file if needed and uploads it again.",
       "missing": "{{month}} · {{product}}: {{line}} is missing.",
       "negative": "{{month}} · {{product}}: {{line}} is negative ({{cell}}).",
       "taxOutlier": "{{month}} · {{product}}: taxes on revenue are {{rate}} of gross revenue, against a usual {{typical}}. Booked twice?",
-      "cells": "Cells: {{cells}}"
+      "cells": "Cells: {{cells}}",
+      "balanceSheetOff": "{{month}}: the balance sheet doesn't balance. Assets {{assets}}, liabilities and equity {{other}}: {{difference}} apart.",
+      "cashFlowTie": "{{month}}: the cash flow says cash changed by {{cashFlow}}, the balance sheet by {{balance}}: {{difference}} apart.",
+      "names": {
+        "complete": "Every line is filled in for every month",
+        "signs": "No figure has the wrong sign",
+        "balance": "The balance sheet balances every month (assets = liabilities + equity)",
+        "cashFlow": "The cash flow ties to the change in cash every month",
+        "taxRate": "Taxes on revenue stay near each product's usual rate"
+      },
+      "notInFile": "no sheet for it in the file",
+      "outsideProfile": "(Outside the twelve months step 3 reads, so it doesn't change those figures.)"
     },
     "profile": {
-      "title": "The company profile",
-      "sub": "What the statements say about the figures cases take from the company, over {{from}} to {{to}}. Each one points to its cells.",
+      "title": "What the cases take from the company",
+      "sub": "Every feature's case starts from these figures, read from the statements' last twelve months ({{from}} to {{to}}). Each one points to its cells.",
       "line": "Figure",
-      "company": "From the statements",
-      "standard": "Standard template",
-      "from": "Read from",
+      "company": "From your statements",
+      "standard": "Default until signed",
+      "from": "Cells",
       "revenueTaxRate": "{{product}} · tax on revenue",
       "fixedCosts": "{{product}} · fixed costs a month",
       "incomeTax": "Company · tax on profit",
       "cells": "{{first}} and {{count}} more",
+      "noProfit": "No profit to tax in these months: the default stays after signing.",
       "none": "—",
       "sign": "Sign the profile",
-      "signHelp": "Signing makes you its owner. Cases then use these figures instead of the standard template.",
+      "signHelp": "Signing makes you the owner of these figures.",
       "financeSigns": "A person in Finance signs the profile.",
-      "signed": "Signed by {{name}} on {{date}}. Cases use it."
+      "signed": "Signed by {{name}} on {{date}}. Every case uses these figures."
     },
     "replay": {
-      "title": "Reconciliation",
-      "sub": "The engine replays each month's gross revenue from the product's own figures (average customers × (balance × yield kept + card spend × interchange)) and compares it with the statements. Within 2% is a match.",
+      "title": "Does the model reproduce your revenue?",
+      "sub": "The model rebuilds each month's gross revenue from the product's own figures (customers, balances, card spend) and compares it with the statements. Within 2% counts as a match.",
       "month": "Month",
       "reported": "Statements",
       "replayed": "Replayed",
@@ -1404,27 +1440,512 @@
       "status": "Status",
       "match": "Match",
       "differs": "Differs",
-      "none": "No product figures for these months to replay.",
-      "recorded": "No driver figures for this product yet: its recorded revenue is compared with the statements, which only shows the two records agree."
+      "summary": "{{matching}} of {{months}} months match. Largest gap: {{gap}} ({{month}}).",
+      "showMonths": "Show the months",
+      "notChecked": "not checked: this product has no driver figures yet, so there is nothing to rebuild its revenue from."
     },
     "table": {
       "title": "Income statement, last 12 months",
       "line": "Line"
     },
-    "company": "Company"
+    "company": "Company",
+    "purpose": "Where Finance brings in the company's real numbers. {{app}} checks them, shows what every feature's case will take from them, and uses them once a person in Finance signs. Every Company page reads these statements. Do it again when a new month closes.",
+    "state": {
+      "toDo": "To do",
+      "done": "Done",
+      "allPass": "All pass",
+      "toLookAt": "{{count}} to look at",
+      "toReview": "Review",
+      "signed": "Signed",
+      "toSign": "To sign"
+    },
+    "sign": {
+      "title": "Sign",
+      "sub": "A person in Finance confirms these are the company's figures. From then on every case uses them, owned by the signer. A later upload needs a new signature."
+    },
+    "goals": {
+      "title": "The company's goals",
+      "sub": "What the company intends for the next few years, in plain words. The analyst turns it into at most {{max}} goals the model can check; Finance accepts each one.",
+      "inForce": "{{count}} of {{max}}",
+      "proposed": "Proposed by the analyst",
+      "financeDecides": "A person in Finance accepts or dismisses each one.",
+      "inForceTitle": "Goals in force ({{count}} of {{max}})",
+      "noneInForce": "None yet.",
+      "writtenBy": "Written by {{name}} on {{date}}.",
+      "textLabel": "What the company intends for the next few years",
+      "placeholder": "For example: break even on EBITDA by the end of 2027 without raising again, grow revenue 20% a year, and never have less than 18 months of runway.",
+      "save": "Save and translate into goals",
+      "headWrites": "The Head of Product writes the company's goals here.",
+      "noAnalyst": "Claude Code isn't set up for {{app}} here: ask your own Claude to translate the goals (through the MCP server), and its proposals will appear here.",
+      "translating": "{{app}}'s analyst is translating the text into goals…",
+      "failed": "The analyst stopped: {{error}}",
+      "translateAgain": "Ask the analyst again",
+      "fromAnalyst": "From {{app}}'s analyst",
+      "accept": "Accept",
+      "dismiss": "Dismiss",
+      "full": "Three goals in force: retire one first.",
+      "acceptedBy": "Accepted by {{name}} on {{date}}.",
+      "makeMain": "Make it the main goal",
+      "retire": "Retire"
+    }
   },
   "runway": {
     "title": "Cash burn and runway",
     "cash": "Cash at the end of {{month}}",
-    "burn": "Net cash burn a month",
+    "burn": "Net burn a month",
     "runway": "Runway",
     "months": "{{months}} months",
     "until": "At this burn, cash lasts until {{month}}.",
-    "formula": "Burn: the average monthly fall in cash over the last 3 months ({{from}} to {{to}}). Runway: cash ÷ burn. Computed by the model from the statements Finance uploaded.",
+    "formula": "Net burn: −(cash from operations + cash from investing), averaged over the last 3 months ({{from}} to {{to}}), from the cash flow statement. Runway: cash ÷ net burn. Computed by the model from the statements Finance uploaded.",
     "noBurn": "Cash didn't fall over the last 3 months: no burn, so no runway limit.",
-    "noStatements": "Upload the company's statements in Financial statements to see the burn and the runway.",
     "actual": "Cash",
     "projected": "Projected at this burn",
-    "notSigned": "From the latest upload, not yet signed by Finance."
+    "burnNote": "Cash used before equity raised: −(operating + investing cash flow), average of the last 3 months.",
+    "grossBurn": "Gross burn a month",
+    "grossBurnNote": "Every cash cost and capex, before revenue.",
+    "formulaCashOnly": "The file has no cash flow statement, so burn is the average monthly fall in cash over the last 3 months ({{from}} to {{to}}). Runway: cash ÷ burn.",
+    "proFormaRunsOut": "On the pro forma, without any feature, cash runs out after {{month}}.",
+    "proFormaLasts": "On the pro forma, without any feature, cash lasts the whole {{months}} months (to {{month}}): margins grow as revenue does.",
+    "openProForma": "Open the pro forma",
+    "bridge": {
+      "title": "Where the cash went",
+      "sub": "From net income to net burn, month by month, from the cash flow statement.",
+      "netBurn": "Net burn"
+    }
+  },
+  "financials": {
+    "unit": "R$ thousand",
+    "computed": "Computed by the model",
+    "cells": "From {{first}}",
+    "cellsMore": "From {{first}} and {{count}} more cells",
+    "fromCase": "From the feature's case",
+    "projected": "Projected",
+    "actual": "Actual",
+    "hoverHint": "Hover a figure to see the cell it came from. Subtotals are computed by the model.",
+    "splitByProduct": "Split by product",
+    "statementMissing": "The uploaded file has no {{statement}}. Finance can add its sheet in Company setup.",
+    "noStatements": "No statements yet. Finance uploads the company's past 24 months in Company setup.",
+    "goToSetup": "Go to Company setup",
+    "source": "From {{file}}, uploaded by {{name}} on {{date}}.",
+    "signed": "Profile signed by {{name}} on {{date}}.",
+    "notSigned": "Not yet signed by Finance.",
+    "period": {
+      "label": "Period",
+      "month": "Months",
+      "quarter": "Quarters",
+      "ltm": "LTM",
+      "year": "Years"
+    },
+    "periodName": {
+      "ltm": "LTM {{month}}",
+      "ntm": "12 m to {{month}}",
+      "partial": "{{name}} ({{count}} m)"
+    },
+    "statements": {
+      "income": "Income statement",
+      "balance": "Balance sheet",
+      "cashFlow": "Cash flow"
+    },
+    "sections": {
+      "revenue": "Revenue",
+      "costs": "Costs",
+      "result": "Result",
+      "assets": "Assets",
+      "liabilities": "Liabilities",
+      "equity": "Equity",
+      "operating": "Operating activities",
+      "investing": "Investing activities",
+      "financing": "Financing activities"
+    },
+    "lines": {
+      "grossRevenue": "Gross revenue",
+      "revenueTaxes": "Taxes on revenue",
+      "productNetRevenue": "Products' net revenue",
+      "featureNetRevenue": "Features' net revenue",
+      "netRevenue": "Net revenue",
+      "costToServe": "Cost to serve",
+      "grossProfit": "Gross profit",
+      "acquisitionCost": "Acquisition",
+      "fixedCosts": "Fixed costs",
+      "featureCosts": "Features' costs",
+      "operatingExpenses": "Operating expenses",
+      "ebitda": "EBITDA",
+      "depreciation": "Depreciation and amortization",
+      "operatingProfit": "Operating profit (EBIT)",
+      "incomeTax": "Tax on profit",
+      "netIncome": "Net income",
+      "cashAtMonthEnd": "Cash and equivalents",
+      "customerFunds": "Customer funds held (safeguarded)",
+      "receivables": "Receivables (card and partners)",
+      "fixedAssets": "Equipment and software, net",
+      "totalAssets": "Total assets",
+      "customerBalances": "Customer balances (e-money)",
+      "payables": "Suppliers and other payables",
+      "totalLiabilities": "Total liabilities",
+      "shareCapital": "Share capital",
+      "retainedEarnings": "Retained earnings (accumulated losses)",
+      "totalEquity": "Total equity",
+      "liabilitiesAndEquity": "Total liabilities and equity",
+      "workingCapitalChange": "Change in working capital",
+      "operatingCashFlow": "Cash from operations",
+      "capex": "Capex",
+      "capexOutflow": "Capex (equipment and software)",
+      "investingCashFlow": "Cash from investing",
+      "equityRaised": "Equity raised",
+      "financingCashFlow": "Cash from financing",
+      "netCashChange": "Net change in cash"
+    },
+    "ownLine": "of which {{name}}",
+    "featurePart": "of which {{name}} (feature)",
+    "downloadProForma": "Download for Excel"
+  },
+  "proForma": {
+    "features": {
+      "title": "Features in the pro forma",
+      "sub": "Each feature in the company forecast, off or in one of its scenarios, from the frozen version it joined with. The choice is a view: nothing is saved, and Valuation uses the same one.",
+      "none": "No feature is in the company forecast yet. A feature joins from the end of its pitch, once a version is frozen.",
+      "frozen": "frozen version {{version}}, {{date}}",
+      "live": "live case (not frozen yet)",
+      "off": "Off"
+    },
+    "outlook": {
+      "title": "Cash",
+      "baseline": "Without features",
+      "withFeatures": "With the features on",
+      "runsOut": "Runs out after {{month}}",
+      "lasts": "Lasts the 36 months",
+      "lowest": "Lowest cash: {{month}}"
+    },
+    "impact": {
+      "title": "What the features change",
+      "period": "Twelve months",
+      "cash": "Cash at the end",
+      "note": "The pro forma with the features minus the one without, computed by the model."
+    },
+    "drivers": {
+      "title": "What the projection assumes",
+      "sub": "Ratios from the company's own statements, {{from}} to {{to}}. Hover one to see its cells.",
+      "driver": "Per product",
+      "growth": "Revenue growth",
+      "growthValue": "{{month}} a month ({{year}} a year)",
+      "revenueTaxRate": "Taxes on revenue (% of gross revenue)",
+      "costToServe": "Cost to serve (% of gross revenue)",
+      "acquisition": "Acquisition (% of gross revenue)",
+      "fixedCosts": "Fixed costs a month",
+      "companyDriver": "Company",
+      "value": "Value",
+      "depreciation": "Depreciation (% of net revenue)",
+      "capex": "Capex (% of net revenue)",
+      "incomeTax": "Tax on profit (effective rate)",
+      "standardRate": "{{rate}}, the standard rate: no profit to tax in these months",
+      "receivables": "Receivables",
+      "payables": "Payables",
+      "customerBalances": "Customer balances and their funds",
+      "monthsOfRevenue": "months of gross revenue",
+      "monthsOfCosts": "months of cash costs"
+    },
+    "method": {
+      "title": "How the pro forma is built",
+      "growth": "Revenue: each product grows at the monthly rate that compounds its prior twelve months into its last twelve.",
+      "growthShort": "Revenue: each product grows at the monthly rate between its first and last month (less than two years of history).",
+      "costs": "Taxes on revenue, cost to serve and acquisition keep their share of gross revenue over the last twelve months.",
+      "fixed": "Fixed costs stay at the last twelve months' average month: the figure the signed profile gives the cases.",
+      "capex": "Depreciation and capex keep their share of net revenue.",
+      "workingCapital": "Receivables, customer balances and the funds that hold them keep their ratio to revenue; payables to cash costs. Their change is the cash working capital takes.",
+      "tax": "Tax on profit at the effective rate on operating profit; none in a loss month. With no profit in the last twelve months, the standard rate (IRPJ and CSLL), the same one the cases use.",
+      "balance": "The balance sheet rolls forward month by month, so it always balances; no equity is raised.",
+      "features": "A feature adds its case's net revenue and costs, its month 1 being the pro forma's first month. It takes no working capital."
+    },
+    "goals": {
+      "title": "The company's goals",
+      "sub": "Each goal on this pro forma, without and with the features switched on; then every product and feature, pro or against each goal.",
+      "without": "Without features",
+      "withFeatures": "With the features on"
+    }
+  },
+  "valuation": {
+    "sub": "What the company is worth on its pro forma, with the Head of Product's discount rate and multiple, with and without the features switched on.",
+    "noSettings": "Set the discount rate and the EV/Sales multiple below to value the company.",
+    "summary": {
+      "title": "The company's value",
+      "enterprise": "Enterprise value (DCF)",
+      "withFeatures": "With the features on",
+      "withoutFeatures": "Without features",
+      "added": "What the features add",
+      "addedNote": "On top of {{value}} without them.",
+      "equity": "Equity value",
+      "equityNote": "Enterprise value plus {{cash}} of cash; no debt.",
+      "trailing": "EV/Sales, last twelve months",
+      "trailingNote": "The multiple × {{revenue}} of net revenue."
+    },
+    "methods": {
+      "dcf": "DCF with exit multiple",
+      "trailing": "EV/Sales, last twelve months",
+      "forward": "EV/Sales, next twelve months"
+    },
+    "dcf": {
+      "title": "The DCF, step by step",
+      "sub": "Monthly cash flows discounted at {{rate}} a month, the rate that compounds to Finance's annual one.",
+      "cashFlows": "Free cash flow over {{months}} months, discounted",
+      "exitRevenue": "Net revenue in the pro forma's last twelve months",
+      "terminal": "Terminal value (multiple × that revenue)",
+      "terminalToday": "Terminal value, discounted",
+      "enterprise": "Enterprise value",
+      "cash": "Plus cash",
+      "equity": "Equity value",
+      "note": "Free cash flow: cash from operations plus cash from investing, from the pro forma. The terminal value uses the company's own multiple, so no perpetual growth rate is assumed. Customer funds are the customers', not the company's."
+    },
+    "sensitivity": {
+      "title": "How much the settings matter",
+      "sub": "Enterprise value (DCF, with the features as chosen above) when the discount rate moves 5 points and the multiple 1×. The middle is today's settings.",
+      "corner": "Discount rate a year",
+      "multiple": "{{multiple}}×"
+    }
+  },
+  "overview": {
+    "status": {
+      "title": "Profile",
+      "noStatements": "No statements yet",
+      "signed": "Signed by {{name}} on {{date}}",
+      "notSigned": "Uploaded, not yet signed"
+    },
+    "statements": "Statements",
+    "sector": "Sector",
+    "ceo": "CEO",
+    "corporate": {
+      "title": "Corporate data",
+      "none": "No registration details yet.",
+      "headquarters": "Headquarters",
+      "founded": "Founded",
+      "tags": "Tags:"
+    },
+    "people": {
+      "officers": "Officers",
+      "team": "Who uses {{app}}"
+    },
+    "highlights": {
+      "title": "Financial highlights",
+      "more": "All statements",
+      "quarters": "Net revenue by quarter",
+      "growth": "net revenue growth, last twelve months",
+      "source": "Computed by the model from the statements Finance uploaded.",
+      "keys": {
+        "netRevenue": "Net revenue",
+        "revenueGrowth": "Net revenue growth",
+        "grossMargin": "Gross margin",
+        "ebitda": "EBITDA",
+        "ebitdaMargin": "EBITDA margin",
+        "netIncome": "Net income",
+        "netMargin": "Net margin",
+        "costToIncome": "Cost-to-income",
+        "cash": "Cash",
+        "netBurn": "Net burn a month",
+        "runwayMonths": "Runway"
+      },
+      "help": {
+        "netRevenue": "Gross revenue less taxes on revenue.",
+        "revenueGrowth": "Against the twelve months before.",
+        "grossMargin": "Gross profit ÷ net revenue.",
+        "ebitda": "Earnings before depreciation, interest and tax.",
+        "ebitdaMargin": "EBITDA ÷ net revenue.",
+        "netIncome": "After depreciation and tax on profit.",
+        "netMargin": "Net income ÷ net revenue.",
+        "costToIncome": "Every operating cost, depreciation included, ÷ net revenue.",
+        "cash": "At the end of the period.",
+        "netBurn": "Average of the period's last 3 months.",
+        "runwayMonths": "Cash ÷ net burn."
+      }
+    },
+    "mix": {
+      "title": "Products",
+      "product": "Product",
+      "netRevenue": "Net revenue, LTM",
+      "share": "Share",
+      "growth": "Growth"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "none": "Nothing yet.",
+      "statements-uploaded": "{{by}} uploaded the statements ({{subject}})",
+      "profile-signed": "{{by}} signed the company profile",
+      "valuation-set": "{{by}} set the valuation settings",
+      "pitch-frozen": "{{by}} froze the pitch of {{subject}}"
+    }
+  },
+  "projections": {
+    "sub": "Where the company is heading, from the statements Finance signed: the pro forma statements, cash burn and runway, and what the company is worth. Switch features on to see what their cases change.",
+    "panels": {
+      "pro-forma": "Pro forma statements",
+      "runway": "Cash burn and runway",
+      "valuation": "Valuation"
+    }
+  },
+  "settings": {
+    "usersSub": "Who uses {{app}} at {{company}}, and in which role."
+  },
+  "companyGoals": {
+    "title": "The company's goals",
+    "none": "No goals yet. The Head of Product writes them in Company setup; Finance accepts them.",
+    "toSetup": "Open Company setup",
+    "change": "Change them in Company setup",
+    "goal": "Goal",
+    "productsTitle": "Products",
+    "productsSub": "Each product's own part: pro when it adds to the goal (its revenue, or its contribution after its own costs), against when it takes from it. For growth and margin, whether it reaches the goal on its own.",
+    "featuresTitle": "Features",
+    "featuresSub": "Each feature's base case added to the pro forma: pro when it moves the company toward the goal, against when away. A feature against a goal needs its PM's review before its pitch is frozen.",
+    "noFeatures": "No feature's case can run yet: they appear once value sizing is done.",
+    "product": "Product",
+    "feature": "Feature",
+    "review": "PM's review",
+    "noReviewNeeded": "Not needed",
+    "needsReview": "Needs review",
+    "reviewed": "Reviewed",
+    "main": "Main",
+    "metric": {
+      "netRevenue": "Net revenue over a year",
+      "revenueGrowth": "Revenue growth over a year",
+      "ebitda": "EBITDA over a year",
+      "ebitdaMargin": "EBITDA margin over a year",
+      "netIncome": "Net income over a year",
+      "cash": "Cash",
+      "runwayMonths": "Runway"
+    },
+    "comparator": {
+      "atLeast": "at least",
+      "atMost": "at most"
+    },
+    "target": "{{metric}} {{comparator}} {{value}} by {{month}}",
+    "limit": "{{metric}} {{comparator}} {{value}}, in every month",
+    "months": "{{count}} months",
+    "noEnd": "no end (cash isn't falling)",
+    "reading": "{{value}} in {{month}}",
+    "status": {
+      "met": "Met",
+      "missed": "Missed",
+      "holds": "Holds",
+      "breaks": "Breaks",
+      "beyond": "Past the projection",
+      "unknown": "Can't check"
+    },
+    "alignment": {
+      "pro": "Pro",
+      "against": "Against",
+      "neutral": "Neutral"
+    },
+    "paybackTarget": {
+      "goal": "month {{month}}, {{byMonth}}, when the main goal is due",
+      "horizon": "month {{month}}, the case's last (no main goal with a month)"
+    }
+  },
+  "featureGoals": {
+    "title": "The company's goals",
+    "sub": "This feature's base case added to the company's pro forma, goal by goal.",
+    "needsReview": "This feature works against a company goal. Review it below: the pitch can't be frozen until you do.",
+    "reviewedBy": "Reviewed by {{name}} on {{date}}.",
+    "noReading": "The pro forma can't read this goal yet.",
+    "effect": "Without the feature: {{without}}. With it: {{with}} ({{month}}).",
+    "reviewAgain": "Review it again",
+    "reviewLabel": "Why it's still worth doing, or what will change",
+    "reviewPlaceholder": "For example: it costs runway in 2027, and pays it back through retention from 2028.",
+    "saveReview": "Save the review"
+  },
+  "forecast": {
+    "title": "The company forecast",
+    "sub": "The last decision on this feature: whether it joins the company's financial forecast. Only a feature in the forecast can be switched on in Company projections, and it uses the frozen version it joined with, never the live case.",
+    "freezeFirst": "Freeze a version of the pitch first: the forecast uses a frozen version.",
+    "notYet": "Not in the forecast. The PM or the Head of Product decides.",
+    "add": "Add version {{version}} to the forecast",
+    "useNewer": "Use version {{version}} in the forecast",
+    "remove": "Take it out of the forecast",
+    "open": "See it in the company's projections",
+    "in": "In the forecast with version {{version}}, added by {{name}} on {{date}}.",
+    "out": "Taken out of the forecast by {{name}} on {{date}}.",
+    "history_one": "{{count}} earlier decision",
+    "history_other": "{{count}} earlier decisions"
+  },
+  "pnlLines": {
+    "title": "P&L lines",
+    "sub": "The lines this product has in the company's P&L: the five standard ones, and its own, each inside one of the five. Propose a line when the product needs one; Finance accepts or declines it.",
+    "subFinance": "The lines this product has in the company's P&L. Accept a proposed line and it joins the statements template under this product; decline it with a reason.",
+    "propose": "Propose a line",
+    "line": "Line",
+    "status": "Status",
+    "standard": "Standard",
+    "proposed": "Proposed by {{name}} on {{date}}: {{reason}}",
+    "declinedNote": "Declined by {{name}}: {{note}}",
+    "declineWhy": "Why decline it?",
+    "decline": "Decline",
+    "accept": "Accept",
+    "statuses": {
+      "proposed": "Waiting for Finance",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
+    "name": "Name",
+    "namePlaceholder": "Interchange revenue",
+    "type": "Type",
+    "typeHint": "The type decides which subtotal it feeds and how the pro forma projects it.",
+    "reason": "Why the product needs it",
+    "reasonPlaceholder": "The CFO reads card revenue apart from the rest",
+    "send": "Send to Finance",
+    "queueTitle": "P&L lines waiting for you ({{count}})",
+    "queueSub": "The product team proposed these lines. Accept one and it joins the statements template under its product: download the template again to fill it.",
+    "queueNone": "No line waiting.",
+    "cancel": "Cancel"
+  },
+  "productPnl": {
+    "title": "This product's P&L",
+    "sub": "Its lines in the company's statements, twelve months at a time: the last two years of figures, then the pro forma's next three years without any feature. Its own lines sit under their type.",
+    "subNew": "A product not sold yet has no figures: its P&L is its launch case, built from zero on its launch plan, once the case is in the company forecast. Projected years only, base scenario.",
+    "none": "No figures yet: Finance uploads the statements in Company setup.",
+    "noneNew": "No P&L yet: fill in the launch plan, take the launch case through its journey, and add it to the company forecast.",
+    "lines": {
+      "grossRevenue": "Gross revenue",
+      "revenueTaxes": "Taxes on revenue",
+      "netRevenue": "Net revenue",
+      "costToServe": "Cost to serve",
+      "acquisitionCost": "Acquisition",
+      "fixedCosts": "Fixed costs",
+      "contribution": "Contribution"
+    }
+  },
+  "landing": {
+    "title": "Where it lands on the product's P&L",
+    "sub": "In Company projections the feature's money sits inside its product's lines: its revenue on a revenue line (grossed up at the product's tax rate on revenue), its costs on a cost line. Propose a line on the product's page if none fits.",
+    "revenue": "Its revenue",
+    "costs": "Its costs",
+    "default": "The default: gross revenue and fixed costs.",
+    "decided": "Chosen by {{name}} on {{date}}.",
+    "ownOption": "{{name}} (in {{type}})"
+  },
+  "launchPlan": {
+    "eyebrow": "Launch plan",
+    "title": "What the product is planned to do",
+    "lead": "A product not sold yet has no figures, so its key metrics start from this plan: new customers a month, retention, what each customer brings and costs, and the product's fixed costs. Each value says where it comes from. Its launch case runs from zero against it: nothing without the product, this plan with it.",
+    "missing_one": "1 value still to enter before the value drivers can rank.",
+    "missing_other": "{{count}} values still to enter before the value drivers can rank.",
+    "complete": "The plan is complete: the value drivers rank on it.",
+    "column": {
+      "lever": "Key metric",
+      "value": "Planned value",
+      "source": "Where it comes from",
+      "confidence": "Confidence"
+    },
+    "empty": "Not set",
+    "entered": "{{name}} on {{date}}",
+    "enter": "Enter",
+    "edit": "Change",
+    "save": "Save",
+    "cancel": "Cancel",
+    "notNumber": "Type a number",
+    "sourceHint": "A benchmark, an analogue, or your own estimate"
+  },
+  "proFormaExcel": {
+    "sheet": "Pro forma",
+    "title": "Company projections: pro forma statements",
+    "features": "Features switched on:",
+    "noFeatures": "No feature switched on: the company as it is.",
+    "note": "Values in BRL, computed by the model from the statements Finance uploaded. The last actual period, then the projected ones.",
+    "contribution": "Contribution"
   }
 }

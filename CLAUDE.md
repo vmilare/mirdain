@@ -27,8 +27,8 @@ are, and the PM decides.
    the profile counts only once the engine replays the company's past months
    and Finance signs it (decided 2026-11-12).
 1. **Brief**, shaped by Olsen's pyramid. Core, needed to model: company,
-   customer, need, value proposition, the ask and the bar (rough answers
-   are fine). Optional at any point: the change (Figma, screens) and
+   customer, need, value proposition and the ask (rough answers are
+   fine). Optional at any point: the change (Figma, screens) and
    research; when missing, the analysis goes on.
 2. **Value drivers** (once "Map"; renamed 2026-11-30): what makes the
    product succeed, its key metrics (domain, market, company) ranked by how
@@ -66,8 +66,7 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   marketing website (PRD 07, 2026-11-17) and the app structure (PRD 01,
   2026-11-18: company, products, features, users with PM, Head of Product and Finance roles,
   implementation status, product metrics) and the product brief (PRD 03,
-  2026-11-18: core answers with history, the company's bar with the PM's
-  justification when a case misses it, screens and research read by Claude,
+  2026-11-18: core answers with history, screens and research read by Claude,
   and "what's still missing", whose closed gaps record the analysis) and the
   value drivers (PRD 04, "lever map" until 2026-11-30: the product's key
   metrics ranked by their 36-month contribution, the analyst's ranges, and
@@ -78,14 +77,45 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   break-even, on the product's model; live what-if in the browser, three
   scenarios with value) and the product pitch (PRD 06, built 2026-12-02
   ahead of review: the case page in seven beats, printable; the Excel
-  workbook; versions frozen for approval) and the first slice of company
-  setup (PRD 02, 2026-12-02 ahead of review: Finance uploads the past
-  statements, the app checks them and replays revenue, Finance signs the
-  profile the cases then use; cash burn and runway). A feature's journey is its page's only menu. Next: the rest of the eight PRDs for
-  the demo in `definitions/05-prds/`: the six stages of the founder's
-  journey (app structure, company setup, product brief, value drivers,
-  value sizing, product pitch), plus a marketing website (07) and new products
-  (08). Scope, build order and cut order:
+  workbook; versions frozen for approval) and company setup (PRD 02,
+  2026-12-02 ahead of review: Finance uploads the past statements, the
+  app checks them and replays revenue, Finance signs the profile the cases
+  then use). Company's tabs were redesigned on 2026-12-03: Overview, Financial
+  statements (the three on one page), Company projections (a pro forma
+  with revenue as the anchor and each feature's case switched on or off,
+  cash burn and runway, the company's valuation on it), Company
+  setup (five steps: upload, checks, what the cases take, sign, the
+  company's goals); users moved to a new Settings tab; the Goals tab went
+  on 2026-12-04. The company's goals
+  (2026-12-04): written in plain words by the Head of Product, translated
+  by the analyst into at most three checkable goals, accepted by Finance,
+  checked on Company projections; products and features show pro or against,
+  and a feature against a goal needs its PM's review before its pitch is
+  frozen. The payback bar went the same day: the goals are the only
+  targets, and a feature's case must pay back by the main goal's month.
+  The company forecast (2026-12-04): after its pitch, the PM or the Head
+  of Product adds a feature to the forecast with a frozen version, or
+  takes it out; only features in the forecast can be switched on in
+  Company projections. Features › Hypothetical went the same day. A feature's journey is its page's only menu.
+  Products like Features (2026-12-04): All products in blocks (sold
+  today, with each product's own P&L; not sold yet), the product page's
+  own P&L and features in analysis and analyzed; a product's own P&L lines
+  (the product team proposes, Finance accepts), and a feature's money
+  lands on its product's lines in Company projections. A new product
+  (2026-12-04) starts with its launch case and a launch plan (its key
+  metrics before it has figures, each sourced); the case runs the same
+  journey from a zero baseline (nothing without it, the plan with it),
+  joins the forecast and becomes the product's own P&L. The pitch deck's
+  standard storyline (15 slides for Finance) is drafted in
+  `definitions/05-prds/pitch-deck-storyline.md`. Demo-ready on
+  2026-12-04: demo data v2 (with Tarumã Investments frozen and in the
+  forecast, and a fallback that also uploads the statements), the demo
+  script v2 (`engineering/codebase/docs/demo-script.md`, website to
+  Company projections, with expected numbers), the pitch workbook's
+  "Company P&L lines" sheet, the pro forma's Excel export, the MCP tools
+  for the statements and the launch plan, and the website's screenshots
+  retaken. Next: the founder's reviews of PRDs 02, 06 and 08, then
+  rehearsal 1 with a real Claude. Scope, build order and cut order:
   `definitions/02-workplan/demo-plan.md`. Since 2026-11-18 the plan is an
   ordered list of steps with no dates, only the demo's: the build tracker
   (`demo-build-tracker.html`, published at
@@ -100,16 +130,22 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   projects incremental impact against a baseline ("do nothing"). Brand-new
   products are also in scope (2026-11-17): their case is their own P&L,
   from a zero baseline (PRD 08).
-- **App structure (2026-11-17):** Company (financial statements split by
-  product, cash burn and runway, pro forma, goals, access, import and
-  export), Products (existing and hypothetical, each with its metrics and
-  implementation status) and Features (per product, with goals). An
+- **App structure (2026-11-17; Company's tabs 2026-12-03):** Company
+  (overview, financial statements split by product, company projections:
+  pro forma, cash burn and runway, valuation, with the goals followed
+  on it; company setup, where the goals are set), Products (All products: sold today and not sold yet, each with its own
+  P&L, its own P&L lines, metrics and features), Features (all features in two blocks, in analysis
+  and analyzed, each grouped by product with the analyzed base cases
+  totalled; a feature added to the company forecast after its pitch opens
+  in Company projections) and Settings (users, since
+  2026-12-03). An
   implementation runs from the brief to financial approval.
   A feature's journey is its page's only menu, starting at the brief
   (the idea merged into it, 2026-11-30), and each step must be
   finished before the next opens (2026-11-20).
 - **Demo:** Tarumã, a fictional Brazilian payment institution, launching Pix
-  through its in-app AI chatbot. Details:
+  through its in-app AI chatbot. Its statements show a funded scale-up
+  narrowing its losses: about 32 months of runway (2026-12-04). Details:
   `definitions/03-ideation/demo-scenario.md`.
 - **Interfaces:** a single-page marketing website for the Haas evaluator
   (PRD 07; contact: Victor Milare, victor.milare@berkeley.edu), a web app
@@ -119,13 +155,15 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   and its chat move into the web app (see tenet 3).
 - **Users:** a few named users, one company. The product team acts and
   Finance reads (2026-11-18): **PM** (builds cases), **Head of Product**
-  (also enters the company's bar and adds and removes users) and **Finance**
-  (reads everything, changes nothing). No approvals: a case that misses the
-  bar carries the PM's justification. They sign
+  (also writes the company's goals and adds and removes users) and
+  **Finance** (reads everything, changes nothing). No approvals: a feature
+  that works against a company goal carries its PM's review. They sign
   in by picking their name; passwords come last, only if time allows
   (decided 2026-11-12). They are the PM, the Head of Product and FP&A. The CFO doesn't log in and
   gets the case as a pitch (decided 2026-11-04). Finance's one exception: in company setup it
-  uploads the statements and signs the profile (2026-12-02).
+  uploads the statements and signs the profile (2026-12-02), accepts
+  the company's goals the Head of Product wrote, and accepts or declines
+  the P&L lines the product team proposes (2026-12-04).
 
 ## Goals
 

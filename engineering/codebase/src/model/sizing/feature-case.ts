@@ -44,6 +44,9 @@ export const PRODUCT_ANCHORS: ProductAnchors = {
   netRevenue: "netRevenue",
   netProfit: "netProfit",
   costsComeOffFrom: "profitBeforeTax",
+  startingCustomers: "activeUsersAtStart",
+  newCustomers: "newUsersPerMonth",
+  fixedCosts: "fixedCostsPerMonth",
 };
 
 // The PM's rollout (R23): when it launches, months to full adoption, and
@@ -239,7 +242,7 @@ function withSingleFactor(shape: FeatureShape, driverInput: NodeId): FeatureShap
   if (!found) {
     throw new Error(`No driver "${driverInput}" in this case`);
   }
-  return { drivers: drivers, costs: shape.costs };
+  return { drivers: drivers, costs: shape.costs, fromZero: shape.fromZero };
 }
 
 // The searched input needs some value for featureInputValues; the search

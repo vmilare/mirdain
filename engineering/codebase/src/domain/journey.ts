@@ -14,8 +14,7 @@ import type { SuggestionPayload } from "./suggestion.ts";
 // step; an empty list means the step is done.
 //
 // - brief: the app's own checks on the brief (PRD 03, R7): at least one
-//   metric to improve, the four core answers, the company's bar, and a
-//   justification when the case misses it.
+//   metric to improve and the four core answers.
 // - lever map: every lever proposal from the analyst accepted or rejected,
 //   and at least one lever the feature moves (PRD 04, R4).
 // - ideation: no analyst card waiting for a decision, and a case that can
@@ -25,9 +24,11 @@ import type { SuggestionPayload } from "./suggestion.ts";
 // One thing that keeps a step from being finished. Each kind has its own
 // fields, so the screen can say exactly what's missing.
 export type StepBlocker =
-  | { kind: "brief-check"; topic: BriefQuestion | "bar" | "targets" }
+  | { kind: "brief-check"; topic: BriefQuestion | "targets" }
   | { kind: "pending-lever-proposals"; count: number }
   | { kind: "no-lever-link" }
+  // A new product (PRD 08, R2): its launch plan's levers without a value.
+  | { kind: "launch-plan"; count: number }
   | { kind: "waiting-cards"; count: number }
   // Value sizing, goals with evidence (PRD 05, R22).
   | { kind: "sizing-rollout" }
@@ -66,8 +67,6 @@ export type Decision =
   | { kind: "answer"; question: BriefQuestion; text: string; earlierVersions: number }
   // The metrics the feature aims to improve, most important first.
   | { kind: "targets"; metrics: MetricCardName[]; earlierVersions: number }
-  // The bar the case is judged against.
-  | { kind: "bar"; paybackMonths: number; source: "company" | "estimate" }
   // An analyst's proposal accepted or rejected.
   | { kind: "suggestion"; status: "accepted" | "rejected"; payload: SuggestionPayload }
   // A gap closed, with what the PM found.

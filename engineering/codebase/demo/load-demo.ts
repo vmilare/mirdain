@@ -1,5 +1,10 @@
+import { readFileSync } from "node:fs";
+import { uploadStatements } from "../src/service/company-setup-service.ts";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { DEMO_STATEMENTS_PATH, writeDemoStatements } from "./taruma-statements.ts";
+import { loadNewProduct } from "./taruma-new-product.ts";
+import { DEMO_GOALS_TEXT, FALLBACK_COMPANY_GOALS } from "./taruma-goals.ts";
+import { proposeCompanyGoal, writeGoalStatement } from "../src/service/company-goals-service.ts";
 import type { DraftGoal, Suggestion, SuggestionPayload } from "../src/domain/suggestion.ts";
 import { dirname } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -11,12 +16,12 @@ import { addEvidence, changeAssumption, createInitiative, getCaseView } from "..
 import { proposeSuggestion } from "../src/service/inbox-service.ts";
 import { addUser, findSignedInUser } from "../src/service/user-service.ts";
 import { openDatabase } from "../src/storage/database.ts";
+import { saveCompanyDetails } from "../src/storage/company-details.ts";
 import { insertFeature, insertProduct, saveCompany } from "../src/storage/portfolio.ts";
 import { appendMetricInput } from "../src/storage/product-metrics.ts";
 import { appendStatusChange } from "../src/storage/status.ts";
 import { insertUser } from "../src/storage/users.ts";
-import { setCompanyBar } from "../src/service/bar-service.ts";
-import { DEMO_COMPANY_BAR_MONTHS, DEMO_VALUATION, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
+import { DEMO_VALUATION, FALLBACK_FINDINGS, FALLBACK_GAPS } from "./taruma-brief.ts";
 import { setCompanyValuation } from "../src/service/valuation-service.ts";
 import { FALLBACK_LEVER_LINKS, FALLBACK_LEVER_RANGES } from "./taruma-levers.ts";
 import { isBaselineKey } from "../src/domain/case-sources.ts";
@@ -26,6 +31,7 @@ import {
   DEMO_FINANCE_NAME,
   DEMO_HEAD_OF_PRODUCT,
   DEMO_COMPANY,
+  DEMO_COMPANY_DETAILS,
   DEMO_PM_USERS,
   DEMO_PM_NAME,
   DIGITAL_ACCOUNT,
@@ -114,6 +120,7 @@ function loadAssumption(database: DatabaseSync, item: DemoAssumption): void {
 // loaded below.
 function loadPortfolio(database: DatabaseSync): void {
   saveCompany(database, DEMO_COMPANY);
+  saveCompanyDetails(database, DEMO_COMPANY_DETAILS);
   insertUser(database, DEMO_HEAD_OF_PRODUCT);
   const rafael: User = findSignedInUser(database, DEMO_HEAD_OF_PRODUCT.id);
   addUser(database, DEMO_FINANCE_NAME, "finance", rafael, SET_UP_ON);
@@ -136,13 +143,16 @@ function loadPortfolio(database: DatabaseSync): void {
   appendStatusChange(database, "feature", "pix-through-the-chatbot", { step: "brief", changedOn: SET_UP_ON, changedBy: DEMO_PM_NAME, reason: null });
 }
 
-// PRD 03: the company's bar, entered by Rafael. The brief itself starts
+// PRD 03: the company's valuation settings, entered by Rafael. The brief starts
 // empty, for Ana to fill live; the fallback adds what Claude would have
 // proposed from it.
 function loadBrief(database: DatabaseSync, options: DemoOptions): void {
   const rafael: User = findSignedInUser(database, DEMO_HEAD_OF_PRODUCT.id);
-  setCompanyBar(database, DEMO_COMPANY_BAR_MONTHS, rafael, SET_UP_ON);
   setCompanyValuation(database, DEMO_VALUATION, rafael, SET_UP_ON);
+  // Company setup, step 5: Rafael's own words are always there; the
+  // analyst's three goals from them only in the fallback (Claude proposes
+  // them live otherwise).
+  writeGoalStatement(database, DEMO_GOALS_TEXT, rafael, PROPOSED_ON);
   if (!options.fallback) {
     return;
   }
@@ -158,6 +168,10 @@ function loadBrief(database: DatabaseSync, options: DemoOptions): void {
   }
   for (const link of FALLBACK_LEVER_LINKS) {
     proposeSuggestion(database, DEMO_INITIATIVE.id, link, "Claude (MCP)", PROPOSED_ON);
+  }
+  // The analyst's three goals, waiting for Carla (founder, 2026-12-04).
+  for (const goal of FALLBACK_COMPANY_GOALS) {
+    proposeCompanyGoal(database, goal, "Claude (MCP)", PROPOSED_ON);
   }
 }
 
@@ -242,6 +256,8 @@ export async function loadDemo(path: string, baselinePath: string, options: Demo
     }
   }
   loadBrief(database, options);
+  // After the valuation settings: its frozen pitch carries the case's value.
+  loadNewProduct(database, "ana-souza");
   writeFileSync(baselinePath, await assumptionsTemplate(getCaseView(database, DEMO_INITIATIVE.id), "en"));
   database.close();
 }
@@ -260,6 +276,18 @@ function citing(payload: SuggestionPayload, evidence: number[]): SuggestionPaylo
   return payload;
 }
 
+// The fallback for a failed upload (demo plan, "Demo data v2"): Carla's
+// upload done ahead, so the profile is proposed and checked, and only her
+// signature is left for the audience to see.
+export async function proposeFallbackProfile(databasePath: string, statementsPath: string): Promise<void> {
+  const database: DatabaseSync = openDatabase(databasePath);
+  try {
+    await uploadStatements(database, readFileSync(statementsPath), "taruma-statements.xlsx", findSignedInUser(database, "carla-mendes"), SET_UP_ON);
+  } finally {
+    database.close();
+  }
+}
+
 // Runs only when this file is started directly (`node demo/load-demo.ts`),
 // not when a test imports it.
 //
@@ -270,10 +298,14 @@ if (import.meta.main) {
   const fallback: boolean = process.argv.includes("--fallback");
   await loadDemo(DEMO_DATABASE_PATH, DEMO_BASELINE_PATH, { fallback: fallback });
   await writeDemoStatements(DEMO_STATEMENTS_PATH);
+  if (fallback) {
+    await proposeFallbackProfile(DEMO_DATABASE_PATH, DEMO_STATEMENTS_PATH);
+  }
   console.log(`Demo case loaded into ${DEMO_DATABASE_PATH}; baseline written to ${DEMO_BASELINE_PATH}.`);
   console.log(`Company setup: Finance uploads ${DEMO_STATEMENTS_PATH} (fictional past statements).`);
   if (fallback) {
     console.log("Fallback: the analyst's findings and gaps wait in the inbox, as if Claude had read the brief.");
+    console.log("Fallback: Carla already uploaded the statements; the profile waits for her signature.");
   }
   console.log("Screens to attach: engineering/codebase/demo/screens/. Research: engineering/codebase/demo/research/.");
   console.log("Start it with: npm run api:demo and npm run web. Script: engineering/codebase/docs/demo-script.md");

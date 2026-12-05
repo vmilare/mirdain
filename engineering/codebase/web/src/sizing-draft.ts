@@ -67,7 +67,7 @@ export function applyDraft(view: Wire<SizingView>, draft: Wire<SizingDraftPropos
   drafted.view = {
     featureId: view.featureId,
     horizonMonths: view.horizonMonths,
-    targetPaybackMonth: view.targetPaybackMonth,
+    paybackTarget: view.paybackTarget,
     rollout: rollout,
     rolloutHistory: view.rolloutHistory,
     drivers: drivers,
@@ -75,6 +75,7 @@ export function applyDraft(view: Wire<SizingView>, draft: Wire<SizingDraftPropos
     missing: view.missing,
     citable: view.citable,
     product: view.product,
+    fromZero: view.fromZero,
   };
   return drafted;
 }
@@ -172,7 +173,7 @@ export function withLiveLanding(view: Wire<SizingView>, explored: SizingExplored
   return {
     featureId: view.featureId,
     horizonMonths: view.horizonMonths,
-    targetPaybackMonth: view.targetPaybackMonth,
+    paybackTarget: view.paybackTarget,
     rollout: view.rollout,
     rolloutHistory: view.rolloutHistory,
     drivers: drivers,
@@ -180,6 +181,7 @@ export function withLiveLanding(view: Wire<SizingView>, explored: SizingExplored
     missing: view.missing,
     citable: view.citable,
     product: view.product,
+    fromZero: view.fromZero,
   };
 }
 

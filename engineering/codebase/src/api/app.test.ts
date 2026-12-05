@@ -439,24 +439,6 @@ describe("what the feature aims to improve (decision log, 2026-11-30)", (): void
   });
 });
 
-describe("the bar (PRD 03, R10, as revised on 2026-11-18)", (): void => {
-  it("is set by the Head of Product, not by a PM or Finance, and a feature's case follows it", async (): Promise<void> => {
-    await send("POST", "/api/products", { name: "Digital account", description: "" });
-    await send("POST", "/api/products/digital-account/features", { name: "Pix", description: "", question: "Why?" });
-    const fromAna: Response = await send("PUT", "/api/company/bar", { paybackMonths: 12 });
-    const fromCarla: Response = await sendAs(CARLA, "PUT", "/api/company/bar", { paybackMonths: 12 });
-    const fromRafael: Response = await sendAs(RAFAEL, "PUT", "/api/company/bar", { paybackMonths: 12 });
-    const read: Response = await sendAs(null, "GET", "/api/features/pix/bar", undefined);
-
-    expect([fromAna.status, fromCarla.status, fromRafael.status]).toEqual([403, 403, 200]);
-    expect(await read.json()).toEqual({
-      inForce: { paybackMonths: 12, source: "company", setBy: "Rafael Costa", setOn: "2026-11-02" },
-      company: { paybackMonths: 12, setBy: "Rafael Costa", setOn: "2026-11-02" },
-      estimate: null,
-    });
-  });
-});
-
 describe("attachments (PRD 03, R4)", (): void => {
   const PNG: Uint8Array<ArrayBuffer> = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13]);
 

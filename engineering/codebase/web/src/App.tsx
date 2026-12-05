@@ -3,21 +3,22 @@ import type { JSX } from "react";
 import type { User } from "../../src/domain/portfolio.ts";
 import type { Portfolio } from "../../src/service/portfolio-service.ts";
 import { fetchPortfolio, fetchUsers } from "./api.ts";
-import { CompanyPage } from "./components/CompanyPage.tsx";
 import { FeatureScreen } from "./components/FeatureScreen.tsx";
 import { AllFeatures, FeatureImplementation, NewFeaturePage } from "./components/FeaturesPage.tsx";
-import { CompanyGoals } from "./components/CompanyGoals.tsx";
-import { CompanyRunway } from "./components/CompanyRunway.tsx";
+import { CompanyOverview } from "./components/CompanyOverview.tsx";
+import { CompanyProjections } from "./components/CompanyProjections.tsx";
+import { CompanySetup } from "./components/CompanySetup.tsx";
 import { CompanyStatements } from "./components/CompanyStatements.tsx";
 import { Placeholder } from "./components/Placeholder.tsx";
 import { ProductPage } from "./components/ProductPage.tsx";
-import { ExistingProducts, NewProductPage } from "./components/ProductsPage.tsx";
+import { AllProducts, NewProductPage, ProductImplementation } from "./components/ProductsPage.tsx";
+import { SettingsUsers } from "./components/SettingsUsers.tsx";
 import { Sidebar } from "./components/Sidebar.tsx";
 import { SignIn } from "./components/SignIn.tsx";
 import { CanEditContext, useLoader, useText } from "./react-helpers.ts";
 import type { Loaded, State, Text } from "./react-helpers.ts";
 import { useRoute } from "./router.ts";
-import type { Navigation, Route } from "./router.ts";
+import type { CompanySection, Navigation, Route } from "./router.ts";
 import { forgetUserId, savedUserId, saveUserId } from "./session.ts";
 import type { Wire } from "./wire.ts";
 
@@ -115,11 +116,14 @@ function OpenPage(props: OpenPageProps): JSX.Element {
   const route: Route = props.route;
   switch (route.page) {
     case "products":
-      if (route.section === "existing") {
-        return <ExistingProducts portfolio={props.portfolio} navigate={props.navigate} />;
+      if (route.section === "all") {
+        return <AllProducts portfolio={props.portfolio} navigate={props.navigate} />;
       }
       if (route.section === "new") {
         return <NewProductPage navigate={props.navigate} onChanged={props.onPortfolioChanged} />;
+      }
+      if (route.section === "implementation") {
+        return <ProductImplementation portfolio={props.portfolio} navigate={props.navigate} />;
       }
       return <Placeholder route={route} />;
     case "features":
@@ -154,21 +158,25 @@ function OpenPage(props: OpenPageProps): JSX.Element {
           onChanged={props.onPortfolioChanged}
         />
       );
+    case "settings":
+      return <SettingsUsers companyName={props.portfolio.company?.name ?? null} user={props.user} users={props.users} onUsersChanged={props.onUsersChanged} />;
     case "company":
-      if (route.section === "goals") {
-        return <CompanyGoals user={props.user} />;
-      }
-      if (route.section === "statements") {
-        return <CompanyStatements user={props.user} companyName={props.portfolio.company?.name ?? null} />;
-      }
-      if (route.section === "runway") {
-        return <CompanyRunway companyName={props.portfolio.company?.name ?? null} />;
-      }
-      if (route.section !== "access") {
-        return <Placeholder route={route} />;
-      }
-      return (
-        <CompanyPage company={props.portfolio.company} user={props.user} users={props.users} onUsersChanged={props.onUsersChanged} />
-      );
+      return companyPage(route.section, props);
+  }
+}
+
+// One Company subtab (PRD 02 and the decision log, 2026-12-03).
+function companyPage(section: CompanySection, props: OpenPageProps): JSX.Element {
+  const companyName: string | null = props.portfolio.company?.name ?? null;
+  switch (section) {
+    case "overview":
+      return <CompanyOverview navigate={props.navigate} />;
+    case "statements":
+      return <CompanyStatements companyName={companyName} navigate={props.navigate} />;
+    case "projections":
+      return <CompanyProjections companyName={companyName} user={props.user} navigate={props.navigate} />;
+    case "setup":
+      return <CompanySetup user={props.user} companyName={companyName} />;
+
   }
 }

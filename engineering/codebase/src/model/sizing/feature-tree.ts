@@ -56,6 +56,11 @@ export function costLineOf(line: { id: string; kind: CostKind; frame: Frame; end
 export interface FeatureShape {
   drivers: SizedDriver[];
   costs: CostLine[];
+  // A new product's launch case (PRD 08, R2): the product isn't sold yet,
+  // so "without" is nothing (no customers, no costs) and "with" is the
+  // product's launch plan, its new customers ramping up with the rollout
+  // and its fixed costs starting at launch.
+  fromZero: boolean;
 }
 
 // The product tree's nodes the composition hooks into.
@@ -65,6 +70,13 @@ export interface ProductAnchors {
   netProfit: NodeId;
   // Where the feature's costs come off: before the tax on profit.
   costsComeOffFrom: NodeId;
+  // For a launch from zero: the inputs that make a product exist. In
+  // "without" they read zero; in "with", the first two follow the plan
+  // from launch (new customers × adoption, fixed costs from the launch
+  // month) and the customers at the start stay the plan's (zero).
+  startingCustomers: NodeId;
+  newCustomers: NodeId;
+  fixedCosts: NodeId;
 }
 
 // ---------- Node ids ----------
@@ -133,13 +145,21 @@ export function composeFeatureTree(product: DriverTree, shape: FeatureShape, anc
       nodes.push(node);
     }
   }
-  pushAll(nodes, copyWorld(product, inputs, "without", new Set<NodeId>(), anchors));
+  const withoutReads: Map<NodeId, NodeId> = new Map<NodeId, NodeId>();
+  const withReads: Map<NodeId, NodeId> = new Map<NodeId, NodeId>();
+  if (shape.fromZero) {
+    pushAll(nodes, zeroNodes(product, anchors, withoutReads));
+  }
+  pushAll(nodes, copyWorld(product, inputs, "without", new Set<NodeId>(), anchors, withoutReads));
   pushAll(nodes, rolloutNodes());
   for (const driver of shape.drivers) {
     pushAll(nodes, driverNodes(driver, boundOf(product, driver.input), unitOf(product, driver.input)));
   }
+  if (shape.fromZero) {
+    pushAll(nodes, launchNodes(product, anchors, driven, withReads));
+  }
   pushAll(nodes, costNodes(shape.costs, anchors));
-  pushAll(nodes, copyWorld(product, inputs, "with", new Set<NodeId>(driven.keys()), anchors));
+  pushAll(nodes, copyWorld(product, inputs, "with", new Set<NodeId>(driven.keys()), anchors, withReads));
   pushAll(nodes, costsComeOff(anchors));
   pushAll(nodes, resultNodes(anchors));
   return { name: `${product.name}-feature`, nodes: nodes };
@@ -268,16 +288,59 @@ function resultNodes(anchors: ProductAnchors): TreeNode[] {
   ];
 }
 
+// A launch from zero, "without": the product doesn't exist, so the inputs
+// that make it exist read zero. Everything else follows from them: no
+// customers, so no revenue and no per-customer costs.
+function zeroNodes(product: DriverTree, anchors: ProductAnchors, reads: Map<NodeId, NodeId>): TreeNode[] {
+  const nodes: TreeNode[] = [];
+  for (const id of [anchors.startingCustomers, anchors.newCustomers, anchors.fixedCosts]) {
+    const zero: NodeId = `launch.${id}.$zero`;
+    nodes.push(formulaNode(zero, unitOf(product, id), { kind: "constant", value: "0" }, boundOf(product, id)));
+    reads.set(id, zero);
+  }
+  return nodes;
+}
+
+export const LAUNCHED: NodeId = "launch.$launched";
+
+// A launch from zero, "with": the plan's new customers (moved by a goal
+// when the PM sized one) × adoption so far, and its fixed costs from the
+// launch month on (a ramp of 0 months is 1 from its start).
+function launchNodes(product: DriverTree, anchors: ProductAnchors, driven: Map<NodeId, SizedDriver>, reads: Map<NodeId, NodeId>): TreeNode[] {
+  const noMonths: NodeId = "launch.$noMonths";
+  const nodes: TreeNode[] = [
+    formulaNode(noMonths, "count", { kind: "constant", value: "0" }, "non-negative"),
+    formulaNode(LAUNCHED, "rate", { kind: "ramp", start: ROLLOUT_LAUNCH, months: noMonths }, "fraction"),
+  ];
+  const ramps: [NodeId, NodeId][] = [
+    [anchors.newCustomers, ROLLOUT_ADOPTION],
+    [anchors.fixedCosts, LAUNCHED],
+  ];
+  for (const [id, ramp] of ramps) {
+    const planned: NodeId = driven.has(id) ? withNode(id) : id;
+    const launched: NodeId = `launch.${id}`;
+    nodes.push(formulaNode(launched, unitOf(product, id), { kind: "product", factors: [planned, ramp] }, boundOf(product, id)));
+    reads.set(id, launched);
+  }
+  return nodes;
+}
+
 // The product's formulas under a prefix. Inputs stay shared, except the
-// driven ones, which "with" reads from its own moved node.
+// driven ones, which "with" reads from its own moved node, and those a
+// launch from zero redirects (`reads`).
 function copyWorld(
   product: DriverTree,
   inputs: Set<NodeId>,
   world: "with" | "without",
   driven: Set<NodeId>,
   anchors: ProductAnchors,
+  reads: Map<NodeId, NodeId>,
 ): TreeNode[] {
   function rename(id: NodeId): NodeId {
+    const redirected: NodeId | undefined = reads.get(id);
+    if (redirected !== undefined) {
+      return redirected;
+    }
     if (driven.has(id)) {
       return withNode(id);
     }

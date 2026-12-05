@@ -2706,3 +2706,420 @@ span.kpi-pick {
   white-space: nowrap;
 }
 
+
+/* ---------- Company tabs (decision log, 2026-12-03) ---------- */
+
+/* A financial statement, laid out like a data terminal's: line names on
+   the left stay in view, periods run across, R$ thousand, negatives in
+   parentheses. */
+.fin-table {
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The box hugs the table, so two LTM columns don't stretch across the page. */
+.table-scroll:has(> .fin-table) {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.fin-table .num {
+  text-align: right;
+  min-width: 96px;
+}
+
+.fin-table th,
+.fin-table td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.fin-table th:first-child,
+.fin-table td:first-child {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  text-align: left;
+  min-width: 240px;
+  z-index: 1;
+}
+
+/* Each statement opens with a heading row: its name and the periods. */
+.fin-table .fin-statement th {
+  font-weight: 600;
+  text-align: right;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--ink);
+}
+
+.fin-table .fin-statement th:first-child {
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  background: var(--surface-2);
+}
+
+/* A gap between one statement and the next. */
+.fin-table tbody + tbody .fin-statement th {
+  border-top: 28px solid var(--surface);
+}
+
+.fin-table th.projected {
+  color: var(--accent);
+}
+
+.fin-table .fin-unit {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.fin-table .fin-kind {
+  display: block;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.fin-table .fin-section th {
+  text-align: left;
+  font-weight: 600;
+  padding-top: 12px;
+  border-bottom: none;
+}
+
+.fin-table .fin-item td:first-child {
+  padding-left: 22px;
+}
+
+.fin-table .fin-subtotal td {
+  font-weight: 600;
+}
+
+.fin-table .fin-total td {
+  font-weight: 700;
+  border-top: 1px solid var(--ink);
+  background: var(--surface-2);
+}
+
+.fin-table .fin-total td:first-child {
+  background: var(--surface-2);
+}
+
+.fin-table .fin-split td {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.fin-table .fin-split td:first-child {
+  padding-left: 36px;
+}
+
+.fin-table .fin-feature td {
+  color: var(--accent);
+}
+
+.fin-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+}
+
+.fin-toggle {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+/* Overview: who the company is on the left, how it's doing on the right. */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.panel.strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.panel.strip > div {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+
+.panel.strip .name {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.panel-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.highlights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.growth strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pro forma and Valuation: one row per feature, off or a scenario. */
+.feature-switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.method-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+
+.scenarios-table.sensitivity td.current {
+  font-weight: 700;
+  background: var(--accent-soft);
+}
+
+/* Company setup: four numbered steps, each with where it stands. */
+.setup-step-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: start;
+}
+
+.setup-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.chip.setup-done {
+  color: var(--ink);
+  background: var(--surface-2);
+}
+
+.chip.setup-todo {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.setup-checks {
+  display: grid;
+  gap: 8px;
+}
+
+.setup-check {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.setup-check-mark {
+  font-weight: 700;
+  text-align: center;
+}
+
+.setup-check.fail .setup-check-mark {
+  color: var(--accent);
+}
+
+.setup-check.skipped {
+  color: var(--muted);
+}
+
+/* ---- The company's goals (founder, 2026-12-04) ---- */
+
+/* A goal reads as its name, "Main" on the main one, then the sentence the
+   model checks. */
+.goal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+
+.goal-sentence {
+  flex-basis: 100%;
+}
+
+.chip.goal-main {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Met or holds in the good colour; missed or breaks in the warning one. */
+.chip.goal-good,
+.chip.goal-pro {
+  border-color: var(--good);
+  background: var(--good-soft);
+  color: var(--good);
+}
+
+.chip.goal-bad,
+.chip.goal-against {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.chip.goal-neutral {
+  color: var(--muted);
+}
+
+.goal-status-cell {
+  white-space: nowrap;
+}
+
+.goal-table td {
+  vertical-align: top;
+}
+
+.goal-card {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.goal-line-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* All features (2026-12-04): the product's summary beside its name reads
+   as a note, not as part of the heading. */
+.group-title .small {
+  font-weight: 400;
+}
+
+/* A product's own P&L line (2026-12-04): one step further in than its
+   product's row, since it's part of that figure. */
+.fin-table .fin-own-line td:first-child {
+  padding-left: 52px;
+}
+
+/* A product's P&L lines (2026-12-04). */
+.lines-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lines-table th,
+.lines-table td {
+  text-align: left;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.lines-table .lines-own td:first-child {
+  padding-left: 24px;
+}
+
+.lines-table .actions {
+  margin-top: 6px;
+}
+
+.chip.line-accepted {
+  color: var(--positive, #1f7a4d);
+}
+
+.chip.line-declined {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.lines-form {
+  max-width: 520px;
+}
+
+/* Where a feature's money lands (2026-12-04). */
+.landing {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.landing-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.landing-choices label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 260px;
+}
+
+/* New product: sold today or not yet (2026-12-04). */
+.kind-choice {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kind-choice legend {
+  padding: 0;
+  margin-bottom: 4px;
+}
+
+.kind-choice label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

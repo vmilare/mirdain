@@ -237,3 +237,6 @@ rest moves into questions the analyst asks later.
   the PM justifies a missed bar. Finance only reads; the Head of Product
   enters the bar.
 - 2026-11-18: R7b: gaps don't say who to ask; closing one records the analysis and can apply it to the case (decision log).
+- 2026-12-04: R10 (the bar) removed, with the justification answer and
+  the PM's estimate (decision log, 2026-12-04). The company's goals judge
+  a case (PRD 02, R2); its payback target is the main goal's month.

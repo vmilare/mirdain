@@ -9,7 +9,6 @@ import type { Wire } from "./wire.ts";
 // The page anchors, in one place so a screen and the finish panel can't
 // drift apart.
 export const ANCHORS = {
-  bar: "brief-bar",
   targets: "brief-targets",
   leverProposals: "lever-proposals",
   leverList: "lever-list",
@@ -18,6 +17,7 @@ export const ANCHORS = {
   rollout: "sizing-rollout",
   costs: "sizing-costs",
   pitchFreeze: "pitch-freeze",
+  launchPlan: "launch-plan",
 } as const;
 
 // Each driver's panel on value sizing.
@@ -29,9 +29,6 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
   switch (blocker.kind) {
     case "brief-check":
       // Each brief answer's text box is `brief-<question>` (AnswerField.tsx).
-      if (blocker.topic === "bar") {
-        return [ANCHORS.bar];
-      }
       if (blocker.topic === "targets") {
         return [ANCHORS.targets];
       }
@@ -42,6 +39,8 @@ export function targetsOf(blocker: Wire<StepBlocker>): string[] {
       // Links are accepted from the analyst's proposals; without any, the
       // levers themselves.
       return [ANCHORS.leverProposals, ANCHORS.leverList];
+    case "launch-plan":
+      return [ANCHORS.launchPlan];
     case "waiting-cards":
       return [ANCHORS.firstWaitingCard];
     case "sizing-rollout":

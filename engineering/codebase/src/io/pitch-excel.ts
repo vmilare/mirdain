@@ -1,6 +1,9 @@
+import type { LineName, PitchLines, YearOnLines } from "../service/pitch-lines-service.ts";
+import type { Decimal } from "../model/decimal.ts";
 import ExcelJS from "exceljs";
 import en from "../../web/locales/en.json" with { type: "json" };
 import ptBR from "../../web/locales/pt-BR.json" with { type: "json" };
+import type { PaybackTarget } from "../domain/company-goals.ts";
 import type { FactorUnit } from "../domain/sizing.ts";
 import { SCENARIO_NAMES } from "../model/scenarios.ts";
 import type { ScenarioName } from "../model/scenarios.ts";
@@ -29,13 +32,16 @@ const MONEY_FORMAT: string = "#,##0.00";
 const PERCENT_FORMAT: string = "0.000%";
 const COUNT_FORMAT: string = "#,##0.00";
 
-export async function exportPitchWorkbook(pitch: Wire<PitchContent>, stamp: PitchStamp, language: PitchLanguage): Promise<Buffer> {
+export async function exportPitchWorkbook(pitch: Wire<PitchContent>, stamp: PitchStamp, language: PitchLanguage, lines: PitchLines | null): Promise<Buffer> {
   const text: Locale = language === "pt-BR" ? ptBR : en;
   const labels: Locale["pitch"]["excel"] = text.pitch.excel;
   const workbook: ExcelJS.Workbook = new ExcelJS.Workbook();
   addSummary(workbook, pitch, stampText(stamp, labels), text);
   if (pitch.results !== null) {
     addMonthly(workbook, pitch.results, text);
+  }
+  if (lines !== null) {
+    addLines(workbook, lines, text);
   }
   addAssumptions(workbook, pitch, text);
   addEvidence(workbook, pitch.evidence, text);
@@ -58,7 +64,7 @@ function addSummary(workbook: ExcelJS.Workbook, pitch: Wire<PitchContent>, stamp
   sheet.addRow([labels.feature, `${pitch.featureName} · ${pitch.productName}`]);
   sheet.addRow([labels.question, pitch.question]);
   sheet.addRow([labels.ask, pitch.brief.ask ?? ""]);
-  sheet.addRow([labels.bar, labels.month.replace("{{month}}", String(pitch.sizing.targetPaybackMonth))]);
+  sheet.addRow([labels.paybackBy, paybackTargetText(pitch.sizing.paybackTarget, labels)]);
   sheet.addRow([]);
   const header: ExcelJS.Row = sheet.addRow(["", ...scenarioLabels(text)]);
   header.font = { bold: true };
@@ -122,6 +128,52 @@ function addMonthly(workbook: ExcelJS.Workbook, results: Wire<SizingResults>, te
       added.getCell(column).numFmt = MONEY_FORMAT;
     }
   }
+}
+
+// The case on its product's own P&L lines (R4), by year and scenario.
+function addLines(workbook: ExcelJS.Workbook, lines: PitchLines, text: Locale): void {
+  const labels: Locale["pitch"]["excel"] = text.pitch.excel;
+  const sheet: ExcelJS.Worksheet = workbook.addWorksheet(labels.linesSheet);
+  const rateSource: string = lines.rateFrom === "statements" ? labels.rateFromStatements : labels.rateFromCase;
+  sheet.addRow([interpolate(labels.linesNote, { product: lines.productName, rate: `${lines.revenueTaxRate.times(100).toDecimalPlaces(2).toString()}%`, source: rateSource })]);
+  sheet.addRow([]);
+  const header: string[] = [lines.productName];
+  for (const name of SCENARIO_NAMES) {
+    for (const year of lines.years[name]) {
+      header.push(`${scenarioLabel(name, text)} · ${interpolate(labels.year, { year: String(year.year) })}`);
+    }
+  }
+  sheet.addRow(header).font = { bold: true };
+  sheet.columns = header.map((_value: string, index: number): Partial<ExcelJS.Column> => ({ width: index === 0 ? 36 : 20 }));
+  const rows: [string, (year: YearOnLines) => Decimal][] = [
+    [lineLabel(lines.revenueLine, text), (year: YearOnLines): Decimal => year.grossRevenue],
+    [text.financials.lines.revenueTaxes, (year: YearOnLines): Decimal => year.revenueTaxes],
+    [lineLabel(lines.costLine, text), (year: YearOnLines): Decimal => year.costs],
+    [labels.netImpact, (year: YearOnLines): Decimal => year.netImpact],
+  ];
+  for (const [label, read] of rows) {
+    const values: number[] = [];
+    for (const name of SCENARIO_NAMES) {
+      for (const year of lines.years[name]) {
+        values.push(read(year).toNumber());
+      }
+    }
+    moneyRow(sheet, label, values);
+  }
+}
+
+// The product's own line by its name; a standard line by its type's.
+function lineLabel(line: LineName, text: Locale): string {
+  return line.name ?? text.financials.lines[line.category];
+}
+
+// The locale's {{name}} placeholders, filled.
+function interpolate(template: string, values: Record<string, string>): string {
+  let result: string = template;
+  for (const [key, value] of Object.entries(values)) {
+    result = result.replace(`{{${key}}}`, value);
+  }
+  return result;
 }
 
 function addAssumptions(workbook: ExcelJS.Workbook, pitch: Wire<PitchContent>, text: Locale): void {
@@ -195,6 +247,16 @@ function scenarioLabels(text: Locale): string[] {
 
 function scenarioLabel(name: ScenarioName, text: Locale): string {
   return text.scenario[name];
+}
+
+// "Month 14: December 2027, the main goal (EBITDA break-even by 2027)",
+// or "Month 36: the case's last month".
+function paybackTargetText(target: Wire<PaybackTarget>, labels: Locale["pitch"]["excel"]): string {
+  const month: string = labels.month.replace("{{month}}", String(target.month));
+  if (target.goal === null) {
+    return labels.targetHorizon.replace("{{month}}", month);
+  }
+  return labels.targetGoal.replace("{{month}}", month).replace("{{byMonth}}", target.goal.byMonth).replace("{{goal}}", target.goal.title);
 }
 
 function paybackText(month: number | null, labels: Locale["pitch"]["excel"]): string {

@@ -35,14 +35,23 @@ export interface AnalystRunner {
   // False where Claude Code isn't set up: the screen says so.
   available: boolean;
   start(featureId: string, featureName: string, question: string | null): AnalystRun;
+  // Company setup (founder, 2026-12-04): translate the Head of Product's
+  // text into goals. Its runs are kept under GOALS_RUN_KEY.
+  startGoals(): AnalystRun;
   runs(featureId: string): AnalystRun[];
 }
+
+// The key the goals runs are kept under, beside the features' ids.
+export const GOALS_RUN_KEY: string = "company-goals";
 
 // For tests, and where no Claude is set up.
 export const NO_ANALYST: AnalystRunner = {
   available: false,
   start(featureId: string): AnalystRun {
     throw new Error(`No analyst can run here (feature ${featureId})`);
+  },
+  startGoals(): AnalystRun {
+    throw new Error("No analyst can run here (company goals)");
   },
   runs(): AnalystRun[] {
     return [];
@@ -99,6 +108,17 @@ export function createClaudeRunner(options: ClaudeRunnerOptions): AnalystRunner 
   let nextId: number = 1;
 
   function start(featureId: string, featureName: string, question: string | null): AnalystRun {
+    const prompt: string = question === null ? firstPassPrompt(featureId, featureName) : questionPrompt(featureId, featureName, question);
+    return launch(featureId, prompt, question);
+  }
+
+  // Each goals run starts fresh: the text may have changed since.
+  function startGoals(): AnalystRun {
+    sessions.delete(GOALS_RUN_KEY);
+    return launch(GOALS_RUN_KEY, goalsPrompt(), null);
+  }
+
+  function launch(featureId: string, prompt: string, question: string | null): AnalystRun {
     const earlier: AnalystRun[] = runsByFeature.get(featureId) ?? [];
     const running: AnalystRun | undefined = earlier.find((run: AnalystRun): boolean => run.status === "running");
     if (running !== undefined) {
@@ -118,7 +138,7 @@ export function createClaudeRunner(options: ClaudeRunnerOptions): AnalystRunner 
     runsByFeature.set(featureId, earlier.concat([run]));
     const args: string[] = [
       "--print",
-      question === null ? firstPassPrompt(featureId, featureName) : questionPrompt(featureId, featureName, question),
+      prompt,
       "--output-format",
       "json",
       "--model",
@@ -173,6 +193,7 @@ export function createClaudeRunner(options: ClaudeRunnerOptions): AnalystRunner 
   return {
     available: true,
     start: start,
+    startGoals: startGoals,
     runs(featureId: string): AnalystRun[] {
       return runsByFeature.get(featureId) ?? [];
     },
@@ -230,5 +251,17 @@ export function questionPrompt(featureId: string, featureName: string, question:
     `The PM asks about the value sizing of "${featureName}" (feature id: ${featureId}):`,
     question,
     "Research as needed; open every source you cite and quote it. Send what you find through the tools (propose_driver_evidence, propose_goal, propose_cost, propose_frame, propose_insight); call get_sizing first if you need the current state. Then answer the PM in at most 3 short bullet points, no links.",
+  ].join("\n");
+}
+
+// Company setup: the Head of Product's text becomes at most three goals
+// the model can check, each proposed for Finance to accept.
+export function goalsPrompt(): string {
+  return [
+    "The Head of Product has written the company's goals for the next few years in Mírdain. Translate them into goals the model can check, without asking anyone anything.",
+    "1. Read get_company_goals: the text, the goals already proposed or in force, the measures and their values today.",
+    "2. Propose at most 3 goals with propose_company_goal, the main aim first, skipping any already proposed or in force. Use only values the text states; for a relative aim use a ratio measure (revenueGrowth, ebitdaMargin); a limit that must always hold has no month. Quote the exact words each comes from.",
+    "3. Don't propose what is too vague to check (\"be the best\"); mention it instead.",
+    "Finish with at most 3 short bullet points (under 50 words in all): what you proposed, and anything you couldn't translate.",
   ].join("\n");
 }

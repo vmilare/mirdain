@@ -94,13 +94,33 @@ function summarize(database: DatabaseSync, product: Product): ProductSummary {
 
 // Existing products only: hypothetical ones arrive with PRD 08.
 export function addProduct(database: DatabaseSync, details: ProductDetails, by: User, today: IsoDate): Product {
+  return insertNewProduct(database, details, "existing", by, today);
+}
+
+// A product the company doesn't sell yet (PRD 08, founder 2026-12-04): it
+// sits in Products › All products, in analysis, until its case is settled.
+// It starts with its launch case, a feature of its own, so it walks the
+// same journey as a feature from its brief on.
+export function addHypotheticalProduct(database: DatabaseSync, details: ProductDetails, by: User, today: IsoDate): Product {
+  const product: Product = insertNewProduct(database, details, "hypothetical", by, today);
+  addFeature(
+    database,
+    product.id,
+    { name: `${product.name} launch`, description: product.description, question: `Is launching ${product.name} a good idea, and how do I defend it?` },
+    by,
+    today,
+  );
+  return product;
+}
+
+function insertNewProduct(database: DatabaseSync, details: ProductDetails, kind: Product["kind"], by: User, today: IsoDate): Product {
   const clean: ProductDetails = cleanDetails(details, "product");
   const id: string = readableId(clean.name, (candidate: string): boolean => readProduct(database, candidate) !== null);
   insertProduct(database, {
     id: id,
     name: clean.name,
     description: clean.description,
-    kind: "existing",
+    kind: kind,
     createdOn: today,
     createdBy: by.name,
   });

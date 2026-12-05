@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { ANCHORS, targetsOf } from "./jump.ts";
 
 describe("where a blocker jumps to", (): void => {
-  it("is the empty answer's text box, or the bar", (): void => {
+  it("is the empty answer's text box", (): void => {
     expect(targetsOf({ kind: "brief-check", topic: "need" })).toEqual(["brief-need"]);
-    expect(targetsOf({ kind: "brief-check", topic: "bar" })).toEqual([ANCHORS.bar]);
+    expect(targetsOf({ kind: "brief-check", topic: "targets" })).toEqual([ANCHORS.targets]);
   });
 
   it("is the lever proposals, then the lever list when there are none", (): void => {

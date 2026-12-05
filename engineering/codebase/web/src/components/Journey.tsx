@@ -187,9 +187,6 @@ export function FinishStep(props: FinishStepProps): JSX.Element | null {
 function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
   switch (blocker.kind) {
     case "brief-check":
-      if (blocker.topic === "bar") {
-        return t("journey.blocker.bar");
-      }
       if (blocker.topic === "targets") {
         return t("journey.blocker.targets");
       }
@@ -198,6 +195,8 @@ function blockerText(blocker: Wire<StepBlocker>, t: Translate): string {
       return t("journey.blocker.proposals", { count: blocker.count });
     case "no-lever-link":
       return t("journey.blocker.noLink");
+    case "launch-plan":
+      return t("journey.blocker.launchPlan", { count: blocker.count });
     case "waiting-cards":
       return t("journey.blocker.cards", { count: blocker.count });
     case "sizing-rollout":

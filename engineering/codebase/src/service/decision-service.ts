@@ -2,7 +2,6 @@ import type { DatabaseSync } from "node:sqlite";
 import type { Assumption, AssumptionRevision } from "../domain/assumption.ts";
 import { BRIEF_QUESTIONS } from "../domain/brief.ts";
 import type { AnswerWithHistory, Brief, TargetMetrics } from "../domain/brief.ts";
-import type { BarInForce } from "../domain/bar.ts";
 import type { Decision, DecisionEntry } from "../domain/journey.ts";
 import type { GapClosure } from "../domain/missing.ts";
 import { IMPLEMENTATION_STEPS } from "../domain/portfolio.ts";
@@ -10,7 +9,6 @@ import type { ImplementationStatus, ImplementationStep, StatusChange } from "../
 import type { Suggestion, SuggestionPayload } from "../domain/suggestion.ts";
 import { readGapClosures } from "../storage/gap-closures.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
-import { getFeatureBar } from "./bar-service.ts";
 import { readCaseAssumptions } from "./case-assumptions.ts";
 import { getBrief } from "./brief-service.ts";
 import { getFeature } from "./portfolio-service.ts";
@@ -18,8 +16,8 @@ import type { FeatureView } from "./portfolio-service.ts";
 
 // The decision record of a feature (decision log, 2026-11-20): every choice
 // made in each step of its journey, with who made it and when. It is read
-// back from what's already stored (the moves, the brief's answers, the bar,
-// the analyst's proposals and the gaps closed), so it can't drift from
+// back from what's already stored (the moves, the brief's answers, the
+// analyst's proposals and the gaps closed), so it can't drift from
 // them. Oldest first within each step.
 
 export function getDecisions(database: DatabaseSync, featureId: string): DecisionEntry[] {
@@ -30,7 +28,6 @@ export function getDecisions(database: DatabaseSync, featureId: string): Decisio
   const brief: Brief = getBrief(database, featureId);
   entries.push(...targetsOf(brief));
   entries.push(...answersOf(brief));
-  entries.push(...barOf(getFeatureBar(database, featureId).inForce));
   const suggestions: Suggestion[] = listSuggestions(database, initiativeId, null);
   entries.push(...decidedSuggestions(suggestions));
   entries.push(...closedGaps(suggestions, readGapClosures(database, initiativeId)));
@@ -108,17 +105,6 @@ function answersOf(brief: Brief): DecisionEntry[] {
     }
   }
   return entries;
-}
-
-// The bar counts as a decision only when it was chosen for this feature: an
-// estimate. The company's bar is inherited, set for every feature before
-// this one existed, and the case's own default was never chosen by anyone
-// (decision log, 2026-11-30).
-function barOf(bar: BarInForce): DecisionEntry[] {
-  if (bar.source !== "estimate" || bar.setBy === null || bar.setOn === null) {
-    return [];
-  }
-  return [{ step: "brief", decidedBy: bar.setBy, decidedOn: bar.setOn, decision: { kind: "bar", paybackMonths: bar.paybackMonths, source: bar.source } }];
 }
 
 function decidedSuggestions(suggestions: Suggestion[]): DecisionEntry[] {

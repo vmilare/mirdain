@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { getLaunchPlan } from "./launch-plan-service.ts";
 import type { IsoDate } from "../domain/assumption.ts";
 import { isFinished } from "../domain/journey.ts";
 import type { StepBlocker, StepCheck } from "../domain/journey.ts";
@@ -139,6 +140,16 @@ function leverMapBlockers(database: DatabaseSync, featureId: string): StepBlocke
   );
   if (pending.length > 0) {
     blockers.push({ kind: "pending-lever-proposals", count: pending.length });
+  }
+  if (getFeature(database, featureId).product.kind === "hypothetical") {
+    // A new product's launch case (PRD 08, R2): the launch plan has to be
+    // complete for the drivers to rank; moving one is optional, since the
+    // plan is the whole product.
+    const missing: number = getLaunchPlan(database, getFeature(database, featureId).product.id).missing.length;
+    if (missing > 0) {
+      blockers.push({ kind: "launch-plan", count: missing });
+    }
+    return blockers;
   }
   if (!hasHelpingDriver(database, featureId)) {
     blockers.push({ kind: "no-lever-link" });

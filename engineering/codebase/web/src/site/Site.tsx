@@ -77,7 +77,7 @@ function Hero(): JSX.Element {
       <CallsToAction />
       <p className="muted small">{t("site.hero.note")}</p>
       <figure className="site-shot site-hero-shot">
-        <img src="/site/defend.webp" width={1440} height={900} alt={t("site.hero.shotAlt", { app: APP_NAME })} />
+        <img src="/site/pitch.webp" width={1440} height={900} alt={t("site.hero.shotAlt", { app: APP_NAME })} />
       </figure>
     </section>
   );

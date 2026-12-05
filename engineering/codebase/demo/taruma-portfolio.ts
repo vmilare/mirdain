@@ -1,3 +1,4 @@
+import type { CompanyDetails } from "../src/domain/company-details.ts";
 import type { Company, NewUser, ProductDetails } from "../src/domain/portfolio.ts";
 
 // Tarumã's company, people, products and monthly product figures, for the
@@ -17,6 +18,25 @@ export const DEMO_COMPANY: Company = {
   name: "Tarumã",
   legalType: "Payment institution",
   createdOn: "2026-10-20",
+};
+
+// Its registration details for Company › Overview. All fictional (core
+// principle 6): the people, the address and the website (.example is a
+// domain reserved for examples, so it can never be a real company's).
+export const DEMO_COMPANY_DETAILS: CompanyDetails = {
+  headquarters: "Avenida das Palmeiras, 1200, São Paulo, SP, Brazil",
+  founded: "2019",
+  website: "taruma.example",
+  description:
+    "Tarumã is a Brazilian payment institution with a digital payment account for individuals: Pix, a debit and prepaid card, bill payments and an in-app AI assistant that answers customers' questions. Customer balances are held at the Banco Central and in federal government bonds. Through a partner bank, it offers personal loans in the app and earns a share of their revenue. It was founded in 2019 and is based in São Paulo.",
+  tags: ["Payment institution", "Digital account", "Pix", "Embedded credit"],
+  officers: [
+    { role: "Founder and CEO", name: "Helena Prado" },
+    { role: "Chief Financial Officer", name: "Marcos Vieira" },
+    { role: "Chief Technology Officer", name: "Juliana Ramos" },
+    { role: "Head of Product", name: "Rafael Costa" },
+    { role: "Head of FP&A", name: "Carla Mendes" },
+  ],
 };
 
 // Rafael is the Head of Product: he manages access and enters the company's

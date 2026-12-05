@@ -2,7 +2,8 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import type { IsoDate } from "../domain/assumption.ts";
 import { decimalTextSchema, isoDateSchema } from "../io/schemas.ts";
-import type { Derived, ProfileValues, StatementRow } from "../model/company/statements.ts";
+import { STATEMENT_LINES } from "../model/company/statements.ts";
+import type { Derived, ProfileValues, StatementLine, StatementRow } from "../model/company/statements.ts";
 
 // Company setup's records (PRD 02): uploads of the past statements and
 // sign-offs of the profile they give. Only ever added; the newest counts.
@@ -23,7 +24,7 @@ export interface ProfileSignoff {
   signedBy: string;
 }
 
-const lineSchema: z.ZodType<StatementRow["line"]> = z.enum(["grossRevenue", "revenueTaxes", "costToServe", "acquisitionCost", "fixedCosts", "incomeTax", "cashAtMonthEnd"]);
+const lineSchema: z.ZodType<StatementLine> = z.enum(STATEMENT_LINES);
 
 const rowSchema: z.ZodType<StatementRow, unknown> = z.object({
   month: z.string().regex(/^\d{4}-\d{2}$/),
@@ -31,6 +32,8 @@ const rowSchema: z.ZodType<StatementRow, unknown> = z.object({
   line: lineSchema,
   value: decimalTextSchema,
   cell: z.string(),
+  // Uploads before the product's own lines (2026-12-04) have none.
+  lineId: z.string().nullable().default(null),
 });
 
 const derivedSchema: z.ZodType<Derived, unknown> = z.object({ value: decimalTextSchema, months: z.number().int(), cells: z.array(z.string()) });

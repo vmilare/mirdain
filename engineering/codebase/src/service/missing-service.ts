@@ -1,6 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
 import type { Assumption, AssumptionKey, Confidence, EvidenceType, IsoDate, ScenarioValues } from "../domain/assumption.ts";
-import type { BarInForce } from "../domain/bar.ts";
 import { BRIEF_QUESTIONS, QUESTION_PARTS } from "../domain/brief.ts";
 import type { Brief } from "../domain/brief.ts";
 import type { AssumedStep, GapClosure, GapItem, MissingItem, MissingList } from "../domain/missing.ts";
@@ -10,10 +9,9 @@ import { insertGapClosure, readGapClosures } from "../storage/gap-closures.ts";
 import { inTransaction } from "../storage/database.ts";
 import { readFeature } from "../storage/portfolio.ts";
 import { readSuggestion } from "../storage/suggestions.ts";
-import { getFeatureBar } from "./bar-service.ts";
 import { getBrief } from "./brief-service.ts";
-import { addEvidence, changeAssumption, requireAssumption, runCase } from "./case-service.ts";
-import type { AssumptionChange, CaseResults } from "./case-service.ts";
+import { addEvidence, changeAssumption, requireAssumption } from "./case-service.ts";
+import type { AssumptionChange } from "./case-service.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { acceptSuggestion, listInbox, proposeSuggestion } from "./inbox-service.ts";
 
@@ -21,7 +19,7 @@ import { acceptSuggestion, listInbox, proposeSuggestion } from "./inbox-service.
 // FR13, FR14).
 //
 // The list is derived, never stored: every time it's asked for, it's worked
-// out again from the facts that are stored (the answers, the bar, the
+// out again from the facts that are stored (the answers, the
 // accepted gaps and their closings). So it can't drift out of step with
 // them: answer a question and its check is gone, because there is no list
 // to forget to update.
@@ -29,10 +27,7 @@ import { acceptSuggestion, listInbox, proposeSuggestion } from "./inbox-service.
 export function getMissing(database: DatabaseSync, featureId: string): MissingList {
   const feature: Feature = requireFeature(database, featureId);
   const brief: Brief = getBrief(database, featureId);
-  const items: MissingItem[] = checkItems(brief, getFeatureBar(database, featureId).inForce);
-  if (needsJustification(database, feature, brief)) {
-    items.push({ kind: "check", topic: "justification" });
-  }
+  const items: MissingItem[] = checkItems(brief);
   const gaps: GapItem[] = acceptedGaps(database, feature.initiativeId);
   const assumed: AssumedStep[] = [];
   for (const gap of gaps) {
@@ -177,9 +172,9 @@ export function closeScreenRequests(database: DatabaseSync, featureId: string, s
 // ---- Helpers ----
 
 // In the screen's order: no metric to improve (decision log, 2026-11-30),
-// empty core answers, then the bar if nobody has set one (only the case's
-// default).
-function checkItems(brief: Brief, bar: BarInForce): MissingItem[] {
+// then empty core answers. The bar went on 2026-12-04: the company's goals
+// judge a feature now (company-goals-service.ts).
+function checkItems(brief: Brief): MissingItem[] {
   const items: MissingItem[] = [];
   if (brief.targets.current === null || brief.targets.current.metrics.length === 0) {
     items.push({ kind: "check", topic: "targets" });
@@ -190,31 +185,7 @@ function checkItems(brief: Brief, bar: BarInForce): MissingItem[] {
       items.push({ kind: "check", topic: question });
     }
   }
-  if (bar.source === "case") {
-    items.push({ kind: "check", topic: "bar" });
-  }
   return items;
-}
-
-// A case that misses the bar needs the PM's word on why it's still worth
-// doing (decision log, 2026-11-18). The model says whether it misses: the
-// base scenario pays back after the bar, or not within the horizon. A case
-// that can't run yet (assumptions missing) isn't judged.
-function needsJustification(database: DatabaseSync, feature: Feature, brief: Brief): boolean {
-  if ((brief.answers.justification.current?.text ?? "") !== "") {
-    return false;
-  }
-  let results: CaseResults;
-  try {
-    results = runCase(database, feature.initiativeId);
-  } catch (error: unknown) {
-    if (error instanceof ConflictError) {
-      return false;
-    }
-    throw error;
-  }
-  const payback: number | null = results.scenarios.base.paybackMonth;
-  return payback === null || payback > results.targetPaybackMonth;
 }
 
 // Accepted gaps, in the order they were accepted (by date, then by id,

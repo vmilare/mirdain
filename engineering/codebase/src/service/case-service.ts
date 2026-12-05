@@ -30,7 +30,8 @@ import type { YearSummary } from "../model/summary.ts";
 import type { ScenarioInputs, ScenarioName, ScenarioResults } from "../model/scenarios.ts";
 import { appendEvidence, appendRevision, readAssumption } from "../storage/assumptions.ts";
 import { insertInitiative, readInitiative } from "../storage/initiatives.ts";
-import { paybackTargetForCase } from "./bar-service.ts";
+import type { PaybackTarget } from "../domain/company-goals.ts";
+import { paybackTargetForCase } from "./payback-target-service.ts";
 import { readCaseAssumptions, refuseBaselineChange } from "./case-assumptions.ts";
 import { ConflictError, NotFoundError, ValidationError } from "./errors.ts";
 import { getCompanyValuation } from "./valuation-service.ts";
@@ -66,10 +67,10 @@ export interface ScenarioOutcome {
 
 export interface CaseResults {
   scenarios: Record<ScenarioName, ScenarioOutcome>;
-  // The month the case must pay back by: a feature's bar in force (PRD 03,
-  // R10), or the case's own target when it has no feature.
-  targetPaybackMonth: number;
-  // For the base scenario, against targetPaybackMonth.
+  // The month the case must pay back by, and where it comes from: the
+  // main goal's month for a feature's case (payback-target-service.ts).
+  paybackTarget: PaybackTarget;
+  // For the base scenario, against the payback target.
   breakEven: BreakEvenResult;
   // The settings the values were computed with, or null.
   valuation: CompanyValuation | null;
@@ -133,9 +134,9 @@ export function runCase(database: DatabaseSync, initiativeId: string): CaseResul
     base: outcomeOf(results.base, inputs.base, valuation),
     optimistic: outcomeOf(results.optimistic, inputs.optimistic, valuation),
   };
-  const target: number = paybackTargetForCase(database, initiative);
-  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(inputs.base, target);
-  return { scenarios: scenarios, targetPaybackMonth: target, breakEven: breakEven, valuation: valuation };
+  const target: PaybackTarget = paybackTargetForCase(database, initiative);
+  const breakEven: BreakEvenResult = findBreakEvenRetentionGain(inputs.base, target.month);
+  return { scenarios: scenarios, paybackTarget: target, breakEven: breakEven, valuation: valuation };
 }
 
 function outcomeOf(rows: PnlMonth[], inputs: RetentionCaseInputs, valuation: CompanyValuation | null): ScenarioOutcome {

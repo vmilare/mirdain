@@ -38,7 +38,9 @@ export function appendBriefAnswer(database: DatabaseSync, featureId: string, sav
 // Every saved version for one feature, oldest first.
 export function readBriefAnswers(database: DatabaseSync, featureId: string): SavedAnswer[] {
   const rows: unknown[] = database
-    .prepare("SELECT question, text, changed_on, changed_by FROM brief_answers WHERE feature_id = ? ORDER BY id")
+    // "justification" (why a case that missed the bar was still worth
+    // doing) went with the bar on 2026-12-04; its old rows stay, unread.
+    .prepare("SELECT question, text, changed_on, changed_by FROM brief_answers WHERE feature_id = ? AND question != 'justification' ORDER BY id")
     .all(featureId);
   const saved: SavedAnswer[] = [];
   for (const row of rows) {

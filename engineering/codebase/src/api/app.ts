@@ -33,19 +33,35 @@ import {
   proposeSuggestion,
   rejectSuggestion,
 } from "../service/inbox-service.ts";
-import { addFeature, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
+import { addFeature, addHypotheticalProduct, addProduct, getFeature, getPortfolio, getProduct, renameProduct } from "../service/portfolio-service.ts";
 import type { FeatureView, NewFeature } from "../service/portfolio-service.ts";
-import { NO_ANALYST } from "../agent/analyst-runner.ts";
+import { GOALS_RUN_KEY, NO_ANALYST } from "../agent/analyst-runner.ts";
+import { getFeatureOverview } from "../service/feature-overview-service.ts";
+import { acceptLine, declineLine, getProductLines, proposeLine } from "../service/pnl-line-service.ts";
+import { readLines } from "../storage/pnl-lines.ts";
+import { getLanding, setLanding } from "../service/feature-landing-service.ts";
+import { getLaunchPlan, setLaunchPlanValue } from "../service/launch-plan-service.ts";
+import { pitchLines } from "../service/pitch-lines-service.ts";
+import { exportProForma } from "../io/pro-forma-excel.ts";
+import type { Wire } from "../io/wire.ts";
+import type { LaunchPlanEntry } from "../domain/launch-plan.ts";
+import type { LandingChoice } from "../service/feature-landing-service.ts";
+import { getProductPnl, getProductsOverview } from "../service/product-overview-service.ts";
+import type { LineProposal } from "../domain/pnl-lines.ts";
+import { addToForecast, getForecast, removeFromForecast } from "../service/forecast-service.ts";
 import { freezePitch, getPitch, pitchContent } from "../service/pitch-service.ts";
-import type { PitchVersion, PitchView } from "../service/pitch-service.ts";
+import type { PitchContent, PitchVersion, PitchView } from "../service/pitch-service.ts";
 import { exportPitchWorkbook } from "../io/pitch-excel.ts";
-import { getCompanySetup, signProfile, templateEndMonth, uploadStatements } from "../service/company-setup-service.ts";
+import { getCompanySetup, ownLinesForStatements, signProfile, templateEndMonth, uploadStatements } from "../service/company-setup-service.ts";
 import type { CompanySetupView } from "../service/company-setup-service.ts";
 import { statementsTemplate } from "../io/statements-excel.ts";
+import { PERIOD_KINDS } from "../model/company/financials.ts";
+import type { PeriodKind } from "../model/company/financials.ts";
+import { getCompanyBurn, getCompanyOverview, getCompanyStatements, getCompanyValue, getProForma, parseSelections } from "../service/company-financials-service.ts";
+import type { FeatureSelection } from "../service/company-financials-service.ts";
 import type { PitchStamp } from "../io/pitch-excel.ts";
 import type { AnalystRunner } from "../agent/analyst-runner.ts";
 import { getProductMetrics } from "../service/metrics-service.ts";
-import { getCompanyBar, getFeatureBar, setBarEstimate, setCompanyBar } from "../service/bar-service.ts";
 import {
   addAttachment,
   getAttachmentFile,
@@ -70,6 +86,8 @@ import { listCards } from "../service/card-service.ts";
 import { getDecisions } from "../service/decision-service.ts";
 import { reopenStep } from "../service/status-service.ts";
 import { getCompanyValuation, setCompanyValuation } from "../service/valuation-service.ts";
+import { acceptGoal, dismissGoal, getCompanyGoals, getFeatureGoals, retireGoal, reviewFeatureGoal, setMainGoal, writeGoalStatement } from "../service/company-goals-service.ts";
+import type { GoalsSetup } from "../service/company-goals-service.ts";
 import type { ValuationChange } from "../service/valuation-service.ts";
 import { addUser, listUsers, removeUser } from "../service/user-service.ts";
 import { compareVersion, freezeCase, listActuals, listVersions, recordActuals } from "../service/version-service.ts";
@@ -78,7 +96,6 @@ import {
   adaptSchema,
   addEvidenceSchema,
   applyGapSchema,
-  barMonthsSchema,
   changeAssumptionSchema,
   freezeSchema,
   idParamSchema,
@@ -101,6 +118,7 @@ import {
   keepDraftSchema,
   targetSchema,
   askAnalystSchema,
+  goalTextSchema,
   productDetailsSchema,
   proposeSchema,
   recordActualsSchema,
@@ -112,12 +130,16 @@ import {
   monthsQuerySchema,
   statusQuerySchema,
   valuationSchema,
+  lineProposalSchema,
+  declineLineSchema,
+  newProductSchema,
+  landingSchema,
+  launchPlanEntrySchema,
 } from "./requests.ts";
 import type {
   AcceptRequest,
   AdaptRequest,
   AddEvidenceRequest,
-  BarMonthsRequest,
   ChangeAssumptionRequest,
   MoveAttachmentRequest,
   NoteGapRequest,
@@ -133,6 +155,7 @@ import type {
   KeepDraftRequest,
   TargetRequest,
   AskAnalystRequest,
+  GoalTextRequest,
   ReopenRequest,
   RetitleRequest,
   SaveAnswerRequest,
@@ -142,6 +165,8 @@ import type {
   NewUserRequest,
   ProposeRequest,
   RecordActualsRequest,
+  DeclineLineRequest,
+  NewProductRequest,
 } from "./requests.ts";
 import { requireSignedIn, requireSignedInAnyRole } from "./signed-in.ts";
 import type { SignedInMiddleware, SignedResponse } from "./signed-in.ts";
@@ -168,7 +193,7 @@ export function createApp(database: DatabaseSync, today: () => IsoDate, analyst:
   addUserRoutes(app, database, signed, today);
   addPortfolioRoutes(app, database, signed, today, analyst);
   addBriefRoutes(app, database, signed, today);
-  addBarRoutes(app, database, signed, today);
+  addValuationRoutes(app, database, signed, today);
   addAttachmentRoutes(app, database, signed, today);
 
   app.get("/api/initiatives", (request: Request, response: Response): void => {
@@ -307,8 +332,13 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
   });
 
   app.post("/api/products", signed, (request: Request, response: SignedResponse): void => {
-    const body: ProductDetails = productDetailsSchema.parse(request.body);
-    response.status(201).json(addProduct(database, body, response.locals.user, today()));
+    const body: NewProductRequest = newProductSchema.parse(request.body);
+    const details: ProductDetails = { name: body.name, description: body.description };
+    if (body.kind === "hypothetical") {
+      response.status(201).json(addHypotheticalProduct(database, details, response.locals.user, today()));
+      return;
+    }
+    response.status(201).json(addProduct(database, details, response.locals.user, today()));
   });
 
   app.get("/api/products/:id", (request: Request, response: Response): void => {
@@ -361,7 +391,7 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
 
   app.get("/api/company/setup/template", (request: Request, response: Response, next: NextFunction): void => {
     const setup: CompanySetupView = getCompanySetup(database);
-    statementsTemplate(setup.products, templateEndMonth(database, today()), languageOf(request))
+    statementsTemplate(setup.products, ownLinesForStatements(database), templateEndMonth(database, today()), languageOf(request))
       .then((file: Buffer): void => sendWorkbook(response, "company-statements-template.xlsx", file))
       .catch(next);
   });
@@ -373,6 +403,160 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
 
   app.post("/api/company/setup/sign", anyRole, (_request: Request, response: SignedResponse): void => {
     response.json(signProfile(database, response.locals.user, today()));
+  });
+
+  // ---- The company's goals (founder, 2026-12-04) ----
+
+  app.get("/api/company/goals", (request: Request, response: Response): void => {
+    response.json({ ...getCompanyGoals(database, selectionsOf(request)), analyst: { available: analyst.available, runs: analyst.runs(GOALS_RUN_KEY) } });
+  });
+
+  // The Head of Product writes the text; the analyst then translates it.
+  app.post("/api/company/goals/statement", anyRole, (request: Request, response: SignedResponse): void => {
+    const body: GoalTextRequest = goalTextSchema.parse(request.body);
+    writeGoalStatement(database, body.text, response.locals.user, today());
+    if (analyst.available) {
+      analyst.startGoals();
+    }
+    response.json({ ...getCompanyGoals(database, []), analyst: { available: analyst.available, runs: analyst.runs(GOALS_RUN_KEY) } });
+  });
+
+  app.post("/api/company/goals/analyst", anyRole, (_request: Request, response: SignedResponse): void => {
+    if (!analyst.available) {
+      throw new ConflictError("No analyst can run here: Claude Code isn't set up for this app");
+    }
+    analyst.startGoals();
+    response.json({ ...getCompanyGoals(database, []), analyst: { available: analyst.available, runs: analyst.runs(GOALS_RUN_KEY) } });
+  });
+
+  // Finance decides on each proposed goal.
+  app.post("/api/company/goals/:goalId/:decision", anyRole, (request: Request, response: SignedResponse): void => {
+    const goalId: number = Number(request.params.goalId);
+    const decide: GoalDecision | undefined = GOAL_DECISIONS[String(request.params.decision)];
+    if (decide === undefined || !Number.isInteger(goalId)) {
+      throw new NotFoundError("No such goal decision");
+    }
+    decide(database, goalId, response.locals.user, today());
+    response.json({ ...getCompanyGoals(database, []), analyst: { available: analyst.available, runs: analyst.runs(GOALS_RUN_KEY) } });
+  });
+
+  // One feature against the goals, and the PM's review of one it works against.
+  app.get("/api/features/:id/goals", (request: Request, response: Response): void => {
+    response.json(getFeatureGoals(database, String(request.params.id)));
+  });
+
+  app.post("/api/features/:id/goals/:goalId/review", signed, (request: Request, response: SignedResponse): void => {
+    const body: GoalTextRequest = goalTextSchema.parse(request.body);
+    response.json(reviewFeatureGoal(database, String(request.params.id), Number(request.params.goalId), body.text, response.locals.user, today()));
+  });
+
+  // ---- The company's financials (PRD 02, R10 to R12): read by everyone ----
+
+  app.get("/api/company/overview", (_request: Request, response: Response): void => {
+    response.json(getCompanyOverview(database));
+  });
+
+  app.get("/api/company/statements", (request: Request, response: Response): void => {
+    response.json(getCompanyStatements(database, periodKindOf(request)));
+  });
+
+  app.get("/api/company/burn", (_request: Request, response: Response): void => {
+    response.json(getCompanyBurn(database));
+  });
+
+  // ?features=featureId:scenario,… switches features on; nothing is saved.
+  app.get("/api/company/pro-forma", (request: Request, response: Response): void => {
+    response.json(getProForma(database, selectionsOf(request), periodKindOf(request)));
+  });
+
+  // The pro forma as on screen, as a workbook for Finance (PRD 02, R14).
+  app.get("/api/company/pro-forma/workbook", (request: Request, response: Response, next: NextFunction): void => {
+    exportProForma(getProForma(database, selectionsOf(request), periodKindOf(request)), languageOf(request))
+      .then((file: Buffer): void => sendWorkbook(response, "company-pro-forma.xlsx", file))
+      .catch(next);
+  });
+
+  app.get("/api/company/value", (request: Request, response: Response): void => {
+    response.json(getCompanyValue(database, selectionsOf(request)));
+  });
+
+  // Features › All features: in analysis and analyzed, by product
+  // (founder, 2026-12-04).
+  app.get("/api/features-overview", (request: Request, response: Response): void => {
+    response.json(getFeatureOverview(database));
+  });
+
+  // ---- The company forecast (founder, 2026-12-04) ----
+  // After the pitch: the feature joins the forecast with its newest frozen
+  // version, or leaves it. The service checks who may (not Finance).
+  app.get("/api/features/:id/forecast", (request: Request, response: Response): void => {
+    response.json(getForecast(database, String(request.params.id)));
+  });
+
+  app.post("/api/features/:id/forecast/add", signed, (request: Request, response: SignedResponse): void => {
+    response.json(addToForecast(database, String(request.params.id), response.locals.user, today()));
+  });
+
+  // Where the feature's money lands on its product's P&L (4B).
+  // A new product's launch plan (PRD 08, R2).
+  app.get("/api/products/:id/launch-plan", (request: Request, response: Response): void => {
+    response.json(getLaunchPlan(database, String(request.params.id)));
+  });
+
+  app.put("/api/products/:id/launch-plan/:lever", signed, (request: Request, response: SignedResponse): void => {
+    const lever: LeverId = leverIdSchema.parse(request.params.lever);
+    const body: LaunchPlanEntry = launchPlanEntrySchema.parse(request.body);
+    response.json(setLaunchPlanValue(database, String(request.params.id), lever, body, response.locals.user, today()));
+  });
+
+  app.get("/api/features/:id/landing", (request: Request, response: Response): void => {
+    response.json(getLanding(database, String(request.params.id)));
+  });
+
+  app.post("/api/features/:id/landing", signed, (request: Request, response: SignedResponse): void => {
+    const body: LandingChoice = landingSchema.parse(request.body);
+    response.json(setLanding(database, String(request.params.id), body, response.locals.user, today()));
+  });
+
+  app.post("/api/features/:id/forecast/remove", signed, (request: Request, response: SignedResponse): void => {
+    response.json(removeFromForecast(database, String(request.params.id), response.locals.user, today()));
+  });
+
+  // ---- Products › All products and a product's P&L (founder, 2026-12-04) ----
+
+  app.get("/api/products-overview", (_request: Request, response: Response): void => {
+    response.json(getProductsOverview(database));
+  });
+
+  app.get("/api/products/:id/pnl", (request: Request, response: Response): void => {
+    response.json(getProductPnl(database, String(request.params.id)));
+  });
+
+  // ---- A product's own P&L lines (founder, 2026-12-04) ----
+
+  app.get("/api/products/:id/lines", (request: Request, response: Response): void => {
+    response.json(getProductLines(database, String(request.params.id)));
+  });
+
+  // Every line, every product: Finance's queue and the statements' names.
+  // Accepting and declining are Finance's (the service checks the role),
+  // so those two routes let any signed-in role through.
+  app.get("/api/pnl-lines", (_request: Request, response: Response): void => {
+    response.json(readLines(database));
+  });
+
+  app.post("/api/products/:id/lines", signed, (request: Request, response: SignedResponse): void => {
+    const body: LineProposal = lineProposalSchema.parse(request.body);
+    response.json(proposeLine(database, String(request.params.id), body, response.locals.user, today()));
+  });
+
+  app.post("/api/pnl-lines/:id/accept", anyRole, (request: Request, response: SignedResponse): void => {
+    response.json(acceptLine(database, String(request.params.id), response.locals.user, today()));
+  });
+
+  app.post("/api/pnl-lines/:id/decline", anyRole, (request: Request, response: SignedResponse): void => {
+    const body: DeclineLineRequest = declineLineSchema.parse(request.body);
+    response.json(declineLine(database, String(request.params.id), body.note, response.locals.user, today()));
   });
 
   // ---- The pitch (PRD 06) ----
@@ -392,7 +576,8 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
     const pitch: PitchView = getPitch(database, id, today());
     const frozen: PitchVersion | undefined = version === null ? undefined : pitch.frozen.find((item: PitchVersion): boolean => item.version === version);
     const stamp: PitchStamp = { version: frozen?.version ?? null, frozenOn: frozen?.frozenOn ?? null, frozenBy: frozen?.frozenBy ?? null };
-    exportPitchWorkbook(pitchContent(database, id, version, today()), stamp, languageOf(request))
+    const content: Wire<PitchContent> = pitchContent(database, id, version, today());
+    exportPitchWorkbook(content, stamp, languageOf(request), pitchLines(database, id, content))
       .then((file: Buffer): void => sendWorkbook(response, `pitch-${id}${version === null ? "" : `-v${version}`}.xlsx`, file))
       .catch(next);
   });
@@ -578,20 +763,9 @@ function addBriefRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
   });
 }
 
-// PRD 03, R10: the Head of Product sets the company's bar; before there is
-// one, a PM sets an estimate. Who may do what is checked by the service and
-// the signed-in middleware (403 otherwise).
-function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
-  app.get("/api/company/bar", (request: Request, response: Response): void => {
-    response.json(getCompanyBar(database));
-  });
-
-  app.put("/api/company/bar", signed, (request: Request, response: SignedResponse): void => {
-    const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
-    response.json(setCompanyBar(database, body.paybackMonths, response.locals.user, today()));
-  });
-
-  // PRD 05, R9: the company's valuation settings, beside the bar.
+// PRD 05, R9: the company's valuation settings. The Head of Product sets
+// them; the service checks who may.
+function addValuationRoutes(app: Express, database: DatabaseSync, signed: SignedInMiddleware, today: () => IsoDate): void {
   app.get("/api/company/valuation", (request: Request, response: Response): void => {
     response.json(getCompanyValuation(database));
   });
@@ -599,16 +773,6 @@ function addBarRoutes(app: Express, database: DatabaseSync, signed: SignedInMidd
   app.put("/api/company/valuation", signed, (request: Request, response: SignedResponse): void => {
     const body: ValuationChange = valuationSchema.parse(request.body);
     response.json(setCompanyValuation(database, body, response.locals.user, today()));
-  });
-
-  app.get("/api/features/:id/bar", (request: Request, response: Response): void => {
-    response.json(getFeatureBar(database, String(request.params.id)));
-  });
-
-  app.put("/api/features/:id/bar/estimate", signed, (request: Request, response: SignedResponse): void => {
-    const body: BarMonthsRequest = barMonthsSchema.parse(request.body);
-    const id: string = String(request.params.id);
-    response.json(setBarEstimate(database, id, body.paybackMonths, response.locals.user, today()));
   });
 }
 
@@ -699,6 +863,18 @@ function addExcelRoutes(app: Express, database: DatabaseSync, signed: SignedInMi
     recordActuals(database, String(request.params.id), entries, by, today());
     response.json({ imported: entries.length });
   });
+}
+
+// ?period=month|quarter|ltm|year; LTM when absent or unknown.
+function periodKindOf(request: Request): PeriodKind {
+  const text: unknown = request.query.period;
+  const found: PeriodKind | undefined = PERIOD_KINDS.find((kind: PeriodKind): boolean => kind === text);
+  return found ?? "ltm";
+}
+
+function selectionsOf(request: Request): FeatureSelection[] {
+  const text: unknown = request.query.features;
+  return typeof text === "string" ? parseSelections(text) : [];
 }
 
 function languageOf(request: Request): ReportLanguage {
@@ -800,3 +976,12 @@ function issuesFor(error: unknown): FieldIssue[] {
 function isTooLarge(error: unknown): boolean {
   return typeof error === "object" && error !== null && "type" in error && error.type === "entity.too.large";
 }
+
+type GoalDecision = (database: DatabaseSync, goalId: number, by: User, today: IsoDate) => GoalsSetup;
+
+const GOAL_DECISIONS: Record<string, GoalDecision | undefined> = {
+  accept: acceptGoal,
+  dismiss: dismissGoal,
+  retire: retireGoal,
+  main: setMainGoal,
+};

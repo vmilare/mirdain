@@ -4,13 +4,14 @@ import type { DatabaseSync } from "node:sqlite";
 import { z } from "zod";
 import type { Attachment } from "../domain/attachment.ts";
 import type { AssumptionKey, IsoDate } from "../domain/assumption.ts";
-import type { FeatureBar } from "../domain/bar.ts";
+import type { PaybackTarget } from "../domain/company-goals.ts";
 import { BRIEF_QUESTIONS, QUESTION_PARTS } from "../domain/brief.ts";
 import type { Brief, BriefPart, BriefQuestion } from "../domain/brief.ts";
 import { isTextType } from "../io/file-type.ts";
 import { getAttachmentFile, getAttachments } from "../service/attachment-service.ts";
 import type { AttachmentFile } from "../service/attachment-service.ts";
-import { getFeatureBar } from "../service/bar-service.ts";
+import { paybackTargetFor } from "../service/payback-target-service.ts";
+import { SIZING_HORIZON_MONTHS } from "../service/sizing-service.ts";
 import { getBrief } from "../service/brief-service.ts";
 import { getMissing } from "../service/missing-service.ts";
 import type { AssumedStep, MissingItem, MissingList } from "../domain/missing.ts";
@@ -50,7 +51,7 @@ export function registerBriefTools(server: McpServer, database: DatabaseSync, to
     {
       title: "Get a feature's brief",
       description:
-        "Returns a feature's brief: the PM's answers (customer, need, value proposition, the ask, and the optional change), the payback bar the case is judged against and where it comes from, what the product already knows (its latest metrics), and the screens and research files attached, with their ids. Read a file with get_attachment. An empty answer or part means the PM skipped it: assume, and say what you assumed.",
+        "Returns a feature's brief: the PM's answers (customer, need, value proposition, the ask, and the optional change), the month its case must pay back by (the main company goal's month), what the product already knows (its latest metrics), and the screens and research files attached, with their ids. Read a file with get_attachment. An empty answer or part means the PM skipped it: assume, and say what you assumed.",
       inputSchema: { featureId: featureIdField },
       annotations: { readOnlyHint: true },
     },
@@ -145,7 +146,7 @@ export function attachmentContent(file: AttachmentFile): Content {
 function compactBrief(database: DatabaseSync, featureId: string): unknown {
   const view: FeatureView = getFeature(database, featureId);
   const brief: Brief = getBrief(database, featureId);
-  const bar: FeatureBar = getFeatureBar(database, featureId);
+  const target: PaybackTarget = paybackTargetFor(database, SIZING_HORIZON_MONTHS);
   return {
     feature: { id: view.feature.id, name: view.feature.name, description: view.feature.description, caseId: view.feature.initiativeId },
     product: { id: view.product.id, name: view.product.name, description: view.product.description },
@@ -154,12 +155,13 @@ function compactBrief(database: DatabaseSync, featureId: string): unknown {
     // levers to propose linking.
     aimsToImprove: brief.targets.current?.metrics ?? [],
     answers: compactAnswers(brief),
-    bar: {
-      paybackMonths: bar.inForce.paybackMonths,
-      source: bar.inForce.source,
-      setBy: bar.inForce.setBy,
-      companyBar: bar.company?.paybackMonths ?? null,
-      note: "Payback months count from the case's month 1, when spending starts.",
+    // The company's goals judge a feature (founder, 2026-12-04); its case
+    // must pay back by the main goal's month. Read the goals with
+    // get_company_goals.
+    paybackTarget: {
+      month: target.month,
+      mainGoal: target.goal,
+      note: "The case's month 1 is the first projected month of the company's pro forma. With no main goal that has a month, the target is the case's last month.",
     },
     productMetrics: getProductMetrics(database, view.product.id),
     attachments: compactAttachments(getAttachments(database, featureId)),
@@ -196,9 +198,6 @@ function analysesOf(missing: MissingList): unknown[] {
 // null for a gap that's already closed.
 function openLabel(item: MissingItem): string | null {
   if (item.kind === "check") {
-    if (item.topic === "bar") {
-      return "The bar: nobody has set it";
-    }
     if (item.topic === "targets") {
       return "No metric picked for the feature to improve";
     }
@@ -237,8 +236,6 @@ function labelOf(question: BriefQuestion): string {
       return "theAsk";
     case "change":
       return "theChange";
-    case "justification":
-      return "whyWorthItDespiteTheBar";
   }
 }
 

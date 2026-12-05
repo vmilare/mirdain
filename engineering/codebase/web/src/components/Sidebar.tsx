@@ -6,7 +6,7 @@ import { LANGUAGES, switchLanguage } from "../i18n.ts";
 import type { Language } from "../i18n.ts";
 import { useText } from "../react-helpers.ts";
 import type { State, Text, Translate } from "../react-helpers.ts";
-import { COMPANY_SECTIONS, FEATURES_SECTIONS, PRODUCTS_SECTIONS, TAB_HOMES, tabOf } from "../router.ts";
+import { COMPANY_SECTIONS, FEATURES_SECTIONS, PRODUCTS_SECTIONS, SETTINGS_SECTIONS, TAB_HOMES, tabOf } from "../router.ts";
 import type { Route, Tab } from "../router.ts";
 import { applyTheme, savedTheme, saveTheme, THEMES } from "../theme.ts";
 import type { Theme } from "../theme.ts";
@@ -36,6 +36,7 @@ export function Sidebar(props: SidebarProps): JSX.Element {
         <TabGroup tab="company" sections={subtabsOf("company")} route={props.route} navigate={props.navigate} />
         <TabGroup tab="products" sections={subtabsOf("products")} route={props.route} navigate={props.navigate} />
         <TabGroup tab="features" sections={subtabsOf("features")} route={props.route} navigate={props.navigate} />
+        <TabGroup tab="settings" sections={subtabsOf("settings")} route={props.route} navigate={props.navigate} />
       </nav>
       <Preferences user={props.user} onSignOut={props.onSignOut} />
     </aside>
@@ -53,9 +54,13 @@ function subtabsOf(tab: Tab): Route[] {
     for (const section of PRODUCTS_SECTIONS) {
       routes.push({ page: "products", section: section });
     }
-  } else {
+  } else if (tab === "features") {
     for (const section of FEATURES_SECTIONS) {
       routes.push({ page: "features", section: section });
+    }
+  } else {
+    for (const section of SETTINGS_SECTIONS) {
+      routes.push({ page: "settings", section: section });
     }
   }
   return routes;
@@ -122,12 +127,15 @@ function sectionLabel(section: Route, t: Translate): string {
   if (section.page === "features") {
     return t(`nav.section.features.${section.section}`);
   }
+  if (section.page === "settings") {
+    return t(`nav.section.settings.${section.section}`);
+  }
   return "";
 }
 
 function isCurrentSection(route: Route, section: Route): boolean {
   if (route.page === "product") {
-    return section.page === "products" && section.section === "existing";
+    return section.page === "products" && section.section === "all";
   }
   if (route.page === "feature") {
     return section.page === "features" && section.section === "all";

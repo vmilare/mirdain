@@ -54,14 +54,15 @@ export function HowItWorks(): JSX.Element {
   );
 }
 
-type Screen = "assumptions" | "inbox" | "pnl" | "defend";
-const SCREENS: Screen[] = ["assumptions", "inbox", "pnl", "defend"];
+// The journey's steps, retaken from the finished demo on 2026-12-04.
+type Screen = "drivers" | "sizing" | "pitch" | "projections";
+const SCREENS: Screen[] = ["drivers", "sizing", "pitch", "projections"];
 
 // One large screenshot at a time, picked with the same segmented control the
 // app uses, so the screenshots stay readable.
 export function Screens(): JSX.Element {
   const { t }: Text = useText();
-  const [shown, setShown]: State<Screen> = useState<Screen>("assumptions");
+  const [shown, setShown]: State<Screen> = useState<Screen>("drivers");
   return (
     <section className="site-section">
       <SectionHead title={t("site.screens.title")} lead={t("site.screens.lead")} />
@@ -96,8 +97,8 @@ const CAPABILITIES: CapabilityItem[] = [
   { name: "ai", readiness: "live" },
   { name: "scenarios", readiness: "live" },
   { name: "excel", readiness: "live" },
-  { name: "company", readiness: "next" },
-  { name: "products", readiness: "next" },
+  { name: "company", readiness: "live" },
+  { name: "products", readiness: "live" },
 ];
 
 export function Features(): JSX.Element {

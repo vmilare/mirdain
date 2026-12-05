@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { decimalFromString } from "../decimal.ts";
 import type { Decimal } from "../decimal.ts";
-import { checkStatements, profileFrom, replayRevenue, runwayFrom } from "./statements.ts";
-import type { ProfileValues, ReplayMonth, Runway, StatementIssue, StatementLine, StatementRow } from "./statements.ts";
+import { checkStatements, profileFrom, replayRevenue } from "./statements.ts";
+import type { ProfileValues, ReplayMonth, StatementIssue, StatementLine, StatementRow } from "./statements.ts";
 
 function d(text: string): Decimal {
   return decimalFromString(text);
@@ -23,10 +23,10 @@ function rows(taxInMarch: string = "10"): StatementRow[] {
       ["fixedCosts", "30"],
     ];
     for (const [line, value] of lines) {
-      out.push({ month: month, productId: "account", line: line, value: d(value), cell: `S!${column}${line}` });
+      out.push({ month: month, productId: "account", line: line, value: d(value), cell: `S!${column}${line}`, lineId: null });
     }
-    out.push({ month: month, productId: null, line: "incomeTax", value: d("12"), cell: `S!${column}tax` });
-    out.push({ month: month, productId: null, line: "cashAtMonthEnd", value: d(String(1000 - column * 50)), cell: `S!${column}cash` });
+    out.push({ month: month, productId: null, line: "incomeTax", value: d("12"), cell: `S!${column}tax`, lineId: null });
+    out.push({ month: month, productId: null, line: "cashAtMonthEnd", value: d(String(1000 - column * 50)), cell: `S!${column}cash`, lineId: null });
   }
   return out;
 }
@@ -71,21 +71,3 @@ describe("replayRevenue", (): void => {
   });
 });
 
-describe("runwayFrom", (): void => {
-  it("is cash ÷ the average monthly fall", (): void => {
-    const runway: Runway = runwayFrom(rows().concat([{ month: "2026-04", productId: null, line: "cashAtMonthEnd", value: d("800"), cell: "S!4cash" }]));
-    // From 950 (Jan) to 800 (Apr): 50 a month; 800 ÷ 50 = 16 months.
-    expect(runway.burnPerMonth?.toString()).toBe("50");
-    expect(runway.months?.toString()).toBe("16");
-    // Projected forward at 50 a month: 750 in May … 0 in 16 months; the
-    // last month with cash is 15 months on (July 2027).
-    expect(runway.projection[0]).toEqual({ month: "2026-05", cash: d("750") });
-    expect(runway.projection).toHaveLength(16);
-    expect(runway.lastMonthWithCash).toBe("2027-07");
-  });
-
-  it("has no runway when cash doesn't fall", (): void => {
-    const rising: StatementRow[] = [1, 2, 3, 4].map((month: number): StatementRow => ({ month: `2026-0${month}`, productId: null, line: "cashAtMonthEnd", value: d(String(100 * month)), cell: "c" }));
-    expect(runwayFrom(rising).months).toBeNull();
-  });
-});

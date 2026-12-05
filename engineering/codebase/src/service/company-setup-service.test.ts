@@ -58,12 +58,6 @@ describe("company setup", (): void => {
     expect(account?.months.every((month: ReplayMonth): boolean => month.matches)).toBe(true);
   });
 
-  it("shows the runway: cash ÷ the average monthly fall", async (): Promise<void> => {
-    const view: CompanySetupView = await uploadStatements(database, file, "s.xlsx", CARLA, TODAY);
-    expect(view.runway?.burnPerMonth?.toString()).toBe("11800000");
-    expect(view.runway?.months?.toFixed(1)).toBe("30.2");
-  });
-
   it("only Finance signs, and the cases then use the company's own figures", async (): Promise<void> => {
     expect(lever(getProductLevers(database, "digital-account"), "revenueTaxRate")?.suggested).toBe(true);
     await uploadStatements(database, file, "s.xlsx", CARLA, TODAY);
@@ -75,7 +69,10 @@ describe("company setup", (): void => {
     expect(lever(levers, "revenueTaxRate")?.value.toFixed(4)).toBe("0.0965");
     expect(lever(levers, "revenueTaxRate")?.suggested).toBe(false);
     expect(lever(levers, "revenueTaxRate")?.owner).toBe("Carla Mendes");
-    expect(lever(levers, "incomeTaxRate")?.value.toFixed(2)).toBe("0.31");
+    expect(lever(levers, "fixedCostsPerMonth")?.owner).toBe("Carla Mendes");
+    // Tarumã made no profit to tax in the twelve months: the standard rate stays.
+    expect(lever(levers, "incomeTaxRate")?.value.toFixed(2)).toBe("0.34");
+    expect(lever(levers, "incomeTaxRate")?.owner).toBe("Standard template");
   });
 
   it("doesn't let a PM upload the statements", async (): Promise<void> => {

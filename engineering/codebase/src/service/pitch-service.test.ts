@@ -7,13 +7,17 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { loadDemo } from "../../demo/load-demo.ts";
 import type { User } from "../domain/portfolio.ts";
 import { exportPitchWorkbook } from "../io/pitch-excel.ts";
+import type { Wire } from "../io/wire.ts";
+import type { Decimal } from "../model/decimal.ts";
+import { pitchLines } from "./pitch-lines-service.ts";
+import type { PitchLines, YearOnLines } from "./pitch-lines-service.ts";
 import { decimalFromString } from "../model/decimal.ts";
 import { openDatabase } from "../storage/database.ts";
 import { listSuggestions } from "../storage/suggestions.ts";
 import { ConflictError } from "./errors.ts";
 import { acceptSuggestion } from "./inbox-service.ts";
 import { freezePitch, getPitch, pitchContent, pitchIsFrozen } from "./pitch-service.ts";
-import type { PitchView } from "./pitch-service.ts";
+import type { PitchContent, PitchView } from "./pitch-service.ts";
 import { setDriverTarget } from "./sizing-service.ts";
 import { addDriver } from "./value-driver-service.ts";
 
@@ -75,10 +79,23 @@ describe("the pitch", (): void => {
 
   it("exports a workbook with the summary, the monthly P&L, the assumptions and the evidence", async (): Promise<void> => {
     sizeTheCase();
-    const file: Buffer = await exportPitchWorkbook(pitchContent(database, PIX, null, TODAY), { version: null, frozenOn: null, frozenBy: null }, "en");
+    const content: Wire<PitchContent> = pitchContent(database, PIX, null, TODAY);
+    const lines: PitchLines | null = pitchLines(database, PIX, content);
+    const file: Buffer = await exportPitchWorkbook(content, { version: null, frozenOn: null, frozenBy: null }, "en", lines);
     const workbook: ExcelJS.Workbook = new ExcelJS.Workbook();
     await workbook.xlsx.load(new Uint8Array(file).buffer);
-    expect(workbook.worksheets.map((sheet: ExcelJS.Worksheet): string => sheet.name)).toEqual(["Summary", "Monthly P&L", "Assumptions", "Evidence"]);
+    expect(workbook.worksheets.map((sheet: ExcelJS.Worksheet): string => sheet.name)).toEqual(["Summary", "Monthly P&L", "Company P&L lines", "Assumptions", "Evidence"]);
     expect(workbook.getWorksheet("Monthly P&L")?.rowCount).toBe(37);
+    // The case on Digital account's lines: gross revenue and fixed costs
+    // until the product team picks others; three years a scenario.
+    expect(lines?.revenueLine).toEqual({ category: "grossRevenue", name: null });
+    expect(lines?.years.base).toHaveLength(3);
+    // Gross less taxes is the case's net revenue change; net impact is the same.
+    const yearOne: YearOnLines | undefined = lines?.years.base[0];
+    let netRevenue: Decimal = decimalFromString("0");
+    for (const row of content.results?.scenarios.base.rows.slice(0, 12) ?? []) {
+      netRevenue = netRevenue.plus(decimalFromString(row.incrementalNetRevenue));
+    }
+    expect(yearOne?.grossRevenue.minus(yearOne.revenueTaxes).toFixed(6)).toBe(netRevenue.toFixed(6));
   });
 });

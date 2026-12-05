@@ -14,12 +14,16 @@ import { listUsers } from "../src/service/user-service.ts";
 import type { MetricInput, User } from "../src/domain/portfolio.ts";
 import { readCurrentMetricInputs } from "../src/storage/product-metrics.ts";
 import { openDatabase } from "../src/storage/database.ts";
-import { getFeatureBar } from "../src/service/bar-service.ts";
 import { getMissing } from "../src/service/missing-service.ts";
-import type { FeatureBar } from "../src/domain/bar.ts";
 import type { MissingList } from "../src/domain/missing.ts";
 import type { Suggestion } from "../src/domain/suggestion.ts";
-import { loadDemo } from "./load-demo.ts";
+import { NEW_PRODUCT_ID, NEW_PRODUCT_LAUNCH_ID } from "./taruma-new-product.ts";
+import { forecastVersion } from "../src/service/forecast-service.ts";
+import { getLaunchPlan } from "../src/service/launch-plan-service.ts";
+import { loadDemo, proposeFallbackProfile } from "./load-demo.ts";
+import { writeDemoStatements } from "./taruma-statements.ts";
+import { getCompanySetup } from "../src/service/company-setup-service.ts";
+import type { CompanySetupView } from "../src/service/company-setup-service.ts";
 import { DEMO_INITIATIVE } from "./taruma-case.ts";
 
 // The demo must always load and tell its story; a broken demo found on stage
@@ -38,8 +42,9 @@ describe("demo case", async (): Promise<void> => {
   const users: User[] = listUsers(database);
   const accountInputs: MetricInput[] = readCurrentMetricInputs(database, "digital-account");
   const creditInputs: MetricInput[] = readCurrentMetricInputs(database, "partner-credit");
-  const bar: FeatureBar = getFeatureBar(database, "pix-through-the-chatbot");
   const missing: MissingList = getMissing(database, "pix-through-the-chatbot");
+  const newProductForecast: number | null = forecastVersion(database, NEW_PRODUCT_LAUNCH_ID);
+  const newProductPlanMissing: number = getLaunchPlan(database, NEW_PRODUCT_ID).missing.length;
   database.close();
   rmSync(folder, { recursive: true });
 
@@ -99,7 +104,13 @@ describe("demo case", async (): Promise<void> => {
         features: [{ feature: { name: "Pix through the chatbot", initiativeId: DEMO_INITIATIVE.id }, status: { step: "brief" } }],
       },
       { product: { id: "partner-credit" }, features: [] },
+      { product: { id: NEW_PRODUCT_ID, kind: "hypothetical" }, features: [{ feature: { id: NEW_PRODUCT_LAUNCH_ID }, status: { step: "pitch" } }] },
     ]);
+  });
+
+  it("has a new product whose launch case is frozen and in the company forecast (PRD 08)", (): void => {
+    expect(newProductForecast).toBe(1);
+    expect(newProductPlanMissing).toBe(0);
   });
 
   it("has 12 months of the seven figures for each product, and the revenue drivers for the digital account", (): void => {
@@ -116,20 +127,17 @@ describe("demo case", async (): Promise<void> => {
     expect(squad?.assumption.current.changedBy).toBe("Ana Souza");
   });
 
-  it("judges the Pix case against the company's 12-month bar, which its base case misses (PRD 03)", (): void => {
-    expect(bar.inForce).toMatchObject({ paybackMonths: 12, source: "company", setBy: "Rafael Costa" });
-    expect(results.targetPaybackMonth).toBe(12);
-    expect(results.scenarios.base.paybackMonth).toBeGreaterThan(12);
+  it("aims the Pix case at its last month while the company has no goals (founder, 2026-12-04)", (): void => {
+    expect(results.paybackTarget).toEqual({ month: 36, goal: null });
   });
 
-  it("starts the Pix brief empty, for Ana to fill live, asking why it's worth it despite the bar", (): void => {
+  it("starts the Pix brief empty, for Ana to fill live", (): void => {
     expect(missing.items).toEqual([
       { kind: "check", topic: "targets" },
       { kind: "check", topic: "customer" },
       { kind: "check", topic: "need" },
       { kind: "check", topic: "value" },
       { kind: "check", topic: "ask" },
-      { kind: "check", topic: "justification" },
     ]);
   });
 });
@@ -172,5 +180,25 @@ describe("demo case with the fallback (PRD 03, section 9)", async (): Promise<vo
     }
     expect(references).toHaveLength(3);
     expect(references[0]).toContain("p. 14");
+  });
+});
+
+describe("the fallback's profile (a failed upload)", (): void => {
+  it("has Carla's upload done, checked, and waiting for her signature", async (): Promise<void> => {
+    const folder: string = mkdtempSync(join(tmpdir(), "demo-profile-"));
+    const databasePath: string = join(folder, "demo.sqlite");
+    await loadDemo(databasePath, join(folder, "baseline.xlsx"), { fallback: true });
+    await writeDemoStatements(join(folder, "statements.xlsx"));
+    await proposeFallbackProfile(databasePath, join(folder, "statements.xlsx"));
+    const database: DatabaseSync = openDatabase(databasePath);
+    const setup: CompanySetupView = getCompanySetup(database);
+    const uploadedBy: string | undefined = setup.upload?.uploadedBy;
+    const proposed: boolean = setup.proposed !== null;
+    const signed: boolean = setup.signed !== null;
+    database.close();
+    rmSync(folder, { recursive: true });
+    expect(uploadedBy).toBe("Carla Mendes");
+    expect(proposed).toBe(true);
+    expect(signed).toBe(false);
   });
 });

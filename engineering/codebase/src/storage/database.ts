@@ -185,14 +185,9 @@ const SCHEMA: string = `
     changed_by    TEXT NOT NULL
   );
 
-  -- PRD 03, R10: the bar. The company's bar (set by the Head of Product) and
-  -- a PM's estimate are only ever added; the newest is current.
-  CREATE TABLE IF NOT EXISTS company_bar (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
-    set_on         TEXT NOT NULL,
-    set_by         TEXT NOT NULL
-  );
+  -- The bar (PRD 03, R10) went on 2026-12-04: the company's goals judge a
+  -- feature now. Its tables, company_bar and bar_estimates, stay in older
+  -- databases, unread.
 
   -- PRD 05, R9: the company's settings for valuing a case. Only ever added;
   -- the newest is current. Decimals as text (core principle 5).
@@ -204,15 +199,6 @@ const SCHEMA: string = `
     set_on               TEXT NOT NULL,
     set_by               TEXT NOT NULL
   );
-
-  CREATE TABLE IF NOT EXISTS bar_estimates (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    feature_id     TEXT NOT NULL REFERENCES features(id),
-    payback_months INTEGER NOT NULL CHECK (payback_months >= 1),
-    changed_on     TEXT NOT NULL,
-    changed_by     TEXT NOT NULL
-  );
-
 
   -- PRD 03, R4: screens and research files. The file itself is a BLOB, so the
   -- API and the MCP server share it through this one file. Hiding fills
@@ -328,6 +314,65 @@ const SCHEMA: string = `
     frozen_by   TEXT NOT NULL
   );
 
+  -- The company forecast (founder, 2026-12-04): a feature joins it with one
+  -- of its frozen pitch versions, or leaves it. Only ever added; the newest
+  -- row per feature is current. included is 1 or 0.
+  CREATE TABLE IF NOT EXISTS feature_forecast (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id  TEXT NOT NULL REFERENCES features(id),
+    included    INTEGER NOT NULL CHECK (included IN (0, 1)),
+    version     INTEGER,
+    decided_on  TEXT NOT NULL,
+    decided_by  TEXT NOT NULL
+  );
+
+  -- A new product's launch plan (PRD 08, R2): its levers' values before
+  -- it has any figures. Only ever added; each lever's newest row counts.
+  CREATE TABLE IF NOT EXISTS product_launch_plan (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id  TEXT NOT NULL REFERENCES products(id),
+    lever_id    TEXT NOT NULL,
+    value       TEXT NOT NULL,
+    source      TEXT NOT NULL,
+    confidence  TEXT NOT NULL,
+    entered_by  TEXT NOT NULL,
+    entered_on  TEXT NOT NULL
+  );
+
+  -- Where a feature's money lands on its product's P&L (founder,
+  -- 2026-12-04, "4B"). Only ever added; the newest row counts.
+  CREATE TABLE IF NOT EXISTS feature_line_landings (
+    id               INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id       TEXT NOT NULL REFERENCES features(id),
+    revenue_line_id  TEXT,
+    cost_category    TEXT NOT NULL,
+    cost_line_id     TEXT,
+    decided_on       TEXT NOT NULL,
+    decided_by       TEXT NOT NULL
+  );
+
+  -- A product's own P&L lines (founder, 2026-12-04): the product team
+  -- proposes one, with its type (one of the five standard lines); Finance
+  -- accepts or declines it. Only ever added; the newest decision counts.
+  CREATE TABLE IF NOT EXISTS product_lines (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id   TEXT NOT NULL REFERENCES products(id),
+    name         TEXT NOT NULL,
+    category     TEXT NOT NULL,
+    reason       TEXT NOT NULL,
+    proposed_on  TEXT NOT NULL,
+    proposed_by  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS product_line_decisions (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    line_id     INTEGER NOT NULL REFERENCES product_lines(id),
+    accepted    INTEGER NOT NULL CHECK (accepted IN (0, 1)),
+    note        TEXT,
+    decided_on  TEXT NOT NULL,
+    decided_by  TEXT NOT NULL
+  );
+
   -- PRD 02: the company's past statements as Finance uploaded them (the
   -- figures as JSON, decimals as text, each with its cell), and each
   -- sign-off of the profile they give. Only ever added.
@@ -339,12 +384,57 @@ const SCHEMA: string = `
     uploaded_by  TEXT NOT NULL
   );
 
+  -- PRD 02, R1: the company's registration details (Company › Overview),
+  -- one record as JSON.
+  CREATE TABLE IF NOT EXISTS company_details (
+    id       INTEGER PRIMARY KEY CHECK (id = 1),
+    content  TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS company_profile_signoffs (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     statements_id  INTEGER NOT NULL REFERENCES company_statements(id),
     profile        TEXT NOT NULL,
     signed_on      TEXT NOT NULL,
     signed_by      TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS company_goal_statements (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    text        TEXT NOT NULL,
+    written_on  TEXT NOT NULL,
+    written_by  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS company_goals (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    statement_id  INTEGER NOT NULL REFERENCES company_goal_statements(id),
+    metric        TEXT NOT NULL,
+    comparator    TEXT NOT NULL,
+    value         TEXT NOT NULL,
+    by_month      TEXT,
+    title         TEXT NOT NULL,
+    quote         TEXT NOT NULL,
+    why           TEXT NOT NULL,
+    proposed_by   TEXT NOT NULL,
+    proposed_on   TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS company_goal_events (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    goal_id  INTEGER NOT NULL REFERENCES company_goals(id),
+    kind     TEXT NOT NULL,
+    on_date  TEXT NOT NULL,
+    by_name  TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS feature_goal_reviews (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    feature_id  TEXT NOT NULL REFERENCES features(id),
+    goal_id     INTEGER NOT NULL REFERENCES company_goals(id),
+    text        TEXT NOT NULL,
+    written_on  TEXT NOT NULL,
+    written_by  TEXT NOT NULL
   );
 `;
 
