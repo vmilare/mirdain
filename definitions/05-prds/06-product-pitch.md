@@ -22,6 +22,13 @@
 > - **R12 (new, build): Finance's decision.** Finance records approved, or
 >   not approved with a note, on the frozen version, with name and date. The
 >   stamp shows on every output, and it's the journey's last step.
+> - **The case page's layout (founder, 2026-12-11, with the wireframe):** the
+>   dashboard is one slide; then the ask, do nothing, how the bet pays,
+>   what has to be true, how sure we are, what we considered, and the
+>   deal, where the meeting ends. The tech section (R7) is an appendix
+>   after the deal. The PM presents and the Head of Product co-signs the
+>   deal with a short note (new). Finance's decision (R12) is also
+>   stamped on the dashboard slide.
 > - **R8:** freezing also checks the journey step on the server.
 > - **R10:** the bar and its justification give way to the company's goals
 >   and the PM's review (2026-12-04).
