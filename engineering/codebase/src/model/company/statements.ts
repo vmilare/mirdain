@@ -111,7 +111,7 @@ export function profileFrom(rows: StatementRow[], productIds: string[]): Profile
     products.push({
       productId: productId,
       revenueTaxRate: gross.sum.isZero() ? null : { value: taxes.sum.dividedBy(gross.sum), months: months.length, cells: taxes.cells.concat(gross.cells) },
-      fixedCostsPerMonth: fixed.count === 0 ? null : { value: fixed.sum.dividedBy(decimalFromInteger(fixed.count)), months: fixed.count, cells: fixed.cells },
+      fixedCostsPerMonth: fixedPerMonth(own, fixed),
     });
     for (const line of PRODUCT_LINES) {
       const total: Total = totalOf(own, line);
@@ -321,6 +321,23 @@ interface Total {
   sum: Decimal;
   count: number;
   cells: string[];
+}
+
+// A product's fixed costs a month: the total over the months that have any.
+// A product's own fixed-cost lines add rows to the same month, so the
+// divisor is the number of months, not the number of rows (as in the pro
+// forma's fixedCostsPerMonth).
+function fixedPerMonth(rows: StatementRow[], fixed: Total): Derived | null {
+  const months: Set<string> = new Set<string>();
+  for (const row of rows) {
+    if (row.line === "fixedCosts") {
+      months.add(row.month);
+    }
+  }
+  if (months.size === 0) {
+    return null;
+  }
+  return { value: fixed.sum.dividedBy(decimalFromInteger(months.size)), months: months.size, cells: fixed.cells };
 }
 
 function totalOf(rows: StatementRow[], line: StatementLine): Total {

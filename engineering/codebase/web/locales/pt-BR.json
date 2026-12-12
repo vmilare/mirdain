@@ -1247,8 +1247,11 @@
       "mark": "Primeira leitura",
       "frame": "O enquadramento da primeira leitura: vira o enquadramento da meta quando você a mantém.",
       "factorHint": "Da primeira leitura: mude aqui, depois mantenha acima.",
-      "cardTitle_one": "Primeira leitura: o lançamento, {{goals}} meta e {{costs}} custos",
-      "cardTitle_other": "Primeira leitura: o lançamento, {{goals}} metas e {{costs}} custos",
+      "cardTitle": "Primeira leitura: o lançamento, {{goals}} e {{costs}}",
+      "goalCount_one": "{{count}} meta",
+      "goalCount_other": "{{count}} metas",
+      "costCount_one": "{{count}} custo",
+      "costCount_other": "{{count}} custos",
       "cardLead": "Aparece no lugar, à esquerda, já rodando o modelo. Mude qualquer valor lá antes de manter.",
       "include": "Incluir este custo"
     },

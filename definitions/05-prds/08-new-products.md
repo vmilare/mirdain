@@ -1,6 +1,21 @@
 # PRD 08: New products
 
-- **Status:** draft
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - Sections 1 to 9 predate the launch plan, built on 2026-12-04 (change
+>   log). This box and the change log win.
+> - **R2 (build), rewritten:** Mírdain Bot proposes the new product's driver
+>   tree from the engine's building blocks: configuration, never code. The
+>   tree check rejects one that isn't valid, and the PM accepts it. The
+>   digital account's tree stays as the fallback when Claude is off.
+> - **The launch plan** keeps one value per key metric; the uncertainty
+>   lives in the goals and the costs.
+> - **Costs** land on the line each one picks (PRD 05 R20).
+> - **Open question answered:** the demo's new product is Tarumã
+>   Investments.
+
+- **Status:** built (2026-12-04); reviewed by the founder on 2026-12-11 (box at the top)
 - **Feature:** new (reverses "whole new products come later", decision log 2026-10-29)
 - **Serves need:** N2 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 1 brief to 4 defend, for a product instead of a feature
@@ -114,3 +129,4 @@ suggestions (tenet 3).
   one value per metric (scenarios differ only through costs and goals), a
   case's costs land on one cost line, and the product tree is still the
   digital account's (balances, yield, card spend).
+- 2026-12-11: the founder's review: the box at the top (decision log).

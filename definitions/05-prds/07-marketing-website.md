@@ -1,5 +1,12 @@
 # PRD 07: Marketing website
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **Open question answered:** the evaluator gets the delivery report
+>   (`../02-workplan/delivery-report.md`) and the GitHub repository. Public
+>   hosting still waits for the trademark search.
+
 - **Status:** built (2026-11-17), at `/` in the web app; the product moved to `/app`
 - **Feature:** new (not in the feature set; it presents the product, it isn't part of it)
 - **Serves need:** none of the customer's; it serves the Haas evaluator
@@ -106,3 +113,4 @@ screenshots from the real app running the fictional Tarumã data.
 - 2026-11-17: first draft, from the founder's structure.
 - 2026-11-17: built: R1 to R6. Screenshots from the prototype; retake them on
   12-04. The demo script now starts on the website.
+- 2026-12-11: the founder's review: the box at the top (decision log).

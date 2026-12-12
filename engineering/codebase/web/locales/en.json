@@ -1247,8 +1247,11 @@
       "mark": "First take",
       "frame": "The first take's frame: it becomes the goal's frame when you keep it.",
       "factorHint": "From the first take: change it here, then keep it above.",
-      "cardTitle_one": "First take: the rollout, {{goals}} goal and {{costs}} costs",
-      "cardTitle_other": "First take: the rollout, {{goals}} goals and {{costs}} costs",
+      "cardTitle": "First take: the rollout, {{goals}} and {{costs}}",
+      "goalCount_one": "{{count}} goal",
+      "goalCount_other": "{{count}} goals",
+      "costCount_one": "{{count}} cost",
+      "costCount_other": "{{count}} costs",
       "cardLead": "Shown in place on the left, already running the model. Change any value there before keeping it.",
       "include": "Include this cost"
     },

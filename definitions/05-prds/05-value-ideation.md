@@ -1,5 +1,25 @@
 # PRD 05: Value sizing (once "Value ideation")
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R10 (must, build):** every risk kept names an owner (any user; the PM
+>   by default), with history. Value sizing can't be finished with a risk
+>   that has no owner. The pitch shows who answers for each.
+> - **R11 (build):** a progress strip at the top of value sizing, counted
+>   from R22's checks. Each item jumps to what's open. It never says
+>   "ready".
+> - **R20, extended (build):** each cost picks the product P&L line it lands
+>   on (default: the product's main cost line). Company projections and the
+>   workbooks follow.
+> - **R21 (build):** a driver's band can be edited from its panel, with a
+>   reason. The change belongs to the product, and value drivers' ranking
+>   updates.
+> - **R12:** break-even is measured against the main goal's month (the bar
+>   went on 2026-12-04).
+> - **Still to do:** a run with a real Claude on the current skill, R26
+>   included.
+
 > **Renamed 2026-11-30 (decision log):** on screen the step is **Value
 > sizing**, how much each confirmed value driver moves. Nothing else
 > changes.
@@ -434,3 +454,4 @@ the PM's own data, and the market scan becomes optional.
   with the model before the PM keeps it.
 - 2026-12-02: R25, the target per driver (suggested by the analyst, set by
   the PM); R26, the app starts the analyst when the step opens.
+- 2026-12-11: the founder's review: the box at the top (decision log).

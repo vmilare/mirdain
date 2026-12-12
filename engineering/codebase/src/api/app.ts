@@ -432,7 +432,10 @@ function addPortfolioRoutes(app: Express, database: DatabaseSync, signed: Signed
   // Finance decides on each proposed goal.
   app.post("/api/company/goals/:goalId/:decision", anyRole, (request: Request, response: SignedResponse): void => {
     const goalId: number = Number(request.params.goalId);
-    const decide: GoalDecision | undefined = GOAL_DECISIONS[String(request.params.decision)];
+    // Object.hasOwn: a plain object also "has" built-ins like "constructor",
+    // which must not count as decisions.
+    const name: string = String(request.params.decision);
+    const decide: GoalDecision | undefined = Object.hasOwn(GOAL_DECISIONS, name) ? GOAL_DECISIONS[name] : undefined;
     if (decide === undefined || !Number.isInteger(goalId)) {
       throw new NotFoundError("No such goal decision");
     }

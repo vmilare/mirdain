@@ -94,13 +94,24 @@ export function retireGoal(database: DatabaseSync, goalId: number, by: User, tod
   const goal: CompanyGoal = requireGoal(database, goalId);
   requireState(goal, "accepted");
   insertGoalEvent(database, { goalId: goalId, kind: "retired", on: today, by: by.name });
-  // The main goal retired: the oldest one left takes its place.
-  const left: CompanyGoal[] = goalsInForce(database);
-  const next: CompanyGoal | undefined = left[0];
+  // The main goal retired: the oldest one left takes its place. goalsInForce
+  // puts the newest "main" first, so the oldest is found by id instead.
+  const next: CompanyGoal | undefined = oldestOf(goalsInForce(database));
   if (goal.main && next !== undefined) {
     insertGoalEvent(database, { goalId: next.id, kind: "main", on: today, by: by.name });
   }
   return getGoalsSetup(database);
+}
+
+// The goal proposed first: ids grow as goals are proposed.
+function oldestOf(goals: CompanyGoal[]): CompanyGoal | undefined {
+  let oldest: CompanyGoal | undefined = undefined;
+  for (const goal of goals) {
+    if (oldest === undefined || goal.id < oldest.id) {
+      oldest = goal;
+    }
+  }
+  return oldest;
 }
 
 export function setMainGoal(database: DatabaseSync, goalId: number, by: User, today: IsoDate): GoalsSetup {
@@ -262,6 +273,10 @@ export function getFeatureGoals(database: DatabaseSync, featureId: string): Feat
 export function reviewFeatureGoal(database: DatabaseSync, featureId: string, goalId: number, text: string, by: User, today: IsoDate): FeatureGoals {
   if (by.role === "finance") {
     throw new ForbiddenError("The PM reviews a feature against the company's goals");
+  }
+  // Checked before anything is written, so a mistyped id leaves no orphan review.
+  if (readFeature(database, featureId) === null) {
+    throw new NotFoundError(`No feature ${featureId}`);
   }
   const goal: CompanyGoal | undefined = goalsInForce(database).find((item: CompanyGoal): boolean => item.id === goalId);
   if (goal === undefined) {

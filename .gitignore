@@ -15,3 +15,6 @@ dist/
 
 # Obsidian editor settings: personal, not part of the project.
 .obsidian/
+
+# The founder's personal learning logs and exercises: kept locally, never on GitHub.
+learnings/

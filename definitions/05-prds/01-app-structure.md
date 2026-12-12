@@ -1,5 +1,29 @@
 # PRD 01: App structure
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R10 (build, with PRD 02's mapping):** every metric card shows a source
+>   chip naming the sheet and cell of the company's own file, through the
+>   mapping Finance accepted. A metric the file can't support shows as
+>   missing, with the input it needs.
+> - **R11 (build):** three unit-economics cards beside the six metrics:
+>   contribution margin per user, LTV/CAC and CAC payback in months. Each
+>   shows its formula and inputs on click, computed by the model with unit
+>   tests.
+> - **R12 (build):** the cohort retention chart, one curve per quarter
+>   customers joined, from a cohort sheet added to the template and to
+>   Tarumã's fictional file.
+> - **R13 (cut):** no filters by cohort, region or channel.
+> - **R14 (cut):** no platforms. The hierarchy is Company → Product →
+>   Feature.
+> - **Feature goals (closed):** a feature's goals are the 1 to 3 metrics its
+>   brief aims to improve plus the target value sizing sets per driver (PRD
+>   05 R25), shown together on the feature's page.
+> - **R16:** the journey's last step, "Approved", is Finance's decision
+>   recorded on the frozen version (PRD 06 R12).
+> - **The analyst** is called Mírdain Bot on screen, built from `APP_NAME`.
+
 - **Status:** built (2026-11-18; approved the same day with the revision box)
 - **Feature:** F29 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N6 in `../03-ideation/2-underserved-needs.md`
@@ -447,3 +471,4 @@ Before that, "not modeled yet".
   Hypothetical and Features › Goals removed.
 - 2026-12-04: Products › Existing and Hypothetical became All products,
   like Features (decision log, 2026-12-04).
+- 2026-12-11: the founder's review: the box at the top (decision log).

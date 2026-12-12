@@ -366,7 +366,14 @@ function DraftBody(props: DraftBodyProps): JSX.Element {
   const t: Translate = props.t;
   return (
     <>
-      <h3 className="card-title">{t("sizing.draft.cardTitle", { goals: props.payload.goals.length, costs: props.payload.costs.length })}</h3>
+      {/* i18next picks a _one or _other form from `count`, and one text has only one count:
+          so the goals and the costs each get their own plural text, set into the title. */}
+      <h3 className="card-title">
+        {t("sizing.draft.cardTitle", {
+          goals: t("sizing.draft.goalCount", { count: props.payload.goals.length }),
+          costs: t("sizing.draft.costCount", { count: props.payload.costs.length }),
+        })}
+      </h3>
       <p className="small muted">{t("sizing.draft.cardLead")}</p>
       {props.payload.sources.length > 0 && <Sources sources={props.payload.sources} t={t} />}
     </>

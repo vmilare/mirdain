@@ -60,7 +60,9 @@ export function evaluateTree(checked: CheckedTree, inputs: InputValues, horizonM
   checkInputsMatchTree(checked, inputs, horizonMonths);
 
   const series: Map<NodeId, Decimal[]> = new Map();
-  const read: ReadSeries = (id: NodeId): Decimal[] => knownSeries(series, id);
+  function read(id: NodeId): Decimal[] {
+    return knownSeries(series, id);
+  }
   for (const node of checked.order) {
     const values: Decimal[] = computeNode(node, inputs, read, horizonMonths);
     checkBound(node, values);

@@ -1,5 +1,16 @@
 # PRD 03: Product brief
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R8 (build):** before value drivers, gaps stay in the order they were
+>   raised. Once drivers exist (the brief reopened, the pitch's closed
+>   gaps), they're ranked by the driver each one touches, with the driver
+>   named.
+> - **R3:** the bar is no longer a core question (removed 2026-12-04); the
+>   company's goals judge the case.
+> - **The analyst** is called Mírdain Bot on screen.
+
 - **Status:** approved (2026-11-12)
 - **Feature:** F26 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N1, N3, N8 in `../03-ideation/2-underserved-needs.md`
@@ -240,3 +251,4 @@ rest moves into questions the analyst asks later.
 - 2026-12-04: R10 (the bar) removed, with the justification answer and
   the PM's estimate (decision log, 2026-12-04). The company's goals judge
   a case (PRD 02, R2); its payback target is the main goal's month.
+- 2026-12-11: the founder's review: the box at the top (decision log).

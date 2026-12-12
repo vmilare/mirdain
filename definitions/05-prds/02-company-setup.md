@@ -1,5 +1,40 @@
 # PRD 02: Company setup
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R1 (must, build):** a small edit form on Company › Overview for the
+>   registration details (headquarters, founding year, website, description,
+>   sector tags, officers), with history. Products and their pricing stay in
+>   Products, so R1 no longer covers them.
+> - **R3 and R4 (must, build), rewritten: self-serve from the company's own
+>   Excel.** Finance uploads the workbook it already has. Mírdain Bot
+>   proposes a line-by-line mapping, from its sheets and cells to the
+>   profile's lines, as proposals. Finance accepts or fixes each line, and
+>   the app reads the numbers through the accepted mapping, so the bot never
+>   types a number (tenet 3). Our template stays as the fallback, for a file
+>   the bot can't read and for the demo. Needs MCP tools to read the
+>   workbook and propose the mapping, a skill section and a mapping review
+>   screen.
+> - **Company context for the bot (must, build):** one MCP tool returns the
+>   registration and the signed profile (the statements, goals and launch
+>   plan already have theirs), and the skill reads the company first, before
+>   it proposes anything.
+> - **R6 (must), rewritten:** the replay goes down to contribution margin:
+>   revenue, taxes on revenue and variable costs. Fixed costs and the lines
+>   below are shown as taken from the file, and the screen says so.
+> - **R8 (could):** after the demo, with Track.
+> - **R9:** the KPI map comes from the mapping (PRD 01 R10).
+> - **R12:** built through PRD 08's launch case, which joins the forecast.
+> - **R14 (build), rewritten:** one workbook. The past statements as
+>   uploaded, then the projected months, on the same lines, as one timeline.
+>   It replaces the pro forma-only export.
+> - **Open questions answered:** setup is self-serve. Anyone with the
+>   Finance role signs, and their name is recorded. The PM doesn't pick the
+>   goal a feature serves: the model marks pro or against, and Mírdain Bot
+>   explains it. Still open, for interviews: which goals CFOs set, and which
+>   operating figures FP&A closes.
+
 > **Partly built ahead of review (2026-12-02; Company tabs redesigned
 > 2026-12-03).** Built: the past statements as three sheets (income
 > statement split by product, balance sheet, cash flow), with a template
@@ -33,7 +68,7 @@
 > part). Built on 2026-12-04: the pro forma's export (R14), as on screen,
 > with the features switched on.
 
-- **Status:** partly built ahead of review (2026-12-02); Company tabs redesigned (2026-12-03)
+- **Status:** partly built ahead of review (2026-12-02); reviewed by the founder on 2026-12-11 (box at the top)
 - **Feature:** F28 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 0 setup
@@ -310,3 +345,4 @@ standard templates stay the engine.
   computed them. The statements' own export stays open. The demo's
   fallback now uploads the statements as Carla ahead, so a failed upload
   leaves only her signature to show.
+- 2026-12-11: the founder's review: the box at the top (decision log).

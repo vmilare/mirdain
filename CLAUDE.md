@@ -114,8 +114,19 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   Company projections, with expected numbers), the pitch workbook's
   "Company P&L lines" sheet, the pro forma's Excel export, the MCP tools
   for the statements and the launch plan, and the website's screenshots
-  retaken. Next: the founder's reviews of PRDs 02, 06 and 08, then
-  rehearsal 1 with a real Claude. Scope, build order and cut order:
+  retaken. On 2026-12-11 the founder reviewed every PRD's open items
+  (`definitions/02-workplan/prd-review-2026-12-11.md`): the analyst is
+  now **Mírdain Bot** (built from `APP_NAME`) and works on the company's
+  full context; setup becomes self-serve from the company's own Excel,
+  which the bot maps and Finance accepts (template as fallback); the case
+  page gets a dashboard, a tech section, a standalone HTML and a
+  PowerPoint export (wireframe:
+  https://claude.ai/artifact/Hwee2hkd68nxcJmTmt4TLj); Finance records its
+  approval on the frozen version. The delivery report for the evaluator,
+  which doubles as the tech team's handoff, is
+  `definitions/02-workplan/delivery-report.md`. Next: settle the
+  wireframe, a run with a real Claude, then the build round in the
+  report's backlog (section 9.6). Scope, build order and cut order:
   `definitions/02-workplan/demo-plan.md`. Since 2026-11-18 the plan is an
   ordered list of steps with no dates, only the demo's: the build tracker
   (`demo-build-tracker.html`, published at
@@ -163,7 +174,8 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   gets the case as a pitch (decided 2026-11-04). Finance's one exception: in company setup it
   uploads the statements and signs the profile (2026-12-02), accepts
   the company's goals the Head of Product wrote, and accepts or declines
-  the P&L lines the product team proposes (2026-12-04).
+  the P&L lines the product team proposes (2026-12-04), and records its
+  decision on a frozen pitch (2026-12-11).
 
 ## Goals
 
@@ -252,7 +264,7 @@ engineering/         How we build it. package.json lives here
   codebase/            src/, web/, demo/, skill/, docs/ (Claude setup, demo script)
   test/                Test strategy. Tests live next to the code they check
   data/                Local SQLite databases (git-ignored, never commit)
-learnings/           Daily learning logs and exercises/
+learnings/           Daily learning logs and exercises/ (local only: git-ignored, never on GitHub)
 ```
 
 ## Tech stack and commands

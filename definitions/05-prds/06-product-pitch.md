@@ -1,5 +1,34 @@
 # PRD 06: Product pitch
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R2 (must, build):** the case page exports as a standalone HTML file,
+>   with its charts and fonts inside, that opens in any browser. Printing to
+>   PDF stays.
+> - **R3 (build):** the dashboard is the case page's first screen and the
+>   PowerPoint's first slide. Its layout is being drawn with the founder:
+>   [wireframe](https://claude.ai/artifact/Hwee2hkd68nxcJmTmt4TLj).
+> - **R4 (must, build):** the company-lines sheet becomes monthly, 36 months
+>   per scenario, with yearly totals beside it. Each derived line carries
+>   its formula and inputs as text.
+> - **R7 (build):** a section for the tech team, from what value sizing and
+>   the brief already hold: costs and technical risks, each with an owner.
+> - **R11 (new, build): PowerPoint export.** A button on the case page makes
+>   a .pptx in the same order as the page, each slide stamped with the
+>   version and the date it was pulled from the page. This replaces "not in
+>   this PRD: a slide deck file", and the storyline's order gives way to the
+>   wireframe's.
+> - **R12 (new, build): Finance's decision.** Finance records approved, or
+>   not approved with a note, on the frozen version, with name and date. The
+>   stamp shows on every output, and it's the journey's last step.
+> - **R8:** freezing also checks the journey step on the server.
+> - **R10:** the bar and its justification give way to the company's goals
+>   and the PM's review (2026-12-04).
+> - **Open questions answered:** the dashboard is part of the case page; the
+>   page uses Mírdain's look, with no company logo; the workbook holds
+>   values, not live formulas, with each derived line's formula as text.
+
 > **Built ahead of review (2026-12-02; founder: "build everything you can,
 > I will revise afterwards").** The case page with the seven beats from what
 > value sizing decided (goals, targets, the first take's evidence and
@@ -13,7 +42,7 @@
 > uses the standard template until company setup), a standalone HTML file
 > (R2: printing to PDF instead).
 
-- **Status:** built ahead of review (2026-12-02); waiting for the founder's review
+- **Status:** built ahead of review (2026-12-02); reviewed by the founder on 2026-12-11 (box at the top)
 - **Feature:** F25, F16 in `../03-ideation/4-feature-set.md`
 - **Serves need:** N2, N3 in `../03-ideation/2-underserved-needs.md`
 - **Journey moment:** 4 defend
@@ -223,3 +252,4 @@ open decision on formulas.
   projections agree. Yearly, not monthly: the monthly P&L is already the
   "Monthly P&L" sheet. The landing is today's choice, not frozen with the
   version.
+- 2026-12-11: the founder's review: the box at the top (decision log).

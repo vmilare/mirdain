@@ -40,6 +40,18 @@ describe("profileFrom", (): void => {
     expect(profile.incomeTaxRate?.value.toString()).toBe("0.4");
     expect(profile.products[0]?.fixedCostsPerMonth?.cells).toHaveLength(3);
   });
+
+  it("averages fixed costs over months, not rows, when the product has its own fixed-cost line", (): void => {
+    // Each month adds an own line of 15 beside the standard 30: two rows a
+    // month, but the product's fixed costs are 45 a month, not 22.5.
+    const withOwnLine: StatementRow[] = rows();
+    for (const month of ["2026-01", "2026-02", "2026-03"]) {
+      withOwnLine.push({ month: month, productId: "account", line: "fixedCosts", value: d("15"), cell: `S!${month}own`, lineId: "account-team" });
+    }
+    const profile: ProfileValues = profileFrom(withOwnLine, ["account"]);
+    expect(profile.products[0]?.fixedCostsPerMonth?.value.toString()).toBe("45");
+    expect(profile.products[0]?.fixedCostsPerMonth?.months).toBe(3);
+  });
 });
 
 describe("checkStatements", (): void => {

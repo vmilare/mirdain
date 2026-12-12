@@ -42,6 +42,9 @@ import { BALANCE_LINES } from "./statements.ts";
 
 export interface ProductDrivers {
   productId: string;
+  // False when the product had no gross revenue in the window: its
+  // revenueTaxRate is then a placeholder 0%, not a rate to use.
+  hasRevenue: boolean;
   monthlyGrowth: Derived;
   // The same growth over a year: (1 + monthly)^12 − 1.
   annualGrowth: Decimal;
@@ -110,6 +113,7 @@ function productDrivers(productId: string, window: FinancialMonth[], prior: Fina
   const growth: Derived = growthOf(window, prior, productId, method);
   return {
     productId: productId,
+    hasRevenue: !gross.value.isZero(),
     monthlyGrowth: growth,
     annualGrowth: ONE.plus(growth.value).pow(DRIVER_MONTHS).minus(ONE),
     revenueTaxRate: ratio(productSum(window, productId, "revenueTaxes"), gross, window.length),
@@ -308,6 +312,17 @@ export function projectProForma(actuals: FinancialMonth[], drivers: ProFormaDriv
   return projected;
 }
 
+// The product's tax on revenue from the statements, or null when the
+// statements can't give one (no such product, or no revenue in the
+// window), so the case's own rate takes over.
+export function statementsRevenueTaxRate(drivers: ProFormaDrivers, productId: string): Decimal | null {
+  const product: ProductDrivers | undefined = drivers.products.find((item: ProductDrivers): boolean => item.productId === productId);
+  if (product === undefined || !product.hasRevenue) {
+    return null;
+  }
+  return product.revenueTaxRate.value;
+}
+
 function featuresAt(layers: FeatureLayer[], drivers: ProFormaDrivers, step: number): FeatureEffect[] {
   const effects: FeatureEffect[] = [];
   for (const layer of layers) {
@@ -315,7 +330,7 @@ function featuresAt(layers: FeatureLayer[], drivers: ProFormaDrivers, step: numb
     if (month === undefined) {
       continue;
     }
-    const taxRate: Decimal = drivers.products.find((item: ProductDrivers): boolean => item.productId === layer.productId)?.revenueTaxRate.value ?? layer.revenueTaxRate ?? ZERO;
+    const taxRate: Decimal = statementsRevenueTaxRate(drivers, layer.productId) ?? layer.revenueTaxRate ?? ZERO;
     const gross: Decimal = grossUp(month.netRevenue, taxRate);
     effects.push({
       featureId: layer.featureId,

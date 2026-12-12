@@ -3,8 +3,8 @@ import type { Feature } from "../domain/portfolio.ts";
 import type { PnlLine } from "../domain/pnl-lines.ts";
 import type { Wire } from "../io/wire.ts";
 import type { LineTarget } from "../model/company/financials.ts";
-import { caseOnLines } from "../model/company/pro-forma.ts";
-import type { CaseOnLines, ProductDrivers } from "../model/company/pro-forma.ts";
+import { caseOnLines, statementsRevenueTaxRate } from "../model/company/pro-forma.ts";
+import type { CaseOnLines } from "../model/company/pro-forma.ts";
 import type { ProductLine } from "../model/company/statements.ts";
 import { decimalFromString, ZERO } from "../model/decimal.ts";
 import type { Decimal } from "../model/decimal.ts";
@@ -79,8 +79,10 @@ export function pitchLines(database: DatabaseSync, featureId: string, content: W
 
 function rateFromStatements(database: DatabaseSync, productId: string): Decimal | null {
   const projection: CompanyProjection | null = companyProjection(database);
-  const product: ProductDrivers | undefined = projection?.drivers.products.find((item: ProductDrivers): boolean => item.productId === productId);
-  return product?.revenueTaxRate.value ?? null;
+  if (projection === null) {
+    return null;
+  }
+  return statementsRevenueTaxRate(projection.drivers, productId);
 }
 
 // Twelve months a year, from the case's first month.

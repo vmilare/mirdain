@@ -5,8 +5,8 @@ import { valueCompany, sensitivityGrid } from "./company-value.ts";
 import type { CompanyValue, SensitivityGrid } from "./company-value.ts";
 import { aggregatePeriod, buildMonth } from "./financials.ts";
 import type { FinancialMonth, MonthInputs } from "./financials.ts";
-import { caseOnLines, costsBeforeTax, featureImpact, lastMonthWithCash, proFormaDrivers, projectProForma } from "./pro-forma.ts";
-import type { FeatureImpact, FeatureLayer, ProFormaDrivers } from "./pro-forma.ts";
+import { caseOnLines, costsBeforeTax, featureImpact, lastMonthWithCash, proFormaDrivers, projectProForma, statementsRevenueTaxRate } from "./pro-forma.ts";
+import type { FeatureImpact, FeatureLayer, ProductDrivers, ProFormaDrivers } from "./pro-forma.ts";
 
 function d(text: string): Decimal {
   return decimalFromString(text);
@@ -77,6 +77,25 @@ describe("a product's own lines (founder, 2026-12-04)", (): void => {
     const product: FinancialMonth["products"][number] | undefined = projected[2]?.products[0];
     const gross: Decimal = product?.lines.grossRevenue ?? ZERO;
     expect(product?.details[0]?.value.toString()).toBe(gross.times(d("0.4")).toString());
+  });
+});
+
+describe("statementsRevenueTaxRate", (): void => {
+  it("gives the product's tax on revenue from the statements", (): void => {
+    expect(statementsRevenueTaxRate(drivers(), "account")?.toString()).toBe("0.1");
+  });
+
+  it("gives nothing for a product with no revenue in the window, so the case's own rate is used", (): void => {
+    const found: ProFormaDrivers = drivers();
+    const product: ProductDrivers | undefined = found.products[0];
+    if (product === undefined) {
+      throw new Error("no product");
+    }
+    // What proFormaDrivers reads for a product with no revenue: a 0% placeholder.
+    const noRevenue: ProductDrivers = { ...product, productId: "new-account", hasRevenue: false, revenueTaxRate: { value: ZERO, months: 12, cells: [] } };
+    found.products.push(noRevenue);
+    expect(statementsRevenueTaxRate(found, "new-account")).toBeNull();
+    expect(statementsRevenueTaxRate(found, "unknown")).toBeNull();
   });
 });
 

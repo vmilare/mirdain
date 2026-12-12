@@ -1,5 +1,16 @@
 # PRD 04: Value drivers (once "Lever map")
 
+> **Revision 2026-12-11 (founder's review; decision log).** Where this box and
+> anything below disagree, this box wins.
+>
+> - **R5 (build):** each market driver shows its source, link and date;
+>   without one, it shows "no source" at low confidence. Mírdain Bot
+>   proposes sources through the range tool, and the PM accepts.
+> - **R6 (build):** the PM can hide a key metric from the ranking, with a
+>   reason. Hidden metrics sit in a collapsed list with who hid them and
+>   why, can be restored, and the bot stops proposing them. Adding one is
+>   built.
+
 > **Revision 2026-11-30 (decision log).** On screen the step is **Value
 > drivers**: what makes the product succeed (its key metrics, ranked), then
 > which of them the feature moves, up or down. Each driver hypothesis (from
@@ -239,3 +250,4 @@ features. Then the map becomes a side panel of value ideation, not a step.
   PM, else 12-month history, else ±10% unsourced (R2b); R4's example fixed
   to retention and cost to serve (AI cost is a feature assumption, R8); no
   separate mock.
+- 2026-12-11: the founder's review: the box at the top (decision log).
