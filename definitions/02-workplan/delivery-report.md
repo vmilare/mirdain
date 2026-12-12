@@ -916,3 +916,53 @@ they rest on data and on how Finance works, not on the model.
   stages' old names (now value drivers and value sizing).
 - The PRDs carry dated revision boxes on top of their original text; the
   box at the top of each PRD is the current word.
+
+---
+
+## Appendix: hours log
+
+The course planned 45 hours. The project took about **57**.
+
+**How the hours are counted.**
+- **Measured days** come from the timestamps of the Claude Code sessions
+  on this project: the time from the day's first to its last activity,
+  minus any gap of an hour or more with no activity.
+- **Estimated days** are the ones whose sessions are no longer on the
+  machine (October, and 2026-11-04). They're estimated from what the day
+  produced: commits, documents, decisions and code.
+- Time spent away from Claude, such as reading, drawing the journey or
+  reviewing PRDs alone, isn't counted. That makes these figures a floor.
+
+| Date | Hours | Kind | What was done | Course task |
+|---|---|---|---|---|
+| 2026-10-17 | 3.0 | estimated | Tools set up. The project's goal, principles and working agreements. First decisions: fictional demo data, actuals by upload, English with Portuguese | Selection and problem definition |
+| 2026-10-18 | 4.0 | estimated | Development environment and the TypeScript foundations the build relies on | Implementation |
+| 2026-10-19 | 4.5 | estimated | The goal set to validating a business. Target customer, demo company, the evidence layer for assumptions, desk research for a first demo initiative | Research and design |
+| 2026-10-21 | 2.0 | estimated | The architecture: a web app plus an MCP server, with its risks | Research and design |
+| 2026-10-29 | 8.0 | estimated | The first working prototype (model, ledger, storage, API, web app, MCP server, skill, demo data). The demo initiative changes to Pix through the chatbot, with its desk research | Implementation |
+| 2026-11-03 | 3.9 | measured | The project restructured. The product vision, six PRDs from the founder's journey, the demo plan and the workplan | Research and design |
+| 2026-11-04 | 5.0 | estimated | PRD 01 and 03 reviewed and revised, the clickable mock, the unit-economics dashboard, the build tracker (11 commits) | Research and design |
+| 2026-11-12 | 1.4 | measured | The financial model rebuilt as an engine; the product named; PRDs 01 and 03 approved | Implementation |
+| 2026-11-17 | 2.2 | measured | The marketing website and the app's look; Company, Products and Features | Implementation |
+| 2026-11-18 | 4.6 | measured | App structure, the brief and the lever map built; roles | Implementation |
+| 2026-11-20 | 1.8 | measured | Value ideation built and tested by the founder; scenarios | Testing and iteration |
+| 2026-11-30 | 2.6 | measured | The journey revised after use: value drivers and value sizing, the brief's goal metrics | Testing and iteration |
+| 2026-12-02 | 5.8 | measured | Value sizing rebuilt around goals with evidence; the pitch; company setup's first slice; the bot started by the app | Implementation |
+| 2026-12-03 | 2.5 | measured | Company's tabs redesigned after the founder's review; the pro forma and valuation | Testing and iteration |
+| 2026-12-04 | 3.2 | measured | Company goals, the forecast, new products; demo data v2, the demo script and a full dry run | Testing and iteration |
+| 2026-12-11 | 2.5 | measured | Every PRD reviewed; this report and its screenshots; a bug review with fixes | Documentation and submission |
+| **Total** | **57.0** | | | |
+
+**Against the course's plan:**
+
+| Course task | Planned | Spent |
+|---|---|---|
+| Project selection and baseline or problem definition | 4 | 3.0 |
+| Focused research and project design | 6 | 15.4 |
+| Implementation of the extension or new project | 20 | 26.0 |
+| Testing, evaluation, and iteration | 10 | 10.1 |
+| Documentation, hour log, and final submission | 5 | 2.5 |
+| **Total** | **45** | **57.0** |
+
+Research and design took more than twice the plan. The product was shaped
+through eight PRDs, written and reviewed before each build.
