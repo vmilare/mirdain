@@ -283,7 +283,9 @@ learnings/           Daily learning logs and exercises/ (local only: git-ignored
   - `npm run learn:test` runs the exercises in `learnings/exercises/`.
   - Claude setup: `engineering/codebase/docs/connect-claude.md`. Demo run:
     `engineering/codebase/docs/demo-script.md`.
-- Code is hosted in a private GitHub repo: `vmilare/mirdain`.
+- Code is hosted in a public GitHub repo: `vmilare/mirdain` (since
+  2026-12-11, with `learnings/` removed from its history). The earlier
+  private repo, with the old pull requests, is `vmilare/mirdain-archive`.
 
 ## Naming
 
