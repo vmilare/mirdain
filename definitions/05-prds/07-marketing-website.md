@@ -4,7 +4,7 @@
 > anything below disagree, this box wins.
 >
 > - **Open question answered:** the evaluator gets the delivery report
->   (`../02-workplan/delivery-report.md`) and the GitHub repository. Public
+>   (`DELIVERY_REPORT.md` at the repo root) and the GitHub repository. Public
 >   hosting still waits for the trademark search.
 
 - **Status:** built (2026-11-17), at `/` in the web app; the product moved to `/app`

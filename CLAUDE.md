@@ -124,7 +124,7 @@ Full vision: `definitions/01-problem-statement/product-vision.md`.
   https://claude.ai/artifact/Hwee2hkd68nxcJmTmt4TLj); Finance records its
   approval on the frozen version. The delivery report for the evaluator,
   which doubles as the tech team's handoff, is
-  `definitions/02-workplan/delivery-report.md`. Next: settle the
+  `DELIVERY_REPORT.md` at the repo root. Next: settle the
   wireframe, a run with a real Claude, then the build round in the
   report's backlog (section 9.6). Scope, build order and cut order:
   `definitions/02-workplan/demo-plan.md`. Since 2026-11-18 the plan is an

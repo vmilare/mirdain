@@ -3,9 +3,8 @@
 - **Author:** Victor Milare
 - **Period:** 2026-10-17 to 2026-12-11
 - **Path:** new project
-- **Repository:** https://github.com/vmilare/mirdain (private: access is
-  granted on request). This file is
-  `definitions/02-workplan/delivery-report.md`.
+- **Repository:** https://github.com/vmilare/mirdain (public). This
+  report is `DELIVERY_REPORT.md` at the repository's root.
 
 ---
 
@@ -359,7 +358,7 @@ Claude isn't connected. Every number on screen comes from the engine.
 The website says what Mírdain does and opens the product with the demo
 company.
 
-![The marketing website](delivery-report-screens/01-website.jpg)
+![The marketing website](definitions/02-workplan/delivery-report-screens/01-website.jpg)
 
 ### Flow 2: Finance teaches Mírdain the company
 
@@ -373,7 +372,7 @@ shows what every case will take from the company, each figure with its
 cells, and proves it reproduces the past: the model rebuilds the digital
 account's revenue in 12 of 12 months, with the largest gap at 0.746%.
 
-![Company setup: the upload, the checks, what the cases take and the replay](delivery-report-screens/02-setup-checks.jpg)
+![Company setup: the upload, the checks, what the cases take and the replay](definitions/02-workplan/delivery-report-screens/02-setup-checks.jpg)
 
 **Carla signs the profile, and the goals become checkable.** Rafael wrote
 the company's intent in plain words: EBITDA break-even by the end of
@@ -382,7 +381,7 @@ runway. Mírdain Bot turned that text into three goals the model can
 check, each quoting the words it came from. Carla accepts all three and
 marks break-even as the main goal.
 
-![Company setup: Rafael's words and the bot's three proposed goals](delivery-report-screens/03-setup-goals.jpg)
+![Company setup: Rafael's words and the bot's three proposed goals](definitions/02-workplan/delivery-report-screens/03-setup-goals.jpg)
 
 **The company now has its numbers and its forecast.** Financial
 statements show the three statements on one page, split by product.
@@ -392,9 +391,9 @@ of R$79.5M in the year to December 2027, revenue growth of 20.9%, and
 34.9 months of runway at the tightest point. Partner credit already works
 against every goal; the digital account works for all of them.
 
-![Financial statements](delivery-report-screens/04-statements.jpg)
+![Financial statements](definitions/02-workplan/delivery-report-screens/04-statements.jpg)
 
-![Company projections, before any feature](delivery-report-screens/05-projections.jpg)
+![Company projections, before any feature](definitions/02-workplan/delivery-report-screens/05-projections.jpg)
 
 ### Flow 3: The PM starts from her product
 
@@ -406,9 +405,9 @@ come from Tarumã's figures or from the model: 101,000 new users and
 per active user, a lifetime value of R$410 and an acquisition cost of
 R$53.
 
-![All products](delivery-report-screens/06-products.jpg)
+![All products](definitions/02-workplan/delivery-report-screens/06-products.jpg)
 
-![The digital account: its own P&L and metrics](delivery-report-screens/07-product.jpg)
+![The digital account: its own P&L and metrics](definitions/02-workplan/delivery-report-screens/07-product.jpg)
 
 ### Flow 4: The brief
 
@@ -418,7 +417,7 @@ second, and answers the core questions in a sentence each. The ask is
 "a squad of three for six months to build a pilot, then running costs".
 She attaches one screen of the chatbot drafting a Pix.
 
-![The brief: the goal metrics, the answers and the ask](delivery-report-screens/08a-brief.jpg)
+![The brief: the goal metrics, the answers and the ask](definitions/02-workplan/delivery-report-screens/08a-brief.jpg)
 
 Mírdain Bot reads her research files and proposes findings, each with its
 page. For example: "31% of chatbot users say they would send a Pix by
@@ -427,7 +426,7 @@ is the confirmation screen: the bot can't see that step, and it decides
 how many customers drop off before the Pix is sent. Everything the bot
 proposes sits in the dashed "suggested" look until Ana adopts it.
 
-![The brief: the bot's findings and the gaps it raised](delivery-report-screens/08b-brief-bot.jpg)
+![The brief: the bot's findings and the gaps it raised](definitions/02-workplan/delivery-report-screens/08b-brief-bot.jpg)
 
 ### Flow 5: Value drivers
 
@@ -444,7 +443,7 @@ costs panel, and counting them twice would understate the case. She also
 accepts the bot's sourced ranges, such as monthly retention between 97.5%
 and 99% for Brazilian digital accounts.
 
-![Value drivers: the two tornado charts and the bot's hypotheses](delivery-report-screens/09-drivers.jpg)
+![Value drivers: the two tornado charts and the bot's hypotheses](definitions/02-workplan/delivery-report-screens/09-drivers.jpg)
 
 ### Flow 6: Value sizing
 
@@ -464,7 +463,7 @@ and 99% for Brazilian digital accounts.
 
 Ana can change any value before she keeps the draft.
 
-![Value sizing: the first take in place, with the goal, the evidence and the band](delivery-report-screens/10-sizing.jpg)
+![Value sizing: the first take in place, with the goal, the evidence and the band](definitions/02-workplan/delivery-report-screens/10-sizing.jpg)
 
 **The result, and what has to be true.** Ana keeps the first take,
 adopts the evidence and sets the target. The base case adds **R$2.3M of
@@ -473,7 +472,7 @@ goal asks for month 14, so the case is 17 months late. The break-even
 says what would have to be true to be on time: retention rising by at
 least 0.22 points across the whole product.
 
-![Value sizing: the result, the break-even and the target](delivery-report-screens/11a-sizing-result.jpg)
+![Value sizing: the result, the break-even and the target](definitions/02-workplan/delivery-report-screens/11a-sizing-result.jpg)
 
 The three scenarios show the full spread:
 
@@ -488,7 +487,7 @@ The two valuation methods answer different questions: DCF values the
 extra cash the feature brings, EV/Sales the extra revenue at a market
 multiple.
 
-![Value sizing: the three scenarios](delivery-report-screens/11b-sizing-scenarios.jpg)
+![Value sizing: the three scenarios](definitions/02-workplan/delivery-report-screens/11b-sizing-scenarios.jpg)
 
 ### Flow 7: The pitch
 
@@ -503,7 +502,7 @@ Mírdain doesn't block the case, but the pitch can't be frozen until Ana
 writes her review of each goal it works against. She writes: "We ask for
 a pilot first; the squad is the only cost."
 
-![The pitch: the company's goals, before Ana's review](delivery-report-screens/12-pitch-goals.jpg)
+![The pitch: the company's goals, before Ana's review](definitions/02-workplan/delivery-report-screens/12-pitch-goals.jpg)
 
 **One story for the CFO.** The case page tells it in seven beats: the
 question and the ask, doing nothing, how the bet pays, what has to be
@@ -514,16 +513,16 @@ Where's the money?"), next to the risks, the analogues (Nubank, Itaú,
 Banco do Brasil) and the gaps still open. The same content downloads as
 an Excel workbook.
 
-![The case page: the question, the ask and doing nothing](delivery-report-screens/13a-case-page.jpg)
+![The case page: the question, the ask and doing nothing](definitions/02-workplan/delivery-report-screens/13a-case-page.jpg)
 
-![The case page: what has to be true, how sure we are, what we considered](delivery-report-screens/13b-case-true.jpg)
+![The case page: what has to be true, how sure we are, what we considered](definitions/02-workplan/delivery-report-screens/13b-case-true.jpg)
 
 **Ana freezes version 1 and adds it to the company forecast.** Later
 edits don't touch the frozen version. The forecast panel records who
 added it and when, and which of the product's P&L lines its money lands
 on.
 
-![The case page: the deal, the goals with Ana's review, and the company forecast](delivery-report-screens/13c-case-deal.jpg)
+![The case page: the deal, the goals with Ana's review, and the company forecast](definitions/02-workplan/delivery-report-screens/13c-case-deal.jpg)
 
 ### Flow 8: The decision, on the company's P&L
 
@@ -540,12 +539,12 @@ Ana's review. Tarumã Investments shows "Needs review": its pitch was
 frozen before Carla accepted the goals, so a goal accepted later still
 reaches it.
 
-![Company projections with both cases switched on](delivery-report-screens/14-projections-on.jpg)
+![Company projections with both cases switched on](definitions/02-workplan/delivery-report-screens/14-projections-on.jpg)
 
 **Pix reaches its last step, Approved.** Every earlier step is done and
 readable, and the goal reviews travel with it.
 
-![Pix at its last step](delivery-report-screens/16-pix-approved.jpg)
+![Pix at its last step](definitions/02-workplan/delivery-report-screens/16-pix-approved.jpg)
 
 ### Flow 9: A product that doesn't exist yet
 
@@ -558,7 +557,7 @@ Its launch case is frozen and in the forecast, and it becomes the
 product's own P&L. Contribution goes from a loss of R$8.8M in the first
 year to R$29.5M in the third.
 
-![Tarumã Investments: its own P&L and its launch plan](delivery-report-screens/15-new-product.jpg)
+![Tarumã Investments: its own P&L and its launch plan](definitions/02-workplan/delivery-report-screens/15-new-product.jpg)
 
 ### What the flows show
 
