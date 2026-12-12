@@ -316,8 +316,10 @@ the page, the workbook and the projections never disagree.
 - The company-lines sheet by month, with each derived line's formula as
   text.
 
-A first wireframe of the new case page:
-https://claude.ai/artifact/Hwee2hkd68nxcJmTmt4TLj
+A first wireframe of the new case page puts the answer first. A one-screen
+dashboard comes first, then the seven beats, the tech section and the
+deal with Finance's decision. Each section is one slide, so the
+PowerPoint follows the page.
 
 ### PRD 08: New products
 
