@@ -40,6 +40,61 @@ runs from Tarumã's past statements, through a feature's case, to a frozen
 pitch and the company's projections with and without it, with every
 figure computed by tested code.
 
+### The vision
+
+**Every investment decision a company makes becomes a case Finance can
+audit, and is later checked against what really happened.**
+
+Today a product bet is argued once, in a deck, and then forgotten.
+Mírdain closes the loop:
+
+```mermaid
+flowchart LR
+  I["Idea"] --> C["Case<br/>Finance can audit"]
+  C --> D["Decision<br/>frozen version"]
+  D --> A["Actuals<br/>month by month"]
+  A --> L["A company that learns<br/>how good its forecasts are"]
+  L -.-> I
+```
+
+The prototype covers the first three steps: from the idea to an
+approved case on the company's P&L. Track, comparing the frozen case
+with actuals, closes the loop. It's the product's fourth goal, left for
+after the prototype.
+
+### Why a company would choose it
+
+A PM today has three ways to defend a bet. Each fails in a different
+way, and Mírdain is built to beat all three:
+
+| Today | Where it fails | What Mírdain does instead |
+|---|---|---|
+| A spreadsheet | It calculates, but nobody can trace where an assumption came from, who owns it, or why it changed | A tested engine on the company's own signed figures, with every assumption's source, owner and history |
+| A chatbot | It drafts fast, but its numbers can't be reproduced, so the CFO won't trust them | AI that does the analyst's legwork (evidence, gaps, challenges) and never produces a number |
+| Asking FP&A | Trusted, but slow, and the PM loses ownership of the case | Self-serve for the PM, in the company's own P&L lines, with Finance reading and deciding |
+
+On top of that, every case is checked against the company's own goals
+before it's frozen, and, once Track is built, against what actually
+happened.
+
+**What would make it hard to copy.** A better AI model doesn't win this
+market; trust and data do:
+- **A learning loop:** a record of which forecasts came true, which grows
+  with every case.
+- **Brazilian depth:** taxes, including the 2026-2033 tax reform, payroll
+  charges and Banco Central rules.
+- **Finance's system of record:** it becomes the place where investment
+  decisions are recorded and checked, inside the budget cycle.
+
+The full reasoning, and what it takes to build each one, is in section
+9.7.
+
+**These are hypotheses.** No customer has been interviewed yet. The
+interviews are the first item in the backlog (section 9.6), designed to
+test each claim above: who pays, which tools companies run, which
+sources Finance trusts, and whether anyone checks funded initiatives
+afterwards today.
+
 ## 2. How the project was approached
 
 The product was shaped with three methods, each with its own place in the
