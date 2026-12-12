@@ -315,10 +315,45 @@ the page, the workbook and the projections never disagree.
 - The company-lines sheet by month, with each derived line's formula as
   text.
 
-A first wireframe of the new case page puts the answer first. A one-screen
-dashboard comes first, then the seven beats, the tech section and the
-deal with Finance's decision. Each section is one slide, so the
-PowerPoint follows the page.
+**The final pitch.** The founder settled the new case page while working
+through a wireframe of it, filled in with the demo case's real figures.
+Each section is one slide, so the PowerPoint follows the page:
+
+| Slide | Section | What it answers |
+|---|---|---|
+| 1 | Dashboard | The answer first: the headline, the ask, net profit, payback against the target, the company goals, the scenario curve, and what has to be true |
+| 2 | The question and the ask | Who it's for, the need, the value proposition, the ask |
+| 3 | Do nothing | Where the product is today, and that standing still is a choice too |
+| 4 | How the bet pays | The goal as reach × effect, the costs on their P&L lines, three scenarios and their value |
+| 5 | What has to be true | The break-even on the driver's band, against the PM's target |
+| 6 | How sure we are | The evidence and its strength |
+| 7 | What we considered | The CFO's questions answered, risks with owners, analogues, open gaps |
+| 8 | The deal | The ask against the company's goals, the PM's review, the Head of Product's note and Finance's decision. The meeting ends here |
+| Appendix | For the tech team | Costs and technical risks, with owners and timing |
+
+Three choices shape it:
+- **Answer first.** The dashboard opens the case, carrying the version
+  and Finance's decision, so a slide forwarded on its own still says
+  where it stands.
+- **The baseline before the bet.** Doing nothing comes before the bet,
+  because competitors already let customers pay by chat.
+- **A meeting that ends on the decision.** The PM presents, the Head of
+  Product co-signs the deal with a short note, and the tech detail moves
+  to an appendix.
+
+Filling in the real figures showed something the old page hid: even the
+optimistic case lands just short of the break-even (98.69% against the
+98.72% retention needed), which is why it pays back in month 15, one
+month late.
+
+![The final pitch: the dashboard slide](definitions/02-workplan/delivery-report-screens/17-pitch-dashboard.jpg)
+
+![The final pitch: the deal, where the meeting ends](definitions/02-workplan/delivery-report-screens/19-pitch-deal.jpg)
+
+The whole page, top to bottom:
+[the full case page](definitions/02-workplan/delivery-report-screens/18-pitch-full.jpg).
+It's a design, not yet built. The values in [brackets] are filled in
+when the case runs.
 
 ### PRD 08: New products
 
@@ -572,7 +607,9 @@ front of them.
 
 Two things in these flows are still to come, both in the backlog
 (section 9.6): Finance recording its decision on the frozen version, and
-the PowerPoint export of the case page.
+the PowerPoint export of the case page. Both belong to the final pitch
+the founder settled, shown under PRD 06 in section 3: a dashboard first,
+then the case, and a meeting that ends on the deal.
 
 ## 5. How the agents are used
 
