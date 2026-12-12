@@ -45,6 +45,16 @@ figure computed by tested code.
 **Every investment decision a company makes becomes a case Finance can
 audit, and is later checked against what really happened.**
 
+**Where the idea came from.** Mírdain started with a conversation with the
+CFO of a Brazilian startup. The company needed someone to do exactly this
+job: turn each product initiative into numbers the CFO could stand
+behind. The numbers weren't only for deciding internally. The CFO also
+had to show the startup's venture capital investors that the money going
+into each initiative was well spent, and what return to expect in the
+coming months. Nobody at the company was doing that work. Mírdain is
+built to fill that role: the PM builds the case, Finance checks it, and
+the CFO takes numbers that hold up to the investors.
+
 Today a product bet is argued once, in a deck, and then forgotten.
 Mírdain closes the loop:
 
@@ -77,6 +87,11 @@ On top of that, every case is checked against the company's own goals
 before it's frozen, and, once Track is built, against what actually
 happened.
 
+For the CFO, the payoff reaches beyond the company. A case built on the
+company's audited numbers, with its return and payback stated per
+scenario, is one the CFO can put in front of the investors. Later, the
+CFO can show them which initiatives delivered.
+
 **What would make it hard to copy.** A better AI model doesn't win this
 market; trust and data do:
 - **A learning loop:** a record of which forecasts came true, which grows
@@ -89,11 +104,12 @@ market; trust and data do:
 The full reasoning, and what it takes to build each one, is in section
 9.7.
 
-**These are hypotheses.** No customer has been interviewed yet. The
+**These are still hypotheses.** The need comes from one CFO's real
+problem, but no structured customer interviews have been done yet. The
 interviews are the first item in the backlog (section 9.6), designed to
-test each claim above: who pays, which tools companies run, which
-sources Finance trusts, and whether anyone checks funded initiatives
-afterwards today.
+test each claim above with more companies: who pays, which tools
+companies run, which sources Finance trusts, and whether anyone checks
+funded initiatives afterwards today.
 
 ## 2. How the project was approached
 
@@ -774,10 +790,12 @@ has to be true before the money is committed.
 
 ## 8. Limitations
 
-- **No customer interviews yet.** The interview guide and template exist
-  (`definitions/04-research/customer-research/`), but the customer, the
-  needs and the willingness to pay are still hypotheses. This is the most
-  important gap for the goal of validating a business.
+- **One founding conversation, no structured interviews yet.** The idea
+  came from a Brazilian startup's CFO who needed this work done. The
+  interview guide and template exist
+  (`definitions/04-research/customer-research/`), but whether other
+  companies share the need, and who would pay, is still a hypothesis.
+  This is the most important gap for the goal of validating a business.
 - **The live bot isn't fully rehearsed.** The demo has a fallback for
   every moment that depends on Claude (pre-seeded proposals), but a full
   run with a real Claude on the current skill hasn't been done.
