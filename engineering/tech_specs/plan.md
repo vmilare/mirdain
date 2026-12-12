@@ -1,6 +1,6 @@
 # Implementation plan
 
-How we get from discovery to a working demo by **2026-12-31**. The product
+How we get from discovery to a working demo by **2026-12-10**. The product
 decisions behind it are in `definitions/` (start with
 `definitions/02-workplan/decision-log.md` and
 `definitions/03-ideation/4-feature-set.md`). The demo case is Tarumã's "Pix
@@ -143,7 +143,7 @@ no break-even, and the result says so instead of searching.
 The work is split into blocks, not weeks. A block is done when its "done
 when" is true and its tests pass, however long that takes. Blocks run in
 order; each one only needs the blocks listed in "Needs". The deadline
-(2026-12-31) stays, so if blocks run long we use the cut order below.
+(2026-12-10) stays, so if blocks run long we use the cut order below.
 
 | Block | Goal | Needs | Features | Done when |
 |---|---|---|---|---|
@@ -169,11 +169,14 @@ seven inbox suggestions, `data/taruma-baseline.xlsx`); the fictional research
 is in `demo/research/`; the run is in `engineering/codebase/docs/demo-script.md`. F9 (one-page CFO
 summary) was not built; the Defend tab plus the Excel export cover most of it.
 
-**B8 (rehearsal)** needs the founder: two full runs of `engineering/codebase/docs/demo-script.md`
+**B8 is folded into the five-week plan** (2026-11-03, `definitions/02-workplan/workplan.md`): today's demo is rehearsed once in week 1 as a safety net, and demo script v2 twice in week 5.
+
+**B8 (rehearsal)**, as first planned, needs the founder: two full runs of `engineering/codebase/docs/demo-script.md`
 with a real Claude client connected through MCP.
 
-**Cut order if late** (from `definitions/03-ideation/4-feature-set.md`): Excel import →
-risk register (F20) → risk map (F15) → CFO summary (F9) → portfolio (F8).
+**Cut order if late** (from `definitions/03-ideation/4-feature-set.md`,
+updated 2026-11-03): deck (F25) → lever flags (F24) → Excel import (F16) →
+risk register (F20) → case page (F25) → portfolio (F8).
 
 ## 6. How we work on each step
 

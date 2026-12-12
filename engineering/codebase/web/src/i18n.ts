@@ -1,3 +1,4 @@
+import { APP_NAME } from "../../src/config/app.ts";
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import en from "../locales/en.json" with { type: "json" };
@@ -34,6 +35,13 @@ export function saveLanguage(language: Language): void {
   }
 }
 
+// Used by the app's sidebar and the website's header: remember the choice,
+// then re-render every translated text.
+export function switchLanguage(language: Language): void {
+  saveLanguage(language);
+  void i18next.changeLanguage(language);
+}
+
 export function setUpTranslations(language: Language): void {
   void i18next.use(initReactI18next).init({
     resources: {
@@ -42,8 +50,10 @@ export function setUpTranslations(language: Language): void {
     },
     lng: language,
     fallbackLng: "en",
-    // React already escapes text it puts on the page.
-    interpolation: { escapeValue: false },
+    // React already escapes text it puts on the page. {{app}} is always
+    // the product's name, from its one constant, so a text can say it
+    // without each screen passing it in.
+    interpolation: { escapeValue: false, defaultVariables: { app: APP_NAME } },
     // The files are bundled, so there's nothing to wait for.
     initAsync: false,
   });

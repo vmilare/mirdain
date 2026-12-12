@@ -1,33 +1,35 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { DatabaseSync } from "node:sqlite";
-import { z, ZodError } from "zod";
+import { z } from "zod";
 import en from "../../web/locales/en.json" with { type: "json" };
 import { APP_NAME } from "../config/app.ts";
 import type { Assumption, AssumptionKey, Confidence, EvidenceType, IsoDate } from "../domain/assumption.ts";
-import type { InsightCategory, Suggestion, SuggestionPayload, SuggestionStatus } from "../domain/suggestion.ts";
-import { suggestionPayloadSchema } from "../io/schemas.ts";
+import type { InsightCategory, SuggestionStatus } from "../domain/suggestion.ts";
 import { RETENTION_ASSUMPTION_KEYS, RETENTION_TEMPLATE } from "../ledger/retention-template.ts";
-import { ModelInputError } from "../model/checks.ts";
 import { SCENARIO_NAMES } from "../model/scenarios.ts";
 import { createInitiative, getCaseView, runCase } from "../service/case-service.ts";
 import type { AssumptionView, CaseResults, CaseView } from "../service/case-service.ts";
-import { ConflictError, NotFoundError, ValidationError } from "../service/errors.ts";
-import { listInbox, proposeSuggestion } from "../service/inbox-service.ts";
+import { listInbox } from "../service/inbox-service.ts";
+import { getPortfolio } from "../service/portfolio-service.ts";
+import type { Portfolio } from "../service/portfolio-service.ts";
 import { listInitiatives } from "../storage/initiatives.ts";
+import { registerBriefTools } from "./brief-tools.ts";
+import { registerGoalTools } from "./goal-tools.ts";
+import { registerCompanyTools } from "./company-tools.ts";
+import { registerJourneyTools } from "./journey-tools.ts";
+import { registerLeverTools } from "./lever-tools.ts";
+import { registerSizingTools } from "./sizing-tools.ts";
+import { PROPOSE_NOTE, propose } from "./proposals.ts";
+import { respond } from "./respond.ts";
 
 // The MCP server (F12): tools the PM's own Claude calls, following our skill
 // (skill/SKILL.md). Three kinds of tools:
-// - read: the case, the template, the inbox;
+// - read: the company's products and features, the case, the template, the inbox;
 // - compute: run_case, whose numbers come from the model (core principle 1);
 // - propose: values, evidence and insights, which land in the inbox.
 // There is deliberately NO tool that accepts a suggestion: only a person in
 // the web app can do that (core principle 3). A test checks this.
-
-const PROPOSED_BY: string = "Claude (MCP)";
-
-const PROPOSE_NOTE: string =
-  "This only PROPOSES: it lands in the case's suggestion inbox, and nothing changes until a person accepts it in the web app and becomes its owner.";
 
 const caseIdField: z.ZodString = z.string().describe("The case id, from list_cases");
 const assumptionKeyField: z.ZodType<AssumptionKey> = z.enum(RETENTION_ASSUMPTION_KEYS).describe("Which assumption, from get_template");
@@ -41,19 +43,31 @@ const evidenceTypeField: z.ZodType<EvidenceType> = z.enum([
   "customer-behavior",
   "historical-data",
 ]);
-const insightCategoryField: z.ZodType<InsightCategory> = z.enum([
-  "competitor",
-  "risk",
-  "cfo-question",
-  "initiative-type",
-  "challenge",
-]);
+// The kinds that show as cards in value ideation (PRD 05, 2026-11-20):
+// competitor = an analogue; cfo-question and challenge = a challenge; risk.
+// "initiative-type" is no longer proposed: it shows nowhere.
+const insightCategoryField: z.ZodType<InsightCategory> = z
+  .enum(["competitor", "risk", "cfo-question", "challenge"])
+  .describe("competitor: an analogue (who did something similar, what happened, how this company differs); cfo-question or challenge: what the CFO will ask; risk: what can go wrong, with a mitigation");
 const decimalTextField: z.ZodString = z
   .string()
   .describe('A number written as text in the model\'s unit, with a dot for decimals: "0.015" for 1.5%, "120000" for R$ 120,000');
 
 export function createMcpServer(database: DatabaseSync, today: () => IsoDate): McpServer {
   const server: McpServer = new McpServer({ name: `${APP_NAME} case server`, version: "0.1.0" });
+
+  server.registerTool(
+    "list_portfolio",
+    {
+      title: "List the company's products and features",
+      description:
+        "Lists the company, its products and the features proposed for each, with each feature's case id. Start here to find the case behind the feature the PM is talking about, then use get_case and run_case with that id.",
+      annotations: { readOnlyHint: true },
+    },
+    function listPortfolioTool(): CallToolResult {
+      return respond((): unknown => compactPortfolio(getPortfolio(database)));
+    },
+  );
 
   server.registerTool(
     "list_cases",
@@ -148,7 +162,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
     "propose_assumption_values",
     {
       title: "Propose values for an assumption",
-      description: `Proposes pessimistic, base and optimistic values for one assumption, with the customer and need it depends on (F7) and why. ${PROPOSE_NOTE}`,
+      description: `Proposes pessimistic, base and optimistic values for one of the FEATURE's own assumptions (adoption, retention gain, AI cost, squad cost...), with the customer and need it depends on (F7), why, and the source and date of the data. It appears as a benchmark-range card in the value ideation step (call get_journey first). The product's business numbers (active customers, retention and its trend, balances, yield, card spend, interchange, tax rate) come from the lever map and are refused here: propose a range for them with propose_lever_range. ${PROPOSE_NOTE}`,
       inputSchema: {
         caseId: caseIdField,
         key: assumptionKeyField,
@@ -158,7 +172,9 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
         base: decimalTextField,
         optimistic: decimalTextField,
         confidence: confidenceField.describe("Your honest confidence; the PM decides the final level"),
-        rationale: z.string().min(1).describe("Where the values come from, citing sources"),
+        rationale: z.string().min(1).describe("So what for the case: why these values apply to this company and its customers"),
+        source: z.string().min(1).describe("The study or data the values come from, e.g. 'Central Bank, Pix statistics'"),
+        date: z.string().min(1).describe("When the data is from, as the source states it, e.g. '2025' or 'Q3 2026'"),
       },
     },
     function proposeValuesTool(args: ProposeValuesArgs): CallToolResult {
@@ -171,6 +187,8 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
           values: { pessimistic: args.pessimistic, base: args.base, optimistic: args.optimistic },
           confidence: args.confidence,
           rationale: args.rationale,
+          source: args.source,
+          date: args.date,
         }),
       );
     },
@@ -186,7 +204,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
         key: assumptionKeyField,
         type: evidenceTypeField,
         description: z.string().min(1).describe("What it shows, in one sentence"),
-        reference: z.string().min(1).describe("Where to find it: document and page, or link"),
+        reference: z.string().min(1).describe('Where to find it: document and page, or link. For a file attached to the brief, its title and page, e.g. "Survey, p. 14"'),
       },
     },
     function proposeEvidenceTool(args: ProposeEvidenceArgs): CallToolResult {
@@ -206,7 +224,7 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
     "propose_insight",
     {
       title: "Propose an item for the case",
-      description: `Proposes something that isn't a number: a competitor (with sources), a risk (with a mitigation), a question the CFO will ask, the initiative type, or a challenge to an assumption. ${PROPOSE_NOTE}`,
+      description: `Proposes an analyst card for the value ideation step (call get_journey first): an analogue (category competitor: who did something similar and what happened, with sources; say how this company differs), a challenge (cfo-question or challenge), or a risk (with a mitigation). The title is the finding; the detail says what it means for this case. Facts need sources; never invent one. ${PROPOSE_NOTE}`,
       inputSchema: {
         caseId: caseIdField,
         category: insightCategoryField,
@@ -228,7 +246,50 @@ export function createMcpServer(database: DatabaseSync, today: () => IsoDate): M
     },
   );
 
+  // PRD 03: the brief and its files.
+  registerBriefTools(server, database, today);
+  // PRD 04: the lever map.
+  registerLeverTools(server, database, today);
+  registerSizingTools(server, database, today);
+  // PRD 05: where the feature is on its journey, and which tools fit.
+  registerJourneyTools(server, database);
+  registerGoalTools(server, database, today);
+  registerCompanyTools(server, database);
+
   return server;
+}
+
+interface PortfolioFeature {
+  id: string;
+  name: string;
+  caseId: string;
+  // Where it is between its brief and the CFO's approval (PRD 01, R16).
+  step: string;
+}
+
+interface PortfolioProduct {
+  id: string;
+  name: string;
+  kind: string;
+  features: PortfolioFeature[];
+}
+
+// What Claude needs to find a case: names and ids, no audit fields.
+function compactPortfolio(portfolio: Portfolio): unknown {
+  const products: PortfolioProduct[] = [];
+  for (const summary of portfolio.products) {
+    const features: PortfolioFeature[] = [];
+    for (const item of summary.features) {
+      features.push({ id: item.feature.id, name: item.feature.name, caseId: item.feature.initiativeId, step: item.status.step });
+    }
+    products.push({ id: summary.product.id, name: summary.product.name, kind: summary.product.kind, features: features });
+  }
+  return {
+    // `?.` reads `name` only if there is a company; `??` replaces the
+    // undefined it gives otherwise.
+    company: portfolio.company?.name ?? "Not set up yet",
+    products: products,
+  };
 }
 
 interface CaseIdArgs {
@@ -259,6 +320,8 @@ interface ProposeValuesArgs {
   optimistic: string;
   confidence: Confidence;
   rationale: string;
+  source: string;
+  date: string;
 }
 
 interface ProposeEvidenceArgs {
@@ -275,14 +338,6 @@ interface ProposeInsightArgs {
   title: string;
   detail: string;
   sources: string[];
-}
-
-// The raw proposal goes through the same schema as an API request, so the
-// decimals are checked and become exact Decimals before they're stored.
-function propose(database: DatabaseSync, caseId: string, today: IsoDate, raw: unknown): unknown {
-  const payload: SuggestionPayload = suggestionPayloadSchema.parse(raw);
-  const stored: Suggestion = proposeSuggestion(database, caseId, payload, PROPOSED_BY, today);
-  return { suggestionId: stored.id, status: stored.status, note: "Waiting in the inbox for the PM's decision." };
 }
 
 interface TemplateEntry {
@@ -356,37 +411,9 @@ function resultsSummary(database: DatabaseSync, caseId: string): unknown {
   return {
     note: "Computed by the deterministic model from accepted assumptions only. Amounts in BRL. Quote, don't recompute.",
     scenarios: scenarios,
+    // The month the case must pay back by: the main goal's month for a
+    // feature's case, or the case's own target (payback-target-service.ts).
+    paybackTarget: results.paybackTarget,
     breakEvenForBaseScenario: results.breakEven,
   };
-}
-
-// Runs a tool's work and turns the result, or an expected error, into an MCP
-// answer. Decimals become exact text through JSON.stringify (toJSON).
-function respond(work: () => unknown): CallToolResult {
-  try {
-    return { content: [{ type: "text", text: JSON.stringify(work(), null, 2) }] };
-  } catch (error: unknown) {
-    return { isError: true, content: [{ type: "text", text: explain(error) }] };
-  }
-}
-
-function explain(error: unknown): string {
-  if (error instanceof ZodError) {
-    const problems: string[] = [];
-    for (const issue of error.issues) {
-      problems.push(`${issue.path.join(".")}: ${issue.message}`);
-    }
-    return `Invalid input. ${problems.join("; ")}`;
-  }
-  const expected: boolean =
-    error instanceof NotFoundError ||
-    error instanceof ConflictError ||
-    error instanceof ValidationError ||
-    error instanceof ModelInputError;
-  if (expected && error instanceof Error) {
-    return error.message;
-  }
-  // A bug: details go to the server's log (stderr), not to Claude.
-  console.error(error);
-  return "Unexpected error in the case server.";
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Mírdain">
+  <title>Mírdain</title>
+  <rect width="120" height="120" rx="27" fill="#9b1b30"/>
+  <g transform="translate(24 24) scale(0.6)">
+  <polygon points="60,8 105,34 80.8,48 60,36" fill="#ffffff" fill-opacity="0.78"/>
+  <polygon points="105,34 105,86 80.8,72 80.8,48" fill="#ffffff" fill-opacity="0.55"/>
+  <polygon points="105,86 60,112 60,84 80.8,72" fill="#ffffff" fill-opacity="0.32"/>
+  <polygon points="60,112 15,86 39.2,72 60,84" fill="#ffffff" fill-opacity="0.42"/>
+  <polygon points="15,86 15,34 39.2,48 39.2,72" fill="#ffffff" fill-opacity="0.68"/>
+  <polygon points="15,34 60,8 60,36 39.2,48" fill="#ffffff" fill-opacity="0.95"/>
+  </g>
+</svg>

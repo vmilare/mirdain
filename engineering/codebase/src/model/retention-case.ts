@@ -1,8 +1,7 @@
-import { requireFraction, requireNonNegative } from "./checks.ts";
-import { ONE, ZERO } from "./decimal.ts";
+import { requireFraction, requireNonNegative, requireWholeNumberBetween } from "./checks.ts";
 import type { Decimal } from "./decimal.ts";
-import { projectCustomers } from "./retention-bridge.ts";
-import type { CustomerMonth, RetentionBridgeInputs } from "./retention-bridge.ts";
+import { MAX_HORIZON_MONTHS } from "./engine/evaluate.ts";
+import { runStandardRetentionTree } from "./engine/retention-adapter.ts";
 
 // The retention template (F19): the P&L shape for a defensive initiative,
 // one that earns no direct revenue and pays off by keeping customers.
@@ -96,60 +95,13 @@ export const PNL_LINES: PnlLine[] = [
   "cumulativeNetImpact",
 ];
 
+// Since 2026-11-12 the P&L is computed by the engine, running the standard
+// retention tree (engine/standard-retention-tree.ts). This function keeps its
+// name and shape so the service, API, MCP server, Excel export and web app
+// didn't have to change: an adapter (2026-11-12 learning log).
 export function runRetentionCase(inputs: RetentionCaseInputs): PnlMonth[] {
   checkRetentionCaseInputs(inputs);
-
-  const customerMonths: CustomerMonth[] = projectCustomers(toBridgeInputs(inputs));
-  const squadCost: Decimal = inputs.squadMonthlyCost.times(ONE.plus(inputs.payrollChargeRate));
-
-  const rows: PnlMonth[] = [];
-  let cumulativeNetImpact: Decimal = ZERO;
-
-  for (const customers of customerMonths) {
-    // Revenue counts the customers still active at the end of the month.
-    const floatIncome: Decimal = customers.incrementalCustomers
-      .times(inputs.averageBalancePerCustomer)
-      .times(inputs.monthlyYieldKeptOnBalances);
-    const interchangeIncome: Decimal = customers.incrementalCustomers
-      .times(inputs.monthlyCardSpendPerCustomer)
-      .times(inputs.interchangeRate);
-    const grossRevenue: Decimal = floatIncome.plus(interchangeIncome);
-    const revenueTaxes: Decimal = grossRevenue.times(inputs.revenueTaxRate);
-    const netRevenue: Decimal = grossRevenue.minus(revenueTaxes);
-
-    const aiCost: Decimal = customers.featureUsers
-      .times(inputs.pixConversationsPerFeatureUserPerMonth)
-      .times(inputs.aiCostPerConversation);
-    const fraudAndErrorLosses: Decimal = customers.featureUsers
-      .times(inputs.pixValuePerFeatureUserPerMonth)
-      .times(inputs.fraudAndErrorLossRate);
-    const securityCost: Decimal = customers.month === 1 ? inputs.oneOffSecurityCost : ZERO;
-    const totalCosts: Decimal = squadCost.plus(aiCost).plus(fraudAndErrorLosses).plus(securityCost);
-
-    const netImpact: Decimal = netRevenue.minus(totalCosts);
-    cumulativeNetImpact = cumulativeNetImpact.plus(netImpact);
-
-    rows.push({
-      month: customers.month,
-      customersWithout: customers.customersWithout,
-      customersWith: customers.customersWith,
-      featureUsers: customers.featureUsers,
-      incrementalCustomers: customers.incrementalCustomers,
-      floatIncome: floatIncome,
-      interchangeIncome: interchangeIncome,
-      grossRevenue: grossRevenue,
-      revenueTaxes: revenueTaxes,
-      netRevenue: netRevenue,
-      squadCost: squadCost,
-      aiCost: aiCost,
-      fraudAndErrorLosses: fraudAndErrorLosses,
-      securityCost: securityCost,
-      totalCosts: totalCosts,
-      netImpact: netImpact,
-      cumulativeNetImpact: cumulativeNetImpact,
-    });
-  }
-  return rows;
+  return runStandardRetentionTree(inputs);
 }
 
 // Unit economics, used by the break-even search (B2) and shown to the CFO.
@@ -167,22 +119,18 @@ export function monthlyCostPerFeatureUser(inputs: RetentionCaseInputs): Decimal 
   return ai.plus(losses);
 }
 
-function toBridgeInputs(inputs: RetentionCaseInputs): RetentionBridgeInputs {
-  return {
-    horizonMonths: inputs.horizonMonths,
-    launchMonth: inputs.launchMonth,
-    activeCustomersAtStart: inputs.activeCustomersAtStart,
-    baselineMonthlyRetention: inputs.baselineMonthlyRetention,
-    baselineRetentionTrendPerMonth: inputs.baselineRetentionTrendPerMonth,
-    featureUserShare: inputs.chatbotUserShare.times(inputs.chatbotPixAdoption),
-    retentionGainAmongFeatureUsers: inputs.retentionGainAmongFeatureUsers,
-  };
-}
-
-// The bridge checks its own inputs; these are the rest.
+// Checked before the engine runs, so errors name the assumption as the
+// person knows it ("Chatbot Pix adoption"), not the node id. The engine
+// still checks every node's bound month by month (a trend can push a valid
+// rate out of range later).
 function checkRetentionCaseInputs(inputs: RetentionCaseInputs): void {
+  requireWholeNumberBetween("Horizon in months", inputs.horizonMonths, 1, MAX_HORIZON_MONTHS);
+  requireWholeNumberBetween("Launch month", inputs.launchMonth, 1, inputs.horizonMonths);
+  requireNonNegative("Active customers at start", inputs.activeCustomersAtStart);
+  requireFraction("Baseline monthly retention", inputs.baselineMonthlyRetention);
   requireFraction("Chatbot user share", inputs.chatbotUserShare);
   requireFraction("Chatbot Pix adoption", inputs.chatbotPixAdoption);
+  requireFraction("Feature user share", inputs.chatbotUserShare.times(inputs.chatbotPixAdoption));
   requireNonNegative("Average balance per customer", inputs.averageBalancePerCustomer);
   requireFraction("Monthly yield kept on balances", inputs.monthlyYieldKeptOnBalances);
   requireNonNegative("Monthly card spend per customer", inputs.monthlyCardSpendPerCustomer);

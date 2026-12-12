@@ -7,10 +7,30 @@ import type {
   IsoDate,
   ScenarioValues,
 } from "../domain/assumption.ts";
+import type { ImplementationStep, IsoMonth, MetricCardName, MetricKey, ProductKind, UserRole } from "../domain/portfolio.ts";
+import { IMPLEMENTATION_STEPS, METRIC_CARD_NAMES } from "../domain/portfolio.ts";
+import { BRIEF_QUESTIONS } from "../domain/brief.ts";
+import { isLeverId } from "../domain/levers.ts";
+import type { LeverDirection, LeverId } from "../domain/levers.ts";
+import type { BriefQuestion } from "../domain/brief.ts";
+import type { Factor } from "../domain/sizing.ts";
 import type {
   AssumptionValuesProposal,
+  Comparability,
+  CostProposal,
+  DriverEvidenceProposal,
   EvidenceProposal,
+  FactorProposal,
+  FrameProposal,
+  GapProposal,
+  GoalProposal,
+  RolloutProposal,
+  SizingDraftProposal,
+  DraftGoal,
+  DraftCost,
   InsightCategory,
+  LeverLinkProposal,
+  LeverRangeProposal,
   InsightProposal,
   SuggestionPayload,
   SuggestionStatus,
@@ -45,6 +65,38 @@ export const decimalTextSchema: z.ZodType<Decimal, string> = z
 
 export const isoDateSchema: z.ZodType<IsoDate> = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Expected a date as YYYY-MM-DD");
 
+export const isoMonthSchema: z.ZodType<IsoMonth> = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Expected a month as YYYY-MM");
+
+export const productKindSchema: z.ZodType<ProductKind> = z.enum(["existing", "hypothetical"]);
+
+export const userRoleSchema: z.ZodType<UserRole> = z.enum(["pm", "head-of-product", "finance"]);
+
+// Built from the list itself, so the two can never disagree.
+export const implementationStepSchema: z.ZodType<ImplementationStep> = z.enum(IMPLEMENTATION_STEPS);
+
+export const briefQuestionSchema: z.ZodType<BriefQuestion> = z.enum(BRIEF_QUESTIONS);
+
+export const metricCardNameSchema: z.ZodType<MetricCardName> = z.enum(METRIC_CARD_NAMES);
+
+export const leverIdSchema: z.ZodType<LeverId> = z.custom<LeverId>(
+  (value: unknown): boolean => typeof value === "string" && isLeverId(value),
+  "Unknown lever",
+);
+
+export const metricKeySchema: z.ZodType<MetricKey> = z.enum([
+  "activeUsers",
+  "newUsers",
+  "churnedUsers",
+  "revenue",
+  "costToServe",
+  "acquisitionSpend",
+  "nps",
+  "averageBalance",
+  "yieldKept",
+  "cardSpend",
+  "interchangeRate",
+]);
+
 export const confidenceSchema: z.ZodType<Confidence> = z.enum(["low", "medium", "high"]);
 
 export const evidenceTypeSchema: z.ZodType<EvidenceType> = z.enum([
@@ -57,7 +109,9 @@ export const evidenceTypeSchema: z.ZodType<EvidenceType> = z.enum([
   "historical-data",
 ]);
 
-export const assumptionSourceSchema: z.ZodType<AssumptionSource> = z.enum(["manual", "AI suggestion", "import"]);
+// "lever map" is left out on purpose: a lever's value is read, never stored
+// as a case's revision (PRD 05, 2026-11-20).
+export const assumptionSourceSchema: z.ZodType<AssumptionSource> = z.enum(["manual", "AI suggestion", "import", "ideation"]);
 
 export const scenarioNameSchema: z.ZodType<ScenarioName> = z.enum(["pessimistic", "base", "optimistic"]);
 
@@ -93,6 +147,10 @@ const assumptionValuesProposalSchema: z.ZodType<AssumptionValuesProposal> = z.ob
   values: scenarioValuesSchema,
   confidence: confidenceSchema,
   rationale: requiredTextSchema,
+  // Missing on rows stored before 2026-11-20; new proposals need both (the
+  // MCP tool requires them).
+  source: z.string().default(""),
+  date: z.string().default(""),
 });
 
 const evidenceProposalSchema: z.ZodType<EvidenceProposal> = z.object({
@@ -111,10 +169,143 @@ const insightProposalSchema: z.ZodType<InsightProposal> = z.object({
   sources: z.array(z.string()),
 });
 
+const gapProposalSchema: z.ZodType<GapProposal> = z.object({
+  kind: z.literal("gap"),
+  title: requiredTextSchema,
+  why: requiredTextSchema,
+  assumption: assumptionKeySchema.nullable(),
+  screenRequest: z.object({ step: requiredTextSchema, assumption: assumptionKeySchema }).nullable(),
+});
+
+const leverRangeProposalSchema: z.ZodType<LeverRangeProposal, unknown> = z.object({
+  kind: z.literal("lever-range"),
+  lever: leverIdSchema,
+  low: decimalTextSchema,
+  high: decimalTextSchema,
+  source: requiredTextSchema,
+  date: requiredTextSchema,
+  why: requiredTextSchema,
+});
+
+export const leverDirectionSchema: z.ZodType<LeverDirection> = z.enum(["up", "down"]);
+
+const leverLinkProposalSchema: z.ZodType<LeverLinkProposal> = z.object({
+  kind: z.literal("lever-link"),
+  lever: leverIdSchema,
+  direction: leverDirectionSchema,
+  why: requiredTextSchema,
+});
+
+const sizingFactorSchema: z.ZodType<Factor> = z.object({
+  id: requiredTextSchema,
+  name: requiredTextSchema,
+  unit: z.enum(["share", "count", "brl", "rate", "customers"]),
+  why: z.string(),
+});
+
+const factorProposalSchema: z.ZodType<FactorProposal, unknown> = z.object({
+  factorId: requiredTextSchema,
+  values: scenarioValuesSchema,
+  why: z.string().default(""),
+});
+
+const comparabilitySchema: z.ZodType<Comparability> = z.enum(["same", "similar", "different"]);
+
+const driverEvidenceProposalSchema: z.ZodType<DriverEvidenceProposal, unknown> = z.object({
+  kind: z.literal("driver-evidence"),
+  lever: leverIdSchema,
+  evidenceKind: z.enum(["study", "analogue", "own-data"]),
+  title: requiredTextSchema,
+  finding: requiredTextSchema,
+  strength: z.enum(["controlled-test", "before-after", "observational", "survey", "expert"]),
+  country: comparabilitySchema,
+  customers: comparabilitySchema,
+  product: comparabilitySchema,
+  onDriverScale: requiredTextSchema,
+  quote: z.string().default(""),
+  sources: z.array(z.string()),
+  date: requiredTextSchema,
+});
+
+const frameProposalSchema: z.ZodType<FrameProposal> = z.object({
+  kind: z.literal("sizing-frame"),
+  lever: leverIdSchema,
+  factors: z.array(sizingFactorSchema),
+  why: requiredTextSchema,
+});
+
+const goalProposalSchema: z.ZodType<GoalProposal, unknown> = z.object({
+  kind: z.literal("sizing-goal"),
+  lever: leverIdSchema,
+  factors: z.array(factorProposalSchema),
+  settleMonths: z.number().int().min(0).nullable(),
+  cites: z.array(z.number().int()),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+});
+
+const costProposalSchema: z.ZodType<CostProposal, unknown> = z.object({
+  kind: z.literal("sizing-cost"),
+  name: requiredTextSchema,
+  costKind: z.enum(["per-customer", "monthly", "one-off"]),
+  factors: z.array(sizingFactorSchema),
+  values: z.array(factorProposalSchema),
+  month: z.number().int().min(1).nullable(),
+  endMonth: z.number().int().min(1).nullable().default(null),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
+const rolloutProposalSchema: z.ZodType<RolloutProposal> = z.object({
+  kind: z.literal("sizing-rollout"),
+  launchMonth: z.number().int().min(1),
+  adoptionMonths: z.number().int().min(0),
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
+const draftGoalSchema: z.ZodType<DraftGoal, unknown> = z.object({
+  lever: leverIdSchema,
+  factors: z.array(sizingFactorSchema).nullable(),
+  values: z.array(factorProposalSchema),
+  settleMonths: z.number().int().min(0),
+  cites: z.array(z.number().int()),
+  target: z.object({ value: decimalTextSchema, byMonth: z.number().int().min(1) }).nullable().default(null),
+});
+
+const draftCostSchema: z.ZodType<DraftCost, unknown> = z.object({
+  name: requiredTextSchema,
+  costKind: z.enum(["per-customer", "monthly", "one-off"]),
+  factors: z.array(sizingFactorSchema),
+  values: z.array(factorProposalSchema),
+  month: z.number().int().min(1).nullable(),
+  endMonth: z.number().int().min(1).nullable().default(null),
+});
+
+const sizingDraftProposalSchema: z.ZodType<SizingDraftProposal, unknown> = z.object({
+  kind: z.literal("sizing-draft"),
+  rollout: z.object({ launchMonth: z.number().int().min(1), adoptionMonths: z.number().int().min(0) }).nullable(),
+  goals: z.array(draftGoalSchema),
+  costs: z.array(draftCostSchema),
+  confidence: confidenceSchema,
+  rationale: requiredTextSchema,
+  sources: z.array(z.string()),
+});
+
 export const suggestionPayloadSchema: z.ZodType<SuggestionPayload> = z.union([
   assumptionValuesProposalSchema,
   evidenceProposalSchema,
   insightProposalSchema,
+  gapProposalSchema,
+  leverRangeProposalSchema,
+  leverLinkProposalSchema,
+  driverEvidenceProposalSchema,
+  frameProposalSchema,
+  goalProposalSchema,
+  costProposalSchema,
+  rolloutProposalSchema,
+  sizingDraftProposalSchema,
 ]);
 
 export const pnlLineSchema: z.ZodType<PnlLine> = z.custom<PnlLine>(

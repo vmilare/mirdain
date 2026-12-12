@@ -1,0 +1,622 @@
+<title>Mírdain Demo Build</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a build logbook without dates. Summary strip, the loop every PRD
+   goes through, then stages as ordered checklists; a sticky "up next"
+   column on wide screens. */
+:root {
+  --bg: #f7f7f5;
+  --surface: #ffffff;
+  --sunken: #efeee9;
+  --fg: #1d1d1b;
+  --muted: #6b6b66;
+  --line: #e2e1dc;
+  --accent: #0f6e5a;
+  --accent-soft: #d9efe8;
+  --accent-fg: #ffffff;
+  --warn: #8a5a00;
+  --warn-soft: #fff1c9;
+  --late: #b42318;
+  --late-soft: #fde3e1;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --surface: #20201e; --sunken: #1a1a19; --fg: #ecebe6;
+    --muted: #a3a29b; --line: #34332f; --accent: #43b79a; --accent-soft: #183a31;
+    --accent-fg: #0d1f1a; --warn: #f3d48a; --warn-soft: #3a2f12; --late: #f08a80;
+    --late-soft: #45201d; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --surface: #20201e; --sunken: #1a1a19; --fg: #ecebe6;
+  --muted: #a3a29b; --line: #34332f; --accent: #43b79a; --accent-soft: #183a31;
+  --accent-fg: #0d1f1a; --warn: #f3d48a; --warn-soft: #3a2f12; --late: #f08a80;
+  --late-soft: #45201d; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 28px;
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; }
+h3 { font-size: 0.95rem; font-weight: 600; }
+p { margin: 0; }
+.mono { font-family: var(--font-mono); font-size: 0.85em; }
+.muted { color: var(--muted); }
+.eyebrow {
+  font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase;
+  letter-spacing: 0.08em; color: var(--muted);
+}
+
+/* Header */
+header { display: grid; gap: 16px; }
+.head-row { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; }
+.head-text { display: grid; gap: 6px; max-width: 62ch; }
+.stats { display: flex; flex-wrap: wrap; gap: 10px; }
+.stat {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+  padding: 10px 14px; min-width: 128px; display: grid; gap: 2px;
+}
+.stat b { font-size: 1.35rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.bar { height: 8px; background: var(--sunken); border-radius: 99px; overflow: hidden; }
+.bar > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .3s; }
+.notice {
+  font-size: 0.85rem; padding: 8px 12px; border-radius: 6px;
+  background: var(--warn-soft); color: var(--warn);
+}
+
+/* The loop */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.loop { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; counter-reset: loop; }
+@media (max-width: 860px) { .loop { grid-template-columns: minmax(0, 1fr); } }
+.loop li {
+  counter-increment: loop; background: var(--sunken); border-radius: 8px;
+  padding: 10px 12px; display: grid; gap: 4px; align-content: start; font-size: 0.88rem;
+}
+.loop li::before { content: counter(loop); font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent); font-weight: 500; }
+.loop b { font-weight: 600; }
+.loop .muted { font-size: 0.8rem; }
+.daily { font-size: 0.85rem; color: var(--muted); }
+
+/* Main grid */
+.main { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 28px; align-items: start; }
+@media (max-width: 920px) { .main { grid-template-columns: minmax(0, 1fr); } .side { order: -1; } }
+.side { display: grid; gap: 16px; position: sticky; top: calc(16px + env(safe-area-inset-top, 0px)); }
+@media (max-width: 920px) { .side { position: static; } }
+
+/* Stage list in the side panel */
+.stage-list { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0; }
+.stage-item { display: grid; gap: 4px; }
+.stage-top { display: flex; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+.stage-top a { color: inherit; text-decoration: none; }
+.stage-top a:hover { text-decoration: underline; }
+.chip {
+  font-family: var(--font-mono); font-size: 0.68rem; padding: 1px 7px; border-radius: 99px;
+  white-space: nowrap; border: 1px solid var(--line); color: var(--muted);
+}
+.chip.done { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.chip.now { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+
+/* Stages */
+.stages { display: grid; gap: 18px; min-width: 0; }
+.stages-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-size: 0.82rem; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line);
+}
+.btn:hover { border-color: var(--muted); }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; scroll-margin-top: 16px; }
+details.stage.is-now { border-color: var(--warn); }
+details.stage > summary {
+  list-style: none; cursor: pointer; padding: 14px 16px; display: grid;
+  grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center;
+}
+details.stage > summary::-webkit-details-marker { display: none; }
+details.stage > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 10px; }
+.st-meta { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; }
+.st-meta .bar { flex: 1; max-width: 220px; }
+.st-body { padding: 0 16px 16px; display: grid; gap: 14px; }
+
+.steps { display: grid; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.step { display: grid; grid-template-columns: 22px 30px minmax(0, 1fr); gap: 6px; align-items: start; }
+.step input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
+.step input:disabled { cursor: default; }
+.step .num { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.step label { cursor: pointer; display: grid; gap: 2px; }
+.step.done .ttext { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.ttext { overflow-wrap: anywhere; }
+.tmeta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 0.78rem; color: var(--muted); }
+.tag { font-family: var(--font-mono); font-size: 0.68rem; padding: 0 6px; border-radius: 4px; background: var(--sunken); color: var(--fg); }
+.tag.key { background: var(--accent-soft); color: var(--accent); }
+.checkpoint { background: var(--sunken); border-radius: 8px; padding: 12px; display: grid; gap: 6px; font-size: 0.88rem; }
+.checkpoint .cut { color: var(--muted); }
+.next-list .step { font-size: 0.9rem; }
+.empty { color: var(--muted); font-size: 0.9rem; }
+.section-note { color: var(--muted); font-size: 0.88rem; }
+
+@media (prefers-reduced-motion: reduce) { .bar > span { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="head-row">
+      <div class="head-text">
+        <p class="eyebrow">Build plan · steps in order, no dates</p>
+        <h1>Mírdain Demo Build</h1>
+        <p class="muted">Every step from the first PRD to the live demo, in the order they're done. Work the next open step; the only fixed date is the demo on Thursday 10 December 2026. Restructured 2026-11-18.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><span class="eyebrow">Steps done</span><b id="st-done">–</b></div>
+        <div class="stat"><span class="eyebrow">Steps left</span><b id="st-left">–</b></div>
+        <div class="stat"><span class="eyebrow">Demo in</span><b id="st-days">–</b></div>
+      </div>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="st-bar" style="width:0%"></span></div>
+    <p class="notice" id="notice" hidden></p>
+  </header>
+
+  <section class="panel" aria-labelledby="loop-h">
+    <div>
+      <p class="eyebrow">The loop</p>
+      <h2 id="loop-h">What every PRD goes through</h2>
+    </div>
+    <ol class="loop">
+      <li><b>Review</b><span class="muted">Read the PRD with its mock, answer its open questions, approve it.</span></li>
+      <li><b>Spec</b><span class="muted">Technical requirements, units of work and a bolt plan in <span class="mono">tech_specs/</span>, approved before any code.</span></li>
+      <li><b>Build</b><span class="muted">Code and tests in small steps, one new concept per step in the day's learning log.</span></li>
+      <li><b>Done when</b><span class="muted">Check the PRD's "done when" in the running app. Tick it only when it's true.</span></li>
+      <li><b>Checkpoint</b><span class="muted">Click through, fix what broke, review the next PRDs, and cut if the demo is at risk.</span></li>
+    </ol>
+    <p class="daily"><b>Every working day:</b> commit with a clear message, and add one row to the hours log.</p>
+  </section>
+
+  <div class="main">
+    <div class="stages">
+      <div class="stages-head">
+        <h2>Stages</h2>
+        <button class="btn" id="toggle-all" type="button">Open all stages</button>
+      </div>
+      <div id="stages" class="stages"></div>
+    </div>
+    <aside class="side">
+      <section class="panel" aria-labelledby="next-h">
+        <div>
+          <p class="eyebrow" id="next-stage">Up next</p>
+          <h2 id="next-h">What to do now</h2>
+        </div>
+        <div id="next" class="next-list"></div>
+      </section>
+      <section class="panel" aria-labelledby="stages-h">
+        <h2 id="stages-h">Progress by stage</h2>
+        <ol class="stage-list" id="stage-list"></ol>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+// ---- The plan: stages in order, each an ordered list of steps ----
+// Step ids are the keys of the saved ticks; ids from the dated plan are kept
+// so earlier ticks still count.
+// s(id, kind, piece, text, output?)
+function s(id, kind, piece, text, out) { return { id, kind, piece, text, out: out || "" }; }
+
+const KIND_LABEL = { plan: "Plan", decide: "Decision", review: "Review", spec: "Spec", build: "Build", gate: "Done when", demo: "Demo" };
+const KEY_KINDS = ["gate"];
+const PIECE_SHORT = { eng: "Engine", p01: "PRD 01", p02: "PRD 02", p03: "PRD 03", p04: "PRD 04", p05: "PRD 05", p06: "PRD 06", p07: "PRD 07", p08: "PRD 08", demo: "Demo", plan: "Plan" };
+
+const STAGES = [
+  { key: "agree", title: "Agree what we build",
+    doneWhen: "PRD 01 and PRD 03 approved with their mock, PRD 04's open question answered, technical decisions logged.",
+    steps: [
+      s("w1-tue-plan", "plan", "plan", "Write the vision, the six PRDs, the demo plan, the workplan and the hours log", "Commits 4819898 → d4a9df2"),
+      s("w1-wed-r01", "review", "p01", "Review PRD 01 (app structure) and answer its open questions", "PRD revised"),
+      s("w1-wed-r03", "review", "p03", "Review PRD 03 (product brief) and answer its open questions", "PRD revised"),
+      s("w1-wed-q04", "decide", "p04", "Answer PRD 04's open question 1: the lever map shows the levers of the business; the feature attaches in value ideation", "Answer in PRD 04"),
+      s("w1-wed-mock", "review", "p01", "Clickable mock of the PRD 01 and PRD 03 screens", "Mock link"),
+      s("w1-thu-approve", "review", "p01", "Iterate on the mock; approve PRD 01 and PRD 03", "2 PRDs approved"),
+      s("w1-thu-chart", "decide", "plan", "Decision: chart approach", "Entry in decisions.md"),
+      s("w1-thu-font", "decide", "plan", "Decision: offline font and design tokens", "Entry in decisions.md"),
+      s("w1-thu-login", "decide", "p01", "Decision: how login works locally", "Entry in decisions.md"),
+      s("w1-thu-engine", "decide", "eng", "Decision: how the engine adapts to a company (a driver tree described as data)", "Entry in decisions.md"),
+    ] },
+  { key: "engine", title: "The engine",
+    doneWhen: "The engine reproduces today's numbers exactly, and the app and MCP server run on it.",
+    steps: [
+      s("w1-thu-inc-eng", "spec", "eng", "Spec for the engine (261112-engine)", "Spec approved"),
+      s("w2-thu-eng1", "build", "eng", "The driver tree types and the evaluator with its operations", "First version with unit tests"),
+      s("w2-fri-eng2", "build", "eng", "Today's retention model as the standard tree: base payback month 16, break-even 0.638 points, R$ 18,625,318 at month 36", "Golden master passes"),
+      s("w2-fri-switch", "build", "eng", "Switch the API and the MCP server to the new engine", "Same numbers in the app"),
+      s("w2-sat-bt", "gate", "eng", "Engine done: payback, break-even, lever ranking and valuation on any tree", "U1–U6, 200 tests"),
+    ] },
+  { key: "look", title: "Look and website",
+    doneWhen: "The app has the approved mock's look, and the website opens the product.",
+    steps: [
+      s("w3-tue-look", "build", "p01", "The look from the approved mock in the app: sidebar, white and ruby, Inter and Jost bundled, light and dark, negatives in parentheses", "Commit 0ecb85f"),
+      s("w3-tue-scope", "plan", "plan", "The founder's new structure in the docs: decision log, PRD 01 and 02 revisions, PRDs 07 and 08, demo plan, workplan and this tracker", "Commit 4d847e5"),
+      s("w3-wed-web", "gate", "p07", "PRD 07 done: the marketing website at /, Contact and Access the product, English and Portuguese, phone width", "Commit 52288f2"),
+    ] },
+  { key: "p01", title: "PRD 01 · App structure",
+    doneWhen: "Carla (administrator) adds a user; Ana opens Tarumã's digital account, sees its metrics and adds the Pix feature.",
+    steps: [
+      s("s-01-approve", "review", "p01", "Approve PRD 01's revision: Company, Products and Features; access management (R15); implementation status (R16)", "PRD approved"),
+      s("w1-thu-inc-01", "spec", "p01", "Spec for PRD 01 (app structure)", "Spec approved"),
+      s("w3-mon-shape", "build", "p01", "Company → products → features, and users with an administrator, in storage; demo loader updated", "New data shape"),
+      s("w3-tue-login", "build", "p01", "Access management: the administrator adds and removes users (R15); every change signed by the chosen user", "Access works"),
+      s("w3-tue-shell", "build", "p01", "Company, Products and Features in the sidebar; product metrics (new and churned users, NPS, revenue per user, LTV, CAC); implementation status (R16)", "Shell matches the structure"),
+      s("w3-tue-bt", "gate", "p01", "PRD 01 done: structure, access and implementation status work", "PRD 01 done"),
+    ] },
+  { key: "p03", title: "PRD 03 · Product brief",
+    doneWhen: "Ana fills the Pix feature's brief, and Claude reads it through the MCP server.",
+    steps: [
+      s("w3-wed-inc", "spec", "p03", "Spec for PRD 03 (product brief)", "Spec approved"),
+      s("w3-wed-brief", "build", "p03", "The brief: storage with history, the screen, attachments, the MCP tool that lets Claude read it", "Brief works"),
+      s("w3-wed-bt", "gate", "p03", "PRD 03 done: the brief works end to end", "PRD 03 done"),
+    ],
+    checkpoint: { id: "cp-1121", text: "Click-through: the website opens the product; Carla adds a user; Ana opens Tarumã's digital account, sees its metrics, adds the Pix feature and fills the brief",
+      cut: "If it fails: features stay listed inside each product, NPS shows as missing, and PRD 08 keeps its brief and pitch only." } },
+  { key: "p04", title: "PRD 04 · Lever map",
+    doneWhen: "The Pix feature's lever map shows the levers ranked by their effect on the result, with the ones it touches highlighted.",
+    steps: [
+      s("w2-sat-r04", "review", "p04", "Review PRD 04 (lever map), with the mock of its screens", "PRD approved"),
+      s("w3-thu-inc", "spec", "p04", "Spec for PRD 04 (lever map)", "Spec approved"),
+      s("w3-thu-levers", "build", "p04", "Domain lever library for payment accounts; the ranking by effect on the result (the engine ranks levers since U5)", "Levers ranked"),
+      s("w3-fri-map", "build", "p04", "The lever map screen", "Map on screen"),
+      s("w3-sat-bt", "gate", "p04", "PRD 04 done: feature-lever links proposed by Claude", "PRD 04 done"),
+    ] },
+  { key: "p08", title: "PRD 08 · New products",
+    doneWhen: "A hypothetical product exists with its own case, from a zero baseline.",
+    steps: [
+      s("w4-tue-08inc", "spec", "p08", "Review PRD 08 (new products) and write its spec", "Spec approved"),
+      s("w4-tue-08tree", "build", "p08", "The new-product standard tree: zero baseline, the product's own P&L, unit-tested (R2)", "Tree tests pass"),
+      s("w4-wed-08ui", "build", "p08", "Create a new product; the hypothetical products list with implementation status (R1, R3)", "A product created"),
+      s("p08-lines", "build", "p08", "A product's own P&L lines: the product team proposes, Finance accepts; the template, the upload, the statements and the pro forma read them (founder, 2026-12-04)", "A line through upload to statements"),
+      s("p08-landing", "build", "p08", "A feature's money lands on its product's lines in Company projections: revenue grossed up, costs on the line the PM picks (\"4B\")", "Pix inside Digital account's lines"),
+      s("p08-tab", "build", "p08", "Products like Features: All products in blocks with each product's P&L; the product page's own P&L and its features in analysis and analyzed", "Products tab works"),
+      s("p08-journey", "build", "p08", "A new product's journey from zero: brief → value drivers → value sizing → pitch → forecast, with its own P&L (\"3B\")", "A new product reaches the forecast"),
+      s("w4-wed-08bt", "gate", "p08", "PRD 08 done", "PRD 08 done"),
+    ] },
+  { key: "p05", title: "PRD 05 · Value ideation",
+    doneWhen: "On the standard case, end to end: brief → lever map → Claude's cards land → drag a lever and keep a value.",
+    steps: [
+      s("w2-sat-r05", "review", "p05", "Review PRD 05 (value ideation), with the mock of its screens", "PRD approved"),
+      s("w4-mon-inc", "spec", "p05", "Spec for PRD 05 (value ideation)", "Spec approved"),
+      s("w4-mon-cards", "build", "p05", "New kinds of card (analogue, benchmark range, option, challenge, question, conflict, risk, next step) with sources and dates; their MCP tools; the analyst panel replacing the inbox", "Cards land in the panel"),
+      s("w4-tue-whatif", "build", "p05", "Live what-if while a lever is dragged; \"keep this value\" with a reason; computed / found / suggested styles", "Dragging moves the numbers"),
+      s("w4-wed-skill", "build", "p05", "The Claude skill rewritten around the new journey; a full run with a real Claude", "Skill v2"),
+      s("w4-wed-bt", "gate", "p05", "PRD 05 musts done", "PRD 05 musts done"),
+    ],
+    checkpoint: { id: "cp-1128", text: "Click-through: brief → lever map → Claude's cards land → drag and keep a value; a hypothetical product has its own case",
+      cut: "If it fails: PRD 02 drops pro forma and export (R12, R14) and shows the whole company only; PRD 06 keeps the case page, the Excel sheet and the stamp." } },
+  { key: "p05r", title: "PRD 05 · Goals with evidence (revision)",
+    doneWhen: "Pix for seniors is sized end to end: the retention panel shows the break-even, Claude brings evidence and proposes a goal, adapts the frame, Ana adopts it citing the evidence, and the band shows where the three scenarios land.",
+    steps: [
+      s("d-1202-chains", "decide", "p05", "Decide how value sizing works: per driver, what's at stake, evidence, a goal (reach × effect by default, adapted by the analyst), its defence; on the product's model", "Decision log, 2026-12-02"),
+      s("r-1202-r05", "review", "p05", "Review PRD 05's revision (section R: goals with evidence) and answer its two open questions", "Revision approved"),
+      s("sp-1202-chains", "spec", "p05", "Spec for goals with evidence, with the old and new models measured on the demo case", "Spec approved"),
+      s("b-1202-model", "build", "p05", "The model: goals and frames with their unit check, with minus without in net profit, costs, break-even per driver, band check", "Model tests pass"),
+      s("b-1202-store", "build", "p05", "Goals, frames, evidence cards and costs stored with history; the API; propose_evidence, propose_goal, propose_frame", "Through the API and MCP"),
+      s("b-1202-screen", "build", "p05", "Value sizing screen: a panel per driver (stake, evidence, goal, defence) and the costs panel", "Pix for seniors sized on screen"),
+      s("b-1202-skill", "build", "p05", "The skill's new conversation; the demo case rebuilt on goals and costs; pre-seeded evidence cards", "Skill and demo data"),
+      s("g-1202-chains", "gate", "p05", "PRD 05 section R musts done (R12–R20, R22)", "Musts done"),
+    ] },
+  { key: "p02", title: "PRD 02 · Company setup and financials",
+    doneWhen: "Tarumã's profile is signed after the replay of its past months; the three statements, split by product, and the runway are on screen.",
+    steps: [
+      s("w3-sat-r02", "review", "p02", "Review PRD 02's revision (statements by product, cash burn and runway, pro forma, goal management, export)", "PRD approved"),
+      s("w3-sat-wb-is", "build", "p02", "Tarumã's fictional past 24 months by script: the income statement split by product, tax on profit and cash at month end, one month planted that doesn't tie", "data/taruma-statements.xlsx"),
+      s("w3-sat-wb", "build", "p02", "The rest of the fictional file: balance sheet, cash flow statement and operating figures (with NPS)", ".xlsx in the demo data"),
+      s("w4-thu-inc", "spec", "p02", "Spec for PRD 02 (company setup)", "Spec approved"),
+      s("w4-thu-reg", "build", "p02", "Registration, goals and goal management with history (R1, R2, R13)", "Tarumã registered"),
+      s("w4-thu-read-app", "build", "p02", "Read the past statements in the app: template, upload, checks (R3, R5 in part)", "Planted month flagged"),
+      s("w4-thu-read", "build", "p02", "The MCP tool that gives the statements to Claude", "Statements readable by Claude"),
+      s("w4-fri-profile", "build", "p02", "The proposed profile, each item with its cell; the replay of past months; sign-off", "Profile signed"),
+      s("w5-tue-fin-runway", "build", "p02", "The income statement by product on screen (R10 in part); cash burn and runway with its projection and formula (R11)", "Statements and runway on screen"),
+      s("w5-tue-fin", "build", "p02", "The balance sheet and cash flow statement split by product (R10, the rest)", "Three statements on screen"),
+      s("w5-wed-pf", "build", "p02", "Pro forma with the cases' scenarios (R12, should); export (R14, should)", "Pro forma"),
+      s("w5-mon-bt", "gate", "p02", "PRD 02 done: statements, runway and the signed profile", "PRD 02 done"),
+    ] },
+  { key: "p06", title: "PRD 06 · Product pitch",
+    doneWhen: "The Pix case exists as a case page, an Excel sheet and a stamped version the CFO approves.",
+    steps: [
+      s("w4-sat-r06", "review", "p06", "Review PRD 06 (product pitch), with the mock of the case page and the Excel sheet", "PRD approved"),
+      s("w5-tue-inc", "spec", "p06", "Spec for PRD 06 (product pitch)", "Spec approved"),
+      s("w5-tue-page", "build", "p06", "The case page in seven beats, printable to PDF; the Excel workbook (summary, monthly P&L, assumptions, evidence); versions frozen for approval, which finish the pitch step", "Case page, workbook, frozen v1"),
+      s("w5-wed-bt", "gate", "p06", "PRD 06 done", "PRD 06 done"),
+    ] },
+  { key: "ready", title: "Demo ready",
+    doneWhen: "One full run of demo script v2, from the website to the CFO's approval.",
+    steps: [
+      s("w5-thu-data", "demo", "demo", "Demo data v2: users with an administrator, the statements, the brief, a chatbot screen image, a new product, pre-seeded analyst cards with sources, a pre-proposed profile as fallback", "npm run demo loads it all"),
+      s("w5-thu-script", "demo", "demo", "Demo script v2, from the website to the CFO's approval, with a fallback for every live moment", "demo-script.md v2"),
+      s("w5-fri-shots", "build", "p07", "Website screenshots retaken from the finished app", "Screenshots current"),
+      s("w5-fri-reh1", "demo", "demo", "Rehearsal 1, in English, with a real Claude connected through MCP", "Notes on what broke"),
+    ],
+    checkpoint: { id: "cp-1205", text: "Rehearsal 1 ran cleanly from the website to the CFO's approval",
+      cut: "If it didn't: cut every remaining should and could that failed in it." } },
+  { key: "demo", title: "Rehearse and present",
+    doneWhen: "The demo runs live on Thursday 10 December.",
+    steps: [
+      s("w5-sat-reh2", "demo", "demo", "Rehearsal 2, in Portuguese; fixes only", "Notes"),
+      s("b-tue-fix", "demo", "demo", "Fixes only, no new features"),
+      s("b-wed-final", "demo", "demo", "Final rehearsal"),
+      s("b-thu-reset", "demo", "demo", "Reset the demo data on the morning of the demo"),
+      s("b-thu-demo", "gate", "demo", "The live demo", "Thu 10 December"),
+    ] },
+];
+
+// Side lists: not part of the ordered path.
+const ALONGSIDE = [
+  s("s-a-trademark", "decide", "plan", "Trademark search for Mírdain (INPI and the Tolkien Estate's marks), before any public use of the website"),
+  s("s-a-reach", "decide", "p07", "Decide how the Haas evaluator reaches the website and the product: a local run, a recording or an unlisted link"),
+  s("s-a-interviews", "plan", "plan", "Customer interviews with PMs, Heads of Product and CFOs, in parallel with the build"),
+];
+const EXTRAS = [
+  s("u-feat", "build", "p01", "Feature management: each feature's goals in marketing and operating metrics (the founder's draft is open)"),
+  s("u-06", "build", "p06", "PRD 06: the dashboard (should) and the tech section (R7)"),
+  s("u-06-lines", "build", "p06", "PRD 06: the Excel workbook in the company's own P&L lines, from the signed profile (R4)"),
+  s("u-05", "build", "p05", "PRD 05: case progress (R11), risks with owners (R10)"),
+  s("u-01", "build", "p01", "PRD 01: the unit-economics cards of 11-04 beside the new metrics"),
+  s("u-03", "build", "p03", "PRD 03: the \"what's missing\" list and its ranking (R7, R8)"),
+  s("u-04", "build", "p04", "PRD 04: market levers, adding and hiding levers (R5, R6)"),
+  s("u-02", "build", "p02", "PRD 02: profile updates (R8)"),
+];
+const AFTER = [
+  s("s-after-host", "plan", "plan", "Host the product (until the demo it runs on the founder's laptop)"),
+  s("s-after-track", "build", "plan", "Track: compare the frozen case with actuals (product goal 4, out of the demo)"),
+  s("s-after-pass", "build", "p01", "Passwords for sign-in"),
+];
+
+// ---- Derived lists ----
+// The ordered path: every stage's steps, then its checkpoint, numbered 1..N.
+function buildPath() {
+  const path = [];
+  let n = 0;
+  for (const st of STAGES) {
+    for (const step of st.steps) { n += 1; path.push({ ...step, n, stage: st.key }); }
+    if (st.checkpoint) { n += 1; path.push({ id: st.checkpoint.id, kind: "check", piece: "plan", text: st.checkpoint.text, out: "", n, stage: st.key }); }
+  }
+  return path;
+}
+const PATH = buildPath();
+KIND_LABEL.check = "Checkpoint";
+KEY_KINDS.push("check");
+
+// ---- Dates (only the demo countdown and the day a tick was made) ----
+function key(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+const TODAY = key(new Date());
+const DEMO_DAY = new Date(2026, 11, 10);
+
+// ---- State ----
+let progress = {};          // step id -> { done, at }
+let canWrite = false;
+let db = null;
+const writing = new Set();  // one write at a time per step
+let openState = {};         // stage key -> open, remembered across renders
+
+function isDone(id) { return !!(progress[id] && progress[id].done); }
+function stepsOf(stageKey) { return PATH.filter((p) => p.stage === stageKey); }
+function currentStageKey() {
+  const next = PATH.find((p) => !isDone(p.id));
+  return next ? next.stage : null;
+}
+
+// ---- Rendering ----
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+  }
+  for (const k of kids) if (k) n.append(k);
+  return n;
+}
+
+function stepRow(step, where) {
+  const done = isDone(step.id);
+  const li = el("li", { class: "step" + (done ? " done" : "") });
+  const boxId = "cb-" + where + "-" + step.id;
+  const box = el("input", { type: "checkbox", id: boxId });
+  box.checked = done;
+  box.disabled = !canWrite;
+  box.addEventListener("change", () => toggle(step.id, box.checked));
+  const num = el("span", { class: "num", text: step.n ? String(step.n).padStart(2, "0") : "·" });
+  const lab = el("label", { for: boxId });
+  lab.append(el("span", { class: "ttext", text: step.text }));
+  const meta = el("span", { class: "tmeta" });
+  meta.append(el("span", { class: "tag" + (KEY_KINDS.includes(step.kind) ? " key" : ""), text: KIND_LABEL[step.kind] }));
+  meta.append(el("span", { text: PIECE_SHORT[step.piece] }));
+  if (step.out) meta.append(el("span", { text: "→ " + step.out }));
+  lab.append(meta);
+  li.append(box, num, lab);
+  return li;
+}
+
+function stageStatus(st, current) {
+  const mine = stepsOf(st.key);
+  const done = mine.filter((p) => isDone(p.id)).length;
+  if (done === mine.length) return { done, total: mine.length, state: "done", text: "done" };
+  if (st.key === current) return { done, total: mine.length, state: "now", text: "now" };
+  return { done, total: mine.length, state: "", text: "later" };
+}
+
+function renderStats() {
+  const done = PATH.filter((p) => isDone(p.id)).length;
+  const days = Math.round((DEMO_DAY - new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate())) / 86400000);
+  document.getElementById("st-done").textContent = done + " / " + PATH.length;
+  document.getElementById("st-left").textContent = String(PATH.length - done);
+  document.getElementById("st-days").textContent = days > 0 ? days + " days" : days === 0 ? "Today" : "Done";
+  document.getElementById("st-bar").style.width = Math.round((100 * done) / PATH.length) + "%";
+}
+
+function renderNext() {
+  const box = document.getElementById("next");
+  box.replaceChildren();
+  const open = PATH.filter((p) => !isDone(p.id));
+  const current = currentStageKey();
+  const stage = STAGES.find((st) => st.key === current);
+  document.getElementById("next-stage").textContent = stage ? "Up next · " + stage.title : "Up next";
+  if (!open.length) { box.append(el("p", { class: "empty", text: "Every step is done." })); return; }
+  const ul = el("ul", { class: "steps" });
+  for (const p of open.slice(0, 3)) ul.append(stepRow(p, "next"));
+  box.append(ul);
+  if (stage) box.append(el("p", { class: "section-note" }, el("b", { text: "Stage done when: " }), stage.doneWhen));
+}
+
+function renderStageList() {
+  const box = document.getElementById("stage-list");
+  box.replaceChildren();
+  const current = currentStageKey();
+  for (const st of STAGES) {
+    const s2 = stageStatus(st, current);
+    const pct = s2.total ? Math.round((100 * s2.done) / s2.total) : 0;
+    const link = el("a", { href: "#stage-" + st.key, text: st.title });
+    link.addEventListener("click", (ev) => { ev.preventDefault(); openStage(st.key); });
+    const top = el("div", { class: "stage-top" }, link, el("span", { class: "chip " + s2.state, text: s2.text + " · " + s2.done + "/" + s2.total }));
+    const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + pct + "%" }));
+    box.append(el("li", { class: "stage-item" }, top, bar));
+  }
+}
+
+function openStage(stageKey) {
+  openState[stageKey] = true;
+  renderStages();
+  const target = document.getElementById("stage-" + stageKey);
+  if (target) target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+
+function stageBlock(st, index, current) {
+  const s2 = stageStatus(st, current);
+  const det = el("details", { class: "stage" + (s2.state === "now" ? " is-now" : ""), id: "stage-" + st.key, "data-stage": st.key });
+  det.open = openState[st.key] !== undefined ? openState[st.key] : s2.state === "now";
+  det.addEventListener("toggle", () => { openState[st.key] = det.open; updateToggleLabel(); });
+  const bar = el("div", { class: "bar" }); bar.append(el("span", { style: "width:" + (s2.total ? Math.round(100 * s2.done / s2.total) : 0) + "%" }));
+  det.append(el("summary", {},
+    el("div", {}, el("p", { class: "eyebrow", text: "Stage " + (index + 1) + " of " + STAGES.length + (s2.state === "now" ? " · now" : s2.state === "done" ? " · done" : "") }), el("h2", { text: st.title })),
+    el("span", { class: "mono muted", text: s2.done + "/" + s2.total }),
+    el("div", { class: "st-meta" }, bar)));
+  const body = el("div", { class: "st-body" });
+  body.append(el("p", { class: "muted" }, el("b", { text: "Done when: " }), st.doneWhen));
+  const ul = el("ul", { class: "steps" });
+  for (const p of stepsOf(st.key)) if (p.kind !== "check") ul.append(stepRow(p, "stage"));
+  body.append(ul);
+  if (st.checkpoint) {
+    const cpStep = PATH.find((p) => p.id === st.checkpoint.id);
+    const cp = el("div", { class: "checkpoint" });
+    const cul = el("ul", { class: "steps" });
+    cul.append(stepRow(cpStep, "stage"));
+    cp.append(el("span", { class: "eyebrow", text: "Checkpoint" }), cul, el("p", { class: "cut", text: st.checkpoint.cut }));
+    body.append(cp);
+  }
+  det.append(body);
+  return det;
+}
+
+function sideBlock(id, eyebrow, title, note, list) {
+  const det = el("details", { class: "stage", id: "stage-" + id, "data-stage": id });
+  det.open = !!openState[id];
+  det.addEventListener("toggle", () => { openState[id] = det.open; updateToggleLabel(); });
+  const done = list.filter((p) => isDone(p.id)).length;
+  det.append(el("summary", {}, el("div", {}, el("p", { class: "eyebrow", text: eyebrow }), el("h2", { text: title })), el("span", { class: "mono muted", text: done + "/" + list.length })));
+  const body = el("div", { class: "st-body" });
+  const ul = el("ul", { class: "steps" });
+  for (const p of list) ul.append(stepRow(p, id));
+  body.append(el("p", { class: "section-note", text: note }), ul);
+  det.append(body);
+  return det;
+}
+
+function renderStages() {
+  const box = document.getElementById("stages");
+  box.replaceChildren();
+  const current = currentStageKey();
+  STAGES.forEach((st, i) => box.append(stageBlock(st, i, current)));
+  box.append(sideBlock("alongside", "Any time", "Alongside the build", "Not on the path: do these when a step is waiting on something.", ALONGSIDE));
+  box.append(sideBlock("extras", "Only if a checkpoint frees time", "Extras", "Picked up in this order, never at the expense of a must.", EXTRAS));
+  box.append(sideBlock("after", "After the demo", "Later", "From the decision log; not planned yet.", AFTER));
+  updateToggleLabel();
+}
+
+function allStageKeys() { return STAGES.map((st) => st.key).concat(["alongside", "extras", "after"]); }
+function allOpen() {
+  for (const d of document.querySelectorAll("details.stage")) if (!d.open) return false;
+  return true;
+}
+function updateToggleLabel() {
+  document.getElementById("toggle-all").textContent = allOpen() ? "Close all stages" : "Open all stages";
+}
+document.getElementById("toggle-all").addEventListener("click", () => {
+  const open = !allOpen();
+  for (const k of allStageKeys()) openState[k] = open;
+  renderStages();
+});
+
+function renderAll() { renderStats(); renderNext(); renderStageList(); renderStages(); }
+
+function notice(text) {
+  const n = document.getElementById("notice");
+  n.textContent = text || "";
+  n.hidden = !text;
+}
+
+// ---- Saving ticks ----
+async function toggle(id, done) {
+  if (!db || !canWrite || writing.has(id)) { renderAll(); return; }
+  writing.add(id);
+  const previous = progress[id];
+  progress = { ...progress, [id]: { done, at: TODAY } };
+  renderAll();
+  try {
+    await db.doc("progress/" + id).set({ done, at: TODAY });
+  } catch (e) {
+    progress = { ...progress, [id]: previous };
+    if (e && e.code === "invalid_argument") { canWrite = false; notice("You can view this plan, but your ticks can't be saved here."); }
+    else notice("That tick wasn't saved. Try again in a moment.");
+    renderAll();
+  } finally {
+    writing.delete(id);
+  }
+}
+
+// ---- Boot ----
+renderAll();
+notice("Loading saved progress…");
+
+(async () => {
+  const claude = window.claude;
+  if (!claude || typeof claude.use !== "function") { notice("Saved progress isn't available outside Claude. Open this page from claude.ai to tick steps."); return; }
+  const [store, user] = await Promise.all([claude.use("db"), claude.use("user")]);
+  if (!store) { notice("Saved progress isn't available in this view. Sign in to claude.ai to tick steps."); return; }
+  db = store;
+  canWrite = true;
+  if (user && typeof user.can === "function") {
+    const ok = await user.can("data.write");
+    if (ok === false) canWrite = false;
+  }
+  const timer = setTimeout(() => notice("Saved progress can't be reached yet. Ticks shown may be out of date."), 10000);
+  db.collection("progress").onSnapshot((snap) => {
+    const next = {};
+    for (const d of snap.docs) next[d.id] = d.data();
+    progress = next;
+    if (!snap.metadata.fromCache) { clearTimeout(timer); notice(canWrite ? "" : "You can view this plan; only its owner ticks steps."); }
+    renderAll();
+  }, () => {
+    clearTimeout(timer);
+    notice("Saved progress stopped updating. Reload the page to reconnect.");
+  });
+})();
+</script>

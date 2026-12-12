@@ -1,4 +1,3 @@
-import type { Decimal } from "../../src/model/decimal.ts";
 
 // The JSON form of a server type: the same shape, but every Decimal arrives
 // as text, because decimal.js writes itself as a string (toJSON).
@@ -15,10 +14,4 @@ import type { Decimal } from "../../src/model/decimal.ts";
 // - an array becomes an array of the converted item type;
 // - an object keeps its keys, each value converted the same way;
 // - anything else (string, number, boolean, null) stays as it is.
-export type Wire<T> = T extends Decimal
-  ? string
-  : T extends readonly (infer Item)[]
-    ? Wire<Item>[]
-    : T extends object
-      ? { [Key in keyof T]: Wire<T[Key]> }
-      : T;
+export type { Wire } from "../../src/io/wire.ts";

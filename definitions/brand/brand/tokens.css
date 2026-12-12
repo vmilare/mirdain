@@ -1,0 +1,30 @@
+/* Mírdain brand tokens — import this first, then build on top of it. */
+:root {
+  /* Ruby — the brand colour and its facet shades (from the logo) */
+  --ruby: #9b1b30;          /* primary / buttons / links on light */
+  --ruby-light: #c8374f;    /* highlight facet */
+  --ruby-mid: #a51f38;
+  --ruby-dark: #8c172b;
+  --ruby-deep: #690f1f;     /* hover / pressed on light */
+  --ruby-glow: #ea6f86;     /* accents on dark backgrounds (passes contrast on --night) */
+
+  /* Neutrals */
+  --ink: #1a1214;           /* text on light */
+  --night: #17100f;         /* dark sections, dark app icon */
+  --paper: #fbf9f8;         /* page background */
+  --stone: #e9e3e0;         /* borders, alt sections */
+  --muted: #6b5a5e;         /* secondary text on light (≥ 4.5:1 on --paper) */
+  --snow: #f4ecee;          /* text on dark */
+
+  /* Type */
+  --font: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --tracking-caps: 0.2em;   /* the MÍRDAIN wordmark spacing */
+
+  /* Shape & rhythm */
+  --radius: 14px;
+  --radius-lg: 22px;
+  --space: 8px;
+  --max-width: 1120px;
+}

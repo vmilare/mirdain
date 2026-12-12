@@ -13,7 +13,8 @@ Lean Product Process step 5 (create the MVP prototype) happens here, and step
 | 2 | **Ground it** | Lite pyramid: which customer, which need, which value proposition, each with evidence | F7 |
 | 3 | **Business pillars → assumptions** | Pricing, market size, channels and GTM, costs. Each becomes an assumption with value, source, owner, confidence and evidence | F2, F7 |
 | 4 | **P&L impact** | Monthly projection, scenarios (pessimistic / base / optimistic), payback | F1, F3 |
-| 5 | **CFO summary** | One page: the ask, the result, the weakest assumptions, staged-funding checkpoints | F6, F9 |
+| 3-4 | **Lever map** (added 2026-11-03) | Sees the few assumptions that drive the result as levers, drags them to explore, keeps values with a reason, reacts to Claude's pins | F23, F24, F15 |
+| 5 | **Case story** | The same seven-beat story as a case page, a deck and an Excel workbook: the ask, the result, what has to be true, the weakest assumptions, staged-funding checkpoints (was the one-page CFO summary) | F6, F25 |
 | 6 | **Freeze and track** | The approved version is frozen; monthly actuals are compared against it | F4, F5 |
 
 The first prototype mocks steps 1–5 in full. Step 6 is a single static screen.
@@ -41,6 +42,44 @@ The screen that shows our value proposition most clearly.
 │ History     3 changes  ›                                     │
 └──────────────────────────────────────────────────────────────┘
 ```
+
+## Key screen: the lever map (added 2026-11-03)
+
+From the vision in `definitions/01-problem-statement/product-vision.md`. It
+joins steps 3 and 4: the assumptions and the P&L on one screen. The
+assumption card above opens when the PM clicks a lever. Features F23, F24.
+
+```
+┌─ Pix in the chatbot · Draft (not frozen) ─────────────────────────────────┐
+│ Net impact, 36 months   R$ 4.1 M      Payback  month 19   [Base ▾]        │
+│ ▁▂▃▅▆▇█ cumulative impact, moves as levers move                          │
+│───────────────────────────────────────────────────────────────────────────│
+│ LEVERS, ranked by impact                                                  │
+│                                                                           │
+│ 1 Churn reduction, feature users          ● Low · Guess · Ana             │
+│   0.0 ├──P────┃────●B───────O──────┤ 1.0 pts/mo                          │
+│              0.3 break-even                                               │
+│   ✦ Claude: "Benchmarks point to 0.1-0.3. Observational data overstates   │
+│     the effect." [See in inbox]                     ⚑ Flag as wrong       │
+│                                                                           │
+│ 2 Pix adoption among chatbot users        ● Medium · Survey · Ana         │
+│   0% ├────P───●B──────O─────────────┤ 60%                                 │
+│                                                                           │
+│ 3 AI cost per conversation                ● High · Vendor quote · Tech lead│
+│   R$0 ├─O──●B──P──────────────────┤ R$0.50          (cost: right = worse) │
+│                                                                           │
+│ [Keep these values…]   [Reset to saved]                                   │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+- The handle (●) is the live value; P, B and O are the scenario marks; the
+  thick bar (┃) is the break-even line, where the case stops paying back in
+  the target months.
+- Dragging changes the chart above at once and saves nothing. "Keep these
+  values…" asks for a reason per changed lever, then adds each change to its
+  assumption's history.
+- Confidence colors are never the only signal: the word (Low, Medium, High)
+  is always printed next to the dot.
 
 ## Prototype plan
 

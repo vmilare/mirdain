@@ -4,7 +4,7 @@ import type { AssumptionKey, EvidenceType } from "../../../src/domain/assumption
 import { saveEvidence } from "../api.ts";
 import { useText } from "../react-helpers.ts";
 import type { State, Text } from "../react-helpers.ts";
-import { describeError, TextField } from "./AssumptionForm.tsx";
+import { describeError, TextField } from "./form-helpers.tsx";
 
 export interface EvidenceFormProps {
   initiativeId: string;
@@ -15,7 +15,7 @@ export interface EvidenceFormProps {
 }
 
 // From weakest to strongest, as in F7.
-const EVIDENCE_TYPES: EvidenceType[] = [
+export const EVIDENCE_TYPES: EvidenceType[] = [
   "guess",
   "benchmark",
   "expert",
@@ -44,7 +44,6 @@ export function EvidenceForm(props: EvidenceFormProps): JSX.Element {
         type: type,
         description: description,
         reference: reference,
-        addedBy: props.userName,
       });
       props.onSaved();
     } catch (caught: unknown) {
